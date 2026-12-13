@@ -244,4 +244,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 13 Dec) `~ place Name | about: …` says what a new place is; the map saves it at the place's visit and shows it (scene/place.js, the atlas's
     // capture-parts/places.js). Static: an older reply's label stays unused.
     placeAbout: () => false,
+    // (owner, 13 Dec) in a story that starts before the world's start date, the pack's events until then are only told: they change no score, power, condition, fact or person, and on
+    // that date the world is the pack's start (world/daily/told.js). Static per chat, read with `view.rule` on the first world step: an older prologue keeps what its events did.
+    prologueNews: () => false,
 });

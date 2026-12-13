@@ -3,7 +3,8 @@
 // (the chat's ledger) is applied at once; one without waits in `pending` (answered on a later reply, or its fallback after 3 days, counted
 // from the last day of the step that rolled it); the
 // 5th and later slots of one step use their `fallback` (one batched call, at most 4 slots). The step reads only state: stored
-// results, never a call. A stored answer is checked again when applied; an invalid one applies the fallback. Pure on `ws`.
+// results, never a call. A stored answer is checked again when applied; an invalid one applies the fallback. Before the world's start date
+// (told.js) a slot is told in the template's own words and never waits, so no call is made for it. Pure on `ws`.
 
 import { applyEffects } from './effects.js';
 import { scaleDays } from './durations.js';
@@ -13,6 +14,7 @@ import { startArc } from './arc-day.js';
 import { BATCH, PENDING_DAYS, slotKey } from './open-slot.js';
 import { textPlace } from './shown-place.js';
 import { fillSummary } from './event-title.js';
+import { onlyTold } from './told.js';
 
 const KEEP = 48;
 
@@ -29,14 +31,18 @@ function record(ws, slot, fields) {
     for (const key of keys.slice(0, Math.max(0, keys.length - KEEP))) delete ws.slots[key];
 }
 
+/** The template's own line at the slot. With no authored summary it is '' (never the id) and is shown nowhere. */
+function tell(ws, def, slot, day) {
+    const text = def.summary === def.id ? '' : fillSummary(def.summary, { place: textPlace(ws.geo, slot.place, slot.regionName || slot.region), regionName: slot.regionName || slot.region, realm: slot.realm });
+    ws.journal.push({ day, text, by: `template:${def.id}`, place: slot.place, reach: def.reach });
+}
+
 function fixed(ws, def, slot, day, outcome, why) {
     const bind = { place: slot.place, region: slot.region || null, realm: slot.realm };
     const source = { kind: 'template', id: def.id, title: def.id, held: false };
     if (def.fallback && (def.fallback.sets.length || def.fallback.clears.length)) {
         applyEffects(ws, { clear: def.fallback.clears, set: def.fallback.sets }, source, day, bind);
-        // With no authored summary the line is '' (never the id) and is shown nowhere.
-        const text = def.summary === def.id ? '' : fillSummary(def.summary, { place: textPlace(ws.geo, slot.place, slot.regionName || slot.region), regionName: slot.regionName || slot.region, realm: slot.realm });
-        ws.journal.push({ day, text, by: `template:${def.id}`, place: slot.place, reach: def.reach });
+        tell(ws, def, slot, day);
         record(ws, slot, { resolved: day, outcome });
     } else record(ws, slot, { resolved: day, outcome: 'nothing' });
     // A reason in brackets quotes a check's error (the pack's ids): Problems keeps it, the card goes without it.
@@ -63,10 +69,14 @@ function resolveSlot(ws, def, slot, result, day, why = 'the Director did not ans
     if (result.outcome === 'retry') ws.warnings.push(`A happening at ${slot.place}: the first answer was refused; the retry was used.`);
 }
 
-/** A slot rolled on `day` at `place`: applied from its stored result, to its fallback (beyond the batch), or left waiting. */
+/** A slot rolled on `day` at `place`: applied from its stored result, to its fallback (beyond the batch), left waiting, or only told (before the start date). */
 export function rollOpen(ws, def, place, day) {
     const bind = bindOf(place);
     const slot = { key: slotKey(ws.campaign, day, def.id, place.id), day, template: def.id, place: place.name, region: bind.region ?? '', ...(bind.regionName ? { regionName: bind.regionName } : {}), realm: place.realm };
+    if (onlyTold(ws, day)) {
+        tell(ws, def, slot, day);
+        return record(ws, slot, { resolved: day, outcome: 'told' });
+    }
     ws.rolled += 1;
     if (ws.rolled > BATCH) return fixed(ws, def, slot, day, 'fallback', 'more than 4 open slots in one step');
     const result = ws.opens.results[slot.key];

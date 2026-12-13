@@ -25,6 +25,9 @@ function problemOf(ws, def) {
     return '';
 }
 
+/** The ids of the events that do not fit the calendar (lapsed for good on the first step). */
+export const unpairedEvents = (ws, events) => events.filter(def => problemOf(ws, def)).map(def => def.id);
+
 // A note about the pack and the calendar quotes the pack's ids: Problems only.
 function unfit(ws, text) {
     ws.warnings.push(text);

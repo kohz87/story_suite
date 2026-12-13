@@ -1,6 +1,7 @@
 // Arsveil-Type0: Bluewatch stands at the start date. A chat that starts years early is stepped through autumn CY 611 and on with the wild at its
 // worst and the fall's own rolls forced: the fall waits until 30 days after the Thinning. A chat that already holds a fall never opens the Thinning.
 // The years before it each have their usual autumn Thinning, so the wild is not left to build.
+// The years before are stepped as in a prologue chat begun before the rule mark `prologueNews`, whose events count (arsveil-type0-news-only.test.js has the newer ones).
 // The world is read through a real host; the days are stepped by `runDays` with every draw seeded here.
 import test from 'node:test';
 import assert from 'node:assert/strict';

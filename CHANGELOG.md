@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- A new story that starts before the world's start date now hears the world's events as news only; on the start date every score, power and place stands as the world pack writes it.
 - Arsveil-Type0 0.1.20: dragons have two legs and walk on their wings, and the Hollow-born opening now starts in 596 with the two eggs hatching; import again, press Update the lorebook and make the card again.
 - An opening can now set how you start: the Hollow-born opening gives you your age, an old scar, rags, an empty purse and a note that you do not age, which the narrator sees on every reply.
 - The lasting note an opening can set on you now shows on the You tab, with Edit and Clear; and Set start keeps what it can read of a start line with a mistake in it, and says what is wrong.
