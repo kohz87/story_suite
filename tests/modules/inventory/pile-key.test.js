@@ -51,6 +51,13 @@ test('alike things at a place are told as one, what holds something stays its ow
     assert.match(optional[0], /: Knife ×2|, Knife ×2/);
 });
 
+test('at a place, what a companion left is not added to yours', () => {
+    const rope = (id, owner, qty) => ({ id, def: 'r', owner, qty, equipped: null, note: '', place: 'Old barn' });
+    const inventory = { wallets: {}, defs: { r: { id: 'r', name: 'Rope', kind: 'goods', stack: true } }, stacks: { a: rope('a', 'party', 2), b: rope('b', 'npc_ys', 1), c: rope('c', 'party', 1) } };
+    const { optional } = inventoryTail({ domains: { inventory } }, { currency: { name: 'gold', plural: 'gold', short: 'g' }, chars: 2000, optionalChars: 800 });
+    assert.deepEqual(optional, ['At Old barn (not here): Rope ×3, Rope']);
+});
+
 test('gear that differs in anything is its own line; other things differ by kind, name, condition and key alone', () => {
     const knife = { kind: 'equipment', name: 'Knife', note: '', desc: 'plain', rarity: 'common' };
     assert.equal(pileKey(knife), pileKey({ ...knife, name: 'knife ' }));

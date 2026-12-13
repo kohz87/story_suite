@@ -40,6 +40,9 @@ function asOne(list) {
     return out;
 }
 
+// The same for things of several owners left at one place: each owner's apart.
+const asOneEach = list => owners(list).flatMap(owner => asOne(list.filter(item => item.owner === owner)));
+
 // The wallet line says it is the purse BEFORE this reply, so a payment the story makes in this reply is not read as already counted.
 // (The ask for a coin line is the coin kind's grammar line alone, once.)
 export const WALLET_NOTE = 'before this reply';
@@ -96,9 +99,9 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     for (const place of [...new Set(left.map(item => item.place))].sort()) {
         const here2 = left.filter(item => item.place === place);
         // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
-        const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name), asOne).join(' and ')}`);
+        const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name), asOneEach).join(' and ')}`);
         const isHere = samePlace(here, place) || (onMounts.length > 0 && namesPlace(place, here));
-        const at = pack(`At ${place} (${isHere ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount), asOne), ...onMounts], Math.max(0, spare));
+        const at = pack(`At ${place} (${isHere ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount), asOneEach), ...onMounts], Math.max(0, spare));
         optional.push(...at.lines);
         spare -= at.used;
     }
