@@ -1,7 +1,7 @@
 // The Bag tab's tree (H22, Bag v4): the same nesting as the Edit's preview, from the same text: the Bag written as text (bagText), read back
 // (parseBagText) and folded into its owners (bagTree), each row with the stack it shows (or the keepsake), its description and whether the
 // head reply changed it. Things that lie together and are alike (the model's `pile`, with the same description and rarity) are one row with
-// their count summed; the Edit still lists each. Pure.
+// their count summed (the text has gear so already; here goods in several lots too). Pure.
 
 import { bagText } from '../../modules/inventory/bag-text-serialize.js';
 import { parseBagText } from '../../modules/inventory/bag-text-parse.js';
@@ -41,7 +41,7 @@ export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
       // (a keepsake's rarity is the word its description ends with, as the checks read it: H26)
       const kept = ref.keep ? rarityOfKeepsake({ description: row.note }) : null;
       const rarity = row.rarity ?? (kept && kept !== 'common' ? kept : null);
-      return { ...row, desc: row.note, rarity, ...(ref.stack ? { stack: ref.stack, isNew: news.has(ref.stack) } : {}), ...(ref.keep ? { keep: ref.keep } : {}) };
+      return { ...row, desc: row.note, rarity, ...(ref.stack ? { stack: ref.stack, isNew: (ref.pile ?? [ref]).some(piece => news.has(piece.stack)) } : {}), ...(ref.keep ? { keep: ref.keep } : {}) };
     }), pileOf);
     // (a group counts the rows it shows, all the way down)
     const under = () => node.subs.reduce((sum, sub) => sum + sub.count, 0);

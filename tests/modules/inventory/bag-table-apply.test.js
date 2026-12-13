@@ -41,9 +41,11 @@ test('a row edited: quantity down takes the difference off, up adds it; a defini
     assert.equal(inv.defs['story/arrows'].path, undefined);
 });
 
-test('a quantity above one is refused for an item that does not stack', () => {
+test('a quantity above one is refused for a thing that does not stack; for gear it is left to the Save, which makes the pieces', () => {
     const inv = standardInventory();
-    assert.throws(() => editTableRow(plainCtx(), inv, 's-bow', { qty: 2 }), /does not stack/);
+    assert.throws(() => editTableRow(plainCtx(), inv, 's-lantern', { qty: 2 }), /does not stack/);
+    editTableRow(plainCtx(), inv, 's-bow', { qty: 2 });
+    assert.equal(inv.stacks['s-bow'].qty, 1);
 });
 
 test('a rename onto a name in use points the stack at that item (H20); a blank name is refused', () => {

@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: the Edit window also shows identical gear as one line with its count; change the number to drop or add some, or write some of them under another bag, person or place to move them.
+- Bag: the Edit window can now move a thing straight from being worn to a place and back; renaming a companion's thing there now works, and lots moved at the same time no longer run together.
 - Pre-roll: the helper model now has four times the room to think before it answers, so a long message with many tries is less likely to come back empty and get no roll.
 - Skills: when you rename or merge a companion's ability, practice the narrator still writes under the old name now counts for the new one; before, it was refused and they gained nothing.
 - Bag: identical things in one place, like a set of throwing knives, show as one row with their count, and the narrator is told them that way too.

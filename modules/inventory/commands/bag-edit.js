@@ -11,10 +11,11 @@ import { recordBagEditGuard } from '../bag-edit-guard.js';
 import { addCategory, renameCategory, orderCategories, setCategory } from '../bag-categories-edit.js';
 import { renameContainer, removeContainer } from '../bag-containers-edit.js';
 import { addCarrier, setCarry, setLimit, setCap } from '../bag-carriers-edit.js';
-import { moveItem } from '../bag-moves.js';
+import { joinAlike, moveItem } from '../bag-moves.js';
 import { addTableRow } from '../bag-table-add.js';
 import { editTableRow } from '../bag-table-row-edit.js';
 import { deleteTableRow } from '../bag-table-row-delete.js';
+import { isPiece, morePieces } from '../bag-table-pieces.js';
 import { keepsakePeople } from '../keepsake-people.js';
 import { takeBackRow } from '../bag-take-back.js';
 import { TOLD, createWalletCommands } from './wallet.js';
@@ -47,7 +48,12 @@ export function createBagEditCommands(env) {
                 const stack = takeBackRow(ctx, inv, env, row);
                 if (stack) refs.set(NEW + row.ref, stack);
             }
-            for (const row of edit.table.edit) editTableRow(ctx, inv, idOf(row.stack, 'An item'), row);
+            // (the gear the Save wants more pieces of, by stack: made once it is where it goes)
+            const pieces = new Map();
+            for (const row of edit.table.edit) {
+                const id = editTableRow(ctx, inv, idOf(row.stack, 'An item'), row);
+                if (row.qty > 1 && isPiece(inv, stackIn(ctx, inv, id))) pieces.set(id, row.qty);
+            }
             for (const row of edit.carriers.set) setCarry(ctx, inv, idOf(row.stack, 'A carrier'), row.carry, row.mount === true);
             for (const row of edit.categories.set) {
                 const stack = stackIn(ctx, inv, idOf(row.stack, 'An item'));
@@ -59,12 +65,19 @@ export function createBagEditCommands(env) {
                 if (move.container && removed.includes(idOf(move.container, 'A container'))) ctx.fail('REFUSED', 'A container removed in this Save cannot take anything.');
             }
             for (const row of edit.containers.rename) renameContainer(ctx, inv, idOf(row.stack, 'A container'), row.name);
+            // (what was picked up or put down: joined to one like it once everything is where it goes and what goes is gone)
+            const apart = [];
             for (const move of edit.moves) {
                 const where = { ...move, container: move.container === undefined ? undefined : idOf(move.container, 'A container') };
-                moveItem(ctx, inv, idOf(move.stack, 'An item'), where);
+                const id = idOf(move.stack, 'An item');
+                const left = inv.stacks[id]?.place !== undefined;
+                moveItem(ctx, inv, id, where);
+                if (left || move.to === 'left') apart.push(id);
             }
+            for (const [id, qty] of pieces) morePieces(ctx, inv, id, qty);
             for (const id of edit.containers.remove) removeContainer(ctx, inv, idOf(id, 'A container'));
             for (const id of edit.table.delete) deleteTableRow(ctx, inv, idOf(id, 'An item'));
+            for (const id of apart) joinAlike(ctx, inv, id);
             for (const row of edit.limits) setLimit(ctx, inv, row.owner, row.value);
             for (const row of edit.caps) setCap(ctx, inv, row.place, row.value);
             const purse = edit.purse ? setPurse(ctx, { amount: edit.purse.amount, ...(edit.purse.starting ? { starting: true } : {}) }) : null;

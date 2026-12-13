@@ -95,7 +95,9 @@ export function carrierOps(before, parsed, refOf, pairs = [], mounts = []) {
     // (the group the lines fall into when only the header line is deleted: the one written just above it)
     const at = before.groups.findIndex(group => group.line === s.line);
     const above = at > 0 ? before.groups[at - 1].key : null;
-    const still = pairs.find(([was, now]) => was.carrier === s.key && above !== null && now.key === above);
+    // (not the line of that group itself, whose higher count took what was in it: bag-text-piles.js)
+    const its = now => pairs.some(([was, other]) => other.line === now.line && was.carrier !== s.key);
+    const still = pairs.find(([was, now]) => was.carrier === s.key && above !== null && now.key === above && !its(now));
     if (still) out.errors.push({ line: still[1].line, message: `Line ${still[1].line}: ${s.name}'s header is gone but ${still[1].name} was in it: move what is in it first.` });
     out.deletes.push(s.stack);
   }
