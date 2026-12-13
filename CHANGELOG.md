@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Portraits: a new style, Dark Fantasy Mix, where your quick model writes the picture from the dossier (you can edit it first); plain-language prompts no longer name a person twice or list clothes as looks.
 - Pack Studio: a new Paste page turns text you or an AI wrote into lore entries, place notes, goods, beasts and new places; you see and tick each change first, and one Undo takes it all back.
 - Pack Studio: a new Lore check lists places with no note, towns with no lore, lore keys that fire too often and very long entries; tap a row to go there.
 - AI-README.md now holds the paste format and ready prompts, so any AI chat can write lore and places for your pack and you can paste its answer into the Studio.

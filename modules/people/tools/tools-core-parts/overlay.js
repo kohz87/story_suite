@@ -10,6 +10,8 @@ function invalidateSession(reason = 'closed') {
     if (activeSession) {
         activeSession.cancelled = true;
         activeSession.actionSeq += 1;
+        // (work a window started for itself, a description being written, ends with it)
+        activeSession.onEnd?.();
         recordToolEvent('workflow-closed', { chatKey: activeSession.chatKey, npcId: activeSession.npcId, action: activeSession.kind, detail: reason });
     }
 }

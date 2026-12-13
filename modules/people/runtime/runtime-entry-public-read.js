@@ -11,7 +11,7 @@ export function createPublicApiReadPart(deps) {
         getContext, NPC_STATE_VERSION, scannerRoutingMetrics, scannerDiagnosticLines, chatLineage,
         firstLineageDivergence, narrationCaptureEnabled, getSettings, UI_ID, rt, scanNow, getChatKey,
         pendingAutoScans, cancelScanOperation, processPendingBackfills, ensureFreshMutationBoundary,
-        findNpcByIdOrName, scanNpcDossier, refreshNpcFromChat, npcFormName, npcImagePromptPair,
+        findNpcByIdOrName, scanNpcDossier, refreshNpcFromChat, npcFormName, npcImagePromptPair, portraitDescription,
         executeNativePortraitGeneration, openPortraitGenerator, portraitSettingsSnapshot, savePortraitSettingsDraft,
         nsdCardSettings, renderDossier, openNpcEditorSafely, openPersonDossier,
         injectionPreview, chatHydrationStatus, hydrationErrors, isScanBusy, scanOperations,
@@ -20,6 +20,13 @@ export function createPublicApiReadPart(deps) {
         hydratedRevision, hydratedStateMeta, freshnessEvents, hydratedChatKeys, ensureChatStateLoaded,
         ensureHydratedStateFresh, exportBundleBytes, importBundleBytes, reconcileCurrentBranch, diagnosticStore,
     } = deps;
+
+    // A person as their picture shows them: in the named form, when one is asked for.
+    const portraitSubject = (value, form) => {
+        const npc = findNpcByIdOrName(value);
+        const formName = npc && form ? npcFormName(npc, form) : '';
+        return formName ? { ...npc, currentForm: formName, currentFormUnknown: false } : npc;
+    };
 
     return {
     version: NPC_STATE_VERSION,
@@ -45,11 +52,13 @@ export function createPublicApiReadPart(deps) {
         return npc ? refreshNpcFromChat(npc.id) : false;
     },
     portraitPrompts: (value, { form = '' } = {}) => {
-        const npc = findNpcByIdOrName(value);
+        const npc = portraitSubject(value, form);
         if (!npc) return null;
-        const formName = form ? npcFormName(npc, form) : '';
-        return npcImagePromptPair(formName ? { ...npc, currentForm: formName, currentFormUnknown: false } : npc);
+        const { description, ...prompts } = npcImagePromptPair(npc);
+        return prompts;
     },
+    // The quick model's description for the same picture: { key, write(signal) } (portrait/mix/describe-job.js), or null for a style without one.
+    portraitDescription: (value, { form = '' } = {}) => portraitDescription(portraitSubject(value, form)),
     formPortraits: value => {
         const npc = findNpcByIdOrName(value);
         const forms = npc ? getChatState().formPortraitAssets?.[npc.id] || {} : {};
