@@ -36,6 +36,6 @@ export function rewordSkill(ctx, payload) {
     const result = { skill: row.id, from, name: row.name, renamed, reworded };
     const told = renamed ? `Skill renamed: ${from} is now ${row.name}${reworded ? ', with a new description' : ''}` : reworded ? `Skill reworded: ${row.name}` : '';
     // (the words taken away are told, so the reader can put them back under Edit)
-    const lost = reworded && old ? ` The description was: "${old}".` : '';
-    return { summary: told && `${told}.${lost}`, narrate: false, data: { v2: { key: `skills.reword:${row.id}`, result }, ...(told ? { card: { line: told } } : {}) } };
+    const lost = reworded && old ? `The description was: "${old}".` : '';
+    return { summary: told && `${told}.${lost && ` ${lost}`}`, narrate: false, data: { v2: { key: `skills.reword:${row.id}`, result }, ...(told ? { card: { line: told, ...(lost ? { detail: lost } : {}) } } : {}) } };
 }

@@ -74,6 +74,7 @@ test('only the part asked for is taken: a rename leaves your description, a rewo
     await host.send('OOC: update the description of still hand, he shoots by ear', reply('Done.', '~ skill Still Hand | name: Earshot | desc: shoots by ear'));
     assert.deepEqual([list(host)[0][0], list(host)[0][3]], ['Still Hand', 'shoots by ear']);
     assert.match(host.sdk.receipts().at(-1).receipt.summary, /The description was: "mine, word for word"/, 'what was there can be put back');
+    assert.equal(host.sdk.receipts().at(-1).receipt.data.v2 && host.sdk.receipts().at(-1).receipt.data.card.detail, 'The description was: "mine, word for word".', 'on the card');
     await host.send('OOC: rename Still Hand to STILL HAND', reply('Done.', '~ skill Still Hand | name: STILL HAND'));
     assert.equal(list(host)[0][0], 'STILL HAND');
 });
@@ -118,7 +119,7 @@ test('what counts as asking, for the name and for the words', () => {
             'Can you give Mori a cooler name?', '(OOC: change only the name of Mori, keep its description)', '(OOC: make Mori Soul Grasp instead)',
             '(OOC: rename Mori to Soul Grasp: he closes his bare hand on the flame)', "(OOC: I'd like Mori renamed to Soul Grasp from now on, that fits him better with the story.)", 'I close my hand on the weaker soul. (OOC: rename Mori to Soul Grasp)',
             '(OOC: rename Mori to Soul Grasp. The description stays the same.)', '(OOC: rename Mori to Soul Grasp, the description is fine as it is)', '(OOC: rename Mori to Soul Grasp, same description)', '(OOC: rename Mori to Soul Grasp, no need to touch the description)',
-            '(OOC: rename Mori to Soul Grasp, do not alter my own description)', '(OOC: pick a name for Mori that fits its description)',
+            '(OOC: rename Mori to Soul Grasp, do not alter my own description)', '(OOC: pick a name for Mori that fits its description)', '(OOC: rename Mori to Soul Grasp. Also, give me shorter descriptions of rooms)',
             '(OOC: give Mori a new name that fits the description)', '(OOC: Mori needs a new name to match the description)', '(OOC: find a better name for Mori, the description is great)', "(OOC: rename Mori to Soul Grasp, I'll update the description myself)",
             '(OOC: rename Mori to Soul Grasp, it matches the new description I wrote)', '(OOC: rename Mori to Soul Grasp, and please write more descriptive text)', "(OOC: let's call Mori Soul Grasp from here on, same skill with a new name)"],
         words: ['ooc: tweak Mori so it needs a hand', 'Please reword Mori', 'ooc: make Mori only work by touch', '(OOC: reword Mori)', '(OOC: reword the description of Mori, keep the name)', 'Please tweak Mori, it needs touch', "(ooc: describe Mori better, don't rename it)", "(OOC: fix Mori's description, name is fine)", '(OOC: the description of Mori should say it needs touch)'],

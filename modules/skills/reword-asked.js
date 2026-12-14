@@ -12,7 +12,7 @@ const ABOUT_NAME = / (?:re ?name[ds]?|renaming|names?|named|naming|called|call|t
 const NAME_ASKED = / (?:re ?name[ds]?|renaming|(?:change|changing|give|pick|choose|find|want|need|update|use|new|better|other|different)(?: [^ ]+){0,6}? name) /;
 const WORDS = '(?:descriptions?|desc|words|wording|text)';
 // An open request for new words: "reword it", "update the description", "new description"
-const WORDS_ASKED = new RegExp(` (?:re ?word(?:ed|ing)?|re ?writ(?:e|ten|ing)|re ?phrase[ds]?|redefine[ds]?|re ?describe[ds]?|(?:change|changing|update|updating|edit|fix|correct|shorten|adjust|revise|improve|replace|set|give|write)(?: (?!names? )[^ ]+){0,4}? (?:descriptions?|desc|wording)(?! myself)|(?:new|better) (?:descriptions?|desc|wording)(?! i )|${WORDS} (?:to|should|is now)) `);
+const WORDS_ASKED = new RegExp(` (?:re ?word(?:ed|ing)?|re ?writ(?:e|ten|ing)|re ?phrase[ds]?|redefine[ds]?|re ?describe[ds]?|(?:change|changing|update|updating|edit|fix|correct|shorten|adjust|revise|improve|replace|set|give|write)(?: (?!names? )[^ ]+){0,4}? (?:description|desc|wording)(?! myself)|(?:new|better) (?:description|desc|wording)(?! i )|${WORDS} (?:to|should|is now)) `);
 // Looser words, which count only when the name is not what is talked about
 const CHANGE = / (?:update[ds]?|rework(?:ed)?|change[ds]?|tweak(?:ed)?|revise[ds]?|modif(?:y|ied)) /;
 const CHANGE_OOC = / (?:describe[ds]?|should|make|fix(?:ed)?|adjust(?:ed)?|edit(?:ed)?|correct(?:ed)?|clarif(?:y|ied)|shorten(?:ed)?|only|instead|now) /;
