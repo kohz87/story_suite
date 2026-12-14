@@ -2,7 +2,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 # Changelog
 
-## Unreleased (detail)
+## 0.1.11 (detail) — 14 Dec 2026
 
 - Who knows what (14 Dec, owner: people hunted the girls who hatched from the eggs, though nobody living had seen it). A static rule of the Director, `story-director.who-knows`, between its rules and the breathing rule: people know only what they saw, were told or could work out, in off-screen plans, searches, rewards and rumours too; what only the reader and those with them saw stays unknown. The arc planner's prompt and the off-screen cast planner's have the same rule. It is for every pack; with Story Director off it is not sent. The static golden and the frozen prompts changed by that line only.
 - The opening's purse and clothes are shown before the first reply (14 Dec, owner: the opening said no money and filthy rags while the inventory said 40 and no rags). `startOwn` (`ui/select/start-own.js`) asks the first reply's own reader of the line (`greetingStartOf`), so it holds with Story Director off, no world, no packs or several greetings: the line's money unless the reader changed the purse (set it, `purseSet`, or spent from it), its outfit unless one was set, also one cleared again. The Bag shows both, its Edit and the newest card the purse; nothing is stored, and the Edit's plan compares with the shown purse. The clothes (`scene.you` outfit, else the older `wearing`) are the first row of your Equipment, "worn" (`ui/select/bag-worn.js`), and follow the story; they are no item, so the Edit does not list them.
