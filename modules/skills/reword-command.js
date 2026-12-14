@@ -23,6 +23,7 @@ export function rewordSkill(ctx, payload) {
     const other = name === undefined ? null : findSkill(slice, { name });
     if (other && other.id !== row.id) ctx.fail('REFUSED', `The reader already has ${other.name}.`);
     const from = row.name;
+    const old = row.description;
     const renamed = name !== undefined && name !== from;
     const reworded = description !== undefined && description !== row.description;
     if (renamed) {
@@ -34,5 +35,7 @@ export function rewordSkill(ctx, payload) {
     if (reworded) row.description = description;
     const result = { skill: row.id, from, name: row.name, renamed, reworded };
     const told = renamed ? `Skill renamed: ${from} is now ${row.name}${reworded ? ', with a new description' : ''}` : reworded ? `Skill reworded: ${row.name}` : '';
-    return { summary: told && `${told}.`, narrate: false, data: { v2: { key: `skills.reword:${row.id}`, result }, ...(told ? { card: { line: told } } : {}) } };
+    // (the words taken away are told, so the reader can put them back under Edit)
+    const lost = reworded && old ? ` The description was: "${old}".` : '';
+    return { summary: told && `${told}.${lost}`, narrate: false, data: { v2: { key: `skills.reword:${row.id}`, result }, ...(told ? { card: { line: told } } : {}) } };
 }

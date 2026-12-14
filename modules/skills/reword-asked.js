@@ -12,14 +12,14 @@ const ABOUT_NAME = / (?:re ?name[ds]?|renaming|names?|named|naming|called|call|t
 const NAME_ASKED = / (?:re ?name[ds]?|renaming|(?:change|changing|give|pick|choose|find|want|need|update|use|new|better|other|different)(?: [^ ]+){0,6}? name) /;
 const WORDS = '(?:descriptions?|desc|words|wording|text)';
 // An open request for new words: "reword it", "update the description", "new description"
-const WORDS_ASKED = new RegExp(` (?:re ?word(?:ed|ing)?|re ?writ(?:e|ten|ing)|re ?phrase[ds]?|redefine[ds]?|re ?describe[ds]?|(?:change|changing|update|updating|edit|fix|correct|shorten|adjust|revise|improve|replace|set|give|write|new|better)(?: [^ ]+){0,4}? ${WORDS}|${WORDS} (?:to|should|is now)) `);
+const WORDS_ASKED = new RegExp(` (?:re ?word(?:ed|ing)?|re ?writ(?:e|ten|ing)|re ?phrase[ds]?|redefine[ds]?|re ?describe[ds]?|(?:change|changing|update|updating|edit|fix|correct|shorten|adjust|revise|improve|replace|set|give|write)(?: (?!names? )[^ ]+){0,4}? (?:descriptions?|desc|wording)(?! myself)|(?:new|better) (?:descriptions?|desc|wording)(?! i )|${WORDS} (?:to|should|is now)) `);
 // Looser words, which count only when the name is not what is talked about
 const CHANGE = / (?:update[ds]?|rework(?:ed)?|change[ds]?|tweak(?:ed)?|revise[ds]?|modif(?:y|ied)) /;
 const CHANGE_OOC = / (?:describe[ds]?|should|make|fix(?:ed)?|adjust(?:ed)?|edit(?:ed)?|correct(?:ed)?|clarif(?:y|ied)|shorten(?:ed)?|only|instead|now) /;
 // "keep the description", "the description stays the same", "don't rename it", "only the name"
-const NO = '(?:keep(?:ing)?|leave|leaving|same|do not|don t|dont|never|without|not|no need|no new|no change)';
+const NO = '(?:keep(?:ing)?|leave|leaving|do not|don t|dont|never|without|not|no need|no new|no change)';
 const FINE = '(?:stays?|remains?|same|fine|good|ok|okay|alone|unchanged|as is|as it is|as it was)';
-const kept = word => new RegExp(` (?:${NO}(?: [^ ]+){0,5}? ${word}|${word}(?: (?!re ?name |name )[^ ]+){0,3}? ${FINE}) `);
+const kept = word => new RegExp(` (?:${NO}(?: [^ ]+){0,5}? ${word}|same ${word}|${word}(?: (?!re ?name |name )[^ ]+){0,3}? ${FINE}) `);
 const WORDS_KEPT = [kept(`(?:${WORDS}|re ?word|re ?write|describe)`), / (?:only|just) (?:the |its |my )?(?:name|rename) /];
 const NAME_KEPT = [kept('(?:name|re ?name)'), new RegExp(` (?:only|just) (?:the |its |my )?(?:${WORDS}|re ?word) `)];
 
