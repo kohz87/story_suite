@@ -11,6 +11,9 @@ export const wantedPath = item => (PATHED.has(item.root.kind) || item.root.inven
 /** `a` and `b` are the same path (null is no path). */
 export const samePath = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
+/** Whether the new line `added` is one more of the item the matched line `[start, edited]` has: in another group, its name not changed in this Save, and no keepsake. */
+export const isMore = ([start, edited], added) => Boolean(start.ref?.stack) && low(edited.name) === low(start.name) && low(added.name) === low(edited.name) && (added.key ?? '') !== (edited.key ?? '');
+
 /**
  * The errors `{ line, message }` of `pairs` (`[[start, edited]]`, start items with `ref`) and `added`: lines of one item (`defOf(stack)`) that
  * ask for different names, notes, groups or rarities, a line renamed onto the name another item's line has (the Save would make it that item and
@@ -57,14 +60,18 @@ export function bagTextChecks(pairs, added, defOf, nameOf = () => null) {
     if (clash) fail(edited.line, `${edited.name} is already on line ${clash.line}; one line per item, so change the count there.`);
   }
   // (one line per item in a group: the same name under two people, two bags or two places is two things, owner 3 Dec: a shawl for each twin)
-  // (a new line may never take the name of a thing you already have; two new lines of one name are one only in the same group)
+  // (a new line of a thing you have is one more of it in another group, with the note it has; two new lines of one name are one only in the same group)
   const named = new Map();
-  for (const [, edited] of pairs) if (!named.has(low(edited.name))) named.set(low(edited.name), edited.line);
+  for (const pair of pairs) named.set(low(pair[1].name), [...(named.get(low(pair[1].name)) ?? []), pair]);
   const fresh = new Map();
   const at = edited => JSON.stringify([edited.key ?? '', low(edited.name)]);
   for (const edited of added) {
-    const line = named.get(low(edited.name)) ?? fresh.get(at(edited));
-    if (line !== undefined) fail(edited.line, `${edited.name} is already on line ${line}; one line per item, so change the count there.`);
+    const lines = named.get(low(edited.name)) ?? [];
+    const other = lines.find(pair => !isMore(pair, edited));
+    const line = other?.[1].line ?? fresh.get(at(edited));
+    const noted = lines.find(([, has]) => edited.note && edited.note !== has.note);
+    if (other === undefined && noted) fail(edited.line, `${edited.name} is also on line ${noted[1].line}; one item has one note, so give both lines the same note.`);
+    else if (line !== undefined) fail(edited.line, `${edited.name} is already on line ${line}; one line per item, so change the count there.`);
     else fresh.set(at(edited), edited.line);
   }
   return errors;

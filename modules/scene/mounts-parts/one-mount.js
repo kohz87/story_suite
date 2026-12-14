@@ -5,14 +5,14 @@ import { foldKey } from '../../../core/text.js';
 import { mountCarry } from '../../inventory/carrier-names.js';
 import { mountKind } from '../../inventory/mount-name.js';
 
-/** The one mount or cart with you that the Bag holds as an item of this name, `{ stack, kind, carry }` (`kind`: the one its name says, or null; `carry`: a number set by hand, else null), or null. */
+/** The one mount or cart of yours that the Bag holds as an item of this name, `{ stack, place, kind, carry }` (`place`: where it was left, or null; `kind`: the one its name says, or null; `carry`: a number set by hand, else null), or null. */
 export function itemMount(ctx, name) {
     if (ctx.cause !== 'story' || !ctx.carrier?.rules?.includes('oneMount')) return null;
     const inv = ctx.read('inventory');
     const found = Object.values(inv?.stacks ?? {}).filter(stack => stack.mount === true && foldKey(inv.defs?.[stack.def]?.name) === foldKey(name));
     const [stack] = found;
-    // (a companion's, one left at a place, or two of a name: left as they are, nothing says which is meant)
-    if (found.length !== 1 || stack.qty !== 1 || (stack.owner ?? 'party') !== 'party' || stack.place !== undefined || stack.bound !== undefined) return null;
+    // (a companion's, or two of a name: left as they are, nothing says which is meant)
+    if (found.length !== 1 || stack.qty !== 1 || (stack.owner ?? 'party') !== 'party' || stack.bound !== undefined) return null;
     const usual = mountCarry(inv.defs[stack.def].name) ?? 40;
-    return { stack: stack.id, kind: mountKind(inv.defs[stack.def].name), carry: Number.isSafeInteger(stack.carry) && stack.carry !== usual ? stack.carry : null };
+    return { stack: stack.id, place: stack.place ?? null, kind: mountKind(inv.defs[stack.def].name), carry: Number.isSafeInteger(stack.carry) && stack.carry !== usual ? stack.carry : null };
 }

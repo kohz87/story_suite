@@ -1,5 +1,5 @@
 // The free-form table's part of a Save (H17): `table: { add, edit, delete }`, checked before anything changes. Lists keep the order given.
-//   add:    [{ ref, name, qty, desc, path, rarity? }]        a new carried item; `ref` names it for the moves of this Save (as `new:<ref>`)
+//   add:    [{ ref, name, qty, desc, path, rarity?, more? }]  a new carried item (`more`: one more of an item you have); `ref` names it for the moves of this Save (as `new:<ref>`)
 //   edit:   [{ stack, qty?, name?, desc?, path?, rarity? }]   qty is the stack's; name, desc, path and rarity (H26) are its definition's
 //   delete: [stack]                                   the item goes (a container's contents go Carried, loose)
 // A `path` is a list of up to three level names ([] = the kind's group). Refusals are ctx.fail.
@@ -37,6 +37,7 @@ function addArg(ctx, row) {
     return {
         ref: text(ctx, item.ref, 'A ref'), name, qty: qtyOf(ctx, item.qty ?? 1, 'A new item\'s quantity'), desc: blankOk(ctx, item.desc, 'A description', 200),
         path: pathArg(ctx, item.path ?? [], 'A category'), ...(item.rarity !== undefined ? { rarity: rarityOf(ctx, item.rarity) } : {}),
+        ...(item.more === true ? { more: true } : {}),
     };
 }
 

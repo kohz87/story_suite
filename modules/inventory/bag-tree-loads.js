@@ -6,18 +6,20 @@ import { PERSON_BASE } from './load-people.js';
 import { atLimit } from './gear/carry-parts/load.js';
 import { travelsWith } from './gear/carry-parts/mount-travel.js';
 import { stabledAt } from './story-mounts.js';
+import { oldLayout } from './bag-text-mounts-gone.js';
 
 const low = text => String(text ?? '').toLowerCase();
 
 // The scene's mounts and carts the reader has once the text is saved: by their header when it is written (a moved one by the carry rule
-// for its new place), none when its header is deleted (it goes with the Save). Without `storyMounts`, the model's `mounts`.
+// for its new place), none when its header is deleted (it goes with the Save; text of the old layout deletes none). Without `storyMounts`, the model's `mounts`.
 function sceneMounts(parsed, model, reader) {
   if (!model.storyMounts?.length) return model.mounts ?? [];
   const headers = new Map([...(parsed?.carriers?.values() ?? [])].filter(row => row.story).map(row => [row.story, row.root]));
   const crew = [reader, ...(model.people ?? []).map(person => person.name)].filter(Boolean);
+  const old = oldLayout(parsed);
   return model.storyMounts.filter(mount => {
     const root = headers.get(mount.name);
-    if (!root) return false;
+    if (!root) return old && mount.place === null;
     if (root.kind !== 'asset') return true;
     return low(root.place) !== low(mount.place) && travelsWith(stabledAt(root.place), model.here ?? '', crew);
   });

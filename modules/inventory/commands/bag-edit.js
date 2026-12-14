@@ -43,13 +43,17 @@ export function createBagEditCommands(env) {
             if (edit.categories.order.length) orderCategories(ctx, inv, edit.categories.order.map(id => idOf(id, 'A category')));
             for (const row of edit.containers.add) refs.set(NEW + row.ref, addCarrier(ctx, inv, env, row));
             const made = new Set();
-            for (const row of edit.table.add) refs.set(NEW + row.ref, addTableRow(ctx, inv, env, row, made));
+            // (the gear the Save wants more pieces of, by stack: made once it is where it goes)
+            const pieces = new Map();
+            for (const row of edit.table.add) {
+                const id = addTableRow(ctx, inv, env, row, made);
+                refs.set(NEW + row.ref, id);
+                if (row.qty > 1 && isPiece(inv, stackIn(ctx, inv, id))) pieces.set(id, row.qty);
+            }
             for (const row of edit.takeBack) {
                 const stack = takeBackRow(ctx, inv, env, row);
                 if (stack) refs.set(NEW + row.ref, stack);
             }
-            // (the gear the Save wants more pieces of, by stack: made once it is where it goes)
-            const pieces = new Map();
             for (const row of edit.table.edit) {
                 const id = editTableRow(ctx, inv, idOf(row.stack, 'An item'), row);
                 if (row.qty > 1 && isPiece(inv, stackIn(ctx, inv, id))) pieces.set(id, row.qty);

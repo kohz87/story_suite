@@ -15,13 +15,16 @@ export function sameHeader(before, parsed) {
   return { kept, fits };
 }
 
+/** Whether the text has a header of the old layout ([Carried], [Equipment > You], [Belongings > Ys]), which never listed the story's mounts. */
+export const oldLayout = parsed => (parsed?.groups ?? []).some(({ root }) => root.legacy === true || (!root.sub && (root.kind === 'worn' || (root.kind === 'keep' && !root.inventory))));
+
 /**
  * The story mounts whose header was deleted → `{ removes: [{ mount, remove: true }], errors: [{ line, message }] }`, read after the renames are found. A new header
  * with the same number may be the deleted one renamed, and a line still written that was under it would fall into the group above: both are
  * said, so nothing is lost by a guess. Text in the old layout, which never listed mounts, takes none away.
  */
 export function mountRemoves(before, parsed, pairs) {
-  if (parsed.groups.some(group => group.root.kind === 'keep' && !group.root.inventory && !group.root.sub)) return { removes: [], errors: [] };
+  if (oldLayout(parsed)) return { removes: [], errors: [] };
   const now = new Set([...parsed.carriers.values()].filter(row => row.story).map(row => row.story));
   const had = new Set([...before.carriers.values()].map(row => low(row.name)));
   const gone = [...before.carriers.values()].filter(row => row.story && !now.has(row.story));
@@ -30,7 +33,7 @@ export function mountRemoves(before, parsed, pairs) {
   for (const mount of gone) {
     const maybe = [...parsed.carriers.values()].find(row => !row.story && !row.parent && !had.has(low(row.name)) && row.carry === mount.carry && fits(row, mount));
     if (maybe) errors.push({ line: maybe.line, message: `Line ${maybe.line}: is ${maybe.name} the mount ${mount.name}, renamed? Save the rename first, then the rest.` });
-    else errors.push(...leftIn(before, pairs, mount));
+    else errors.push(...leftIn(before, parsed, pairs, mount));
   }
   return { removes: gone.map(row => ({ mount: row.story, remove: true })), errors };
 }

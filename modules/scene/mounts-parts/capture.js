@@ -41,7 +41,7 @@ export function captureMount(ctx, line) {
     // `~` names a mount the party has; `+` makes it when it is new and updates it when it is not.
     // (the one your Bag holds as an item is that mount: one entry, with its load)
     const known = Object.values(ctx.read('scene')?.mounts ?? {}).some(row => nameKey(row.name) === nameKey(name));
-    const out = apply(ctx, { ...fields, match: name, ...(item && !known ? { kind: kind ?? item.kind, carry: item.carry } : {}) }, { create: line.op === '+' || item !== null, notes });
+    const out = apply(ctx, { ...fields, match: name, ...(item && !known ? { kind: kind ?? item.kind, carry: item.carry, where: fields.where ?? (item.place ? textOf(`stabled at ${item.place}`, MAX_WHERE) : null) } : {}) }, { create: line.op === '+' || item !== null, notes });
     if (item) ctx.call('inventory.mountJoined', { stack: item.stack, key: out.data.key });
     return out;
 }

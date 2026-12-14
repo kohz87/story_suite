@@ -3,7 +3,7 @@
 // item; a deleted item; a keepsake taken back (and moved, changed or let go). New things are named `new:<ref>` so the moves and changes of
 // the same Save can reach them. The carriers' own changes are bag-text-carriers.js's. Pure.
 
-import { wantedPath, samePath } from './bag-text-checks.js';
+import { wantedPath, samePath, isMore } from './bag-text-checks.js';
 
 const low = text => String(text ?? '').toLowerCase();
 const LOOSE = 'carried|||||';
@@ -109,7 +109,7 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     const id = lineIds.get(edited);
     const dest = nowDest(edited);
     oneKeepsake(edited);
-    table.add.push({ ref: id.slice(4), name: edited.name, qty: edited.qty, desc: edited.note, path: wantedPath(edited) ?? [], ...(edited.rarity && edited.rarity !== 'common' ? { rarity: edited.rarity } : {}) });
+    table.add.push({ ref: id.slice(4), name: edited.name, qty: edited.qty, desc: edited.note, path: wantedPath(edited) ?? [], ...(edited.rarity && edited.rarity !== 'common' ? { rarity: edited.rarity } : {}), ...(pairs.some(pair => isMore(pair, edited)) ? { more: true } : {}) });
     if (destKey(dest) !== LOOSE) moves.push({ stack: id, ...dest });
   }
   return { table, moves, takeBack, errors };

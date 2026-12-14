@@ -45,13 +45,14 @@ function pairUp(start, edited, turned) {
   return { pairs, guesses };
 }
 
-/** The line error of a deleted header (`row`, a start carrier) when a line that was in it is still written, or []: it would fall into the group written just above it. */
-export function leftIn(before, pairs, row) {
+/** The line error of a deleted header (`row`, a start carrier) when a line that was in it is still written, or []: it would fall into the nearest group above it that is still there. */
+export function leftIn(before, parsed, pairs, row) {
   const at = before.groups.findIndex(group => group.line === row.line);
-  const above = at > 0 ? before.groups[at - 1].key : null;
+  const now = new Set(parsed.groups.map(group => group.key));
+  const above = before.groups.slice(0, Math.max(at, 0)).findLast(group => now.has(group.key))?.key ?? null;
   // (not the line of that group itself, whose higher count took what was in it: bag-text-piles.js)
-  const its = now => pairs.some(([was, other]) => other.line === now.line && was.carrier !== row.key);
-  const still = pairs.find(([was, now]) => was.carrier === row.key && above !== null && now.key === above && !its(now));
+  const its = line => pairs.some(([was, other]) => other.line === line.line && was.carrier !== row.key);
+  const still = pairs.find(([was, line]) => was.carrier === row.key && above !== null && line.key === above && !its(line));
   return still ? [{ line: still[1].line, message: `Line ${still[1].line}: ${row.name}'s header is gone but ${still[1].name} was in it: move what is in it first.` }] : [];
 }
 
@@ -102,7 +103,7 @@ export function carrierOps(before, parsed, refOf, pairs = [], mounts = []) {
   }
   const kept = new Set([...matched.values()].map(row => row.key));
   for (const s of start.filter(row => !kept.has(row.key))) {
-    out.errors.push(...leftIn(before, pairs, s));
+    out.errors.push(...leftIn(before, parsed, pairs, s));
     out.deletes.push(s.stack);
   }
   return { ids, startIds, turned: new Set(turns.turned.values()), ...out };

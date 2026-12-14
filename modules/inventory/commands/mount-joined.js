@@ -14,9 +14,12 @@ export function createMountJoinedCommands() {
             const stack = Object.hasOwn(inv.stacks, payload.stack) ? inv.stacks[payload.stack] : null;
             if (!stack) ctx.fail('NOT_FOUND', 'That mount is not in the Bag.');
             const key = typeof payload.key === 'string' ? payload.key : null;
+            const all = contentsOf(inv, stack.id);
             // (only what is right in it: a bag on it keeps what it holds)
-            const load = contentsOf(inv, stack.id).filter(each => each.in === stack.id).map(each => each.id).sort();
-            for (const id of [stack.id, ...load]) ctx.ifThere('inventory', `/stacks/${id}`);
+            const load = all.filter(each => each.in === stack.id).map(each => each.id).sort();
+            for (const each of [stack, ...all]) ctx.ifThere('inventory', `/stacks/${each.id}`);
+            // (left at a place with it: on the story's mount it is where that mount is)
+            if (key !== null) for (const each of all) delete each.place;
             if (key !== null) loadOnMount(inv, load, key);
             else for (const id of load) delete inv.stacks[id].in;
             take(inv, stack, stack.qty);

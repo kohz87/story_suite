@@ -99,6 +99,24 @@ test('item lines that name the story\'s mount are the mount\'s: stabled, fetched
     await same(t, host, 'lines');
 });
 
+test('a string of mules, a herb with the pony\'s name left somewhere, a mule stabled as an item', async t => {
+    const string = await story(t, ['+ mount Pack mule | kind: mule | count: 3'], ['- item Pack mule | qty: 1']);
+    assert.equal(string.sdk.query('mounts.list')[0].count, 2);
+    const herb = await story(t, ['+ mount Nettle | kind: pony', '+ item Nettle | qty: 2'], ['- item Nettle | qty: 2 | left at: Tollhouse'], ['- item Nettle | qty: 1']);
+    assert.deepEqual([mounts(herb).length, Object.values(inv(herb).stacks)[0].qty], [1, 1]);
+    await herb.send('Go.', reply('On.', ['- item Nettle | qty: 1']));
+    await herb.send('Go.', reply('On.', ['- item Nettle | qty: 1']));
+    assert.equal(mounts(herb).length, 1, 'the herb is gone, the pony stays');
+    const stabled = await story(t, [...ITEMS, ...LOAD], ['- item Reed cart | left at: Low Ford'], ['~ mount Reed cart | condition: creaking']);
+    assert.deepEqual([mounts(stabled), items(stabled).includes('Reed cart'), yours(stabled).limit], [[['Reed cart', 'stabled at Low Ford']], false, 80]);
+    await stabled.send('Go.', reply('On.', ['+ mount Reed cart | where: with the party']));
+    const plain = await story(t, [...MOUNTS, ...LOAD]);
+    await plain.send('Go.', reply('On.', ['- mount Dun mule']));
+    const mule = yours(stabled).carriers.some(row => row.name === 'Dun mule');
+    assert.deepEqual([yours(stabled).limit, mule, on(stabled).length], [140, true, on(plain).length], 'fetched with its load');
+    await same(t, stabled, 'stabled');
+});
+
 test('left alone: a thing of the same name, a companion\'s, a mount lost that only the Bag has, Transport off', async t => {
     const herb = await story(t, ['+ mount Nettle | kind: pony', '+ item Nettle | qty: 3'], ['- item Nettle | qty: 1']);
     assert.deepEqual([mounts(herb).length, Object.values(inv(herb).stacks)[0].qty], [1, 2]);
@@ -121,6 +139,9 @@ test('the Bag\'s Edit: deleting either copy leaves the other; deleting a loaded 
     await same(t, first, 'removed');
     const host = await story(t, [...MOUNTS, ...LOAD]);
     assert.match(planned(host, drop(/> Reed cart \|/)).errors[0]?.message ?? '', /Reed cart's header is gone but .* was in it: move what is in it first/);
+    assert.match(planned(host, drop(/> (?:Dun mule|Reed cart) \|/)).errors[0]?.message ?? '', /move what is in it first/, 'both headers gone, the lines kept');
+    const old = planned(host, () => '[Carried]\nBillhook | 1 |\nWool cloaks | 2 |\n\n[Equipment > Marlow]');
+    assert.deepEqual(old.mounts, [], 'text of the old layout takes no mount away');
     await save(host, drop(/Dun mule|Reed cart|Billhook|Wool cloaks/));
     assert.deepEqual([mounts(host), items(host), yours(host).limit], [[], [], 30]);
     await same(t, host, 'all gone');

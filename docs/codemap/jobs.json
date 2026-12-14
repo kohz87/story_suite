@@ -1959,6 +1959,8 @@
   "modules/inventory/story-parts/item-mount.js": "Reads an item line that names the story's own mount as that mount's line (stabled, fetched, given, lost), so it is never in the Bag twice.",
   "modules/inventory/bag-text-mounts-gone.js": "Tells which story mounts the edited Bag text renamed and which it deleted, with the line errors that keep their load from being lost.",
   "modules/inventory/mount-name.js": "Reads a name's head noun and the kind of mount or cart it says.",
+  "modules/inventory/bag-again.js": "Finds the definition of a name the Bag knows but nothing has any more, so a deleted item can be written back.",
+  "tests/modules/inventory/bag-again.test.js": "Tests that a deleted item, bag or piece of gear can be written back in the Bag's Edit, and one more of a thing somebody else has.",
   "tests/modules/inventory/one-mount.test.js": "Tests that one animal or cart is one entry whichever lines name it, that deleting its header in the Bag's Edit removes it, and replay equal to live.",
   "modules/inventory/commands/mount-gone.js": "The inventory.mountGone command the scene's mount removal calls: what was on the mount stays with you loose, or is left where the mount was stabled.",
   "modules/inventory/mount-away.js": "Gives a story line the stand of the mount a stack is on, read from the chat's state with the party's stored names, so a Re-read decides the same.",
