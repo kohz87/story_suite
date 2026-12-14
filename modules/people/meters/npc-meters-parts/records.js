@@ -42,9 +42,9 @@ export function createNpcRecords({ resolve, setupFor, rulesFor, rungsFor }) {
     // `identify` for a command or change line: the owners are the dossiers of the reply's own state.
     const identifyIn = (ctx, npcs, label) => identify(npcs, label, ownersOf(ctx.read('people')?.npcs));
 
-    function ensure(ctx, npcs, who, defs, seed) {
+    function ensure(ctx, npcs, who, defs, seed, marked) {
         if (Object.hasOwn(npcs, who.key)) return false;
-        const room = peopleRoom(ctx);
+        const room = peopleRoom(ctx, marked);
         if (Object.keys(npcs).length >= room) ctx.fail('REFUSED', `NPC State keeps meters for up to ${room} people; ${who.name} was not added.`);
         const meters = {};
         for (const def of defs) {

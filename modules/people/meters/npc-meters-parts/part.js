@@ -73,12 +73,12 @@ export function createNpcPart(hooks = {}) {
     const linesMode = () => call(hooks.linesMode, false) === true;
     const date = at => (clockDay(at) === null ? '' : call(hooks.startDate, '', at));
     // A line about a pack person met or present here, before their dossier was made: made from the pack in the reply's step (SFF4 #1).
-    const bond = (ctx, slice, who, person) => {
+    const bond = (ctx, slice, who, person, npcRoom) => {
         if (!isObject(slice.npcs)) slice.npcs = {};
         const moodPull = featureOn(FEATURE_MOOD_PULL, ctx);
         let minutes = null;
         if (moodPull && typeof ctx.time === 'function') { try { minutes = ctx.time(); } catch { minutes = null; } }
-        return seedCastBond(ctx, slice, who, person, { defs: defsFrom(normalized(ctx.settings(), ctx)), ensure, note, moodPull, minutes, notesOn: featureOn(FEATURE_NOTES, ctx) });
+        return seedCastBond(ctx, slice, who, person, { defs: defsFrom(normalized(ctx.settings(), ctx)), ensure, note, moodPull, minutes, notesOn: featureOn(FEATURE_NOTES, ctx), npcRoom });
     };
     const castFirst = createCastFirst({ baseline, bond });
     // NPCPRESENT: a person this reply's `+ present` (or a hook's giver:) brings in with no record yet gets one in the reply's step, after its lines.

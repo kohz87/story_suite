@@ -44,7 +44,7 @@ function unmoved(bond, def) {
 }
 
 /**
- * `tools`: { baseline() → the base relationship values, bond(ctx, slice, who, person) (makes a missing meter entry as the meeting does), defs(ctx) → the meters }.
+ * `tools`: { baseline() → the base relationship values, bond(ctx, slice, who, person, npcRoom) (makes a missing meter entry as the meeting does), defs(ctx) → the meters }.
  * → { afterCapture(view, info) → [commands], command(ctx, payload) (the `npc.refill` handler, to be folded onto the bonds) }.
  */
 export function createCastRefill({ baseline, bond, defs }) {
@@ -53,7 +53,7 @@ export function createCastRefill({ baseline, bond, defs }) {
         if (!records.length) return [];
         const named = new Set((info.receipts ?? []).filter(receipt => String(receipt?.type).startsWith('capture.') && receipt.module === 'npc-state-delta').map(receipt => receipt.data?.key));
         return records.filter(([id, record]) => seen((name, args) => view.query(name, args), record, named.has(id)))
-            .map(([id]) => ({ type: REFILL_COMMAND, payload: { id, ...(named.has(id) ? { named: true } : {}), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}), ...(info.rules?.includes('packForms') ? { packForms: true } : {}) } }));
+            .map(([id]) => ({ type: REFILL_COMMAND, payload: { id, ...(named.has(id) ? { named: true } : {}), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}), ...(info.rules?.includes('packForms') ? { packForms: true } : {}), ...(info.rules?.includes('npcRoom') ? { npcRoom: true } : {}) } }));
     }
     function command(ctx, payload = {}) {
         if (ctx.cause !== 'system') ctx.fail('REFUSED', 'A pack profile is filled by the reply\'s own step.');
@@ -79,7 +79,7 @@ export function createCastRefill({ baseline, bond, defs }) {
         }
         if (Object.keys(start).length) fields.relationship = start;
         ctx.call('people.fill', { id: payload.id, fields });
-        if (!stored) bond(ctx, slice, { key: payload.id, name: record.name }, person);
+        if (!stored) bond(ctx, slice, { key: payload.id, name: record.name }, person, payload.npcRoom === true);
         else for (const [leaf, text] of Object.entries(seedNotes(person.entry))) if (!stored[leaf]) stored[leaf] = text;
         // (the summary starts with the name: it is how a later delete finds whom this block writes under, ../../domain/dossier-holder.js)
         return { summary: `${record.name}: profile filled from the pack.`, data: { key: payload.id }, narrate: false };

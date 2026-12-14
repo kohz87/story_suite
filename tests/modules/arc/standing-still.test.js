@@ -49,6 +49,7 @@ test('when an arc last moved: the newest change of its own beats, by reply, then
     const row = (kind, of, turn, time) => ({ kind, track: { arc: of, changed: { turn, time } } });
     const threads = { a: row('beat', 'arc_a', 4, 10), b: row('beat', 'arc_a', 7, 30), c: row('beat', 'arc_a', 7, 20), d: row('beat', 'arc_b', 9, 90), e: row('hook', 'arc_a', 9, 90), f: { kind: 'beat', track: { arc: 'arc_a' } } };
     assert.deepEqual(arcMoved({ threads }, 'arc_a'), { time: 30, turn: 7 });
+    assert.deepEqual(arcMoved({ threads: { ...threads, g: { kind: 'beat', track: { arc: 'arc_a', changed: { turn: 2, time: 5 }, closed: { turn: 8, time: 40 } } } } }, 'arc_a'), { time: 40, turn: 8 }, 'a beat that slipped moves the arc on too');
     assert.equal(arcMoved({ threads: { f: threads.f } }, 'arc_a'), null);
     assert.equal(arcMoved({ threads }, undefined), null);
     assert.equal(arcMoved(null, 'arc_a'), null);
@@ -58,11 +59,11 @@ const said = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.
 const PLAN = '<plan>\nARC: The Drowned Bell — the old bell rings\nBEAT: Bell Rings — it tolls\nBEAT: Diver Missing — gone\n</plan>';
 const NEXT = '<plan>\nARC: Second Tide — the sea comes back\nBEAT: High Water — the quay floods\n</plan>';
 
-test('on the host: a month passes with one beat left unplayed; the next arc comes after five quiet replies, not at the skip', async t => {
+async function story(t, plans) {
     t.mock.method(console, 'warn', () => {});
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text) } });
-    const model = createFakeModel([PLAN, NEXT]);
+    const model = createFakeModel(plans);
     host = await createHost({ callModel: model, modules: [module], settings: { modules: { 'story-director': { 'arc.trigger': 'auto', 'arc.autoAccept': true, 'arc.lowThreads': 0, 'tracker.maxJump': 365 } } } });
     t.after(() => host.close());
     const kept = new Map();
@@ -70,6 +71,11 @@ test('on the host: a month passes with one beat left unplayed; the next arc come
     const planner = createArcController({ sdk: () => host.sdk, chat: () => host.ctx.chat, chatId: () => 'chat-1', store, notify: () => {} });
     const say = async (lines = []) => { await host.send('On.', said('The story goes on.', lines)); await planner.onTurn({ index: host.ctx.chat.length - 1, type: 'normal' }); };
     const current = () => host.sdk.query('director.arc').current;
+    return { host, model, say, current };
+}
+
+test('on the host: a month passes with one beat left unplayed; the next arc comes after five quiet replies, not at the skip', async t => {
+    const { host, model, say, current } = await story(t, [PLAN, NEXT]);
     await say(['~ time June 3, 1200, 08:00 am', '+ hook Old Debt — Mira owes the guild']);
     assert.equal(current().key, 'The Drowned Bell');
     await say(['! beat Bell Rings — it tolled']);
@@ -85,4 +91,15 @@ test('on the host: a month passes with one beat left unplayed; the next arc come
     host.store.rebuild();
     assert.equal(JSON.stringify(host.head()), live, 'replay equals live');
     assert.equal(model.calls.length, 2);
+});
+
+test('on the host: a dated beat slips and frees the one after it; the arc keeps it for another window', async t => {
+    const dated = '<plan>\nARC: The Long Voyage — a ship comes home\nBEAT: Ship Lands — it docks | on: in 5 days\nBEAT: Cargo Opened — what it brought | after: Ship Lands\n</plan>';
+    const { model, say, current } = await story(t, [dated, NEXT]);
+    await say(['~ time June 3, 1200, 08:00 am', '+ hook Old Debt — Mira owes the guild']);
+    assert.equal(current().key, 'The Long Voyage');
+    for (let day = 1; day <= 13; day += 1) { await say(['! time +1d']); assert.equal(current().key, 'The Long Voyage', `day ${day}`); }
+    assert.equal(model.calls.length, 1);
+    for (let day = 14; day <= 20; day += 1) await say(['! time +1d']);
+    assert.equal(current().key, 'Second Tide', 'and no longer than that');
 });
