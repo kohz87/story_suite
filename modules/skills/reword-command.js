@@ -1,11 +1,12 @@
 // The `skills.reword` command: a skill's name or description, changed by the story's `~ skill` line (reword-line.js, which checks that the reader asked).
-// The same skill: its id, rank, practice and cost stay. Refused for a name another skill has. The reader's own Edit writes skills.apply.
+// The same skill: its id, rank, practice and cost stay, and it answers to its old name (former.js). Refused for a name another skill has. The reader's own Edit writes skills.apply.
 
 import { SKILL_ID } from './ids.js';
 import { isRecord } from './shape.js';
 import { skillFields } from './fields.js';
 import { findSkill } from './state.js';
 import { draftSkills } from './draft.js';
+import { formerNames } from './former.js';
 
 const FIELDS = ['skill', 'name', 'description'];
 
@@ -24,7 +25,12 @@ export function rewordSkill(ctx, payload) {
     const from = row.name;
     const renamed = name !== undefined && name !== from;
     const reworded = description !== undefined && description !== row.description;
-    if (renamed) row.name = name;
+    if (renamed) {
+        const was = formerNames(row, name);
+        row.name = name;
+        if (was.length) row.was = was;
+        else delete row.was;
+    }
     if (reworded) row.description = description;
     const result = { skill: row.id, from, name: row.name, renamed, reworded };
     const told = renamed ? `Skill renamed: ${from} is now ${row.name}${reworded ? ', with a new description' : ''}` : reworded ? `Skill reworded: ${row.name}` : '';

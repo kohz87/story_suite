@@ -2,7 +2,7 @@
 // deletes, Re-read and rebuild agree.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { asksReword } from '../../../modules/skills/reword-line.js';
+import { rewordAsked } from '../../../modules/skills/reword-asked.js';
 import { begin, reply } from './host-setup.js';
 
 const list = host => host.sdk.query('skills.list', {}).map(row => [row.name, row.rankName, row.progress, row.description]);
@@ -62,17 +62,64 @@ test('a name another skill has is refused; a skill not there is not made; a line
     assert.deepEqual(list(host).map(row => row[0]).sort(), ['Archery', 'Soul Sight']);
 });
 
-test('words alone are changed when asked, and the case of a name', async t => {
+test('only the part asked for is taken: a rename leaves your description, a reword your name', async t => {
     const { host } = await begin(t);
-    await host.send('OOC: update the description of archery, he shoots by ear', reply('Done.', '~ skill archery | desc: shoots by ear'));
-    assert.deepEqual([list(host)[0][0], list(host)[0][3]], ['Archery', 'shoots by ear']);
-    await host.send('OOC: rename Archery to ARCHERY', reply('Done.', '~ skill Archery | name: ARCHERY'));
-    assert.equal(list(host)[0][0], 'ARCHERY');
+    const edit = async description => assert.equal((await host.sdk.command('skills.apply', { write: `wr_edit${description.length.toString().padStart(4, '0')}`, skills: [{ id: id(host), description }] }, { cause: 'ui' })).ok, true);
+    await edit('mine, word for word');
+    await host.send('(OOC: rename Archery to Still Hand)', reply('Done.', '~ skill Archery | name: Still Hand | desc: a hand that never shakes'));
+    assert.deepEqual([list(host)[0][0], list(host)[0][3]], ['Still Hand', 'mine, word for word']);
+    await host.send('OOC: update the description of still hand, he shoots by ear', reply('Done.', '~ skill Still Hand | name: Earshot | desc: shoots by ear'));
+    assert.deepEqual([list(host)[0][0], list(host)[0][3]], ['Still Hand', 'shoots by ear']);
+    await host.send('OOC: rename Still Hand to STILL HAND', reply('Done.', '~ skill Still Hand | name: STILL HAND'));
+    assert.equal(list(host)[0][0], 'STILL HAND');
 });
 
-test('what counts as asking', () => {
-    const mori = { name: 'Mori', next: 'Soul Grasp' };
-    for (const said of ['OOC: Mori is Soul Grasp from now on', '(rename Mori)', 'Can you change "Mori" please?', 'MORI should be called something else', 'ooc update Mori: needs a hand']) assert.equal(asksReword(said, mori), true, said);
-    for (const said of ['', undefined, 'I use Mori.', 'I rename my dog.', 'Memento Moria is renamed', 'Soul Grasp!']) assert.equal(asksReword(said, mori), false, String(said));
-    assert.equal(asksReword('Le Mori devient Poigne d’âme', { name: 'Mori', next: "Poigne d'âme" }), true, 'any language, when the new name is given');
+test('the old name still means the skill: in the renaming reply, in later ones, in a check and after your own Edit; a skill that has the name now comes first', async t => {
+    const { host, live } = await begin(t);
+    const was = id(host);
+    await host.send(ASK, reply('Done.', LINE, '? check Archery — a far mark | dc: normal', '~ practice Archery — held it | gain: 1'));
+    await host.send('Again.', reply('You loose.', '? check Archery — a far mark | dc: normal'));
+    await host.send('Again.', reply('You loose.', '~ practice archery — held it | gain: 1'));
+    assert.deepEqual(list(host).map(row => row[0]), ['Still Hand'], 'no second skill');
+    assert.equal(id(host), was);
+    assert.doesNotMatch(problems(host), /no skill called/);
+    live('old name');
+    await host.sdk.command('skills.apply', { write: 'wr_edit9999', skills: [{ id: was, name: 'Quiet Hand' }] }, { cause: 'ui' });
+    const before = list(host)[0][2];
+    await host.send('Again.', reply('You loose.', '~ practice Still Hand — held it | gain: 1'));
+    assert.ok(list(host)[0][2] > before, 'renamed under Edit');
+    await host.send('I learn the bow anew.', reply('You learn.', '+ skill Archery | rank: Novice'));
+    await host.send('Again.', reply('You loose.', '~ practice Archery — held it | gain: 1'));
+    assert.deepEqual(list(host).map(row => [row[0], row[2] > 0]), [['Quiet Hand', true], ['Archery', true]]);
+    live('a new one of the old name');
+});
+
+test('deleting the renaming reply leaves one skill, under its old name', async t => {
+    const { host, live } = await begin(t);
+    await host.send(ASK, reply('Done.', LINE));
+    const at = host.ctx.chat.length - 1;
+    await host.send('Again.', reply('You loose.', '? check Archery — a far mark | dc: normal'));
+    await host.st.deleteMessage(at);
+    live('deleted');
+    assert.deepEqual(list(host).map(row => row[0]), ['Archery']);
+});
+
+test('what counts as asking, for the name and for the words', () => {
+    const row = { name: 'Mori', description: 'cuts the soul' };
+    const both = { next: 'Soul Grasp', description: 'closes his bare hand on a weaker soul' };
+    const asked = (said, over = {}) => { const out = rewordAsked(said, { ...row, ...over }, both); return [out.name, out.description]; };
+    for (const said of ['OOC: Mori is Soul Grasp from now on please', '(rename Mori)', 'MORI is called Soul Grasp', 'ooc: give it a cooler name', 'ooc: yes, the second one', 'rename it to Soul Grasp']) assert.equal(asked(said)[0], true, said);
+    for (const said of ['ooc: tweak Mori so it needs a hand', 'Please reword Mori', 'ooc: make Mori only work by touch', '(OOC: rename Mori to Soul Grasp: he closes his bare hand on the flame)']) assert.equal(asked(said)[1], true, said);
+    assert.deepEqual(asked('(OOC: rename Mori to Soul Grasp)'), [true, false]);
+    assert.deepEqual(asked('(OOC: rename Mori to Soul Grasp)', { description: '' }), [true, true], 'no words yet: it may be given some');
+    assert.deepEqual(asked('(OOC: reword Mori)'), [false, true]);
+    for (const said of ['', undefined, 'I use Mori.', 'I use Mori instead of fighting.', 'I make him stop and call out.', 'I rename my dog.', 'Memento Moria is renamed', 'Soul Grasp!']) assert.deepEqual(asked(said), [false, false], String(said));
+    assert.deepEqual(rewordAsked('影歩を闇渡りに変えて', { name: '影歩', description: 'x' }, { next: '闇渡り' }).name, true, 'written without spaces');
+    assert.equal(rewordAsked('rename shadowstep to Veil', { name: 'Shadow Step', description: 'x' }, { next: 'Veil' }).name, true);
+});
+
+test('a companion\'s skill is not renamed this way, nor yours in its place', async t => {
+    const { host } = await begin(t);
+    await host.send('(OOC: rename Sai\'s Archery to Still Hand)', reply('Done.', `${LINE} | who: Sai`));
+    assert.equal(list(host)[0][0], 'Archery');
 });

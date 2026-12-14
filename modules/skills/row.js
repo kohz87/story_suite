@@ -16,13 +16,14 @@ export function standingOf(row) {
 }
 
 /** The stored row of a skill, with every field kept in range (a missing cost is free). */
-export function skillRow({ id, name, description = '', cost = 'free', rank = 0, progress = 0 }) {
+export function skillRow({ id, name, description = '', cost = 'free', rank = 0, progress = 0, was = [] }) {
     return {
         id,
         name: cleanText(name, MAX_NAME),
         description: cleanText(description, MAX_DESC),
         cost: costOf(cost) ?? 'free',
         points: clampRank(rank) * NEXT + (clampRank(rank) === RANK_NAMES.length - 1 ? 0 : progressOf(progress)),
+        ...(was.length ? { was: [...was] } : {}),   // (its former names: former.js)
     };
 }
 

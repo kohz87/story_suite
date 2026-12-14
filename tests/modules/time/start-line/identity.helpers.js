@@ -45,7 +45,7 @@ const LOOK_ROOM = text => text.replace(/(clothes look now|gone at the next move)
 // (and the Director's "Who knows what" line of 14 Dec)
 const WHO_KNOWS = text => text.replace(/Who knows what: people know only [^"]*? may guess wrong\.\\n/g, '');
 // (and the `~ skill` words of the skill line, 14 Dec)
-const SKILL_REWORD = text => text.replace(/; ~ skill <name> \| name: <new name>[^"]*?its rank stays\)/g, '');
+const SKILL_REWORD = text => text.replace(/; ~ skill <name> \| name: <new name>[^"]*?from then on\)/g, '');
 const unsent = value => JSON.parse(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(JSON.stringify(value)))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {

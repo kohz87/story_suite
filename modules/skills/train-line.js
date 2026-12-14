@@ -5,7 +5,7 @@
 import { MAX_NAME } from './ids.js';
 import { cleanText } from './shape.js';
 import { labelOf } from './line-labels.js';
-import { findSkill } from './state.js';
+import { skillCalled } from './former.js';
 import { companionOf } from './who-line.js';
 import { BUILT_IN_LIMITS } from '../people/core/core-record-parts/built-in-fields.js';
 
@@ -18,7 +18,7 @@ export function applyTrainLine(ctx, line) {
     if (!Number.isSafeInteger(sessions) || sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
     const id = companionOf(ctx, line);
     if (id) return { ...ctx.call('people.train', { id, skill: cleanText(line.name, BUILT_IN_LIMITS.name), sessions }), narrate: false };
-    const row = findSkill(ctx.read('skills'), { name });
+    const row = skillCalled(ctx.read('skills'), name);
     if (!row) ctx.fail('NOT_FOUND', `The reader has no skill called ${name.slice(0, 40)}.`);
     return { ...ctx.call('skills.train', { skill: row.id, sessions }), narrate: false };
 }

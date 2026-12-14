@@ -9,6 +9,7 @@ import { MAX_SKILLS, SKILL_ID } from './ids.js';
 import { isRecord } from './shape.js';
 import { skillFields } from './fields.js';
 import { findSkill, skillsOf } from './state.js';
+import { formerNames } from './former.js';
 import { skillRow, standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { WRITE_ID, fingerprintOf, idFrom, remember, retryOf } from '../world/writes.js';
@@ -67,7 +68,7 @@ function setOne(ctx, slice, entry, result) {
     if (taken) ctx.fail('REFUSED', `The reader already has ${fields.name}.`);
     // (matched by name, the skill keeps the spelling it has)
     if (entry.id === undefined) delete fields.name;
-    slice.skills[row.id] = skillRow({ ...row, ...standingOf(row), ...fields });
+    slice.skills[row.id] = skillRow({ ...row, ...standingOf(row), ...fields, was: formerNames(row, fields.name ?? row.name) });
     // (a rank or practice the reader sets is what it says, whatever replies before it are deleted)
     if (fields.rank !== undefined || fields.progress !== undefined) ctx.absolute('skills', `/skills/${row.id}/points`);
     result.changed.push(row.id);
