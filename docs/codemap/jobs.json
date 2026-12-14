@@ -1,4 +1,9 @@
 {
+  "modules/arc/plan/auto-parts/moved.js": "When a beat of an arc last changed (story minute and reply count), which tells an arc that plays on from one that stands still.",
+  "modules/people/meters/npc-meters-config-parts/people-room.js": "How many people NPC State keeps meters for, and the room a reply has by its rule marks (npcRoom: 400, before it 80).",
+  "tests/modules/arc/standing-still.test.js": "Tests that an arc left with an undated or long past beat counts as stalled after the stall window and five quiet replies, never at one long skip.",
+  "tests/modules/scene/domains/you-look-room.test.js": "Tests that the outfit and the look keep 120 characters (rule mark lookRoom), with a note when cut, and that an older reply is cut at 60 as before.",
+  "tests/people/people-room.test.js": "Tests the 81st person with meters: added by a new reply, refused for a reply from before the rule mark npcRoom, the same after a delete and a rebuild.",
   "tests/packs/kept-lists.test.js": "Tests that the packs' joined lists and sizes are made once per stored pack, equal ones made afresh, and change with the pack, order or selection.",
   "tests/modules/world/chronicle/kept-reads.test.js": "Tests that hidden-name checks, the [Earlier days] name patterns and the news pick answer as asking afresh does, and change with their input.",
   "tests/modules/world/pulse/reads-first.test.js": "Tests that the pulse, which reads the director's domain and opens it only to write, rolls and stores what it did when it opened it first.",

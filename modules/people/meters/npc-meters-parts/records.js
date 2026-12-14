@@ -1,6 +1,6 @@
 // Builds and edits one NPC's record: who a change is about, a new entry, problems, meter changes, stages, notes and impact tiers.
 import { RELATIONSHIP_KEYS, applyRelationshipDelta, normalizeRelationshipCaps } from '../../core/core-mechanics.js';
-import { CUSTOM_RANGE, MAX_NPCS, MAX_PROBLEMS, MAX_UNLOCKED, NAME_MAX, clamp, clean, intOr, isInt, isObject, npcKey, slug } from '../npc-meters-config.js';
+import { CUSTOM_RANGE, MAX_PROBLEMS, MAX_UNLOCKED, NAME_MAX, clamp, clean, intOr, isInt, isObject, npcKey, peopleRoom, slug } from '../npc-meters-config.js';
 import { makeNpcId } from '../../core/core-identity.js';
 
 const PEOPLE_ID = /^npc_[\p{L}\p{N}_-]{1,100}$/u;
@@ -44,7 +44,8 @@ export function createNpcRecords({ resolve, setupFor, rulesFor, rungsFor }) {
 
     function ensure(ctx, npcs, who, defs, seed) {
         if (Object.hasOwn(npcs, who.key)) return false;
-        if (Object.keys(npcs).length >= MAX_NPCS) ctx.fail('REFUSED', `NPC State keeps meters for up to ${MAX_NPCS} people; ${who.name} was not added.`);
+        const room = peopleRoom(ctx);
+        if (Object.keys(npcs).length >= room) ctx.fail('REFUSED', `NPC State keeps meters for up to ${room} people; ${who.name} was not added.`);
         const meters = {};
         for (const def of defs) {
             const given = intOr(seed?.[def.id], null);

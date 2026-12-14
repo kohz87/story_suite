@@ -157,13 +157,12 @@ test('the slice is the truth while hosted: npc.dossier, npc.present and sliceVie
     assert.equal(h.adapter.meters('The Smith').meters.trust, 25);
 });
 
-test('validation: the 81st NPC is refused and nothing is saved; a bad slice is refused', async () => {
+test('validation: one NPC past the room is refused and nothing is saved; a bad slice is refused', async () => {
     const h = await host();
-    const block = Array.from({ length: MAX_NPCS }, (_, i) => `+ npc Guard ${i + 1} | trust: +1`).join('\n');
-    h.reply('A crowd.', block);
+    for (let from = 0; from < MAX_NPCS; from += 20) h.reply('A crowd.', Array.from({ length: 20 }, (_, i) => `+ npc Guard ${from + i + 1} | trust: +1`).join('\n'));
     assert.equal(Object.keys(h.store.head().domains.people.bonds.npcs).length, MAX_NPCS);
     const rev = h.store.head().meta.rev;
-    const { results } = h.reply('One more.', '+ npc Guard 81 | trust: +1');
+    const { results } = h.reply('One more.', `+ npc Guard ${MAX_NPCS + 1} | trust: +1`);
     assert.equal(results[0].ok, false);
     assert.equal(results[0].code, 'REFUSED');
     assert.equal(h.store.head().meta.rev, rev, 'nothing saved');

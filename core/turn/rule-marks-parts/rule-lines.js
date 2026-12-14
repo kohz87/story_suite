@@ -27,7 +27,7 @@ export const RULE_LINES = Object.freeze({
     clockMonth: () => false,
     // `~ you rank:` that contradicts the pack's rank data module (Ersveil guild-membership: registered, letter) is left out with a Problem (domains/scene/you.js changeYou). Static per chat: only a reply's first live capture is marked, so an older reply keeps its rank line on Re-read.
     youRank: () => false,
-    // With gear on, `~ you wearing:` from the story is left out with a Problem (what is worn is the equipped gear), `outfit:` (lasting) and `look:` (passing, cleared on a move) are kept, each at most 60 characters (domains/scene/you-look.js). Any you line counts.
+    // With gear on, `~ you wearing:` from the story is left out with a Problem (what is worn is the equipped gear), `outfit:` (lasting) and `look:` (passing, cleared on a move) are kept, each at most 60 characters (120 under `lookRoom`; domains/scene/you-look.js). Any you line counts.
     youLook: line => line?.kind === 'you',
     // Practice lines can explicitly name a skill and must not credit an arbitrary slot when their reason names several skills.
     skillPractice: line => line?.kind === 'dm' && line.op === '+' && (!line.labels?.kind || /^practice-(?:[1-9]|1[01])$/u.test(String(line.labels.kind))),
@@ -250,4 +250,8 @@ export const RULE_LINES = Object.freeze({
     // (owner, 13 Dec) in a story that starts before the world's start date, the pack's events until then are only told: they change no score, power, condition, fact or person, and on
     // that date the world is the pack's start (world/daily/told.js). Static per chat, read with `view.rule` on the first world step: an older prologue keeps what its events did.
     prologueNews: () => false,
+    // (owner, 14 Dec) `~ you outfit:` and `look:` keep up to 120 characters, not 60 (scene/you-parts/commands.js). Static: an older reply's are cut at 60 as before.
+    lookRoom: () => false,
+    // (owner, 14 Dec) NPC State keeps meters for up to 400 people, not 80 (people/meters/npc-meters-config-parts/people-room.js). Static: an older reply is refused the 81st as it was.
+    npcRoom: () => false,
 });

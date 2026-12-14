@@ -30,13 +30,13 @@ test('the rule: a you line is marked; the pure parts cut, drop and clear', () =>
     assert.deepEqual(lookOf({ outfit: 'a grey dress', wearing: 'plate' }, { story: true }).parts, { outfit: 'a grey dress' });
     assert.equal(lookOf({ wearing: 'plate' }, { story: true }).problems.length, 1);
     assert.deepEqual(lookOf({ wearing: 'plate' }).parts, { wearing: 'plate' }, 'the reader\'s edit keeps wearing');
-    const cut = lookOf({ look: 'm'.repeat(80) });
-    assert.equal(Array.from(cut.parts.look).length, 60);
-    assert.match(cut.problems[0], /cut to 60/u);
+    const cut = lookOf({ look: 'm'.repeat(130) });
+    assert.equal(Array.from(cut.parts.look).length, 120);
+    assert.match(cut.problems[0], /cut to 120/u);
     assert.deepEqual(clearLook({ rank: '', look: 'muddy' }), { rank: '', look: '' });
     const same = { look: '' };
     assert.equal(clearLook(same), same, 'nothing to clear: the same object');
-    assert.match(youGrammar(''), /outfit: .*60 characters.*look: .*60 characters/u);
+    assert.match(youGrammar(''), /outfit: .*120 characters.*look: .*120 characters/u);
 });
 
 test('a reply written now carries the mark; outfit and look are kept, wearing is left out with a Problem', { skip }, async t => {
@@ -49,9 +49,9 @@ test('a reply written now carries the mark; outfit and look are kept, wearing is
     assert.equal(youOf(host).wearing, '', 'the story\'s wearing is not kept');
     assert.equal(youOf(host).condition, 'soaked', 'its other part is');
     assert.deepEqual(validateScene(host.head().domains.scene), []);
-    await host.send('Long.', block('Fog.', [`~ you look: ${'a'.repeat(90)}`]));
-    assert.equal(Array.from(youOf(host).look).length, 60);
-    assert.match(problems(host), /cut to 60/u);
+    await host.send('Long.', block('Fog.', [`~ you look: ${'a'.repeat(130)}`]));
+    assert.equal(Array.from(youOf(host).look).length, 120);
+    assert.match(problems(host), /cut to 120/u);
     assert.deepEqual(validateScene(host.head().domains.scene), []);
 });
 

@@ -1,10 +1,10 @@
 // The commands that write {{user}}'s look: `scene.you` (the reader or a module) and the `~ you` capture kind. Pure.
 
-import { YOU_BODY_CHARS, YOU_PARTS } from '../constants.js';
+import { YOU_PARTS, YOU_SHORT_CHARS, YOU_SHORT_OLD } from '../constants.js';
 import { lookOf } from '../you-look.js';
 import { changeYou } from './change.js';
 import { bornFrom } from './age.js';
-import { youParts, youText } from './text.js';
+import { readCap, youParts, youText } from './text.js';
 
 const ALWAYS_REFUSED = 'What is always true of you is yours to set, not the story\'s, so "always" was not used.';
 
@@ -20,7 +20,7 @@ export function setYou(ctx, payload = {}) {
         if (value === undefined || value === null) continue;
         if (part === 'always' && (ctx.cause !== 'ui' || (ctx.caller ?? null) !== null)) ctx.fail('REFUSED', 'Only the reader sets what is always true of their character.');
         if (typeof value !== 'string') ctx.fail('INVALID', `Your ${part} must be text.`);
-        parts[part] = youText(value, part === 'body' ? YOU_BODY_CHARS : undefined);
+        parts[part] = youText(value, readCap(part));
     }
     if (!Object.keys(parts).length) ctx.fail('INVALID', 'Say what you wear or how you are.');
     const read = lookOf(parts);
@@ -45,7 +45,9 @@ export function captureYou(ctx, line) {
     // `wearing` (what is equipped) is the gear's, not the story's. A reply captured before the mark keeps reading the line as it did.
     const lasting = ctx.carrier?.rules?.includes('youLook') === true;
     const { age, always, ...said } = youParts(line?.raw ?? fallback, { lasting, keeps: ctx.carrier?.rules?.includes('youBody') === true });
-    const read = lasting ? lookOf(said, { story: true }) : { parts: said, problems: [] };
+    // A reply marked `lookRoom` keeps more of the outfit and the look; an older one is cut where it was.
+    const cap = ctx.carrier?.rules?.includes('lookRoom') === true ? YOU_SHORT_CHARS : YOU_SHORT_OLD;
+    const read = lasting ? lookOf(said, { story: true, cap }) : { parts: said, problems: [] };
     const aged = age === undefined ? null : bornFrom(age, ctx.read('scene')?.you?.born, (name, args) => ctx.query(name, args));
     if (aged?.problem) read.problems.push(aged.problem);
     if (always !== undefined) read.problems.push(ALWAYS_REFUSED);

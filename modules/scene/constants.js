@@ -6,4 +6,4 @@
 export { MAX_NAME, MAX_PRESENT, PLACE_ABOUT_CHARS } from './constants-parts/caps.js';
 export { WEATHER_CHARS, WEATHER_TAIL_CHARS, WEATHER_KEY_CHARS, WEATHER_FEATURE } from './constants-parts/weather.js';
 export { YOU_BODY_CHARS, YOU_CHARS, YOU_FEATURE, YOU_PARTS } from './constants-parts/you.js';
-export { YOU_SHORT, YOU_SHORT_CHARS } from './constants-parts/you-short.js';
+export { YOU_SHORT, YOU_SHORT_CHARS, YOU_SHORT_OLD } from './constants-parts/you-short.js';

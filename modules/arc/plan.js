@@ -24,5 +24,5 @@ export { refuseResolving, refusalNote } from './plan/world-guard.js';
 export { readPlan, itemLine, planText, planCounts, noteMark } from './plan/read.js';
 export {
     DEFAULT_STALL_DAYS, DEFAULT_LOW_THREADS, LOW_THREADS_REPLIES, arcBeats, openThreads,
-    autoPlanReason, REASON_TEXT,
+    autoPlanReason, arcMoved, REASON_TEXT,
 } from './plan/auto.js';

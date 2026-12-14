@@ -87,10 +87,10 @@ test('over-long text is cut at 120 code points, not refused', async t => {
     await host.send('We walk.', block('Rain.', [`~ you rank: ${'r'.repeat(300)} | outfit: ${'a long coat with many buttons, '.repeat(10)} | condition: ${'𐐷'.repeat(200)}`]));
     const { rank, outfit, condition } = look(host);
     assert.equal(Array.from(rank).length, YOU_CHARS);
-    assert.equal(Array.from(outfit).length, 60, 'the outfit is a short part');
+    assert.equal(Array.from(outfit).length, 120);
     assert.ok(outfit.endsWith('…'));
     assert.equal(Array.from(condition).length, YOU_CHARS);
-    assert.deepEqual(host.turn.problems().filter(item => item.index === lastIndex(host)).map(item => item.message), ['Your outfit was cut to 60 characters.'], 'cut, with one plain note for the short outfit');
+    assert.deepEqual(host.turn.problems().filter(item => item.index === lastIndex(host)).map(item => item.message), ['Your outfit was cut to 120 characters.'], 'cut, with one plain note for the outfit');
 });
 
 test('refused: a wrong op or no part named; nothing is saved', async t => {
@@ -118,7 +118,7 @@ test('the feature: on by default with its grammar line in a byte-identical stati
     assert.equal(host.features.list().find(feature => feature.id === YOU_FEATURE).label, 'Your look');
     const on = staticText(host);
     const line = on.split('\n').find(item => item.startsWith('~ you '));
-    assert.match(line, /^~ you rank: Guild rank \| outfit: how You's clothes look now \(at most 60 characters\); clothes You gets or buys are also items \| look: how You looks right now, gone at the next move \(at most 60 characters\) \| condition: how You is \(only when one changes; at most 120 characters\); ~ you body: You's lasting build, .*; ~ you age: .*$/, '{{user}} is the persona\'s name');
+    assert.match(line, /^~ you rank: Guild rank \| outfit: how You's clothes look now \(at most 120 characters\); clothes You gets or buys are also items \| look: how You looks right now, gone at the next move \(at most 120 characters\) \| condition: how You is \(only when one changes; at most 120 characters\); ~ you body: You's lasting build, .*; ~ you age: .*$/, '{{user}} is the persona\'s name');
     await host.send('We walk.', block('Rain.', ['~ you outfit: a coat']));
     await host.send('On.', block('Fog.', ['~ you condition: damp']));
     assert.equal(staticText(host), on, 'the same bytes reply to reply, whatever the look');

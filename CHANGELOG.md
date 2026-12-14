@@ -4,6 +4,9 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: in a long story, new people are no longer left out once 80 have been met; there is now room for 400, and nobody you met loses anything.
+- Storylines: one step without a date no longer holds the next storyline back for good; after a week of story time and five replies with no step played, a new one is planned.
+- How you look now and your outfit keep up to 120 characters, not 60, on the card and for the narrator; before, most descriptions were cut off.
 - With a light SillyTavern theme, the small text in the portrait window and the "Format the code reads" labels under Settings, Prompts are readable.
 - The Game screen and its Settings open sooner in a long story, the World and Journal tabs of the card too, and the pause just after a chat opens is shorter.
 - The prompt size and "Show what's sent" are right at the first look after you open another chat; before, the first look could still count the chat you came from. What was sent was always right.
