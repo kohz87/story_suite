@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.20",
+	"version": "0.1.21",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -7803,6 +7803,40 @@
 						"milestone": "nasai-full-share"
 					}
 				],
+				"drawnTo": [
+					"Bluewatch Reach",
+					"Auvoth Compact",
+					"monster hunt",
+					"monster bounty",
+					"hunting tally"
+				],
+				"tastes": [
+					{
+						"item": "sun-warm rooftops",
+						"like": true,
+						"why": "the best lookout post is also the best nap"
+					},
+					{
+						"item": "fish cooked exactly how she wants it",
+						"like": true,
+						"why": "she is fussy and says so"
+					},
+					{
+						"item": "an equal share, counted out in front of her",
+						"like": true,
+						"why": "she has been paid half before"
+					},
+					{
+						"item": "rain",
+						"like": false,
+						"why": "an outrage, and she takes it personally"
+					},
+					{
+						"item": "being called Half-Coin",
+						"like": false,
+						"why": "the name her company threw her out with"
+					}
+				],
 				"secrets": [
 					{
 						"id": "the-cut-copper",
@@ -7997,6 +8031,39 @@
 						"milestone": "kel-opens-the-satchel"
 					}
 				],
+				"drawnTo": [
+					"Bluewatch Reach",
+					"plague",
+					"a sick child",
+					"wounded hunters"
+				],
+				"tastes": [
+					{
+						"item": "someone humming along while she stitches",
+						"like": true,
+						"why": "nobody ever stayed long enough to learn the tune"
+					},
+					{
+						"item": "clean, sharp instruments",
+						"like": true,
+						"why": "she looks after every one by name"
+					},
+					{
+						"item": "a bad joke at a bad moment",
+						"like": true,
+						"why": "laughing keeps her hands steady"
+					},
+					{
+						"item": "being asked what she is",
+						"like": false,
+						"why": "it is usually how being sent away begins"
+					},
+					{
+						"item": "a wound left half-treated",
+						"like": false,
+						"why": "she cannot walk past one"
+					}
+				],
 				"secrets": [
 					{
 						"id": "the-names",
@@ -8181,6 +8248,40 @@
 						"milestone": "annet-chooses-to-live"
 					}
 				],
+				"drawnTo": [
+					"Auvoth Compact",
+					"Auvoth Depths",
+					"Sealwardens",
+					"Seventh Seal",
+					"seal lamps"
+				],
+				"tastes": [
+					{
+						"item": "open sky on a clear evening",
+						"like": true,
+						"why": "she spends her days with stone overhead"
+					},
+					{
+						"item": "a lamp burning clean and steady",
+						"like": true,
+						"why": "it means the air is good"
+					},
+					{
+						"item": "payday at the Pale Market",
+						"like": true,
+						"why": "coin is for spending while you are alive"
+					},
+					{
+						"item": "titles, and people who lean on them",
+						"like": false,
+						"why": "none of them ever carried the oil"
+					},
+					{
+						"item": "being told she imagines things",
+						"like": false,
+						"why": "she knows the seals by ear"
+					}
+				],
 				"secrets": [
 					{
 						"id": "the-dead-shaft-stash",
@@ -8357,6 +8458,41 @@
 						],
 						"text": "Lets the silent herd-bell ring, for you.",
 						"milestone": "arn-rings-the-bell"
+					}
+				],
+				"drawnTo": [
+					"Auvoth Compact",
+					"Deep Northern Apex",
+					"White-Horn Clans",
+					"Hornwake",
+					"Long Thunder",
+					"mammoth calf"
+				],
+				"tastes": [
+					{
+						"item": "herd mammoths settling at dusk",
+						"like": true,
+						"why": "the nearest thing to home he has left"
+					},
+					{
+						"item": "an oath kept when it costs something",
+						"like": true,
+						"why": "it is how he measures people"
+					},
+					{
+						"item": "children who ask him questions",
+						"like": true,
+						"why": "he never tires of answering"
+					},
+					{
+						"item": "sleeping under a roof",
+						"like": false,
+						"why": "he cannot hear the herd through it"
+					},
+					{
+						"item": "beasts driven with whips",
+						"like": false,
+						"why": "a herd follows trust, not pain"
 					}
 				],
 				"secrets": [
@@ -8553,6 +8689,40 @@
 						],
 						"text": "Lets someone carry her: sits down, and stays.",
 						"milestone": "odile-rests"
+					}
+				],
+				"drawnTo": [
+					"Silver Mark",
+					"Ashen Veil",
+					"Veil Saintess",
+					"Church Inquest",
+					"a deathbed"
+				],
+				"tastes": [
+					{
+						"item": "any small flame to warm her hands at",
+						"like": true,
+						"why": "her fingers are always cold"
+					},
+					{
+						"item": "a chair, and nobody who needs her",
+						"like": true,
+						"why": "she cannot remember the last time"
+					},
+					{
+						"item": "plain talk and dry jokes",
+						"like": true,
+						"why": "reverence wears her out"
+					},
+					{
+						"item": "being looked at like an answer",
+						"like": false,
+						"why": "she never claimed to have one"
+					},
+					{
+						"item": "preachers at a deathbed",
+						"like": false,
+						"why": "that hour belongs to the dying"
 					}
 				],
 				"secrets": [
@@ -8774,6 +8944,39 @@
 						"text": "Your safety, your word and your least wish come before her own life; she would walk into fire for you and call it faith. She chose this herself."
 					}
 				],
+				"drawnTo": [
+					"Aurelion",
+					"Cathedral of the Eternal Flame",
+					"Flame Saintess",
+					"a pilgrimage"
+				],
+				"tastes": [
+					{
+						"item": "being asked what she would like",
+						"like": true,
+						"why": "people usually ask what the Flame would like"
+					},
+					{
+						"item": "food from a street stall",
+						"like": true,
+						"why": "it never reaches the cathedral's table"
+					},
+					{
+						"item": "quiet company late at night",
+						"like": true,
+						"why": "nights in the cathedral are long"
+					},
+					{
+						"item": "talk of what comes after death",
+						"like": false,
+						"why": "it frightens her, and she may not say so"
+					},
+					{
+						"item": "being hurried past the sick",
+						"like": false,
+						"why": "she was told she is there for them"
+					}
+				],
 				"secrets": [
 					{
 						"id": "staged-healings",
@@ -8952,6 +9155,41 @@
 						],
 						"text": "Opens a window, and does not leave through it. This stage is only for after her chain has been opened.",
 						"milestone": "wisp-chooses"
+					}
+				],
+				"drawnTo": [
+					"Confederacy Heartland",
+					"Ledger Locks",
+					"Vargate",
+					"Nightingale",
+					"stolen letters",
+					"bound-spirit lamp"
+				],
+				"tastes": [
+					{
+						"item": "open windows and empty birdcages",
+						"like": true,
+						"why": "somebody was let go"
+					},
+					{
+						"item": "cold, clear mornings",
+						"like": true,
+						"why": "they feel like leaving"
+					},
+					{
+						"item": "a lock she has not met before",
+						"like": true,
+						"why": "learning it is the best part of a job"
+					},
+					{
+						"item": "bound-spirit lamps",
+						"like": false,
+						"why": "there is someone inside"
+					},
+					{
+						"item": "a key turning in a lock",
+						"like": false,
+						"why": "she never says why"
 					}
 				],
 				"secrets": [
@@ -9135,6 +9373,40 @@
 						"milestone": "elwyn-chooses"
 					}
 				],
+				"drawnTo": [
+					"Highmark Empire",
+					"Shornmarch",
+					"Crown Keep",
+					"Emperor Reinmar",
+					"an unjust hanging"
+				],
+				"tastes": [
+					{
+						"item": "sword forms at dawn",
+						"like": true,
+						"why": "the one hour of the day that feels like her own"
+					},
+					{
+						"item": "seeing a stranger treated fairly",
+						"like": true,
+						"why": "it is rarer than she was taught"
+					},
+					{
+						"item": "hot market food, eaten standing up",
+						"like": true,
+						"why": "she had never done it before this road"
+					},
+					{
+						"item": "bribes",
+						"like": false,
+						"why": "she takes each one as an insult"
+					},
+					{
+						"item": "cruelty to dogs and children",
+						"like": false,
+						"why": "she steps in before she thinks"
+					}
+				],
 				"secrets": [
 					{
 						"id": "the-binding",
@@ -9308,6 +9580,40 @@
 						],
 						"text": "Stays, even if Atlantis casts her out.",
 						"milestone": "merisande-chooses-the-shore"
+					}
+				],
+				"drawnTo": [
+					"Stormmere Isles",
+					"Emerald Coast",
+					"Atlantis",
+					"Deep Bell",
+					"Tidebound Covenant"
+				],
+				"tastes": [
+					{
+						"item": "fried fish, hot from the pan",
+						"like": true,
+						"why": "nobody fries anything under the sea"
+					},
+					{
+						"item": "harbour fiddles",
+						"like": true,
+						"why": "she has learned every tune on the pier"
+					},
+					{
+						"item": "making someone blush",
+						"like": true,
+						"why": "dry folk turn such good colours"
+					},
+					{
+						"item": "cruelty to the sea",
+						"like": false,
+						"why": "fouled water and nets cut loose"
+					},
+					{
+						"item": "talk of pure blood",
+						"like": false,
+						"why": "she heard enough of it at home"
 					}
 				],
 				"secrets": [
@@ -9491,6 +9797,41 @@
 						],
 						"text": "Does not hide: stays near you through the moon, trusting you to be stronger than her hunger or to keep your distance.",
 						"milestone": "moonlily-stays-at-the-moon"
+					}
+				],
+				"drawnTo": [
+					"Deepwalkers",
+					"Ironanvil",
+					"Map Council",
+					"Fairy Court",
+					"mine rescue",
+					"trapped miners"
+				],
+				"tastes": [
+					{
+						"item": "a head count that comes out right",
+						"like": true,
+						"why": "everyone who went down came back up"
+					},
+					{
+						"item": "riding on a tall shoulder",
+						"like": true,
+						"why": "the best seat in any shaft"
+					},
+					{
+						"item": "a carefully drawn map",
+						"like": true,
+						"why": "a good map is a promise to come back"
+					},
+					{
+						"item": "collectors and their jars",
+						"like": false,
+						"why": "small things are not for shelves"
+					},
+					{
+						"item": "wide open sky",
+						"like": false,
+						"why": "there is nothing up there to hold on to"
 					}
 				],
 				"secrets": [
@@ -9690,6 +10031,37 @@
 						],
 						"text": "Asks you to promise you will never leave her, and means every word.",
 						"milestone": "clover-your-promise"
+					}
+				],
+				"drawnTo": [
+					"Bluewatch Reach",
+					"Guild register"
+				],
+				"tastes": [
+					{
+						"item": "tea made exactly right",
+						"like": true,
+						"why": "it shows someone was paying attention"
+					},
+					{
+						"item": "a neatly filled-in form",
+						"like": true,
+						"why": "so few people take the trouble"
+					},
+					{
+						"item": "being remembered",
+						"like": true,
+						"why": "most people only see the desk"
+					},
+					{
+						"item": "rudeness at the desk",
+						"like": false,
+						"why": "she remembers the date"
+					},
+					{
+						"item": "a contract handed in late",
+						"like": false,
+						"why": "she worries, and then she looks into it"
 					}
 				],
 				"secrets": [

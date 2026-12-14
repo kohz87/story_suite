@@ -1,6 +1,6 @@
 // Whole-word phrase matching and the real link that draws someone toward the party.
 
-import { atParty } from '../entries.js';
+import { atParty, samePlace } from '../entries.js';
 
 const fold = text => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const noArticle = text => fold(text).replace(/^(?:the|a|an)\s+/, '');
@@ -12,13 +12,13 @@ export const holds = (text, phrase) => {
 
 /**
  * Why their goal really leads to the party, or '' (a word the goal or a drawn-to phrase shares with the scene is no link). `place`: the party's
- * place or region is a place their drawn-to phrases name; `thread`: an open thread (a secret never counts) names them, or one of their
+ * place or region is a place their drawn-to phrases name (a pack region by its name: `links.region`, as the map keeps its id); `thread`: an open thread (a secret never counts) names them, or one of their
  * phrases (their faction, a person they follow), in its key, giver or people; `carried`: a phrase is something the party carries.
- * `links`: `{ threads: [{ key, fields }], items: [name] }`.
+ * `links`: `{ threads: [{ key, fields }], items: [name], region: name }`.
  */
-export function linkOf(item, party, { threads = [], items = [] } = {}) {
+export function linkOf(item, party, { threads = [], items = [], region = '' } = {}) {
     const phrases = item.entry?.drawnTo ?? [];
-    if (phrases.some(phrase => atParty(phrase, party))) return 'place';
+    if (phrases.some(phrase => atParty(phrase, party) || samePlace(phrase, region))) return 'place';
     const own = [item.person.name, ...(Array.isArray(item.person.aliases) ? item.person.aliases : [])];
     for (const thread of threads) {
         const said = [thread.key, ...String(thread.fields?.giver ?? '').split(','), ...String(thread.fields?.people ?? '').split(',')];

@@ -1,6 +1,6 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.20). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.21). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven cast portraits, one of Moonlily in her moon form, the 52 portraits of the named lore figures and the game pack. Importing `pack.json` alone brings no pictures.
 
@@ -17,6 +17,8 @@ Every place has a note (pack 0.1.14): a line on what it is and what you find the
 All 36 capitals and cities have lore of their own (pack 0.1.16), and 135 towns, ports, villages and camps a short entry each (pack 0.1.17); districts, forts, dungeons and wilds have their map note only. Regions, and places that differ from theirs, say what they make and lack (pack 0.1.17). Since pack 0.1.18 regions, wilds and dungeons name their beasts, the cities a shop or two, and two entries give everyday prices and typical Guild jobs; all are examples, not limits.
 
 Thousand Sails (pack 0.1.15) is a capital: the River Council's seat, with eight districts, lore for the city and for Hulkrow, and four events of its own. After importing a new pack version, press **Update the lorebook** in Settings › Packs, or the narrator keeps the old lore.
+
+The cast come looking for you (pack 0.1.21). Each of the eleven has a few things that draw them: a region, a power or a person, a kind of trouble. Someone you have not met yet may set out when you are in that region, or when one of your open threads names it, and arrives after a real journey; before 1 October CY 611 nobody does. Each also has likes and dislikes with a reason, which go into the dossier when you first meet them (someone you already know keeps what the story gave them).
 
 ## How it differs from Arsveil
 

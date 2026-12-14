@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.21: people you have not met yet can now set out to find you, and each of the eleven has likes and dislikes of their own; import the pack again.
+- Frontier rules: a second Standing list follows twelve more powers, such as Ardelia, Ironanvil, the Deepwalkers and the Long Watch; in a running chat, turn it on under Packs, Custom data.
 - NPC State: in a long story, new people are no longer left out once 80 have been met; there is now room for 400, and nobody you met loses anything.
 - Storylines: one step without a date no longer holds the next storyline back for good; after a week of story time and five replies with no step played, a new one is planned.
 - How you look now and your outfit keep up to 120 characters, not 60, so the narrator is told the whole of it; before, most descriptions were cut off.

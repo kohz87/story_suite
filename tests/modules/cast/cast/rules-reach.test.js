@@ -39,6 +39,9 @@ test('a goal: a real link (the place, a thread naming them or what they follow, 
     assert.equal(linkOf(item('ersveil:ysmeth'), BLUEWATCH, named('the River Council')), 'thread', 'their faction as giver');
     assert.equal(linkOf(item('ersveil:ysmeth'), { place: 'The Broken Chain', region: '' }, {}), 'place', 'the place is their goal\'s');
     assert.equal(linkOf(item('ersveil:rika'), BLUEWATCH, { items: ['Church Inquest agents'] }), 'carried');
+    const pulled = { person: { name: 'Elwyn' }, entry: { drawnTo: ['Highmark Empire'] } }, there = { place: 'Oathmere', region: 'highmark-empire' };
+    assert.equal(linkOf(pulled, there, {}), '', 'the map keeps the region by its id');
+    assert.equal(linkOf(pulled, there, { region: 'Highmark Empire' }), 'place', 'and the link is told its name');
     const comes = key => [{ key, reason: 'it pulls her' }];
     const run = (key, links, now = START) => sortComes(slice, cast, { comes: comes(key), party: BLUEWATCH, now, travel, links });
     // The export's case: reply 4, Rika far, no meeting; a journey instead (landing after the real trip).

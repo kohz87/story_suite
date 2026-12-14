@@ -15,7 +15,7 @@ import { readyPlan } from '../plan-parts/ready.js';
 import { askedAbout, batchKey, chooseMeetings, chooseRumor, dueMove, fingerprint, judgeKey, meetingAt, metInTheStory, moveReach, movable, paceOf, placedOf, refsOf, seekable, sortComes, unshown } from '../world.js';
 import { copyOf, frameOf, placesOf, queryOf } from './frame.js';
 import { holdsBack } from '../entries-parts/born.js';
-import { whereText } from './where-text.js';
+import { regionName, whereText } from './where-text.js';
 import { recentStory, shownText, soughtTexts } from './text.js';
 import { basedView, keepsBase, pullsFree } from '../world-parts/bases.js';
 import { storyBases } from '../world-parts/story-bases.js';
@@ -343,7 +343,7 @@ export function createCastHooks({ plans }) {
             const sought = soughtFor(view, print, normalizeType(info?.type), at);
             // A goal pulls only with a real link and only from within reach; from far it is a journey (landing after the real trip), not an arrival.
             const roads = roadsOf(frame.query);
-            const sorted = sortComes(world, frame.cast, { comes, party: frame.party, now: frame.now, travel: roads, links: linksOf(frame.query, view?.state), present: frame.present, pinned: frame.pinned });
+            const sorted = sortComes(world, frame.cast, { comes, party: frame.party, now: frame.now, travel: roads, links: { ...linksOf(frame.query, view?.state), region: regionName(frame.query, frame.party.region) }, present: frame.present, pinned: frame.pinned });
             if (sorted.start.length || sorted.stop.length || sorted.land.length) {
                 const payload = { ...(sorted.start.length ? { start: sorted.start } : {}), ...(sorted.stop.length ? { stop: sorted.stop } : {}), ...(sorted.land.length ? { land: sorted.land } : {}) };
                 commands.push({ type: 'cast.journey', payload });
