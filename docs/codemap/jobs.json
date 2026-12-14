@@ -1091,6 +1091,8 @@
   "core/start-line-parts/nearest.js": "Finds the place name nearest to a name no place has, for the window's suggestion.",
   "core/start-line-parts/form-text.js": "Writes the three lines the Set start window opens with (the greeting's start) and Reset puts back (the pack's).",
   "ui/select/start-setup.js": "Builds the Set start window's model: what its lines are read against and the texts it opens with.",
+  "ui/select/bag-worn.js": "Adds the clothes the story says you wear to your Equipment in the Bag tab's tree.",
+  "tests/ui/select/bag-worn.test.js": "Tests the worn clothes as a row of your Equipment in the Bag's tree.",
   "ui/select/start-card.js": "Says whether the chat's start can still be set, and marks the greeting's card for Set start with what its start line gives.",
   "ui/port/set-start.js": "Writes the Set start window's line into the greeting through SillyTavern and saves the chat.",
   "ui/tabs/start/start-window.js": "Opens the Set start window: three lines typed in the Bag Edit's text style, places, reset, preview and Save.",

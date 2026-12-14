@@ -18,6 +18,8 @@ const read = folder => readFileSync(new URL(`../../examples/packs/${folder}/pack
 const WORLD = read('arsveil-type0');
 const CARD = JSON.parse(buildCard(JSON.parse(WORLD)).json).data;
 
+const worn = bag => bag.tree[0]?.subs.find(sub => sub.title === 'Equipment')?.rows.find(row => row.desc === 'worn')?.name ?? null;
+
 async function open(t, { game = true } = {}) {
   const host = await newHost(true, {}, {}, WORLD);
   t.after(() => host.done());
@@ -25,10 +27,10 @@ async function open(t, { game = true } = {}) {
   await host.st.loadChat([greetingOf(CARD.first_mes, ...CARD.alternate_greetings)]);
   const pick = buildSelectors(() => host.ctx, host.sdk);
   const ask = makeReader(host.sdk);
-  // (the card's purse, the Edit's, the Bag's Wearing line)
+  // (the card's purse, the Edit's, the worn clothes in the Bag's Equipment)
   const seen = () => {
     const bag = pick.bag(ask);
-    return [pick.chat(ask).replies.at(-1)?.closed?.purse, bag.edit.purse, bag.wearing ?? null];
+    return [pick.chat(ask).replies.at(-1)?.closed?.purse, bag.edit.purse, worn(bag)];
   };
   return { host, seen, bag: () => pick.bag(ask), say: async () => { castPlans.clear(); await host.send('Go on.', reply('Time passes.')); } };
 }
@@ -39,11 +41,13 @@ test('each opening shows its own purse and clothes at once, and the first reply 
   assert.deepEqual(first.slice(1), [40, null], 'Bluewatch: the game\'s money');
   await host.st.swipeTo(0, 1);
   const prologue = seen();
-  assert.deepEqual(prologue.slice(1), [0, 'filthy rags']);
+  assert.deepEqual(prologue.slice(1), [0, 'Filthy rags']);
   assert.match(prologue[0], /^0\b/);
   assert.equal(host.sdk.query('inventory.wallet').coin, 40, 'shown only: nothing is stored before the first reply');
   installFakeDom();
-  assert.equal(bagTable(bag(), {}).querySelector('.bag-wearing').textContent, 'Wearing filthy rags');
+  const drawn = bagTable(bag(), { prefs: { getFold: (key, fallback) => fallback, setFold: () => {} } });
+  assert.deepEqual(drawn.querySelectorAll('.bag-row').map(row => row.textContent), ['Filthy ragsworn'], 'a row like any other, without a number');
+  assert.doesNotMatch(bagText(bag().edit, { reader: 'Rav' }).text, /rags/i, 'no item: the Edit does not list it');
   await host.st.swipeTo(0, 0);
   assert.deepEqual(seen(), first, 'swiped back');
   await host.st.swipeTo(0, 1);
@@ -52,7 +56,7 @@ test('each opening shows its own purse and clothes at once, and the first reply 
   assert.equal(host.sdk.query('inventory.wallet').coin, 0);
   castPlans.clear();
   await host.send('Dress.', reply('You find a coat.', ['~ you outfit: a patched wool coat']));
-  assert.equal(seen()[2], 'a patched wool coat', 'it follows the story');
+  assert.equal(seen()[2], 'A patched wool coat', 'it follows the story');
 });
 
 test('a purse the reader set before the first message is the one shown, and it stays', async t => {
@@ -61,7 +65,7 @@ test('a purse the reader set before the first message is the one shown, and it s
   assert.equal((await host.sdk.command('wallet.set', { amount: 25 })).ok, true);
   assert.equal(seen()[1], 25);
   await say();
-  assert.deepEqual(seen().slice(1), [25, 'filthy rags']);
+  assert.deepEqual(seen().slice(1), [25, 'Filthy rags']);
 });
 
 test('a Bag Edit with the shown purse left alone sets none; one set there is kept, also at the game\'s own amount', async t => {
@@ -79,9 +83,9 @@ test('a Bag Edit with the shown purse left alone sets none; one set there is kep
   assert.equal(seen()[1], 40);
 });
 
-test('with the look switched off there is no Wearing line', async t => {
+test('with the look switched off no clothes are shown', async t => {
   const { host, bag } = await open(t);
   await host.st.swipeTo(0, 1);
   host.features.set('story-block.you', false);
-  assert.equal(bag().wearing, undefined);
+  assert.equal(worn(bag()), null);
 });
