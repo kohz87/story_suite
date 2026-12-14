@@ -9,7 +9,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Bag: a mule or cart the narrator wrote down twice is now one entry and counts once toward what you can carry; a Bag that has one twice is put right when the story next names it.
 - Bag: deleting a mount's or cart's line in Edit now removes it; before, one the story had added always came back.
 - Bag: an item, bag or cart you deleted can be written back in Edit; before, it said you already had it. You can also add one more of a thing a companion still has.
-- Bag: what you add under Edit stays when you delete an older reply, also the one that first gave you that item; if a delete does undo an edit of yours, a notice now says so.
+- Bag: what you add or raise under Edit stays when you delete an older reply, also the one that first gave you that item; if a delete undoes a change you made yourself, a notice now says so.
 - Story page: Edit on the running arc opens with what is still to come in it, to change, add or delete line by line; before, it opened empty. With the plan hidden it says how to show it.
 - Story page: Plan arc now always goes by the Director's note in the box; before, a second plan with the same note left it out. The line under the note says whether it was used or still waits.
 - You tab: the line that began "Always" is now called Lasting note, and says that the narrator is told it in every reply.

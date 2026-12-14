@@ -183,7 +183,7 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
         if (replayed && (op?.drop !== undefined || Array.isArray(op?.drops)) && typeof op.path === 'string') {
             const now = valueAt(state, op.path);
             const gone = Array.isArray(op.drops) ? op.drops : [op.drop];
-            const left = Array.isArray(now) ? now.filter(item => !gone.some(each => equal(item, each))) : [];
+            const left = [...(Array.isArray(now) ? now.filter(item => !gone.some(each => equal(item, each))) : []), ...(Array.isArray(op.plus) ? op.plus : [])];
             out.push(left.length ? { op: 'replace', path: op.path, value: left } : { op: 'remove', path: op.path });
             continue;
         }

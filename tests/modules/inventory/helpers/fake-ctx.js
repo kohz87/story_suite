@@ -99,6 +99,8 @@ export function createHarness(modules, { state, settings = {} } = {}) {
             unique: () => {},
             // What a write stands on (SPEC §2.2 rule t): whole domains are stored here, so nothing to bring.
             bring: () => {},
+            ifThere: () => {},
+            absolute: () => {},
             claim: key => {
                 if (working.meta.claims[key]) return false;
                 working.meta.claims[key] = true;

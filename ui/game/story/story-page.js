@@ -19,7 +19,7 @@ const NEW_ARC = 'ARC: name — what it is about\nBEAT: name — what happens';
 const EDITORS = {
   draft: { title: 'Edit the planned arc', hint: 'One line each: ARC, BEAT, AGENDA, HOOK, CLOCK, SECRET.', saveWords: 'Accept this edit', send: (command, text) => command('arc.accept', { text }) },
   new: { title: 'New arc', hint: 'One line each: ARC first, then BEAT, AGENDA, HOOK, CLOCK, SECRET.', saveWords: 'Start this arc', send: (command, text) => command('arc.accept', { text, fresh: true }) },
-  arc: { title: 'Edit this arc', hint: 'What is still to come, one line each. Change, add or delete lines; a line you delete leaves the plan. What has already happened is not listed.', saveWords: 'Save', send: (command, text, arc) => command('director.arc.edit', { arc: arc.id, from: arc.text, plan: text }) },
+  arc: { title: 'Edit this arc', hint: 'What is still to come, one line each. Change, add or delete lines; a line you delete leaves the plan. What has already happened is not listed. Keep each line under 240 characters.', saveWords: 'Save', send: (command, text, arc) => command('director.arc.edit', { arc: arc.id, from: arc.text, plan: text }) },
   hidden: { title: 'Edit this arc', hint: 'The plan is hidden. Switch on “Show the director’s plan” to see and change it; you can end the arc here without reading it.', saveWords: 'Close', box: false, send: () => ({ ok: true }) },
 };
 

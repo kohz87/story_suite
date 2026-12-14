@@ -2,7 +2,7 @@
 // validate, and return { ok, ops, receipt, state } without storing anything. Also the carrier/chat values a transaction
 // runs under. commands.js keeps createCommandBus and stores what this part plans.
 
-import { apply, checkOps, clone, counterInside, deepFreeze, diff, escapeKey, isCounterPath, isDeepFrozen, isJson, valueAt } from '../ops.js';
+import { apply, checkOps, clone, counterInside, deepFreeze, diff, equal, escapeKey, isCounterPath, isDeepFrozen, isJson, valueAt } from '../ops.js';
 import { DM_LIMITS } from '../../modules/data-modules/schema.js';
 import { isSeed, rng as makeRng } from './rng.js';
 import { newRoot, occurrenceOf, receiptEvidence } from '../evidence.js';
@@ -118,6 +118,10 @@ export function createTransact({ store, registry, resolve, internal, internalMes
             if ((op.op !== 'replace' && op.op !== 'remove') || !tx.listed.has(op.path)) continue;
             const items = tx.listed.get(op.path);
             if (items.length === 1) op.drop = items[0]; else op.drops = items;
+            // (what the command put in the list too: a replay adds it to the list then)
+            const held = valueAt(tx.head, op.path);
+            const plus = Array.isArray(op.value) && Array.isArray(held) ? op.value.filter(item => !held.some(each => equal(each, item))) : [];
+            if (plus.length) op.plus = plus;
         }
         if (tx.meta) ops.push(...diff(tx.head.meta ?? {}, tx.meta, '/meta'));
         const meta = tx.head.meta;

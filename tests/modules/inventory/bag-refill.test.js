@@ -7,11 +7,10 @@ import { reload, clone } from '../../core/helpers/timeline.js';
 import { reply, writePeople } from './bag-flow.helpers.js';
 import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
 import { planBagText } from '../../../modules/inventory/bag-text-plan.js';
-import { splitSave } from '../../../modules/inventory/bag-save-split.js';
 import { saveBagText } from '../../../ui/tabs/bag/bag-text-save.js';
 
 const WREN = { id: 'npc_wren0001', name: 'Wren', withYou: true };
-const holds = host => { const { defs, stacks } = host.head().domains.inventory; return Object.values(stacks).map(stack => `${defs[stack.def].name} x${stack.qty}${stack.in ? ` in ${defs[stacks[stack.in].def].name}` : ''}${stack.owner === 'party' ? '' : ' Wren'}${stack.place ? ` at ${stack.place}` : ''}`).sort(); };
+const holds = host => { const { defs, stacks } = host.head().domains.inventory; return Object.values(stacks).map(stack => `${defs[stack.def].name} x${stack.qty}${stacks[stack.in] ? ` in ${defs[stacks[stack.in].def].name}` : ''}${stack.owner === 'party' ? '' : ' Wren'}${stack.place ? ` at ${stack.place}` : ''}`).sort(); };
 const drop = name => text => text.split('\n').filter(line => !line.startsWith(`${name} |`)).join('\n');
 const under = (header, ...lines) => text => text.replace(new RegExp(`^(\\[${header}(?: \\| \\d+)?\\])$`, 'm'), `$1\n${lines.join('\n')}`);
 async function save(host, change) {
@@ -53,10 +52,49 @@ test('deleted things written back with new ones all stay when the reply that fir
     assert.ok(holds(host).includes('Pear x3'), 'the story still finds it by its name');
 });
 
-test('a Save that also changed a thing of that reply: the change is left off and told, the new things stay', async t => {
+test('a raised count is the number the reader wrote, with its other lines, though the reply that gave the thing is gone', async t => {
     const { host, told } = await story(t, ['+ item Pear | qty: 2'], text => under('Inventory > Marlow', 'Lantern | 1 |')(text.replace('Pear | 2 |', 'Pear | 5 |')) + '\n\n[Place > Tollhouse]\nSaddle | 1 |');
-    assert.deepEqual(holds(host), ['Lantern x1', 'Rope x1', 'Saddle x1 at Tollhouse']);
-    assert.match(told, /Deleting that also undid an edit you made later/);
+    assert.deepEqual(holds(host), ['Lantern x1', 'Pear x5', 'Rope x1', 'Saddle x1 at Tollhouse']);
+    assert.equal(told, '[]');
+});
+
+test('a thing of that reply only reworded, lowered or put in a bag goes with it; the other lines stay', async t => {
+    const { host, told } = await story(t, ['+ item Pear | qty: 4', '+ item Sack'], text => under('Inventory > Marlow', 'Lantern | 1 |')(text.replace('Pear | 4 |', 'Pear | 3 | bruised').replace('Rope | 1 |', 'Rope | 6 | hemp')));
+    assert.deepEqual(holds(host), ['Lantern x1', 'Rope x6']);
+    assert.equal(told, '[]');
+});
+
+test('new things in a bag you had: still there when a reply that put something in it, or gave the bag, is deleted', async t => {
+    const bag = async (host, name) => Object.values(host.head().domains.inventory.stacks).some(stack => host.head().domains.inventory.defs[stack.def].name === name);
+    const one = await story(t, ['+ item Quiver', '+ item Iron arrows | qty: 5 | in: Quiver'], under('Inventory > Marlow > Quiver', 'Fire arrows | 20 |'));
+    assert.ok(await bag(one.host, 'Fire arrows'));
+    assert.ok(holds(one.host).some(line => line.startsWith('Fire arrows x20')));
+    assert.equal(one.told, '[]');
+});
+
+test('a Save that renames a thing of that reply is judged whole: it is left off, and that is told', async t => {
+    const { host, told } = await story(t, ['+ item Pear | qty: 2'], text => under('Inventory > Marlow', 'Lantern | 1 |')(text.replace('Pear | 2 |', 'Plum | 2 |')));
+    assert.deepEqual(holds(host), ['Rope x1']);
+    assert.match(told, /Deleting that also undid a change you made yourself: You reorganise the Bag\. Make it again/);
+});
+
+test('deleting the very reply a Save is stored on undoes it, and that is told; the next delete says nothing', async t => {
+    t.mock.method(console, 'warn', () => {});
+    const host = await createHost({ modules: [] });
+    t.after(() => host.close());
+    await host.send('Hello.', reply('The yard.', ['+ item Rope']));
+    await host.send('Go.', reply('On.', []));
+    const at = host.ctx.chat.length - 1;
+    await save(host, under('Inventory > Marlow', 'Lantern | 1 |'));
+    await host.send('Go.', reply('On.', []));
+    await host.send('Go.', reply('On.', []));
+    const before = host.st.notices.length;
+    await host.st.deleteMessage(at);
+    assert.deepEqual(holds(host), ['Rope x1']);
+    assert.match(JSON.stringify(host.st.notices.slice(before)), /undid a change you made yourself/);
+    const after = host.st.notices.length;
+    await host.st.deleteMessage(host.ctx.chat.length - 1);
+    assert.equal(host.st.notices.length, after);
 });
 
 test('one more for somebody else, and a new bag with things in it, stay; nothing is told when nothing was undone', async t => {
@@ -65,20 +103,23 @@ test('one more for somebody else, and a new bag with things in it, stay; nothing
     assert.equal(told, '[]');
 });
 
-test('a Save is split only where its parts stand alone', () => {
-    const add = (ref, name) => ({ ref, name, qty: 1, desc: '', path: [] });
-    const one = { table: { add: [add('r1', 'Pear')], edit: [], delete: [] } };
-    assert.deepEqual(splitSave(one), [one]);
-    assert.deepEqual(splitSave({ limits: [{ owner: 'party', value: 40 }] }), [{ limits: [{ owner: 'party', value: 40 }] }]);
-    const parts = splitSave({
-        containers: { add: [{ ref: 'c1', name: 'Satchel' }] }, purse: { amount: 5 },
-        table: { add: [add('r1', 'Pear'), add('r2', 'Salt'), add('r3', 'Pear'), add('r4', 'Rug')], edit: [], delete: ['old'] },
-        moves: [{ stack: 'new:r2', to: 'carried', container: 'new:c1' }, { stack: 'new:r3', to: 'carried', container: '', owner: 'npc_w' }, { stack: 'tin', to: 'carried', container: 'box' }, { stack: 'new:r4', to: 'carried', container: 'box' }],
+test('a keepsake taken back and a new one given in one Save: a rebuild and a reload give the same', async t => {
+    t.mock.method(console, 'warn', () => {});
+    const host = await createHost({ modules: [] });
+    t.after(() => host.close());
+    await host.send('Hello.', reply('The yard.', ['+ item Rope']));
+    await writePeople(host, [{ ...WREN, keepsakes: [{ name: 'Ribbon', description: 'red' }] }]);
+    await host.send('Go.', reply('On.', []));
+    await save(host, text => {
+        const line = text.split('\n').find(each => each.startsWith('Ribbon |'));
+        return under('Inventory > Marlow', line)(text.replace(line, 'Dagger | 1 |'));
     });
-    assert.deepEqual(parts.map(part => [(part.containers?.add ?? []).map(row => row.ref), (part.table?.add ?? []).map(row => row.ref + (row.more ? '+' : '')), (part.moves ?? []).length, part.purse !== undefined, part.table?.delete ?? []]), [
-        [[], ['r4'], 2, true, ['old']],
-        [['c1'], ['r2'], 1, false, []],
-        [[], ['r1'], 0, false, []],
-        [[], ['r3+'], 1, false, []],
-    ]);
+    const picture = from => JSON.stringify([from.head().domains.inventory, from.head().domains.people]);
+    const live = picture(host);
+    assert.match(live, /Dagger/);
+    host.store.rebuild();
+    assert.equal(picture(host), live);
+    const cold = await reload(createHost, { chat: clone(host.ctx.chat), metadata: clone(host.ctx.chatMetadata) }, [], {});
+    t.after(() => cold.close());
+    assert.equal(picture(cold), live);
 });

@@ -24,3 +24,9 @@ test('still there: what it is now is kept', () => {
 test('what would hold it is not there: it is passed over', () => {
     assert.deepEqual(after({}, [op]), {});
 });
+
+test('a list an item was taken out of and another put in: a replay takes out and puts in the same, on the list as it is then', () => {
+    const op2 = { op: 'replace', path: '/domains/bag/kept', value: ['b', 'new'], drop: 'a', plus: ['new'] };
+    assert.deepEqual(after({ kept: ['a', 'b'] }, [op2]), { kept: ['b', 'new'] });
+    assert.deepEqual(after({ kept: ['a', 'b', 'c'] }, [op2]), { kept: ['b', 'c', 'new'] });
+});

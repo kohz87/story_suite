@@ -41,14 +41,14 @@ test('swipe, swipe back, Re-read and a later message keep the Save equal to a re
     await same(t, host, 're-read');
 });
 
-test('deleting the reply that gave the items leaves the whole Save off: no container and no arrows out of place', async t => {
+test('deleting the reply that gave the items takes only what was about them: the new container stays, empty, and no arrows are out of place', async t => {
     const host = await kit(t);
     await host.send('Walk.', reply('Walked.', ['+ coin 1']));
     assert.equal((await host.sdk.command('inventory.bagEdit', quiver(host))).ok, true);
     await host.send('Shoot.', reply('Shot.', ['+ coin 1']));
     await host.st.deleteMessage(indexOf(host, 'Packed.'));
     await same(t, host, 'the items\' reply deleted');
-    assert.equal(stacksNamed(host, 'Quiver').length, 0);
+    assert.equal(stacksNamed(host, 'Quiver').length, 1);
     assert.equal(stacksNamed(host, 'Arrows').length, 0);
 });
 

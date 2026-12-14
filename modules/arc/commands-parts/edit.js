@@ -5,7 +5,7 @@ import { lineKey } from '../../world/changes.js';
 import { currentArc } from '../domain.js';
 import { readPlan } from '../plan.js';
 import { DATE_PARTS } from '../plan/shared.js';
-import { fail, has, planOptions, revOf } from './shared-helpers.js';
+import { fail, has, planOptions } from './shared-helpers.js';
 import { applyLines, lineOf } from './shared-apply.js';
 
 const NOTHING_LEFT = /has no beats, agendas/;
@@ -21,7 +21,14 @@ function openThread(director, arcId, key) {
     return thread?.status === 'active' && thread.track?.arc === arcId ? thread : null;
 }
 
-function remove(director, thread) {
+// A line deleted: its thread goes with it. One the story had before the arc took it up is let go of instead, and stays the story's.
+function remove(director, thread, arc) {
+    const born = thread.track?.created?.time;
+    if (Number.isSafeInteger(born) && Number.isSafeInteger(arc.minutes) && born < arc.minutes) {
+        const { arc: _arc, ...track } = thread.track;
+        thread.track = track;
+        return;
+    }
     for (const [name, id] of Object.entries(director.keys)) if (id === thread.id) delete director.keys[name];
     for (const [name, step] of Object.entries(director.steps ?? {})) if (step?.thread === thread.id) delete director.steps[name];
     delete director.threads[thread.id];
@@ -34,7 +41,6 @@ function rename(ctx, director, arcId, thread, key) {
     if (director.keys[was] === thread.id) delete director.keys[was];
     director.keys[lineKey(key)] = thread.id;
     thread.key = key;
-    thread.rev = revOf(ctx);
     for (const other of Object.values(director.threads)) if (other.track?.arc === arcId && other.fields?.after && lineKey(other.fields.after) === was) other.fields.after = key;
 }
 
@@ -70,7 +76,6 @@ export function editArc(ctx, payload = {}) {
         if (item.desc !== was.desc) written.summary = item.desc;
         written.fields = { ...written.fields, ...parts };
         for (const name of names) if (!item.parts[name]) delete written.fields[name];
-        written.rev = revOf(ctx);
         return true;
     };
 
@@ -89,7 +94,7 @@ export function editArc(ctx, payload = {}) {
         if (!thread) continue;
         const at = was.desc ? fresh.findIndex(item => item.kind === was.kind && item.desc === was.desc) : -1;
         if (at < 0) {
-            remove(director, thread);
+            remove(director, thread, slice.arcs[current.id]);
             counts.removed += 1;
             continue;
         }
@@ -99,9 +104,10 @@ export function editArc(ctx, payload = {}) {
         counts.changed += 1;
     }
     for (const item of fresh) {
-        const id = director.keys[lineKey(item.key)];
+        const taken = director.threads[director.keys[lineKey(item.key)]];
+        if (taken?.status === 'active') fail(ctx, 'CONFLICT', `"${item.key}" is already the name of ${taken.kind === 'agenda' ? 'an' : 'a'} ${taken.kind} the story follows: give that line another name.`);
         const parts = Object.fromEntries(Object.keys(item.parts).map(name => [name, valueOf(item, name)]));
-        const [result] = applyLines(ctx, director, current.id, [lineOf({ ...item, parts }, current.id, 0, director.threads[id]?.status === 'active' ? '~' : '+')]);
+        const [result] = applyLines(ctx, director, current.id, [lineOf({ ...item, parts }, current.id, 0, '+')]);
         if (!result?.data?.thread) fail(ctx, 'REFUSED', `"${item.key}" could not be added: the story already follows as many threads as it can. Delete a line first.`);
         counts.added += 1;
     }

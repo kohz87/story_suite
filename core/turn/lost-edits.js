@@ -1,31 +1,43 @@
-// The reader's own edits that a deleted reply took with it (owner, 14 Dec: a Bag refill was undone by deleting an old reply, and nothing said so): an edit stored
-// on a later reply that stood on what the deleted one had made is left off by the replay. The reader is told once, after the delete.
+// The reader's own edits that a deleted reply took with it (owner, 14 Dec: a Bag refill was undone by deleting an old reply, and nothing said so): one stored on that
+// reply goes with it, and one stored on a later reply that stood on what it had made is left off by the replay. The reader is told once, after the delete.
 
 import { readRecord } from '../persist.js';
 
 const listed = words => (words.length > 2 ? `${words.slice(0, 2).join(' ')} (and ${words.length - 2} more)` : words.join(' '));
 
-/** `{ remember(), told() }`: `remember` keeps which edits are left off now; `told` the sentence for those left off since, or '' (asked after the rebuild). */
+/** `{ remember(), told() }`: `remember` keeps the reader's edits that stand now; `told` the sentence for those a delete undid since, or '' (asked after the rebuild). */
 export function createLostEdits({ ctx, store }) {
-    let known = new Set();
-    // Receipt id → the summary of each of the reader's edits the replay leaves off ('' for one the story is not told: a plan's summary may hold a spoiler).
-    function off() {
-        const out = new Map();
-        for (const problem of store.problems?.() ?? []) {
-            const receipts = readRecord(ctx?.chat?.[problem?.index])?.receipts;
-            if (!Array.isArray(receipts) || !problem.receipts?.length) continue;
-            for (const each of receipts) if (each?.cause === 'ui' && problem.receipts.includes(each.id)) out.set(each.id, each.narrate === false ? '' : String(each.summary ?? '').trim());
+    let standing = new Map();
+    // Receipt id → { sid, summary } of each of the reader's edits that stands; the summary is '' for one the story is not told (a plan's may hold a spoiler).
+    function read() {
+        const off = new Set((store.problems?.() ?? []).flatMap(problem => problem?.receipts ?? []));
+        const edits = new Map();
+        const sids = new Set();
+        for (const message of ctx?.chat ?? []) {
+            const record = readRecord(message);
+            if (!record) continue;
+            sids.add(record.sid);
+            for (const each of record.receipts ?? []) {
+                if (each?.cause === 'ui') edits.set(each.id, { sid: record.sid, off: off.has(each.id), summary: each.narrate === false ? '' : String(each.summary ?? '').trim() });
+            }
         }
-        return out;
+        return { edits, sids };
     }
     return {
-        remember() { try { known = new Set(off().keys()); } catch { known = new Set(); } },
+        remember() {
+            try { standing = new Map([...read().edits].filter(([, each]) => !each.off)); } catch { standing = new Map(); }
+        },
         told() {
             let gone = [];
-            try { gone = [...off()].filter(([id]) => !known.has(id)).map(([, summary]) => summary); } catch { gone = []; }
+            try {
+                const { edits, sids } = read();
+                // (gone with its reply, or left off now; a receipt an old reply no longer keeps is neither)
+                gone = [...standing].filter(([id, each]) => edits.get(id)?.off || !sids.has(each.sid)).map(([, each]) => each.summary);
+            } catch { gone = []; }
             if (!gone.length) return '';
             const words = listed([...new Set(gone.filter(Boolean))]);
-            return `Deleting that also undid ${gone.length === 1 ? 'an edit' : `${gone.length} edits`} you made later, because ${gone.length === 1 ? 'it' : 'they'} changed something it had added${words ? `: ${words}` : '.'} Make the change again if you still want it.`;
+            const [changes, it] = gone.length === 1 ? ['a change', 'it'] : ['changes', 'them'];
+            return `Deleting that also undid ${changes} you made yourself${words ? `: ${words}` : '.'} Make ${it} again if you still want ${it}.`;
         },
     };
 }
