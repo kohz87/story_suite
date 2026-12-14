@@ -114,10 +114,13 @@ test('what counts as asking, for the name and for the words', () => {
     const said = {
         name: ['OOC: Mori is Soul Grasp from now on please', '(rename Mori)', '(OOC: rename Mori to Soul Grasp)', 'MORI is called Soul Grasp', 'ooc: give it a cooler name', 'ooc: yes, the second one', 'rename it to Soul Grasp',
             'Can you change the name of Mori to Soul Grasp?', '(OOC: Mori should be called Soul Grasp now)', "(OOC: rename Mori to Soul Grasp but don't change the description)", 'Can you change the name of Mori to something darker?',
-            'Can you give Mori a cooler name?', '(OOC: change only the name of Mori, keep its description)', '(OOC: make Mori Soul Grasp instead)'],
-        words: ['ooc: tweak Mori so it needs a hand', 'Please reword Mori', 'ooc: make Mori only work by touch', '(OOC: reword Mori)', '(OOC: reword the description of Mori, keep the name)', 'Please tweak Mori, it needs touch', "(ooc: describe Mori better, don't rename it)"],
-        'name words': ['(OOC: rename Mori to Soul Grasp: he closes his bare hand on the flame)', '(OOC: rename Mori to Soul Grasp and update the description)'],
-        '': ['', undefined, 'I use Mori.', 'I use Mori instead of fighting.', 'I make him stop and call out.', 'I rename my dog.', 'Memento Moria is renamed', 'Soul Grasp!', 'She called while I kept Mori up.', '(OOC: do not rename Mori, do not reword it)'],
+            'Can you give Mori a cooler name?', '(OOC: change only the name of Mori, keep its description)', '(OOC: make Mori Soul Grasp instead)',
+            '(OOC: rename Mori to Soul Grasp: he closes his bare hand on the flame)', "(OOC: I'd like Mori renamed to Soul Grasp from now on, that fits him better with the story.)", 'I close my hand on the weaker soul. (OOC: rename Mori to Soul Grasp)',
+            '(OOC: rename Mori to Soul Grasp. The description stays the same.)', '(OOC: rename Mori to Soul Grasp, the description is fine as it is)', '(OOC: rename Mori to Soul Grasp, same description)', '(OOC: rename Mori to Soul Grasp, no need to touch the description)',
+            '(OOC: rename Mori to Soul Grasp, do not alter my own description)', '(OOC: pick a name for Mori that fits its description)'],
+        words: ['ooc: tweak Mori so it needs a hand', 'Please reword Mori', 'ooc: make Mori only work by touch', '(OOC: reword Mori)', '(OOC: reword the description of Mori, keep the name)', 'Please tweak Mori, it needs touch', "(ooc: describe Mori better, don't rename it)", "(OOC: fix Mori's description, name is fine)", '(OOC: the description of Mori should say it needs touch)'],
+        'name words': ['(OOC: rename Mori to Soul Grasp and update the description)', '(OOC: rename Mori to Soul Grasp and reword it)', '(OOC: rename Mori to Soul Grasp, new description: he closes his hand on the flame)'],
+        '': ['', undefined, 'I use Mori.', 'I use Mori instead of fighting.', 'I make him stop and call out.', 'I rename my dog.', 'Memento Moria is renamed', 'Soul Grasp!', 'She called while I kept Mori up.', '(OOC: do not rename Mori, do not reword it)', "(OOC: don't change the name or description of Mori)", '(OOC: what does Mori do again?)', '(OOC: what rank is Mori?)'],
     };
     for (const [want, messages] of Object.entries(said)) for (const message of messages) assert.equal(asked(message), want, String(message));
     assert.equal(asked('(OOC: rename Mori to Soul Grasp)', { description: '' }), 'name words', 'no words yet: it may be given some');
