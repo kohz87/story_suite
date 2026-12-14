@@ -1,5 +1,5 @@
-// The shipped Arsveil-Type0 world with the Ersveil game on a real host, a chat opened with the built card's third greeting (Hollow-born): the first prompt already has
-// the reader's age, lasting note and rags with an empty purse, and fifteen years later the note still stands. The other two greetings start as the game says.
+// The shipped Arsveil-Type0 world with the Ersveil game on a real host, a chat opened with the built card's second greeting (the 596 prologue, Hollow-born): the first prompt already has
+// the reader's age, lasting note and rags with an empty purse, and fifteen years later the note still stands. The first greeting starts as the game says.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ async function open(n) {
 }
 
 test('Hollow-born: 35, the note, rags and an empty purse from the first prompt to October 611, and replay agrees', async () => {
-    const h = await open(2);
+    const h = await open(1);
     try {
         assert.equal(purse(h), 40, 'the game\'s, until the first message');
         await say(h);
@@ -65,7 +65,7 @@ test('Hollow-born: 35, the note, rags and an empty purse from the first prompt t
     } finally { h.done(); }
 });
 
-for (const n of [0, 1]) {
+for (const n of [0]) {
     test(`the card's greeting ${n + 1} starts with the game's 40 and no note`, async () => {
         const h = await open(n);
         try {
@@ -78,7 +78,7 @@ for (const n of [0, 1]) {
 }
 
 test('Hollow-born: a purse the reader set before the first message stays', async () => {
-    const h = await open(2);
+    const h = await open(1);
     try {
         assert.equal((await h.sdk.command('wallet.set', { amount: 25 })).ok, true);
         await say(h);

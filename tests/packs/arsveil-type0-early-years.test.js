@@ -15,6 +15,7 @@ const WORLD = read('arsveil-type0');
 const { content } = JSON.parse(WORLD);
 const CARD = JSON.parse(buildCard(JSON.parse(WORLD)).json).data;
 // Held: the one-offs that count from the world's start or ask for it. The rumour of the Muster is the one that comes before.
+const YEARS = [[599, '<!-- ~ start CY 599-10-01 07:00 | place: Thousand Sails / Hulkrow -->\nMorning comes to Hulkrow.'], [596, CARD.alternate_greetings[0]]];   // (599 was an opening of the pack to 0.1.21: cards made then still have it)
 const held = event => event.window?.after === 'start' || (event.requires ?? []).includes('start');
 const TROUBLES = content.worldEvents.filter(event => event.kind === 'one-off' && held(event));
 
@@ -24,13 +25,13 @@ test('every one-off waits for the world\'s start, for another event or for somet
     for (const id of ['hm-vanish', 'bells-open', 'cough-arrives', 'ledger-sinks', 'north-hornwake-camp']) assert.ok(TROUBLES.some(event => event.id === id), id);
 });
 
-for (const [n, year] of [[1, 599], [2, 596]]) {
+for (const [year, opening] of YEARS) {
     test(`a story from ${year}: four years on, none of the troubles of 611 has come and the Emperor's chamber is shut`, async () => {
         const h = await newHost(true, {}, { modules: { 'story-director': { 'tracker.maxJump': 3650 } } }, WORLD);
         try {
             await h.packs.packs.install(read('ersveil-game'), { origin: 'game.json' });
-            await h.st.loadChat([greetingOf(CARD.first_mes, ...CARD.alternate_greetings)]);
-            await h.st.swipeTo(0, n);
+            await h.st.loadChat([greetingOf(CARD.first_mes, opening)]);
+            await h.st.swipeTo(0, 1);
             const say = async lines => { castPlans.clear(); await h.send('Go on.', reply('Time passes.', lines)); };
             await say(['~ place Highmark Capital / Crown Keep']);
             assert.equal(h.sdk.query('director.time').parts.year, year);

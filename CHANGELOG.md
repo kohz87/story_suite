@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.22: the card made from the pack now has two openings, the gate of Bluewatch with the wagons and the 596 prologue; import the pack again and make the card again.
 - Arsveil-Type0 0.1.21: people you have not met yet can now set out to find you, and each of the eleven has likes and dislikes of their own; import the pack again.
 - Frontier rules: a second Standing list follows twelve more powers, such as Ardelia, Ironanvil, the Deepwalkers and the Long Watch; import the pack again, and in a running chat turn it on under Packs, Custom data.
 - NPC State: in a long story, new people are no longer left out once 80 have been met; there is now room for 400, and nobody you met loses anything.

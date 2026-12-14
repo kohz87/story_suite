@@ -1,6 +1,6 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.21). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.22). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven cast portraits, one of Moonlily in her moon form, the 52 portraits of the named lore figures and the game pack. Importing `pack.json` alone brings no pictures.
 
@@ -34,19 +34,20 @@ The cast come looking for you (pack 0.1.21). Each of the eleven has a few things
 
 A new story begins as in Arsveil: the Adventurer Guild office in Bluewatch Village, 1 October CY 611.
 
-## Three ways to start
+## Two ways to start
 
-The pack carries three greetings for a character card. To make the card, open the pack in the Pack Studio and choose **Export card**. The card holds the greetings, not the pack, so install the pack too.
+The pack carries two greetings for a character card. To make the card, open the pack in the Pack Studio and choose **Export card**. The card holds the greetings, not the pack, so install the pack too.
 
-- **Main** (the first message): the pack's own start, the Adventurer Guild office in Bluewatch Village, 1 October CY 611 at 07:00.
-- **Hollow-born** (pack 0.1.20): Hulkrow, 14 November CY 596 at 02:00. You are 35, dying of a fever, and find two smuggled eggs. They hatch, and from that night you do not age. You start with nothing but filthy rags and an empty purse. The opening sets all of this by itself, from the first reply on: your age (35, counted on from there by the story's clock), an old bite scar, the rags, the empty purse, and a lasting note that you have looked 35 since November 596 and do not age. The narrator is told it on every reply and can never change the note, so nothing needs to go into your persona. A card made before this does not have it: make the card again (**Export card**, or **Make a card from this pack** in Settings › Packs) and start a new chat with it. The lore "People Who Do Not Age" says how the world takes it as the years pass.
-- **Prologue**: Hulkrow, in Thousand Sails, 1 October CY 599 at 07:00. To pick it, swipe the greeting before you send your first message. After that, the start is fixed.
+- **Bluewatch** (the first message; pack 0.1.22): the gate of Bluewatch Village, 1 October CY 611 at 15:00, the first day of the Thinning. You come in with the wagons from Hollin's Reach: a blind young archer with a bond to hide and the Grey Ledger at the gate.
+- **596 prologue**, the Hollow-born opening (pack 0.1.20): Hulkrow, 14 November CY 596 at 02:00. You are 35, dying of a fever, and find two smuggled eggs. They hatch, and from that night you do not age. You start with nothing but filthy rags and an empty purse. The opening sets all of this by itself, from the first reply on: your age (35, counted on from there by the story's clock), an old bite scar, the rags, the empty purse, and a lasting note that you have looked 35 since November 596 and do not age. The narrator is told it on every reply and can never change the note, so nothing needs to go into your persona. A card made before this does not have it: make the card again (**Export card**, or **Make a card from this pack** in Settings › Packs) and start a new chat with it. The lore "People Who Do Not Age" says how the world takes it as the years pass.
+
+To pick it, swipe the greeting before you send your first message. After that, the start is fixed. Up to pack 0.1.21 there were two other openings, the Guild office at 07:00 and Hulkrow in CY 599; a card or chat made with them works as before.
 
 Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message; until then the greeting's card shows it, and its **Set start ›** button changes it (the other screens show the pack's own start).
 
-In both early openings the cast waits: none of the eleven can be met before 1 October CY 611 (pack 0.1.20, `appears` in the cast). From that day they live as in the main opening. The lore is written as of CY 611, and tells the narrator so: in an earlier year people are younger, and what has not happened yet is not mentioned. Twelve or fifteen years is farther than one time jump can go at the usual settings: raise **Longest time jump** (it goes up to 3650 days) and skip at least twice.
+In an early opening the cast waits: none of the eleven can be met before 1 October CY 611 (pack 0.1.20, `appears` in the cast). From that day they live as in the main opening. The lore is written as of CY 611, and tells the narrator so: in an earlier year people are younger, and what has not happened yet is not mentioned. Twelve or fifteen years is farther than one time jump can go at the usual settings: raise **Longest time jump** (it goes up to 3650 days) and skip at least twice.
 
-**Before 1 October CY 611 the world's events are news.** In both early openings markets, raids, feuds and the yearly Thinning still happen as often as ever and you hear of them, but they change no score, power or place, and nobody is moved or killed by them. On 1 October CY 611 the world stands exactly as in the main opening, whatever you heard before, plus what your own story did: your name, your holding, the people you met and the conditions your story set stay. The one happening of those years that counts is the rumour of the Open Muster (below), because the pack gives it a date. A chat begun in an older version keeps what its events did.
+**Before 1 October CY 611 the world's events are news.** In an early opening markets, raids, feuds and the yearly Thinning still happen as often as ever and you hear of them, but they change no score, power or place, and nobody is moved or killed by them. On 1 October CY 611 the world stands exactly as in the main opening, whatever you heard before, plus what your own story did: your name, your holding, the people you met and the conditions your story set stay. The one happening of those years that counts is the rumour of the Open Muster (below), because the pack gives it a date. A chat begun in an older version keeps what its events did.
 
 ## The Open Muster
 

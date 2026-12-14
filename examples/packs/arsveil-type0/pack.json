@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.21",
+	"version": "0.1.22",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -21502,21 +21502,19 @@
 			},
 			"greetings": [
 				{
-					"label": "Main",
-					"text": "Morning at the Guild branch desk in Bluewatch. The shutters are up and the smell of river damp comes in with every opened door. North of the village there is nothing settled, and people here keep half an ear on the signal horn. The desk clerk looks up at {{user}}. \"Business with the Guild?\""
-				},
-				{
-					"label": "Prologue",
-					"text": "Years before the frontier. Morning comes to Hulkrow, in Thousand Sails, with tar and fish on the air and masts crowding the sky past the quays. Someone down the lane is already arguing about what the Council will not decide. {{user}} steps out into it.",
+					"label": "Bluewatch",
+					"text": "Five days on the drovers' trail out of Hollin's Reach, and the wagons finally came over the last rise. You had walked most of it beside the third cart, paying your passage in hauling and night watches; the old cord-scars across your fingertips had split again on the tow ropes, and your boots were caked to the ankle in frontier mud. A cold drizzle had soaked your hair and the dark gauze bound across your eyes.\n\nBluewatch rose out of the grey: a signal tower trailing smoke, a chained river-gate, a palisade patched recently and badly. Everyone on the walls faced north, toward the Reach, where there was nothing at all yet. It was the first day of the Thinning. Pedlars' stalls crowded the quay, hunters from three provinces jostled at the gate, and someone had already chalked the first tally board for the season's kills.\n\nYour shortbow rode wrapped in sacking across your back. Nobody in the caravan had asked how a blind boy kept watch so well. Behind you lay the road, and the man in a good coat who had come asking for the name on your bond. Nobody here knew your face. That was the whole plan.\n\nAt the gate, watchmen stood in pairs, never alone. Down at the inspection quay, men in river-stained oilskins leaned on a carcass cart and watched the newcomers the way gulls watch a gutting table. Under the eaves of the Stray Oar across the square, two more good grey coats sat over a ledger, a girl with tied wrists beside them.\n\n\"Grey Ledger,\" muttered Old Brannock, the drover boss, without turning his head. \"Keep your bond out of your mouth. And mind the Reedmen; this town's theirs after dark.\"\n\nThe gate inspector stopped in front of you, eyes on the binding over yours, then on the bundle at your back. He wet his pen.\n\n\"Name. Where from. And what you're here for. Everybody's here for something this season. Hunters sign in at the Guild desk in the Watchhouse before they so much as set a snare.\"",
 					"date": {
-						"year": 599,
+						"year": 611,
 						"month": 10,
-						"day": 1
+						"day": 1,
+						"hour": 15,
+						"minute": 0
 					},
-					"place": "thousand-sails-hulkrow"
+					"place": "bluewatch-village"
 				},
 				{
-					"label": "Hollow-born",
+					"label": "596 prologue",
 					"text": "The dead-cart stopped coming down your lane three nights ago. Nobody decided it; the drivers just stopped turning in at the tannery corner, and nobody left on the lane has the strength to carry their own dead out. You have been lying in the same doorway since the fever took the strength out of your legs. It has burned in you for six days now: sweat gone cold on your neck, a cough that tastes of rust, skin grey and cracked over bones you can count. The fever found what the old bite poison left of you and had very little to fight. You have not eaten in four days. You are so exhausted that lifting your head is a decision. Thirty-five years in Hulkrow, and not one of them ever lit a First Candle for you. The Hollow-born don't get one. Tonight it doesn't seem worth minding.\n\nWhat you can still do is listen. Fog off the river, the slow drip from the eaves, someone two houses down coughing in a rhythm you have learned to count. And past the end of the lane, down where the old fish-steps meet the water, voices that don't belong to anyone dying.\n\nA boat has come in without lamps. Three men, maybe four, grunting under something heavy, swearing at each other in whispers. A crate, from the sound of it, set down on stone and dragged. \"Easy, you fool. You crack one of those eggs and the buyer guts us both.\" Another voice, nervous: \"Nobody comes down here. Whole street's dead.\" A third, laughing low: \"Then it's the safest warehouse in Thousand Sails.\"\n\nThey leave it under the steps with one man to watch it, and the one man sits on it, and after a while the one man starts to cough too.\n\nEggs. Your stomach turns over at the word. You can't remember the last time you ate one; eggs are for people with hens, or coin. Not bread, not the grey crusts the alms-house throws over the wall. A real meal, one, before the end. If you are going to die tonight anyway, you would rather die full.\n\nThe watcher's coughing gets worse. Then it stops.\n\nYou get one hand under you, then the other.\n\nIt takes a long time. The fish-steps are wet, and you do most of them sitting down. The watcher is slumped against the crate with his eyes open, and he doesn't mind when you lean on him. Somebody has levered the lid once already. Under it, in damp straw, lie two eggs, each as big as a keg. No hen laid those. The shells are warm.\n\nYou put a hand on each, because you want the warmth more than you want the meal. Your palms are split from the cold, and they leave blood on the shells, and the shells drink it. You feel the pull go up both arms and into your chest, to the place where a soul should have woken and never did. The fever goes out of you like water down a drain. Something that has been running down in you for thirty-five years stops running down, and holds.\n\nYour legs go first. You slide down the side of the crate with one arm still over the rim, into the wet straw and the dark. The last thing you hear is the coughing two houses down, then the river, then, very close to your ear, a shell cracking.",
 					"date": {
 						"year": 596,

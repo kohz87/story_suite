@@ -66,7 +66,7 @@ test('an unmet person whose region the party is in comes looking for them; witho
 });
 
 test('in the Hollow-born opening nobody sets out before 1 October 611', async t => {
-    const { host, model, say, person } = await story(t, 2, PULL);
+    const { host, model, say, person } = await story(t, 1, PULL);
     await say([CAPITAL]);
     for (let i = 0; i < 3; i += 1) await say(['! time +365d']);
     await say([]);

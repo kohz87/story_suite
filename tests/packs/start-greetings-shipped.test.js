@@ -14,9 +14,9 @@ const read = folder => readFileSync(new URL(`../../examples/packs/${folder}/pack
 const GAME = validatePack(read('ersveil-game')).pack;
 
 const OFFICE = { greeting: { year: 611, month: 10, day: 1, hour: 7, minute: 0 }, place: 'Bluewatch Village / Guild Office' };
-const HULKROW = { greeting: { year: 599, month: 10, day: 1, hour: 7, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
+const GATE = { greeting: { year: 611, month: 10, day: 1, hour: 15, minute: 0 }, place: 'Bluewatch Village' };
 const HOLLOW = { greeting: { year: 596, month: 11, day: 14, hour: 2, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
-const SHIPPED = { 'arsveil-type0': [OFFICE, HULKROW, HOLLOW], arsveil: [OFFICE], ersveil: [OFFICE] };
+const SHIPPED = { 'arsveil-type0': [GATE, HOLLOW], arsveil: [OFFICE], ersveil: [OFFICE] };
 
 for (const [folder, starts] of Object.entries(SHIPPED)) {
     const source = read(folder);
