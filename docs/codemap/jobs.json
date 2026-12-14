@@ -1093,6 +1093,7 @@
   "ui/select/start-setup.js": "Builds the Set start window's model: what its lines are read against and the texts it opens with.",
   "ui/select/bag-worn.js": "Adds the clothes the story says you wear to your Equipment in the Bag tab's tree.",
   "tests/ui/select/bag-worn.test.js": "Tests the worn clothes as a row of your Equipment in the Bag's tree.",
+  "tests/modules/cast/cast/who-knows.test.js": "Tests that the narrator, the arc planner and the cast planner are told people know only what they could have learned.",
   "ui/select/start-own.js": "Gives the purse and clothes the greeting's start line will set, while the first reply is still to come.",
   "ui/select/start-card.js": "Says whether the chat's start can still be set, and marks the greeting's card for Set start with what its start line gives.",
   "ui/port/set-start.js": "Writes the Set start window's line into the greeting through SillyTavern and saves the chat.",

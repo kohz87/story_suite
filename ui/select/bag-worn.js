@@ -3,7 +3,8 @@
 
 import { ownerKey, rootLevels } from '../../modules/inventory/bag-text-root-names.js';
 
-const low = text => String(text ?? '').trim().toLowerCase();
+// ("a patched wool coat" is the equipped "Patched wool coat")
+const low = text => String(text ?? '').trim().toLowerCase().replace(/^(?:an?|the|your|my) /, '');
 const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
 const MINE = { kind: 'carried' };
 const group = more => ({ tags: [], count: 0, fresh: false, rows: [], subs: [], ...more });

@@ -6,7 +6,9 @@ import { readRecord } from '../../core/persist.js';
 import { greetingStartOf } from '../../core/start-line.js';
 import { WALLET_KEY } from '../../modules/inventory/money.js';
 import { START_PURSE_CLAIM, purseSet } from '../../modules/inventory/start-purse.js';
+import { YOU_SHORT_CHARS } from '../../modules/scene/constants.js';
 import { START_YOU_CLAIM } from '../../modules/scene/start-you.js';
+import { youText } from '../../modules/scene/you-parts/text.js';
 
 const COIN = `/domains/inventory/wallets/party/${WALLET_KEY}`;
 
@@ -40,5 +42,5 @@ export function startOwn(read, { chat = [], view, receipts = [] }) {
   const coin = found.money !== undefined && open(START_PURSE_CLAIM) && !purseSet(receipts) && !purseMoved(chat, receipts);
   // (no scene.you answer: the look is switched off)
   const outfit = found.you?.outfit && open(START_YOU_CLAIM) && held.outfit === undefined && !held.wearing && read('scene.you', {});
-  return { ...(coin ? { coin: found.money } : {}), ...(outfit ? { outfit: found.you.outfit } : {}) };
+  return { ...(coin ? { coin: found.money } : {}), ...(outfit ? { outfit: youText(found.you.outfit, YOU_SHORT_CHARS) } : {}) };
 }

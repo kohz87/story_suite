@@ -20,7 +20,7 @@ test('it is the first row of your Equipment and nobody else\'s; the tree it was 
 
 test('nothing is added for no words, or when an equipped item already has that name', () => {
   const before = tree();
-  for (const words of ['', '  ', null, undefined, before[0].subs[0].rows[0].name.toUpperCase()]) assert.equal(withWorn(before, words, { reader: 'Rav' }), before);
+  for (const words of ['', '  ', null, undefined, before[0].subs[0].rows[0].name.toUpperCase(), `a ${before[0].subs[0].rows[0].name}`]) assert.equal(withWorn(before, words, { reader: 'Rav' }), before);
   assert.equal(withWorn(null, 'rags'), null);
 });
 
