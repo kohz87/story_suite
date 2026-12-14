@@ -4,7 +4,7 @@ import { applyAdvance, applyJourney, applyMeet, applyRumor, applySync, planSync,
 import { sha256 } from '../../../world/hash.js';
 import { personaName } from '../../../time/tracker/initiative.js';
 import { cueLines, hereLine, pinned } from '../note.js';
-import { cutPoints, isInt, slotOf } from '../domain.js';
+import { cutPoints, isInt, isMet, slotOf } from '../domain.js';
 import { ask, fightOn, linksOf, packName, partyPlace, presentKeys, roadsOf, seenKeys } from '../entries.js';
 import { MAX_PEOPLE_ASKED, MAX_SOUGHT, MAX_TOKENS, castRequest, readCast, touches } from '../plan.js';
 import { kindWords } from '../sought.js';
@@ -315,13 +315,13 @@ export function createCastHooks({ plans }) {
                 // A place the planner names that is one of the pack's goes by the pack's own name for it.
                 // A move the road trip does not fit in the time since they were placed, or since they left their last known place, is left out,
                 // as is one with no road towards the party's place, town or region (the town by the atlas's ids and parent links); one with no road elsewhere keeps that last known place (`from`).
-                // Someone on a journey towards the party is not moved (their landing time is the trip's from where they set out).
+                // Someone unmet on a journey towards the party is not moved (their landing time is the trip's from where they set out); a meeting ends it.
                 const reach = { party: frame.party, to, travel: roadsOf(frame.query), placed: placedOf(world) };
                 // With world events on, a move away from someone's base (an event's, the story's, a stays record) is dropped by code.
                 const moves = result.moves.filter(move => free.has(move.key)).map(move => ({ ...move, where: frame.cast.places.match(move.where) ?? move.where })).filter(move => keepsBase(world.people[move.key], move, worldEventsOn(view))).flatMap(move => {
                     const person = world.people[move.key];
                     if (!person) return [move];
-                    const fit = slotOf(person.coming) ? null : moveReach(person, move.where, reach);
+                    const fit = !isMet(person) && slotOf(person.coming) ? null : moveReach(person, move.where, reach);
                     return fit ? [fit.from ? { ...move, from: fit.from } : move] : [];
                 });
                 const payload = { from: due.from, to, ...(at !== null ? { at } : {}), ...(moves.length ? { moves } : {}), ...(died.length ? { died } : {}) };

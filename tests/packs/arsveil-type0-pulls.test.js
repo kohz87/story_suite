@@ -34,10 +34,11 @@ async function story(t, n, answer, world = WORLD) {
     return { host, model, say, person };
 }
 
-test('every one of the eleven has a region that draws them and tastes NPC State keeps whole', () => {
+test('each of the eleven but the Flame Saintess has a region that draws them, and all have tastes NPC State keeps whole', () => {
     const regions = new Set(content.regions.map(region => region.name));
     for (const one of content.cast) {
-        assert.ok(one.drawnTo.some(phrase => regions.has(phrase)), `${one.name}: a region of this world`);
+        // (The Flame Saintess has never walked a road: only her own cathedral and city's fire draw her, never the region.)
+        assert.equal(one.drawnTo.some(phrase => regions.has(phrase)), one.id !== 'flame-saintess', `${one.name}: a region of this world`);
         const kept = castTastes(one.tastes);
         assert.deepEqual(kept.map(row => [row.item, row.sign === '+', row.from]), one.tastes.map(row => [row.item, row.like, row.why]), `${one.name}: nothing cut or dropped`);
         assert.ok(kept.some(row => row.sign === '+') && kept.some(row => row.sign === '-'), `${one.name}: likes and dislikes`);
@@ -72,4 +73,17 @@ test('in the Hollow-born opening nobody sets out before 1 October 611', async t 
     assert.ok(host.sdk.query('director.time').parts.year < 611);
     assert.equal(model.calls.some(call => /- heir \|/.test(call.prompt)), false, 'the planner is not told of them');
     for (const { id } of content.cast) assert.equal(Boolean(person(id)?.coming?.length || person(id)?.met), false, id);
+});
+
+test('a chat begun before the pack had its dates: nobody comes looking before they are in the story either', async t => {
+    const old = JSON.parse(WORLD);
+    old.version = '0.1.19';
+    for (const one of old.content.cast) { delete one.appears; delete one.drawnTo; }
+    const n = CARD.alternate_greetings.findIndex(text => /596/.test(text)) + 1;
+    const { host, say, person } = await story(t, n, PULL, JSON.stringify(old));
+    await say(['~ time October 1, 608, 08:00 am', CAPITAL]);
+    assert.equal((await host.packs.packs.install(WORLD, { origin: 'pack.json' })).ok, true);
+    for (let day = 2; day < 6; day += 1) await say([`~ time October ${day}, 608, 08:00 am`], 'A traveller asks the way. "Elwyn," says the traveller.');
+    assert.equal(person('heir')?.ver, JSON.parse(WORLD).version, 'the update was taken');
+    assert.deepEqual([person('heir').met, person('heir').coming ?? null], [null, null]);
 });

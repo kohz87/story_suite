@@ -102,6 +102,8 @@ export function castOf(query) {
     const places = placeMatcher(query);
     out.places = places;
     for (const entry of out.entries) entry.place = places.any ? places.match(entry.place) ?? '' : entry.place;
+    // Nobody is pulled to the party before they are in the story (`birthday`, `appears`), also in a chat begun before its pack had the date.
+    for (const entry of out.entries) if (entry.drawnTo.length && out.unborn(entry, true)) entry.drawnTo = [];
     const installed = ask(query, 'packs.list', {}, null);
     for (const pack of Array.isArray(installed) ? installed : []) {
         if (!isRecord(pack) || typeof pack.id !== 'string') continue;

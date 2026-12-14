@@ -7805,7 +7805,6 @@
 				],
 				"drawnTo": [
 					"Bluewatch Reach",
-					"Auvoth Compact",
 					"monster hunt",
 					"monster bounty",
 					"hunting tally"
@@ -8039,9 +8038,9 @@
 				],
 				"tastes": [
 					{
-						"item": "someone humming along while she stitches",
+						"item": "someone who holds the lamp steady",
 						"like": true,
-						"why": "nobody ever stayed long enough to learn the tune"
+						"why": "most people look away, or leave"
 					},
 					{
 						"item": "clean, sharp instruments",
@@ -8257,9 +8256,9 @@
 				],
 				"tastes": [
 					{
-						"item": "open sky on a clear evening",
+						"item": "a whole loaf, still warm",
 						"like": true,
-						"why": "she spends her days with stone overhead"
+						"why": "bread comes first, and she counts in loaves"
 					},
 					{
 						"item": "a lamp burning clean and steady",
@@ -8480,9 +8479,9 @@
 						"why": "it is how he measures people"
 					},
 					{
-						"item": "children who ask him questions",
+						"item": "calming a frightened child or beast",
 						"like": true,
-						"why": "he never tires of answering"
+						"why": "a low hum does it, and he need not talk"
 					},
 					{
 						"item": "sleeping under a roof",
@@ -8695,7 +8694,7 @@
 					"Silver Mark",
 					"Ashen Veil",
 					"Veil Saintess",
-					"Church Inquest",
+					"plague",
 					"a deathbed"
 				],
 				"tastes": [
@@ -8945,10 +8944,9 @@
 					}
 				],
 				"drawnTo": [
-					"Aurelion",
 					"Cathedral of the Eternal Flame",
 					"Flame Saintess",
-					"a pilgrimage"
+					"First Brazier"
 				],
 				"tastes": [
 					{
@@ -8957,7 +8955,7 @@
 						"why": "people usually ask what the Flame would like"
 					},
 					{
-						"item": "food from a street stall",
+						"item": "the smell of street food on procession days",
 						"like": true,
 						"why": "it never reaches the cathedral's table"
 					},
@@ -9375,7 +9373,6 @@
 				],
 				"drawnTo": [
 					"Highmark Empire",
-					"Shornmarch",
 					"Crown Keep",
 					"Emperor Reinmar",
 					"an unjust hanging"
@@ -9585,7 +9582,7 @@
 				"drawnTo": [
 					"Stormmere Isles",
 					"Emerald Coast",
-					"Atlantis",
+					"Sea Folk",
 					"Deep Bell",
 					"Tidebound Covenant"
 				],
@@ -9803,7 +9800,7 @@
 					"Deepwalkers",
 					"Ironanvil",
 					"Map Council",
-					"Fairy Court",
+					"Queen of Flowers",
 					"mine rescue",
 					"trapped miners"
 				],

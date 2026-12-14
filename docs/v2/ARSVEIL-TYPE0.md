@@ -18,7 +18,7 @@ All 36 capitals and cities have lore of their own (pack 0.1.16), and 135 towns, 
 
 Thousand Sails (pack 0.1.15) is a capital: the River Council's seat, with eight districts, lore for the city and for Hulkrow, and four events of its own. After importing a new pack version, press **Update the lorebook** in Settings › Packs, or the narrator keeps the old lore.
 
-The cast come looking for you (pack 0.1.21). Each of the eleven has a few things that draw them: a region, a power or a person, a kind of trouble. Someone you have not met yet may set out when you are in that region, or when one of your open threads names it, and arrives after a real journey; before 1 October CY 611 nobody does. Each also has likes and dislikes with a reason, which go into the dossier when you first meet them (someone you already know keeps what the story gave them).
+The cast come looking for you (pack 0.1.21). Each of the eleven has a few things that draw them: a region (all but Solenne, who has never walked a road), a power or a person, a kind of trouble. Someone you have not met yet may set out when you are in that region, or when one of your open threads names it, and arrives after a real journey; before 1 October CY 611 nobody does. Each also has likes and dislikes, which go into the dossier when you first meet them; the reason is kept with each but not shown (someone you already know keeps what the story gave them).
 
 ## How it differs from Arsveil
 

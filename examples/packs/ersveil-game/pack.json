@@ -4718,7 +4718,7 @@
             ],
             "tab": "reputation",
             "tabTitle": "Reputation",
-            "order": 44,
+            "order": 43,
             "layout": {
               "root": {
                 "type": "story-block.fields",

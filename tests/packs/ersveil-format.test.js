@@ -95,6 +95,6 @@ test('the data modules move to the game pack and name themselves by its id; noth
     assert.deepEqual(game.content.dataModules.map(module => module.slug), ['standing', 'fame', 'guild-membership', 'holding', 'standing-afield']);
     const text = JSON.stringify(game.content.dataModules);
     assert.doesNotMatch(text, /pack\.ersveil\//);
-    assert.equal(text.match(/pack\.ersveil-game\//g).length, 4);
+    assert.equal(text.match(/pack\.ersveil-game\//g).length, 5);
     assert.doesNotMatch(JSON.stringify(world), /pack\.ersveil\//);
 });
