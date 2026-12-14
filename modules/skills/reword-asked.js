@@ -6,10 +6,16 @@ const fold = text => ` ${String(text ?? '').normalize('NFKC').toLowerCase().repl
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 const OOC = /(?:^|[^\p{L}])ooc(?:$|[^\p{L}])|^\s*(?:\(.*\)|\[.*\])\s*$/isu;
 
-const NAME_ASKED = / (?:re ?name[ds]?|renaming|new name|called|call it) /;
-const NAME_ASKED_OOC = / (?:names?|named|naming|call|title[ds]?) /;
-const WORDS_ASKED = / (?:re ?word(?:ed|ing)?|wording|re ?writ(?:e|ten|ing)|re ?phrase[ds]?|redefine[ds]?|re ?describe[ds]?|descriptions?|desc|update[ds]?|rework(?:ed)?|change[ds]?) /;
-const WORDS_ASKED_OOC = / (?:describe[ds]?|text|words?|works?|does|should|make|making|tweak(?:ed)?|fix(?:ed)?|modif(?:y|ied)|revise[ds]?|adjust(?:ed)?|edit(?:ed)?|correct(?:ed)?|clarif(?:y|ied)|shorten(?:ed)?|only|instead|now) /;
+// The name is asked for, the words are asked for; "change", "make it only …" ask for the words when the name is not what is talked about.
+const ABOUT_NAME = / (?:re ?name[ds]?|renaming|names?|named|naming|called|call|title[ds]?) /;
+const NAME_ASKED = / (?:re ?name[ds]?|renaming|(?:change|changing|give|pick|choose|find|want|need|update|use|new|better|other|different)(?: [^ ]+){0,6}? name) /;
+const WORDS_ASKED = / (?:re ?word(?:ed|ing)?|wording|re ?writ(?:e|ten|ing)|re ?phrase[ds]?|redefine[ds]?|(?:re ?)?describe[ds]?|descriptions?|desc) /;
+const CHANGE = / (?:update[ds]?|rework(?:ed)?|change[ds]?|tweak(?:ed)?|revise[ds]?|modif(?:y|ied)) /;
+const CHANGE_OOC = / (?:text|words?|works?|does|should|make|making|fix(?:ed)?|adjust(?:ed)?|edit(?:ed)?|correct(?:ed)?|clarif(?:y|ied)|shorten(?:ed)?|only|instead|now) /;
+// "keep the description", "don't rename it", "only the name"
+const LEAVE = '(?:keep(?:ing)?|leave|leaving|(?:do not|don t|dont|never|without|not)(?: (?:change|changing|touch|touching|update|edit|alter|altering))?)(?: (?:the|its|his|her|my|their|old|same|current))*';
+const WORDS_KEPT = new RegExp(` (?:${LEAVE} (?:descriptions?|desc|words?|wording|text|rest|re ?word|rewrite|describe)|(?:only|just) (?:the|its|my) name) `);
+const NAME_KEPT = new RegExp(` (?:${LEAVE} (?:name|re ?name|call)|(?:only|just) (?:the|its|my) (?:descriptions?|desc|words?|wording|text)) `);
 
 const has = (said, text) => {
     const word = fold(text);
@@ -23,16 +29,17 @@ const shared = (said, description, names) => new Set(fold(description).trim().sp
 export function rewordAsked(message, row, { next, description } = {}) {
     const said = fold(message);
     const ooc = OOC.test(String(message ?? ''));
-    const gives = next !== undefined && has(said, next);
-    const names = [row.name, ...(row.was ?? [])];
-    const meant = ooc || names.some(name => has(said, name)) || (gives && NAME_ASKED.test(said));
-    if (!meant) return { name: false, description: false };
-    const wantsName = NAME_ASKED.test(said) || (ooc && NAME_ASKED_OOC.test(said));
-    const wantsWords = WORDS_ASKED.test(said) || (ooc && WORDS_ASKED_OOC.test(said));
-    const other = next !== undefined && fold(next) !== fold(row.name);
+    const gives = next !== undefined && fold(next) !== fold(row.name) && has(said, next);
+    const asksName = NAME_ASKED.test(said);
+    const named = [row.name, ...(row.was ?? [])].some(name => has(said, name));
+    if (!ooc && !named && !(gives && asksName)) return { name: false, description: false };
+    const aboutName = gives || ABOUT_NAME.test(said);
+    const asksWords = WORDS_ASKED.test(said) || (!aboutName && (CHANGE.test(said) || (ooc && CHANGE_OOC.test(said))));
+    const given = description !== undefined && shared(said, description, [row.name, ...(row.was ?? []), next].map(fold).join('')) >= 2;
+    const name = next !== undefined && !NAME_KEPT.test(said) && (gives || asksName || (ooc && (aboutName || !asksWords)));
     return {
-        name: next !== undefined && ((gives && (other || wantsName)) || wantsName || (ooc && !wantsWords)),
+        name,
         // (a skill with no description yet may be given one with its new name)
-        description: description !== undefined && (wantsWords || shared(said, description, [...names, next].map(fold).join('')) >= 2 || (!row.description && (wantsName || gives))),
+        description: description !== undefined && !WORDS_KEPT.test(said) && (asksWords || given || (!row.description && name)),
     };
 }

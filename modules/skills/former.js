@@ -15,6 +15,12 @@ export function formerNames(row, name) {
     return names.slice(0, MAX_FORMER);
 }
 
+/** The names that mean `row` among `rows`: its own, then its former ones that no skill has now. */
+export function namesOf(row, rows) {
+    const held = new Set(rows.map(other => low(other?.name)));
+    return [row?.name, ...(Array.isArray(row?.was) ? row.was : []).filter(old => !held.has(low(old)))].filter(Boolean);
+}
+
 /** The row called `name`, else the one that was last called so; null when there is none. */
 export function skillCalled(slice, name) {
     const word = low(name);

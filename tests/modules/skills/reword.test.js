@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rewordAsked } from '../../../modules/skills/reword-asked.js';
+import { killSkills } from '../../../modules/skills/kill-practice.js';
+import { namedSkills } from '../../../modules/skills/named-practice.js';
 import { begin, reply } from './host-setup.js';
 
 const list = host => host.sdk.query('skills.list', {}).map(row => [row.name, row.rankName, row.progress, row.description]);
@@ -68,6 +70,7 @@ test('only the part asked for is taken: a rename leaves your description, a rewo
     await edit('mine, word for word');
     await host.send('(OOC: rename Archery to Still Hand)', reply('Done.', '~ skill Archery | name: Still Hand | desc: a hand that never shakes'));
     assert.deepEqual([list(host)[0][0], list(host)[0][3]], ['Still Hand', 'mine, word for word']);
+    assert.match(host.sdk.receipts().at(-1).receipt.summary, /did not ask to change the description/);
     await host.send('OOC: update the description of still hand, he shoots by ear', reply('Done.', '~ skill Still Hand | name: Earshot | desc: shoots by ear'));
     assert.deepEqual([list(host)[0][0], list(host)[0][3]], ['Still Hand', 'shoots by ear']);
     await host.send('OOC: rename Still Hand to STILL HAND', reply('Done.', '~ skill Still Hand | name: STILL HAND'));
@@ -107,15 +110,27 @@ test('deleting the renaming reply leaves one skill, under its old name', async t
 test('what counts as asking, for the name and for the words', () => {
     const row = { name: 'Mori', description: 'cuts the soul' };
     const both = { next: 'Soul Grasp', description: 'closes his bare hand on a weaker soul' };
-    const asked = (said, over = {}) => { const out = rewordAsked(said, { ...row, ...over }, both); return [out.name, out.description]; };
-    for (const said of ['OOC: Mori is Soul Grasp from now on please', '(rename Mori)', 'MORI is called Soul Grasp', 'ooc: give it a cooler name', 'ooc: yes, the second one', 'rename it to Soul Grasp']) assert.equal(asked(said)[0], true, said);
-    for (const said of ['ooc: tweak Mori so it needs a hand', 'Please reword Mori', 'ooc: make Mori only work by touch', '(OOC: rename Mori to Soul Grasp: he closes his bare hand on the flame)']) assert.equal(asked(said)[1], true, said);
-    assert.deepEqual(asked('(OOC: rename Mori to Soul Grasp)'), [true, false]);
-    assert.deepEqual(asked('(OOC: rename Mori to Soul Grasp)', { description: '' }), [true, true], 'no words yet: it may be given some');
-    assert.deepEqual(asked('(OOC: reword Mori)'), [false, true]);
-    for (const said of ['', undefined, 'I use Mori.', 'I use Mori instead of fighting.', 'I make him stop and call out.', 'I rename my dog.', 'Memento Moria is renamed', 'Soul Grasp!']) assert.deepEqual(asked(said), [false, false], String(said));
-    assert.deepEqual(rewordAsked('影歩を闇渡りに変えて', { name: '影歩', description: 'x' }, { next: '闇渡り' }).name, true, 'written without spaces');
+    const asked = (said, over = {}) => { const out = rewordAsked(said, { ...row, ...over }, both); return `${out.name ? 'name' : ''}${out.description ? ' words' : ''}`.trim(); };
+    const said = {
+        name: ['OOC: Mori is Soul Grasp from now on please', '(rename Mori)', '(OOC: rename Mori to Soul Grasp)', 'MORI is called Soul Grasp', 'ooc: give it a cooler name', 'ooc: yes, the second one', 'rename it to Soul Grasp',
+            'Can you change the name of Mori to Soul Grasp?', '(OOC: Mori should be called Soul Grasp now)', "(OOC: rename Mori to Soul Grasp but don't change the description)", 'Can you change the name of Mori to something darker?',
+            'Can you give Mori a cooler name?', '(OOC: change only the name of Mori, keep its description)', '(OOC: make Mori Soul Grasp instead)'],
+        words: ['ooc: tweak Mori so it needs a hand', 'Please reword Mori', 'ooc: make Mori only work by touch', '(OOC: reword Mori)', '(OOC: reword the description of Mori, keep the name)', 'Please tweak Mori, it needs touch', "(ooc: describe Mori better, don't rename it)"],
+        'name words': ['(OOC: rename Mori to Soul Grasp: he closes his bare hand on the flame)', '(OOC: rename Mori to Soul Grasp and update the description)'],
+        '': ['', undefined, 'I use Mori.', 'I use Mori instead of fighting.', 'I make him stop and call out.', 'I rename my dog.', 'Memento Moria is renamed', 'Soul Grasp!', 'She called while I kept Mori up.', '(OOC: do not rename Mori, do not reword it)'],
+    };
+    for (const [want, messages] of Object.entries(said)) for (const message of messages) assert.equal(asked(message), want, String(message));
+    assert.equal(asked('(OOC: rename Mori to Soul Grasp)', { description: '' }), 'name words', 'no words yet: it may be given some');
+    assert.equal(rewordAsked('影歩を闇渡りに変えて', { name: '影歩', description: 'x' }, { next: '闇渡り' }).name, true, 'written without spaces');
     assert.equal(rewordAsked('rename shadowstep to Veil', { name: 'Shadow Step', description: 'x' }, { next: 'Veil' }).name, true);
+});
+
+test('a kill or a name in backticks under an old name counts for the skill, unless another has that name now', () => {
+    const rows = [{ id: 'a', name: 'Still Hand', was: ['Archery'] }, { id: 'b', name: 'Sight', was: ['Eyes'] }];
+    const kill = how => [{ data: { died: true, byYou: how } }];
+    assert.deepEqual(killSkills(kill('slain by You with Archery'), rows), ['a']);
+    assert.deepEqual(killSkills(kill('slain by You with Archery'), [...rows, { id: 'c', name: 'Archery' }]), ['c']);
+    assert.deepEqual(namedSkills('He used `Eyes` and `Still Hand`.', rows, true), ['a', 'b']);
 });
 
 test('a companion\'s skill is not renamed this way, nor yours in its place', async t => {

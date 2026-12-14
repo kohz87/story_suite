@@ -19,5 +19,8 @@ export function applyRewordLine(ctx, line) {
     if (!row) ctx.fail('NOT_FOUND', `The reader has no skill called ${name.slice(0, MAX_NAME)}.`);
     const asked = rewordAsked(ctx.chat?.lastUser, row, { next, description });
     if (!asked.name && !asked.description) ctx.fail('REFUSED', `${row.name} stays as it is: your message did not ask to change it. You can change it under You, Edit.`);
-    return ctx.call('skills.reword', { skill: row.id, ...(asked.name ? { name: next } : {}), ...(asked.description ? { description } : {}) });
+    const done = ctx.call('skills.reword', { skill: row.id, ...(asked.name ? { name: next } : {}), ...(asked.description ? { description } : {}) });
+    // (a part the line gave and nobody asked for is said, not taken)
+    const left = [next !== undefined && !asked.name ? 'the name' : '', description !== undefined && !asked.description ? 'the description' : ''].filter(Boolean);
+    return left.length && done.summary ? { ...done, summary: `${done.summary} You did not ask to change ${left[0]}, so it stays.` } : done;
 }

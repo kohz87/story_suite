@@ -8,6 +8,7 @@ import { draftSkills } from './draft.js';
 import { practiseOnce } from './use-command.js';
 import { killSkills } from './kill-practice.js';
 import { skillsOn } from './feature.js';
+import { namesOf } from './former.js';
 
 /** The rule mark this step needs on its reply. */
 const NAMED_RULE = 'namedPractice';
@@ -16,7 +17,7 @@ const NAMED_RULE = 'namedPractice';
 export function namedSkills(text, rows, pass = false) {
     const prose = String(text ?? '').replace(/<!--[\s\S]*?-->/g, '');
     const named = new Set([...prose.matchAll(/`([^`\n]{1,60})`/g)].map(match => match[1].trim().toLowerCase()));
-    return (rows ?? []).filter(row => (pass || (row?.cost && row.cost !== 'free')) && named.has(String(row.name ?? '').trim().toLowerCase())).map(row => row.id).sort();
+    return (rows ?? []).filter(row => (pass || (row?.cost && row.cost !== 'free')) && namesOf(row, rows).some(name => named.has(name.trim().toLowerCase()))).map(row => row.id).sort();
 }
 
 /** The afterCapture hook: one `skills.named` step for the reply's named skills that count, or nothing. */
