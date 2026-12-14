@@ -40,6 +40,9 @@
 .bag-table details.bag-l2>summary{padding-left:14px}
 .bag-table details.bag-l3>summary{padding-left:22px}
 }
+/* what you wear in the story's own words: not an item, so it stands above the table */
+.bag-wearing{margin:0;padding:0 12px;color:#d6d8e1;overflow-wrap:anywhere}
+.bag-wearing small{margin-right:6px;font:900 12px var(--su-font);color:#a4a7b6}
 .bag-tools{display:flex;justify-content:flex-end;padding:0 4px}
 .bag-tools .bag-edit-btn{min-width:44px;min-height:44px;padding:1px 10px;font:800 12px var(--su-font);color:#c7c9cf;border:1px solid #222330;border-radius:7px;background:#171717;cursor:pointer}
 /* H22 (Bag v4): the tree of the Edit's preview. An owner's fold has its tags; carriers and categories are tinted full-width bars inside it, 18px

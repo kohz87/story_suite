@@ -9,4 +9,6 @@ export const BAG_GROUPS_SHAPE = {
   carried: { title: T.STRING, count: T.NUMBER, groups: [T.ANY] },
   equipment: { title: T.STRING, count: T.NUMBER, groups: [T.ANY] },
   left: [{ type: T.STRING, key: T.STRING, title: T.STRING, count: T.NUMBER, rows: [ROW] }],
+  // What you wear in the story's words (the greeting's, before the first reply); left out when there are none.
+  wearing: { $optional: T.STRING },
 };

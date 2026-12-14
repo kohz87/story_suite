@@ -1099,6 +1099,7 @@
   "ui/tabs/start/start-preview.js": "Draws the Set start window's preview: the card's top row and the start line Save writes.",
   "tests/core/start-line-form.test.js": "Tests reading the Set start lines, the messages for lines that cannot be read, the opening text and the rewrite of a greeting.",
   "tests/ui/tabs/start/set-start-window.test.js": "Tests the Set start window: its text, places, reset, preview, marked lines, Save and Cancel.",
+  "tests/ui/start-own-live.test.js": "Tests that before the first reply the greeting's card, the Bag and its Edit show the purse and clothes of the opening's start line, and the same after it.",
   "tests/ui/set-start-live.test.js": "Tests Set start on the live page: the button while the start is unmade, Save writing the greeting, its refusals and the first reply.",
   "core/start-line.js": "The face of the greeting's start line: finding it, reading its date, place and the reader character's fields and purse against the chat's calendar and world (for a chat's first reply too), writing it, and the Set start window's lines.",
   "core/start-line-parts/find.js": "Says what counts as a greeting's start line and finds each one in a text: the hidden comment form and a bare line typed by hand.",

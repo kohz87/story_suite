@@ -7,11 +7,15 @@ import { isCount } from './state.js';
 export const START_PURSE = 'inventory.startPurse';
 export const START_PURSE_CLAIM = 'start:purse';
 
-// Whether the reader changed the purse in this chat: they set it (the purse's own command, or a Bag Edit that did), to any number (also the one it was), or
-// something else they did wrote it (a purchase). Their other edits say nothing of it, whatever the game's starting money is by now.
+const readers = list => list.map(entry => entry.receipt).filter(receipt => receipt.cause === 'ui');
+
+/** Whether the reader set the purse (its own command, or a Bag Edit that did), to any number, also the one it was. `receipts`: `[{ receipt }]`. The card and the Bag ask it too, before the first reply. */
+export const purseSet = receipts => readers(receipts).some(({ type, data }) => type === 'wallet.set' || (type === 'inventory.bagEdit' && data?.to !== undefined));
+
+// Whether the reader changed the purse in this chat: they set it, or something else they did wrote it (a purchase). Their other edits say nothing of it,
+// whatever the game's starting money is by now.
 function touched(ctx) {
-    const readers = list => list.map(entry => entry.receipt).filter(receipt => receipt.cause === 'ui');
-    return readers(ctx.receipts()).some(({ type, data }) => type === 'wallet.set' || (type === 'inventory.bagEdit' && data?.to !== undefined))
+    return purseSet(ctx.receipts())
         || readers(ctx.receiptsWriting('inventory', `/wallets/party/${WALLET_KEY}`)).length > 0;
 }
 

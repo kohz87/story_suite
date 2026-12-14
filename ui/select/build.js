@@ -45,7 +45,7 @@ import { liveLorebookRows } from './packs-lorebook.js';
 import { arcController } from '../../modules/arc/controller.js';
 import { replyCardsOf } from './reply-card.js';
 import { selectReplyLog, sinceArgs, replyIndexes } from './reply-log.js';
-import { withStartCard } from './start-card.js';
+import { startOwn, withStartCard } from './start-card.js';
 import { selectStartSetup } from './start-setup.js';
 import { selectReplyActions } from './reply-actions.js';
 import { selectHistory } from './history.js';
@@ -90,6 +90,8 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     const repaired = newest !== null && repairedAt(ctx()?.chat ?? [], newest);
     return selectReplyFacts(read, newest, repaired, tools.problems() ?? []);
   };
+  // What the greeting's start line is read with (start-card.js).
+  const startChat = () => ({ chat: ctx()?.chat ?? [], view: () => sdk?.view?.(), receipts: sdk?.receipts?.() ?? [] });
   const scene = read => {
     const answers = gather(read);
     const opts = { ...optsOf(read, answers, ctx), offers: offerRows(liveOffer()) };
@@ -122,7 +124,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       // (the modules' cards are the head reply's, left out when no card answers)
       const replyCards = replyCardsOf(cards?.head?.());
       const replies = selectReplyLog(read, { chat, indexes: Array.isArray(args?.replies) ? args.replies : null, persona: String(ctx()?.name1 ?? ''), portrait: optsOf(read, {}, ctx).portrait ?? null, cache: cacheFor(replyCache, envOf(sdk)) });
-      return { replies: withStartCard(replies, { read, chat, view: () => sdk?.view?.(), receipts: sdk?.receipts?.() ?? [] }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
+      return { replies: withStartCard(replies, { read, ...startChat() }), head, replyMenu, ...(replyCards ? { replyCards } : {}) };
     },
     // The Set start window (the greeting's card before the first reply).
     startSetup: read => selectStartSetup(read, { context: ctx(), persona: String(ctx()?.name1 ?? '') }),
@@ -138,12 +140,17 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const givees = sheet?.givees ?? [];
       // (the Edit window's model: who travels with you can be given things; someone merely present, a rival or a foe, is not your company)
       const company = (read('people.travelling', { withAway: true }) ?? []).filter(row => row && typeof row.id === 'string' && row.name).map(({ id, name }) => ({ id: String(id), name: String(name) }));
-      const edit = read('inventory.bagEdit', { people: company });
+      // (before the first reply the purse and clothes are the ones the greeting's start line gives, as on its card)
+      const own = startOwn(read, startChat());
+      const held = read('inventory.bagEdit', { people: company });
+      const edit = held && own.coin !== undefined ? { ...held, purse: own.coin } : held;
+      const you = read('scene.you', {});
+      const wearing = own.outfit ?? (you?.outfit || you?.wearing || '');
       const newStacks = newStacksOf(read('reply.changes', {}), bags);
       const reader = String(ctx()?.name1 ?? '');
       // (H22: the tab's table folds carriers and categories inside their owner, as the Edit's preview does; each person's load on a chip)
       const tree = edit ? bagTabTree(edit, { reader, newStacks }) : null;
-      return { ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [] } : {}) };
+      return { ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(wearing ? { wearing } : {}), ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [] } : {}) };
     },
     people: read => selectPeople(peopleParts(read)),
     // One person's page by store id (`{ personId }`); the library's rows come from `dossierList`, with no per-person query.

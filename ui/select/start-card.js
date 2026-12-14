@@ -1,10 +1,13 @@
 // The greeting's card while the chat's start is still to be made: whether it gets Set start, and the date, time and place its start line gives, which
-// the story takes when the first reply is written (core/turn/chat-start.js), so the card shows them at once. Read from the greeting's text: nothing is stored.
+// the story takes when the first reply is written (core/turn/chat-start.js), so the card shows them at once, and the purse and clothes it gives (the Bag shows
+// those too). Read from the greeting's text: nothing is stored.
 
 import { resolveStartLine, startInputs, startUnmade } from '../../core/start-line.js';
 import { lastCarrier } from '../../core/persist.js';
+import { purseSet } from '../../modules/inventory/start-purse.js';
 import { startMinutes } from '../../modules/time/tracker/time.js';
 import { selectCard } from './card.js';
+import { money } from './money.js';
 
 const KEYS = ['name', 'kind', 'region'];
 const samePlace = (a, b) => Boolean(a && b) && KEYS.every(key => (a[key] ?? '') === (b[key] ?? ''));
@@ -33,10 +36,32 @@ export function startRefusal({ chat = [], view, receipts = [] }) {
   return seen.chat.readers > 0 ? SENT : '';
 }
 
-// What the greeting's line changes on the card: a place set by hand stays (as the first reply will treat it).
-function fromLine(read, text) {
+// The greeting's line while the first reply will still read it, `{ why, inputs, found }`, else null (no greeting, a start that was made, no clock or no world).
+function lineToCome(read, { chat, view, receipts }) {
+  const why = startRefusal({ chat, view, receipts });
+  if (why && why !== SENT) return null;
+  if (!read('director.calendar', {}) || !read('packs.selected', {})?.world) return null;
   const inputs = startInputs(read);
-  const found = resolveStartLine(text, inputs);
+  return { why, inputs, found: resolveStartLine(String(chat[0].mes ?? ''), inputs) };
+}
+
+// What the line gives the reader's character, as the first reply will (inventory/start-purse.js, scene/start-you.js): a purse the reader set stays, and so do clothes.
+function ownOf(read, { found }, receipts) {
+  const you = found.you?.outfit ? read('scene.you', {}) : null;
+  return {
+    ...(found.money !== undefined && !purseSet(receipts) ? { coin: found.money } : {}),
+    ...(you && !you.outfit && !you.wearing ? { outfit: found.you.outfit } : {}),
+  };
+}
+
+/** `{ coin?, outfit? }`: the purse (smallest unit) and the clothes the greeting's line gives while the first reply is still to come; {} in any other chat. `opts` as withStartCard's. */
+export function startOwn(read, { chat = [], view, receipts = [] }) {
+  const line = lineToCome(read, { chat, view, receipts });
+  return line ? ownOf(read, line, receipts) : {};
+}
+
+// What the greeting's line changes on the card: a place set by hand stays (as the first reply will treat it).
+function fromLine(read, { inputs, found }) {
   if (!found.greeting) return {};
   const month = inputs.calendar.config.months[found.greeting.month - 1]?.name;
   const out = startWhen(inputs.calendar, startMinutes(inputs.calendar, { ...found.greeting, month }));
@@ -46,13 +71,14 @@ function fromLine(read, text) {
 }
 
 /**
- * `cards` (selectReplyLog's) with the greeting's card, while the first reply will still read its line, showing that line's date, time and place, and
+ * `cards` (selectReplyLog's) with the greeting's card, while the first reply will still read its line, showing that line's date, time, place and purse, and
  * marked `closed.setStart` while the start can be set; any other chat's cards as they are. `read` the port's query; `chat`, `view` and `receipts` as startRefusal takes them.
  */
 export function withStartCard(cards, { read, chat = [], view, receipts = [] }) {
   if (!cards.some(card => card.index === 0 && card.closed)) return cards;
-  const why = startRefusal({ chat, view, receipts });
-  if (why && why !== SENT) return cards;
-  if (!read('director.calendar', {}) || !read('packs.selected', {})?.world) return cards;
-  return cards.map(card => (card.index === 0 && card.closed ? { ...card, closed: { ...card.closed, ...fromLine(read, String(chat[0].mes ?? '')), setStart: !why } } : card));
+  const line = lineToCome(read, { chat, view, receipts });
+  if (!line) return cards;
+  const { coin } = ownOf(read, line, receipts);
+  const purse = coin === undefined ? {} : { purse: money(coin, read('inventory.currency', {}), { short: true }) || null };
+  return cards.map(card => (card.index === 0 && card.closed ? { ...card, closed: { ...card.closed, ...fromLine(read, line), ...purse, setStart: !line.why } } : card));
 }

@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The Bag shows what you are wearing, and before your first message the Bag and the greeting's card show the money and clothes of the opening you picked, not the game's usual money.
 - Arsveil-Type0 0.1.22: the card made from the pack now has two openings, the gate of Bluewatch with the wagons and the 596 prologue; import the pack again and make the card again.
 - Arsveil-Type0 0.1.21: people you have not met yet can now set out to find you, and each of the eleven has likes and dislikes of their own; import the pack again.
 - Frontier rules: a second Standing list follows twelve more powers, such as Ardelia, Ironanvil, the Deepwalkers and the Long Watch; import the pack again, and in a running chat turn it on under Packs, Custom data.

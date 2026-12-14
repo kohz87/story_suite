@@ -43,7 +43,7 @@ The pack carries two greetings for a character card. To make the card, open the 
 
 To pick it, swipe the greeting before you send your first message. After that, the start is fixed. Up to pack 0.1.21 there were two other openings, the Guild office at 07:00 and Hulkrow in CY 599; a card or chat made with them works as before.
 
-Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message; until then the greeting's card shows it, and its **Set start ›** button changes it (the other screens show the pack's own start).
+Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message; until then the greeting's card shows it, and its **Set start ›** button changes it (the Bag shows the purse and clothes it gives too; the other screens show the pack's own start).
 
 In an early opening the cast waits: none of the eleven can be met before 1 October CY 611 (pack 0.1.20, `appears` in the cast). From that day they live as in the main opening. The lore is written as of CY 611, and tells the narrator so: in an earlier year people are younger, and what has not happened yet is not mentioned. Twelve or fifteen years is farther than one time jump can go at the usual settings: raise **Longest time jump** (it goes up to 3650 days) and skip at least twice.
 
