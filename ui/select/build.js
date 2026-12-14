@@ -46,7 +46,8 @@ import { liveLorebookRows } from './packs-lorebook.js';
 import { arcController } from '../../modules/arc/controller.js';
 import { replyCardsOf } from './reply-card.js';
 import { selectReplyLog, sinceArgs, replyIndexes } from './reply-log.js';
-import { startOwn, withStartCard } from './start-card.js';
+import { withStartCard } from './start-card.js';
+import { startOwn } from './start-own.js';
 import { selectStartSetup } from './start-setup.js';
 import { selectReplyActions } from './reply-actions.js';
 import { selectHistory } from './history.js';
@@ -141,12 +142,12 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const givees = sheet?.givees ?? [];
       // (the Edit window's model: who travels with you can be given things; someone merely present, a rival or a foe, is not your company)
       const company = (read('people.travelling', { withAway: true }) ?? []).filter(row => row && typeof row.id === 'string' && row.name).map(({ id, name }) => ({ id: String(id), name: String(name) }));
-      // (before the first reply the purse and clothes are the ones the greeting's start line gives, as on its card)
+      // (before the first reply the purse and clothes are the ones the greeting's start line gives)
       const own = startOwn(read, startChat());
       const held = read('inventory.bagEdit', { people: company });
       const edit = held && own.coin !== undefined ? { ...held, purse: own.coin } : held;
       const you = read('scene.you', {});
-      const wearing = own.outfit ?? (you?.outfit || you?.wearing || '');
+      const wearing = own.outfit ?? [you?.outfit, you?.wearing].filter(Boolean).join(', ');
       const newStacks = newStacksOf(read('reply.changes', {}), bags);
       const reader = String(ctx()?.name1 ?? '');
       // (H22: the tab's table folds carriers and categories inside their owner, as the Edit's preview does; each person's load on a chip)

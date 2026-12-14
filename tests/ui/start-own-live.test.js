@@ -1,4 +1,4 @@
-// Before the first reply the greeting's card, the Bag and its Edit show the purse and clothes the greeting's start line gives (the shipped Arsveil-Type0's
+// Before the first reply the Bag and its Edit show the purse and clothes (the greeting's card the purse) the greeting's start line gives (the shipped Arsveil-Type0's
 // 596 opening), each greeting its own, and the same after the first reply; a purse the reader set stays.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -77,7 +77,7 @@ test('a Bag Edit with the shown purse left alone sets none; one set there is kep
   assert.match(start.text, /^Purse: 0\b/);
   assert.equal(plan(start.text).payload, null);
   assert.deepEqual(plan(start.text.replace(/^Purse: .*/, 'Purse: 40')).payload.purse.amount, 40);
-  assert.equal((await host.sdk.command('inventory.bagEdit', { purse: { amount: 40, starting: true } })).ok, true);
+  assert.equal((await host.sdk.command('inventory.bagEdit', plan(start.text.replace(/^Purse: .*/, 'Purse: 40')).payload)).ok, true);
   assert.equal(seen()[1], 40);
   await say();
   assert.equal(seen()[1], 40);

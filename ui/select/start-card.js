@@ -1,13 +1,12 @@
 // The greeting's card while the chat's start is still to be made: whether it gets Set start, and the date, time and place its start line gives, which
-// the story takes when the first reply is written (core/turn/chat-start.js), so the card shows them at once, and the purse and clothes it gives (the Bag shows
-// those too). Read from the greeting's text: nothing is stored.
+// the story takes when the first reply is written (core/turn/chat-start.js), so the card shows them at once, with the purse it gives (start-own.js). Read from the greeting's text: nothing is stored.
 
 import { resolveStartLine, startInputs, startUnmade } from '../../core/start-line.js';
 import { lastCarrier } from '../../core/persist.js';
-import { purseSet } from '../../modules/inventory/start-purse.js';
 import { startMinutes } from '../../modules/time/tracker/time.js';
 import { selectCard } from './card.js';
 import { money } from './money.js';
+import { startOwn } from './start-own.js';
 
 const KEYS = ['name', 'kind', 'region'];
 const samePlace = (a, b) => Boolean(a && b) && KEYS.every(key => (a[key] ?? '') === (b[key] ?? ''));
@@ -45,21 +44,6 @@ function lineToCome(read, { chat, view, receipts }) {
   return { why, inputs, found: resolveStartLine(String(chat[0].mes ?? ''), inputs) };
 }
 
-// What the line gives the reader's character, as the first reply will (inventory/start-purse.js, scene/start-you.js): a purse the reader set stays, and so do clothes.
-function ownOf(read, { found }, receipts) {
-  const you = found.you?.outfit ? read('scene.you', {}) : null;
-  return {
-    ...(found.money !== undefined && !purseSet(receipts) ? { coin: found.money } : {}),
-    ...(you && !you.outfit && !you.wearing ? { outfit: found.you.outfit } : {}),
-  };
-}
-
-/** `{ coin?, outfit? }`: the purse (smallest unit) and the clothes the greeting's line gives while the first reply is still to come; {} in any other chat. `opts` as withStartCard's. */
-export function startOwn(read, { chat = [], view, receipts = [] }) {
-  const line = lineToCome(read, { chat, view, receipts });
-  return line ? ownOf(read, line, receipts) : {};
-}
-
 // What the greeting's line changes on the card: a place set by hand stays (as the first reply will treat it).
 function fromLine(read, { inputs, found }) {
   if (!found.greeting) return {};
@@ -70,15 +54,25 @@ function fromLine(read, { inputs, found }) {
   return out;
 }
 
+// `cards` with the purse the line gives on the newest story message's card (a chat may open with several greetings).
+function withPurse(cards, read, start) {
+  const { coin } = startOwn(read, start);
+  if (coin === undefined) return cards;
+  const newest = start.chat.findLastIndex(message => !message.is_user && !message.is_system);
+  const purse = money(coin, read('inventory.currency', {}), { short: true }) || null;
+  return cards.map(card => (card.index === newest && card.closed ? { ...card, closed: { ...card.closed, purse } } : card));
+}
+
 /**
- * `cards` (selectReplyLog's) with the greeting's card, while the first reply will still read its line, showing that line's date, time, place and purse, and
- * marked `closed.setStart` while the start can be set; any other chat's cards as they are. `read` the port's query; `chat`, `view` and `receipts` as startRefusal takes them.
+ * `cards` (selectReplyLog's) while the first reply will still read the greeting's line: the newest card with that line's purse (start-own.js), and the greeting's
+ * card with its date, time and place, marked `closed.setStart` while the start can be set; any other chat's cards as they are. `read` the port's query; `chat`,
+ * `view` and `receipts` as startRefusal takes them.
  */
 export function withStartCard(cards, { read, chat = [], view, receipts = [] }) {
-  if (!cards.some(card => card.index === 0 && card.closed)) return cards;
+  if (!cards.some(card => card.closed)) return cards;
+  const out = withPurse(cards, read, { chat, view, receipts });
+  if (!out.some(card => card.index === 0 && card.closed)) return out;
   const line = lineToCome(read, { chat, view, receipts });
-  if (!line) return cards;
-  const { coin } = ownOf(read, line, receipts);
-  const purse = coin === undefined ? {} : { purse: money(coin, read('inventory.currency', {}), { short: true }) || null };
-  return cards.map(card => (card.index === 0 && card.closed ? { ...card, closed: { ...card.closed, ...fromLine(read, line), ...purse, setStart: !line.why } } : card));
+  if (!line) return out;
+  return out.map(card => (card.index === 0 && card.closed ? { ...card, closed: { ...card.closed, ...fromLine(read, line), setStart: !line.why } } : card));
 }
