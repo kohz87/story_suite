@@ -14,7 +14,7 @@ import { GLASS_TONES, setGlassTone } from './glass.js';
 import { cutAt } from '../../core/text.js';
 import { focusNode } from './scroll.js';
 
-export const ROW_MAX = 100;
+const ROW_MAX = 100;
 
 const listProps = {
     rows: { type: 'array', required: true, default: Object.freeze([]) },  // [{ id, title, sub, value, tag, tone, icon }]

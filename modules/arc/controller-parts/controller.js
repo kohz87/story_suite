@@ -4,12 +4,13 @@ import { makeCalendar } from '../../time/calendar.js';
 import { browserStore, reveal as pageReveal, stChatId } from '../../director/screens/reveal.js';
 import { ACCEPT, END, UPDATE } from '../commands.js';
 import { FEATURE, arcQuery, currentArc, threadsWithArc } from '../domain.js';
-import { REASON_TEXT, autoPlanReason, noteMark, planText, plannerRequest, readPlan, refuseResolving, trackerSummary, worldBriefText } from '../plan.js';
+import { REASON_TEXT, arcMoved, autoPlanReason, noteMark, planText, plannerRequest, readPlan, refuseResolving, trackerSummary, worldBriefText } from '../plan.js';
 import { arcSettings } from '../settings.js';
 import { ARC_PLANNER_BLOCK } from '../plan/prompt-block.js';
 import { promptText } from '../../../core/prompt-blocks/bound.js';
 import { judgePlan } from '../judge/run.js';
 import { eventWorld } from '../plan/event-world.js';
+import { turnNumber } from '../../time/tracker/domain-parts/turn.js';
 import { MODULE_ID, NEEDS_TEXT, PLANNER_TIMEOUT_MS } from './constants.js';
 import { recentStory } from './story.js';
 import { isCarrier, liveSdk, stChat, toast } from './shared-host.js';
@@ -95,11 +96,14 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
         let nowText = '';
         try { nowText = String(api.query?.('director.time', {})?.text ?? ''); } catch { nowText = ''; }
         const fights = false;   // no module runs fights
+        const current = currentArc(state?.domains?.arc);
         return {
             state,
             threads: threadsWithArc(director, state),
             arc: arcQuery(state),
-            current: currentArc(state?.domains?.arc),
+            current,
+            moved: arcMoved(director, current?.id),
+            turn: turnNumber(director),
             calendar,
             now: Number.isSafeInteger(minutes) ? minutes : null,
             nowText,
@@ -313,6 +317,8 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
             stallDays: settings.stallDays,
             lowThreads: settings.lowThreads,
             repliesSincePlan: since,
+            moved: seen.moved,
+            turn: seen.turn,
         });
         if (!reason) return null;
         if (reason === 'arc-end') {

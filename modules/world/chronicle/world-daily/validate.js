@@ -25,10 +25,14 @@ export function validateDaily(stored) {
     // `held`: the story day a prologue chat's `start.world` waits for (daily/start-world.js).
     if (slice.held !== undefined && !isInt(slice.held)) errors.push('chronicle.daily.held must be a story day.');
     if (slice.prologue !== undefined && !isInt(slice.prologue)) errors.push('chronicle.daily.prologue must be a story day.');
+    // `began`: the start state's conditions still running, by key (daily/start-world.js).
+    if (slice.began !== undefined && (!isRecord(slice.began) || Object.values(slice.began).some(entry => !isRecord(entry) || !isInt(entry.since)))) errors.push('chronicle.daily.began must be an object of conditions.');
+    // `newsOnly`: a prologue whose days before the start are only told (daily/told.js).
+    if (slice.newsOnly !== undefined && slice.newsOnly !== true) errors.push('chronicle.daily.newsOnly is true or left out.');
     for (const [id, row] of Object.entries(isRecord(slice.events) ? slice.events : {})) {
         if (!isRecord(row) || !['dormant', 'eligible', 'active', 'ended', 'lapsed', 'replaced'].includes(row.state)) errors.push(`chronicle.daily.events["${id}"] has no known state.`);
     }
-    for (const key of Object.keys(slice)) if (![...RECORDS, 'seed', 'day', 'start', 'minors', 'slots', 'pending', 'arcs', 'held', 'prologue'].includes(key)) errors.push(`chronicle.daily has an unknown field "${key}".`);
+    for (const key of Object.keys(slice)) if (![...RECORDS, 'seed', 'day', 'start', 'minors', 'slots', 'pending', 'arcs', 'held', 'prologue', 'began', 'newsOnly'].includes(key)) errors.push(`chronicle.daily has an unknown field "${key}".`);
     if (JSON.stringify(slice).length > MAX_JSON) errors.push(`chronicle.daily is larger than ${MAX_JSON / 1024} KB.`);
     return errors.slice(0, 8);
 }

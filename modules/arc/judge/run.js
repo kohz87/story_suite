@@ -10,7 +10,7 @@ import { readJudge } from './read.js';
 import { scrubJudge } from './scrub.js';
 import { itemLine } from '../plan/read.js';
 
-export const JUDGE_FEATURE = 'story-director.world-events';
+const JUDGE_FEATURE = 'story-director.world-events';
 const MODULE = 'story-director arc judge';
 const JUDGE_MS = 20000;
 const MAX_TOKENS = 500;

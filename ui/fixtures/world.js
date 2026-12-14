@@ -12,6 +12,12 @@ const PLACES = [
   ['harrowgate', 'Harrowgate', 'Port town', 'Harrow Coast', 950, 300, false, 'safe', [], []],
 ];
 
+// What the pack says some of them are; the rest have no note, as in a real pack.
+const ABOUT = {
+  bluewatch: { note: 'Northernmost port of the Salt Coast: river watchpoint, convoy supplies, cold-weather gear.', tags: ['river', 'port'] },
+  auvoth: { note: 'Guild market town: charts, adventurer gear, salvage; dear food and beds.', tags: ['toll'] },
+};
+
 const ROUTES = [
   ['road', 'bluewatch', 'oldweir'], ['road', 'oldweir', 'auvoth'], ['road', 'bluewatch', 'sails'],
   ['road', 'bluewatch', 'harrowgate'], ['track', 'auvoth', 'varnhold'], ['track', 'auvoth', 'wolfmere'],
@@ -83,6 +89,7 @@ export function worldFor(variant = 'default') {
   const places = PLACES.map(([id, name, kind, region, x, y, visited, danger, people, quests]) => ({
     id, name, kind, region, x, y, visited, here: !fightOpen && id === 'bluewatch', danger,
     people: fightOpen ? [] : [...people], quests: [...quests],
+    ...(ABOUT[id] ? { note: ABOUT[id].note, tags: [...ABOUT[id].tags] } : {}),
   }));
   if (fightOpen) {
     places.push({ id: 'auvoth-bridge', name: 'Auvoth bridge', kind: 'Bridge', region: 'Auvoth Vale', x: 360, y: 330, visited: true, here: true, danger: 'dangerous', people: [], quests: [] });

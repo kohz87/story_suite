@@ -154,3 +154,16 @@ test('a greeting\'s month hint does not send the author to Pairing; the start da
     assert.match(field(root, 'date.month').querySelector('small').textContent, /see Pairing$/);
     assert.match(field(root, 'greetings[0].date.month').querySelector('small').textContent, /this month never comes$/);
 });
+
+test('how the reader starts (you and money) is on the preview line, stays through every change, and its problems are said', () => {
+    const own = { ...TWO[1], you: { age: 35, outfit: 'rags' }, money: 0 };
+    const { root, calls } = setup({ date: DATE, greetings: [TWO[0], own] }, [{ path: 'content.start.greetings[1].you.body', message: 'bad body' }]);
+    assert.equal(cards(root)[1].querySelector('.st-gline code').textContent, '<!-- ~ start CY 599-10-01 07:00 | place: Reedmoor | age: 35 | outfit: rags | money: 0 -->');
+    assert.ok(cards(root)[1].querySelectorAll('.st-problem').some(node => node.textContent === 'bad body'));
+    edit(root, 'greetings.1.text', 'Long ago.', 'textarea');
+    assert.deepEqual(calls, [set(['greetings', 1, 'text'], 'Long ago.')], 'one field is written, the rest of the greeting is left');
+    cards(root)[1].querySelector('.st-gup').click();
+    root.querySelector('.st-gadd').click();
+    assert.deepEqual(calls[1].value, [own, TWO[0]]);
+    assert.deepEqual(calls[2].value[1], own);
+});

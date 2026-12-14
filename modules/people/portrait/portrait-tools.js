@@ -1,39 +1,18 @@
 /* NPC State portrait management: dossier prompts, native host-image preview, and explicit application. */
 import {
-    activeChatKey, api, closeOverlay, currentSessionIs, draftKey, escapeHtml, flushDurably,
-    keepPromptDraft, makeSession, mountOverlay, npcById, promptDrafts,
-    recordToolEvent, setBusy, validatePortraitFile,
+    activeChatKey, api, closeOverlay, currentSessionIs, escapeHtml, flushDurably,
+    makeSession, mountOverlay, npcById, recordToolEvent, setBusy, validatePortraitFile,
 } from '../tools/tools-core.js';
 import {
     finishUploadedPortrait, generatedPreview, generatedPortraitFile, portraitSeedFromOverlay,
     removePortrait, resetGeneratedSeed, showGeneratedSeed,
 } from './portrait-tools-actions.js';
+import { currentDraft, saveDraftFromOverlay, takeBuiltPrompts, wireWrittenPrompt } from './portrait-tools-actions-parts/kept-draft.js';
 import {
-    hiddenUploadInput, npcForms, portraitGenerationAvailable, portraitTargetHtml, targetPortrait,
+    formLabel, hiddenUploadInput, npcForms, portraitGenerationAvailable, portraitTargetHtml, targetPortrait,
 } from './portrait-tools-targets.js';
 
 function toast(kind, message) { globalThis.toastr?.[kind]?.(message); }
-
-// A portrait target is the main portrait ('') or one named appearance form. Each target keeps its
-// own prompt draft so a form starts from that form's accepted appearance.
-function targetDraftKey(chatKey, npcId, form = '') {
-    return draftKey(chatKey, form ? `${npcId}::form::${String(form).toLocaleLowerCase()}` : npcId);
-}
-
-function currentDraft(npc, form = '') {
-    const key = targetDraftKey(activeChatKey(), npc.id, form);
-    const saved = promptDrafts.get(key);
-    if (saved) return { key, positive: saved.positive || '', negative: saved.negative || '' };
-    const prompts = api()?.portraitPrompts?.(npc.id, { form }) || { positive: '', negative: '' };
-    return { key, positive: String(prompts.positive || ''), negative: String(prompts.negative || '') };
-}
-
-function saveDraftFromOverlay(session, overlay) {
-    const positive = String(overlay?.querySelector('#people_tools_positive')?.value || '');
-    const negative = String(overlay?.querySelector('#people_tools_negative')?.value || '');
-    keepPromptDraft(targetDraftKey(session.chatKey, session.npcId, session.form), { positive, negative });
-    return { positive: positive.trim(), negative: negative.trim() };
-}
 
 function hideManualCopy(overlay) {
     const box = overlay?.querySelector?.('[data-delta-tools-manual-copy]');
@@ -105,7 +84,7 @@ function combinedPrompt(draft) {
 
 function portraitDialogHtml(npc, draft, form = '') {
     const portrait = targetPortrait(npc, form);
-    const targetLabel = form ? `${form} form portrait` : 'portrait';
+    const targetLabel = form ? `${formLabel(form)} portrait` : 'portrait';
     const canGenerate = portraitGenerationAvailable();
     const portraitSeed = Number.isSafeInteger(npc?.portraitSeed) && npc.portraitSeed >= 0 ? String(npc.portraitSeed) : '';
     return `<section class="delta-tools-dialog delta-tools-portrait" role="document" aria-label="Portrait management for ${escapeHtml(npc.name)}">
@@ -124,7 +103,8 @@ function portraitDialogHtml(npc, draft, form = '') {
         <section class="delta-tools-prompts">
           <label>Positive prompt<textarea id="people_tools_positive" rows="8" data-delta-tools-autofocus>${escapeHtml(draft.positive)}</textarea></label>
           <div class="delta-tools-copy-row"><button type="button" data-copy="positive">Copy positive</button><button type="button" data-generate-prompts>Generate prompts from dossier</button></div>
-          <label>Negative prompt<textarea id="people_tools_negative" rows="6">${escapeHtml(draft.negative)}</textarea></label>
+          <small class="delta-tools-written" data-written-status role="status" hidden></small>
+          <label>Negative prompt<small>Optional: only some image models use it.</small><textarea id="people_tools_negative" rows="6">${escapeHtml(draft.negative)}</textarea></label>
           <div class="delta-tools-copy-row"><button type="button" data-copy="negative">Copy negative</button></div>
           <div class="delta-tools-seed-card">
             <label for="people_tools_seed"><b>Portrait seed</b><small>Blank generates a fresh seed for each preview. Save one when you want to reproduce a result with otherwise unchanged image settings.</small></label>
@@ -166,9 +146,9 @@ function generatePromptsFromDossier(session, overlay) {
     const negative = overlay.querySelector('#people_tools_negative');
     if (positive) positive.value = prompts.positive || '';
     if (negative) negative.value = prompts.negative || '';
-    keepPromptDraft(targetDraftKey(session.chatKey, session.npcId, session.form), { positive: prompts.positive || '', negative: prompts.negative || '' });
+    const writing = takeBuiltPrompts(session, prompts);
     recordToolEvent('portrait-prompts', { chatKey: session.chatKey, npcId: session.npcId, action: 'generate-from-dossier', outcome: 'generated' });
-    toast('info', 'NPC State: portrait prompts generated from the current accepted dossier.');
+    if (!writing) toast('info', 'NPC State: portrait prompts generated from the current accepted dossier.');
 }
 
 function randomPortraitSeed() {
@@ -434,7 +414,9 @@ export function openPortraitTools(npcId, { form = '' } = {}) {
     const target = wanted ? npcForms(npc).find(name => name.toLocaleLowerCase() === wanted) || '' : '';
     const session = makeSession('portrait', { npcId: npc.id });
     session.form = target;
-    const overlay = mountOverlay(portraitDialogHtml(npc, currentDraft(npc, target), target), session);
+    const draft = currentDraft(npc, target);
+    const overlay = mountOverlay(portraitDialogHtml(npc, draft, target), session);
     wirePortraitDialog(session, overlay);
+    wireWrittenPrompt(session, overlay, draft);
     return overlay;
 }

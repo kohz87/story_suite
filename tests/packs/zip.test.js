@@ -58,11 +58,11 @@ const declared = (count, size, extra = {}) => zip([
 ]);
 
 test('too much unpacked: by the sizes the zip declares, and by what really comes out of a zip that lies', async () => {
-    // 32 portraits at 10 MB (the most a pack may name) fit; one more does not, nor does a file over 10 MB
-    const full = await readPackZip(declared(32, 10 * MB));
+    // 64 portraits at 10 MB (the most a pack may name: cast and lore figures together) fit; one more does not, nor does a file over 10 MB
+    const full = await readPackZip(declared(64, 10 * MB));
     assert.equal(full.ok, true);
-    assert.deepEqual(full.files.map(file => file.size), Array(32).fill(10 * MB));
-    await refusedWith(declared(33, 10 * MB), /unpacks to more than 324 MB/);
+    assert.deepEqual(full.files.map(file => file.size), Array(64).fill(10 * MB));
+    await refusedWith(declared(65, 10 * MB), /unpacks to more than 644 MB/);
     await refusedWith(declared(1, 10 * MB + 1), /"portraits\/p0.png" in the zip is larger than 10 MB/);
     // a small file whose directory claims a size smaller than the truth: the unpacking stops at the claim
     const lie = zip([{ name: 'pack.json', bytes: text(packText(person('a', 'a.png'))) }, { name: 'portraits/a.png', bytes: new Uint8Array(100_000), size: 1000 }]);
@@ -92,7 +92,7 @@ test('notes at the top level (README.md, notes .txt) are left out, not refused',
 
 test('a file that is not pack.json or a portrait the pack names refuses the whole zip', async () => {
     const withExtra = name => zip([{ name: 'pack.json', bytes: text(packText(person('a', 'a.png'))) }, { name: 'portraits/a.png', bytes: png() }, { name, bytes: text('x') }]);
-    await refusedWith(withExtra('docs/notes.txt'), /"docs\/notes.txt", which is not pack.json or a portrait the pack's cast names/);
+    await refusedWith(withExtra('docs/notes.txt'), /"docs\/notes.txt", which is not pack.json or a portrait the pack's cast or lore names/);
     await refusedWith(withExtra('script.js'), /"script.js"/);
     await refusedWith(withExtra('portraits/stray.png'), /"portraits\/stray.png"/);
     await refusedWith(withExtra('portraits/sub/a.png'), /"portraits\/sub\/a.png"/);
@@ -109,12 +109,12 @@ test('encrypted, zip64, split and unknown-method zips, damage, and things that a
     await refusedWith(zip([{ ...files[0], crc: 1 }]), /damaged/);
     await refusedWith(text('this is not a zip file at all, just text'), /not a zip/);
     await refusedWith(new Uint8Array(5), /not a zip/);
-    await refusedWith(zip(Array.from({ length: ZIP_LIMITS.entries + 1 }, (_, n) => ({ name: `f${n}`, bytes: text('x') }))), /at most 40/);
+    await refusedWith(zip(Array.from({ length: ZIP_LIMITS.entries + 1 }, (_, n) => ({ name: `f${n}`, bytes: text('x') }))), /at most 72/);
     await refusedWith(zip([files[0], files[0]]), /twice/);
     const truncated = good().slice(0, 100);
     await refusedWith(truncated, /not a zip/);
-    const archive = new Uint8Array(ZIP_LIMITS.archive + 1);
-    await refusedWith(archive, /larger than 324 MB/);
+    // (only the length is read before the zip is refused: no 644 MB buffer is made for this)
+    await refusedWith({ length: ZIP_LIMITS.archive + 1 }, /larger than 644 MB/);
 });
 
 // ---- through the Packs panel and an install ----

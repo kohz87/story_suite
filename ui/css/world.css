@@ -67,6 +67,7 @@
 .wsheet .dn{font:800 20px var(--su-font)}
 .wsheet .dz-safe{color:var(--su-ok-t)}.wsheet .dz-risky{color:var(--su-warn-t)}.wsheet .dz-dangerous{color:var(--su-bad-t)}
 .wsheet .x{width:44px;height:44px;font:800 22px var(--su-font)}
+.wsheet .about{margin:0;font:500 14.5px/1.5 var(--su-font);color:var(--su-text);overflow-wrap:anywhere}
 .wsheet .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:13.5px}
 .wsheet .kv dt{color:var(--su-muted);font-weight:800}
 .wsheet .kv dd{margin:0}

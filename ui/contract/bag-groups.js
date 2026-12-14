@@ -8,5 +8,4 @@ const ROW = { stack: T.STRING, name: T.STRING, qty: T.NUMBER, desc: T.STRING, is
 export const BAG_GROUPS_SHAPE = {
   carried: { title: T.STRING, count: T.NUMBER, groups: [T.ANY] },
   equipment: { title: T.STRING, count: T.NUMBER, groups: [T.ANY] },
-  left: [{ type: T.STRING, key: T.STRING, title: T.STRING, count: T.NUMBER, rows: [ROW] }],
-};
+  left: [{ type: T.STRING, key: T.STRING, title: T.STRING, count: T.NUMBER, rows: [ROW] }],};

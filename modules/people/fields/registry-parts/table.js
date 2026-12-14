@@ -89,6 +89,12 @@ export const FIELDS = Object.freeze({
     // (the living cast) Where a dossier made from the pack's cast came from: { key, pack, id, packName?, packVersion?, met: { on, where },
     // goal, routine, stages? } (src/cast-dossier.js). The person's own stage ladder (`stages`) is read by the v2 slice's handlers only.
     castFrom: { kind: 'meta', prompt: 'never' },
+    // (pack figures) Where a dossier not from the cast got a named lore figure's picture: { pack, title, file } (dossier/figure-portrait.js), and
+    // `figurePortraitRemoved` once the reader removed the portrait of a dossier that answers to a figure's name (no figure's picture is put back).
+    figurePortrait: { kind: 'meta', prompt: 'never' },
+    figurePortraitRemoved: { kind: 'meta', prompt: 'never' },
+    // The pictures of their named forms, as files: [{ form, path, type, hash, … } | { form, removed: true }] (portrait/form-portraits.js). Absent while there are none.
+    formPortraits: { kind: 'meta', prompt: 'never' },
     // (pack format 4) The built-in story fields: a whole Level (1-99) and the Abilities and Keepsakes lists of { name, description } (core-record-parts/built-in-fields.js).
     // Absent while empty. Only the v2 dossier query carries them: a scan, a Refresh, an alias merge, a lock and the inline card's snapshot do not touch them.
     level: { kind: 'story', v2: 32 },

@@ -1,7 +1,7 @@
 // Story Suite v2: the prompt-block registry. A module registers its named pieces of narrator text here: wording the reader may edit,
 // and format the code reads (kept as they are). Registration only; what a block says to the reader is resolve.js's job.
 
-export const BLOCK_KINDS = Object.freeze(['wording', 'format']);
+const BLOCK_KINDS = Object.freeze(['wording', 'format']);
 
 const ID = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)*$/;
 

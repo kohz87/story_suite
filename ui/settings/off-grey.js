@@ -4,7 +4,7 @@ import { h } from '../kit/dom.js';
 const CONTROLS = 'button,input,select,textarea';
 
 /** The one line shown above a greyed page; `where` says where its switch is. */
-export function offNote(name, where = 'under What the suite tracks') {
+function offNote(name, where = 'under What the suite tracks') {
   return h('p', { class: 'fine offnote', role: 'status' }, `${name} is off, so these settings do nothing. Turn it on ${where} to change them.`);
 }
 

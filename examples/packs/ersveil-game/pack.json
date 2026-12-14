@@ -2,7 +2,7 @@
   "id": "ersveil-game",
   "format": 4,
   "kind": "game",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "name": "Frontier rules",
   "author": "Story Suite examples",
   "description": "Calendar, coins, guild ranks, names and trackers for the Ersveil and Arsveil worlds",
@@ -4438,6 +4438,313 @@
             "from": 1,
             "to": 2,
             "add": {}
+          }
+        ]
+      },
+      {
+        "slug": "standing-afield",
+        "name": "Standing farther afield",
+        "schema": 1,
+        "stateVersion": 1,
+        "scope": "chat",
+        "state": {
+          "standing": {
+            "type": "map",
+            "keys": [
+              "ardelia",
+              "ironanvil",
+              "deepwalkers",
+              "long-watch",
+              "border-kingdoms",
+              "chieftainates",
+              "verdantleaf",
+              "fairy-court",
+              "tidebound",
+              "vargate",
+              "startrace",
+              "silver-mark"
+            ],
+            "values": {
+              "type": "int",
+              "min": -100,
+              "max": 100,
+              "default": 0
+            }
+          }
+        },
+        "rewards": {
+          "favour": {
+            "bindings": {
+              "faction": {
+                "type": "enum",
+                "values": [
+                  "ardelia",
+                  "ironanvil",
+                  "deepwalkers",
+                  "long-watch",
+                  "border-kingdoms",
+                  "chieftainates",
+                  "verdantleaf",
+                  "fairy-court",
+                  "tidebound",
+                  "vargate",
+                  "startrace",
+                  "silver-mark"
+                ]
+              },
+              "size": {
+                "type": "enum",
+                "values": [
+                  "small",
+                  "great"
+                ]
+              }
+            },
+            "values": {
+              "amount": {
+                "binding": "size",
+                "table": {
+                  "small": {
+                    "min": 1,
+                    "max": 4,
+                    "pick": "midpoint"
+                  },
+                  "great": {
+                    "min": 5,
+                    "max": 12,
+                    "pick": "midpoint"
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "op": "add",
+                "path": [
+                  "standing",
+                  [
+                    "bind",
+                    "faction"
+                  ]
+                ],
+                "value": [
+                  "reward",
+                  "amount"
+                ],
+                "bounds": "clamp"
+              }
+            ]
+          },
+          "offence": {
+            "bindings": {
+              "faction": {
+                "type": "enum",
+                "values": [
+                  "ardelia",
+                  "ironanvil",
+                  "deepwalkers",
+                  "long-watch",
+                  "border-kingdoms",
+                  "chieftainates",
+                  "verdantleaf",
+                  "fairy-court",
+                  "tidebound",
+                  "vargate",
+                  "startrace",
+                  "silver-mark"
+                ]
+              },
+              "size": {
+                "type": "enum",
+                "values": [
+                  "small",
+                  "great"
+                ]
+              }
+            },
+            "values": {
+              "amount": {
+                "binding": "size",
+                "table": {
+                  "small": {
+                    "min": 2,
+                    "max": 6,
+                    "pick": "midpoint"
+                  },
+                  "great": {
+                    "min": 10,
+                    "max": 25,
+                    "pick": "midpoint"
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "op": "add",
+                "path": [
+                  "standing",
+                  [
+                    "bind",
+                    "faction"
+                  ]
+                ],
+                "value": [
+                  "mul",
+                  [
+                    "reward",
+                    "amount"
+                  ],
+                  -1
+                ],
+                "bounds": "clamp"
+              }
+            ]
+          }
+        },
+        "kinds": {
+          "gain": {
+            "op": "+",
+            "oncePerReply": [
+              "faction"
+            ],
+            "labels": {
+              "faction": {
+                "type": "enum",
+                "values": [
+                  "ardelia",
+                  "ironanvil",
+                  "deepwalkers",
+                  "long-watch",
+                  "border-kingdoms",
+                  "chieftainates",
+                  "verdantleaf",
+                  "fairy-court",
+                  "tidebound",
+                  "vargate",
+                  "startrace",
+                  "silver-mark"
+                ]
+              },
+              "size": {
+                "type": "enum",
+                "values": [
+                  "small",
+                  "great"
+                ]
+              }
+            },
+            "effects": [
+              {
+                "op": "reward",
+                "template": "favour",
+                "bind": {
+                  "faction": [
+                    "arg",
+                    "faction"
+                  ],
+                  "size": [
+                    "arg",
+                    "size"
+                  ]
+                }
+              }
+            ]
+          },
+          "loss": {
+            "op": "-",
+            "oncePerReply": [
+              "faction"
+            ],
+            "labels": {
+              "faction": {
+                "type": "enum",
+                "values": [
+                  "ardelia",
+                  "ironanvil",
+                  "deepwalkers",
+                  "long-watch",
+                  "border-kingdoms",
+                  "chieftainates",
+                  "verdantleaf",
+                  "fairy-court",
+                  "tidebound",
+                  "vargate",
+                  "startrace",
+                  "silver-mark"
+                ]
+              },
+              "size": {
+                "type": "enum",
+                "values": [
+                  "small",
+                  "great"
+                ]
+              }
+            },
+            "effects": [
+              {
+                "op": "reward",
+                "template": "offence",
+                "bind": {
+                  "faction": [
+                    "arg",
+                    "faction"
+                  ],
+                  "size": [
+                    "arg",
+                    "size"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "exports": {
+          "standing": {
+            "fields": [
+              "standing"
+            ]
+          }
+        },
+        "screens": [
+          {
+            "id": "ersveil-standing-afield",
+            "title": "Standing farther afield",
+            "icon": "fa-flag",
+            "mounts": [
+              "tab",
+              "card"
+            ],
+            "tab": "reputation",
+            "tabTitle": "Reputation",
+            "order": 43,
+            "layout": {
+              "root": {
+                "type": "story-block.fields",
+                "props": {
+                  "module": "pack.ersveil-game/standing-afield",
+                  "field": "standing",
+                  "title": "Standing farther afield",
+                  "names": {
+                    "ardelia": "Ardelian Empire",
+                    "ironanvil": "Ironanvil Holds",
+                    "deepwalkers": "Deepwalkers",
+                    "long-watch": "Long Watch",
+                    "border-kingdoms": "Border Kingdoms",
+                    "chieftainates": "United Chieftainates",
+                    "verdantleaf": "Verdantleaf Enclaves",
+                    "fairy-court": "Fairy Court",
+                    "tidebound": "Tidebound Covenant",
+                    "vargate": "Vargate",
+                    "startrace": "Startrace Tower",
+                    "silver-mark": "Order of the Silver Mark"
+                  },
+                  "known": "the ones you have met",
+                  "noun": "powers"
+                }
+              }
+            }
           }
         ]
       }

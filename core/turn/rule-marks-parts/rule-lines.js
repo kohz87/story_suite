@@ -27,7 +27,7 @@ export const RULE_LINES = Object.freeze({
     clockMonth: () => false,
     // `~ you rank:` that contradicts the pack's rank data module (Ersveil guild-membership: registered, letter) is left out with a Problem (domains/scene/you.js changeYou). Static per chat: only a reply's first live capture is marked, so an older reply keeps its rank line on Re-read.
     youRank: () => false,
-    // With gear on, `~ you wearing:` from the story is left out with a Problem (what is worn is the equipped gear), `outfit:` (lasting) and `look:` (passing, cleared on a move) are kept, each at most 60 characters (domains/scene/you-look.js). Any you line counts.
+    // With gear on, `~ you wearing:` from the story is left out with a Problem (what is worn is the equipped gear), `outfit:` (lasting) and `look:` (passing, cleared on a move) are kept, each at most 60 characters (120 under `lookRoom`; domains/scene/you-look.js). Any you line counts.
     youLook: line => line?.kind === 'you',
     // Practice lines can explicitly name a skill and must not credit an arbitrary slot when their reason names several skills.
     skillPractice: line => line?.kind === 'dm' && line.op === '+' && (!line.labels?.kind || /^practice-(?:[1-9]|1[01])$/u.test(String(line.labels.kind))),
@@ -215,4 +215,43 @@ export const RULE_LINES = Object.freeze({
     // (owner, 7 Dec) a `+ milestone` or a note line (`~ lie|know|taste|tie`) follows the reply's `+ npc`/`~ npc` lines written before it, wherever they were moved
     // (behind its present lines), so a person that reply makes takes it; never a line written after it (people meters/npc-meters-parts/part.js, notes/npc-notes-kinds-parts/grammar.js; core/turn/capture-each.js). Static: an older reply runs its lines in the order it did.
     npcFirst: () => false,
+    // (owner, 12 Dec) `~ npc Name | form: …` into a different body puts a blank Look's body words there first, and `form: own` does not leave that form's
+    // look as Wears (NPC State meters/npc-lines-parts/form-keep.js); a `look:` line keeps the body it does not restate (a clothes-only line swaps the outfit), unless
+    // it says they grew (NPC State appearance/keep-body.js). Static: an older reply writes the line as the whole look, as before.
+    keepsBody: () => false,
+    // (owner, 12 Dec) an item in several lots: `~ item` changes the lots that lie together as one, `- item` and `~ item` take the lots the line names (`from:`,
+    // `in:`, `on:`) first, then yours, then loose; `- item … | from: <place>` takes what is stored there; a mount's load is in reach where the mount stands;
+    // a thing a companion keeps can be lost (inventory story-parts/item-lots.js, item-keepsake-loss.js). Static: an older reply is refused as it was.
+    itemLots: () => false,
+    // (owner, 12 Dec) help and shared danger repeated to one person never backfire, and a repeat still gives at least 1 trust or affection where the line
+    // raised it (NPC State meters/npc-meters-gate-parts/approach.js). Static: an older reply is gated as it was.
+    helpSteady: () => false,
+    // (owner, 12 Dec) no repeated approach backfires: from the repeat that used to, praise, a gift, flirting or a threat raises no trust or affection, and
+    // a tension the line raises is never cut (NPC State meters/npc-meters-gate-parts/approach.js). Static: an older reply is gated as it was.
+    noBackfire: () => false,
+    // (owner, 12 Dec) a check of the reader's for an ordinary skill they do not have (stealth, perception) adds it at Novice after the reply's lines and its
+    // practice counts (checks/skill-use.js, skills/rolled-step.js). A pre-roll carries it in its stored payload. Static: an older reply's roll teaches nothing, as before.
+    rollTeaches: () => false,
+    // (owner, 12 Dec) a `~ npc Name | died | how: …` line that names the reader and one of their skills ("Rav severed his soul with Mori") practises that
+    // skill once, as a practice of gain 1, unless the reply grew it already (NPC State npc-lines-parts/death.js, skills/kill-practice.js). Static: an older reply's death practises nothing.
+    killPractice: () => false,
+    // (owner, 13 Dec) a pre-roll not reached gives back the skill's one growth of the reply with its points, when no other roll of the reply practised it, so a
+    // practice line (or a use that counts by itself) pays (checks/unreached.js, skills/used-claim.js). Static: an older reply's line stays refused.
+    unreachedFrees: () => false,
+    // (owner, 13 Dec) a companion's `~ practice` or `~ train` line that names an ability by a name it had before the reader renamed or merged it grows that
+    // ability (NPC State domain/ability-meant.js). Static: an older reply's line stays refused.
+    abilityRenamed: () => false,
+    // (owner, 13 Dec) `~ place Name | about: …` says what a new place is; the map saves it at the place's visit and shows it (scene/place.js, the atlas's
+    // capture-parts/places.js). Static: an older reply's label stays unused.
+    placeAbout: () => false,
+    // (owner, 13 Dec) `~ npc Name | looks: early teens` (a child's or a teen's words, in `gender:` too) keeps a number under 18, never words the dossier loses
+    // on save (NPC State core/core-identity-parts/age-young.js). Static: an older reply's words are kept as they were.
+    youngLooks: () => false,
+    // (owner, 13 Dec) in a story that starts before the world's start date, the pack's events until then are only told: they change no score, power, condition, fact or person, and on
+    // that date the world is the pack's start (world/daily/told.js). Static per chat, read with `view.rule` on the first world step: an older prologue keeps what its events did.
+    prologueNews: () => false,
+    // (owner, 14 Dec) `~ you outfit:` and `look:` keep up to 120 characters, not 60 (scene/you-parts/commands.js). Static: an older reply's are cut at 60 as before.
+    lookRoom: () => false,
+    // (owner, 14 Dec) NPC State keeps meters for up to 400 people, not 80 (people/meters/npc-meters-config-parts/people-room.js). Static: an older reply is refused the 81st as it was.
+    npcRoom: () => false,
 });

@@ -17,8 +17,9 @@ import { arcsDay } from './arc-day.js';
 import { authoredReads } from './open-reads.js';
 import { settleOpen } from './open-day.js';
 import { makeStepCalendar } from './cal.js';
-import { lapseUnpaired } from './pair-lapse.js';
-import { beginStartWorld, releaseStartWorld } from './start-world.js';
+import { lapseUnpaired, unpairedEvents } from './pair-lapse.js';
+import { datedEvents } from './told.js';
+import { beginStartWorld, forgetStartWorld, keepStartWorld, releaseStartWorld } from './start-world.js';
 import { regionKey } from './near.js';
 
 const DAY = 1440;
@@ -69,7 +70,7 @@ function standingsOf(world, saved, names) {
  * The step's working state (`ws`) for a stored state, a world and a clock day: used by `runDays` and, for the open templates' asking side,
  * to check a Director's answer with the same rules the step applies. Returns `{ ws, defs, tombOf }`.
  */
-export function makeWs({ state = null, table = {}, world = {}, today, seed, tempo = 1, met = [], rev = 0, draw = null, marks = null, withYou = [], positions = null, opens = null, calendar = null, partyRegion = '', seatRegion = '', unheld = [], unborn = null }) {
+export function makeWs({ state = null, table = {}, world = {}, today, seed, tempo = 1, met = [], rev = 0, draw = null, marks = null, withYou = [], positions = null, opens = null, calendar = null, partyRegion = '', seatRegion = '', unheld = [], unborn = null, holdUntil = null, newsOnly = false }) {
     const campaign = typeof state?.seed === 'string' ? state.seed : String(seed ?? '');
     const paced = Number.isFinite(tempo) && tempo >= 0.25 && tempo <= 4;
     const defs = readDefs(world);
@@ -82,12 +83,20 @@ export function makeWs({ state = null, table = {}, world = {}, today, seed, temp
         events: structuredClone(record(state?.events)), lastMajor: { ...record(state?.lastMajor) }, cast: structuredClone(record(state?.cast)),
         standingNames: new Map(), facts: { ...record(state?.facts) }, minors: list(state?.minors).map(entry => ({ ...entry })),
         cooldowns: { ...record(state?.cooldowns) }, startDay: Number.isInteger(state?.start) ? state.start : today,
-        held: Number.isInteger(state?.held) ? state.held : null, unborn,
+        held: Number.isInteger(state?.held) ? state.held : null, began: { ...record(state?.began) }, unborn,
         draw: draw ?? ((day, key) => seededDraw(campaign, day, key)), warnings: [...defs.warnings, ...(paced ? [] : [`Tempo ${tempo} is outside 0.25-4; tempo 1 is used.`])], log: [], journal: [], tomb: new Set(), day: today,
         cal, withYou: new Set(list(withYou)), pos: structuredClone(record(positions)), moves: [], released: [], deaths: [],
         // What the step's card says for a warning, by its text ('' leaves it to Problems): pack-author notes, which quote the pack's ids.
         card: Object.fromEntries(defs.warnings.map(text => [text, ''])),
     };
+    // A prologue whose days before the start date are only told (told.js): kept in the state from its first step.
+    const told = state ? (state.newsOnly === true ? state.prologue : null) : newsOnly ? holdUntil : null;
+    ws.newsUntil = Number.isInteger(told) ? told : null;
+    if (ws.newsUntil !== null) {
+        ws.dated = datedEvents(ws, defs.events);
+        for (const id of unpairedEvents(ws, defs.events)) ws.dated.add(id);
+        ws.startStandings = standingsOf(world, null, new Map());
+    }
     // Pack format 4 (§4.2): events whose date or season this calendar lacks are Lapsed at load, and templates with one are left out.
     defs.templates = lapseUnpaired(ws, defs, today, !state);
     // Open templates (spec §5, §9): the stored answers (read only), the slots rolled and the ones still waiting.
@@ -125,16 +134,17 @@ export function makeWs({ state = null, table = {}, world = {}, today, seed, temp
  * `table` chronicle.conditions, `seed` the campaign seed (kept in the state from the first step), `draw` a test's own draw. `marks` is
  * the ledger (chronicle.ledger: anchors world lines made, taken into the state's anchors; the conditions cleared on `tomb.day`, which
  * nothing sets again that day). `report.tomb` is what was cleared on the last stepped day, for the ledger. `partyRegion` is the scene's
- * `holdUntil` (a prologue chat; read on its first step): the world's start day; `start.world` waits for it and is dated on it (start-world.js). `unborn(id, day)`: not born yet then (cast.js).
  * region now and `seatRegion` the holding seat's: they hold on `today` only (on a skip's earlier days no `in:` / `near:` term holds).
+ * `holdUntil` (a prologue chat; read on its first step): the world's start day; `start.world` waits for it and is dated on it (start-world.js). `unborn(id, day)`: not born yet then (cast.js).
+ * `newsOnly` (with `holdUntil`, read on the first step and kept): the days before that day are only told (told.js).
  */
-export function runDays({ state = null, table = {}, world = {}, today, seed, tempo = 1, met = [], rev = 0, draw = null, longSkip = LONG_SKIP, marks = null, withYou = [], positions = null, opens = null, settle = false, calendar = null, partyRegion = '', seatRegion = '', unheld = [], holdUntil = null, unborn = null }) {
+export function runDays({ state = null, table = {}, world = {}, today, seed, tempo = 1, met = [], rev = 0, draw = null, longSkip = LONG_SKIP, marks = null, withYou = [], positions = null, opens = null, settle = false, calendar = null, partyRegion = '', seatRegion = '', unheld = [], holdUntil = null, newsOnly = false, unborn = null }) {
     if (!Number.isInteger(today)) return null;
     const prior = Number.isInteger(state?.day) ? state.day : null;
     // `settle`: no new day, only the open slots whose answers are stored since (open templates, open-day.js).
     if (prior !== null && today <= prior && !(settle && list(state?.pending).length)) return null;
     if (prior !== null && today < prior) today = prior;
-    const { ws, defs, tombOf, campaign } = makeWs({ state, table, world, today, seed, tempo, met, rev, draw, marks, withYou, positions, opens, calendar, partyRegion, seatRegion, unheld, unborn });
+    const { ws, defs, tombOf, campaign } = makeWs({ state, table, world, today, seed, tempo, met, rev, draw, marks, withYou, positions, opens, calendar, partyRegion, seatRegion, unheld, unborn, holdUntil, newsOnly });
     const now = { scene: ws.scene, party: ws.party };
     // A prologue chat's first step that lands past the start date steps the days from it, as replies that got there one by one would.
     const opening = Number.isInteger(holdUntil) ? Math.max(Math.min(holdUntil, today), today - MAX_DAYS + 1) : today;
@@ -143,14 +153,15 @@ export function runDays({ state = null, table = {}, world = {}, today, seed, tem
     // A hold whose event is not Active here (its step's reply was deleted, or the step's state was lost) would never end: released now.
     const orphans = new Set(Object.values(ws.table).flatMap(entry => entry.holds ?? []).filter(id => ws.events[id]?.state !== 'active'));
     for (const id of [...orphans].sort()) releaseHolds(ws, id, first * DAY);
-    if (prior === null && world.startWorld) { ws.day = first; ws.tomb = tombOf(first); beginStartWorld(ws, world.startWorld, first, holdUntil); }
+    if (prior === null && (world.startWorld || ws.newsUntil !== null)) { ws.day = first; ws.tomb = tombOf(first); beginStartWorld(ws, world.startWorld, first, holdUntil); }
+    if (prior !== null) { ws.tomb = tombOf(first); keepStartWorld(ws, first); }
     // A step over several days (a skip): its open slots wait from its last day (open-day.js).
     ws.waitFrom = today > first ? today : null;
     for (let day = first; day <= today; day += 1) {
         stepTally.days += 1;
         ws.day = day;
         ws.tomb = tombOf(day);
-        releaseStartWorld(ws, world.startWorld, day);
+        releaseStartWorld(ws, world.startWorld, day, defs.events);
         ({ scene: ws.scene, party: ws.party } = day === today ? now : { scene: null, party: new Set() });
         fadeConditions(ws, day * DAY);
         releaseDisplaced(ws, null, day * DAY);
@@ -159,6 +170,7 @@ export function runDays({ state = null, table = {}, world = {}, today, seed, tem
         arcsDay(ws, day);
         templatesDay(ws, defs.templates, day);
     }
+    forgetStartWorld(ws, today);
     if (first > today && ws.pending.length) settleOpen(ws, today);
     const days = today - first + 1;
     const daily = {
@@ -167,8 +179,10 @@ export function runDays({ state = null, table = {}, world = {}, today, seed, tem
         ...(Object.keys(ws.slots).length ? { slots: ws.slots } : {}), ...(ws.pending.length ? { pending: ws.pending } : {}),
         ...(Object.keys(ws.arcs).length ? { arcs: ws.arcs } : {}),
         ...(Number.isInteger(ws.held) ? { held: ws.held } : {}),
+        ...(Object.keys(ws.began).length ? { began: ws.began } : {}),
         // A prologue chat keeps its start day, so every later step is asked as one (world-daily/prologue.js).
         ...(Number.isInteger(state?.prologue) ? { prologue: state.prologue } : prior === null && Number.isInteger(holdUntil) ? { prologue: holdUntil } : {}),
+        ...(ws.newsUntil !== null ? { newsOnly: true } : {}),
     };
     return {
         daily, conditions: ws.table,

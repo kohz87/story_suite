@@ -366,7 +366,8 @@ commands: {
   (otherwise `NOT_OWNER`). `ctx.call(type, payload)` runs another module's command inside the same
   transaction (its changes land in the same receipt chain; its summary is not narrated separately).
 * `ctx.rng()` → float in [0, 1) from the receipt's seed (sfc32). `ctx.roll('2d6+1')` helper. No `Math.random`.
-* `ctx.claim(key)` → false if already claimed on this line of history, else claims it.
+* `ctx.claim(key)` → false if already claimed on this line of history, else claims it. `ctx.claimed(key)` → whether it is claimed, claiming nothing.
+* `ctx.receiptsWriting(domain, path)` → the standing entries of `ctx.receipts()` whose own stored changes wrote the value at `path` in `domain` (or a thing holding it), also through another module's command.
 * `ctx.absolute(domain, path)`: this command's write of the counter at `path` is a set, not a move (§2.2);
   `ctx.ifThere(domain, path)`: its writes inside the thing at `path` are passed over on replay when that
   thing is gone (§2.2 rule d); `ctx.unique(domain, path)`: its appends to the list at `path` are passed over
@@ -495,11 +496,10 @@ save).
    them (`narrated`), i.e. what happened since the last narration, oldest first.
 3. First, each module's `chatStart(view, { type, dryRun, commit, again, writesGreeting })`: what the chat has to start from, before any
    `beforeGenerate` looks at the clock or the place. It answers `{ commands?, problems? }` or nothing. All are asked on the same view, then their
-   commands are committed as `system` receipts that the bus marks `ctx.chatStart` (no other caller can; `scene.startPlace` and
-   `director.seed { greeting }` refuse without it). Clock commands (`CLOCK_COMMANDS`) go first: if one is refused, the rest are not committed;
+   commands are committed as `system` receipts that the bus marks `ctx.chatStart` (no other caller can; `scene.startPlace`, `scene.startYou`,
+   `inventory.startPurse` and `director.seed { greeting }` refuse without it). Clock commands (`CLOCK_COMMANDS`) go first: if one is refused, the rest are not committed;
    with none asked (no Director answered), the rest are. Each hook has its own time limit, and none is called for a reply that does not commit (a Continue, a
-   dry run) or for a swipe of a first reply written before the rule mark `greetingStart`. Used by the greeting's start line (`scene.startPlace`,
-   `director.seed { greeting }`). `writesGreeting` is true when the message being written is message 0; `beforeGenerate` is told the same.
+   dry run) or for a swipe of a first reply written before the rule mark `greetingStart`. Used by the greeting's start line (the same four commands). `writesGreeting` is true when the message being written is message 0; `beforeGenerate` is told the same.
    Then each module's `beforeGenerate(view, { type, dryRun, commit })` may return cues (due events, met
    conditions) as receipts of cause `system` (committed now, on the head carrier) or as plain tail lines.
    On a Continue or a dry run (SillyTavern counting tokens) `commit` is false and nothing is committed.

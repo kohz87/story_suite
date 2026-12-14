@@ -10,7 +10,7 @@ import { knownCarrier, mountCarry } from './carrier-names.js';
 import { BAG_PLACE, CARRY_MAX } from './state.js';
 
 /** A carrier's own number as stored: a whole number from 0 to CARRY_MAX. */
-export const isCarry = value => Number.isSafeInteger(value) && value >= 0 && value <= CARRY_MAX;
+const isCarry = value => Number.isSafeInteger(value) && value >= 0 && value <= CARRY_MAX;
 
 /**
  * The IDs of the stacks something names as its container, at the same place (one quick pass over the inventory; pass it to carrierOf when

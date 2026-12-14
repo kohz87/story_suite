@@ -14,6 +14,7 @@ function cutOld(marks, turn, every) {
     marks.seen = (marks.seen || []).filter(at => at > turn - every);
     marks.took = (marks.took || []).filter(readable);
     if (!readable(marks.manual)) delete marks.manual;
+    if (!readable(marks.news)) delete marks.news;
 }
 
 /** The state's marks map without what can no longer be read (`every` 0 or left out: no turn is judged old). No map: what the state holds. */

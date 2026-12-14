@@ -13,7 +13,7 @@ const NOTES = new WeakMap();
  */
 export function renderPeopleSection(section, ctx) {
   let fresh = null;
-  try { fresh = ctx.view?.('settings')?.sections?.find(s => s.id === section.id) ?? null; } catch { fresh = null; }
+  try { fresh = ctx.view?.('settings', { sent: false, costs: false })?.sections?.find(s => s.id === section.id) ?? null; } catch { fresh = null; }
   const page = fresh ?? section;
   const note = { get text() { return NOTES.get(ctx) ?? ''; }, set: text => NOTES.set(ctx, text) };
   let roster = null;

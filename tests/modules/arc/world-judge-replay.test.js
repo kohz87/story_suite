@@ -132,7 +132,10 @@ test('switch off is byte-identical to origin/world/engine: the planner request, 
         await t.host.send('Go on.', said('Rain.', ['+ hook Echo — the bell echoes']));
         assert.equal(t.judged.length, 0, 'no judge call');
         assert.equal(t.planned.length, 1);
-        assert.equal(createHash('sha256').update(t.planned[0].system).digest('hex').slice(0, 16), '51287b5b7808c4c7');
+        // (without the "People know only what they saw …" line of 14 Dec, which is new since that build)
+        const asked = t.planned[0].system.replace(/^- People know only what they saw.*\n/m, '');
+        assert.notEqual(asked, t.planned[0].system);
+        assert.equal(createHash('sha256').update(asked).digest('hex').slice(0, 16), '51287b5b7808c4c7');
         assert.deepEqual(planned.draft, JSON.parse(String.raw`{"text": "ARC: Succession \u2014 a crown in doubt\nBEAT: Refugees \u2014 families leave Highmark\nBEAT: Settlement \u2014 the lords settle who rules\nBEAT: Coronation \u2014 heir-crowned in the hall\nCLOCK: Rumours \u2014 whispers grow | due: June 5, 08:00 am\nHOOK: Letter \u2014 a sealed letter", "findings": [], "reason": "manual", "note": "", "noteUsed": false}`));
         assert.equal(accepted.receipt.summary, 'New arc: Succession (3 beats, 1 hook, 1 clock).');
         assert.deepEqual(arcOf(t.host), { id: arcOf(t.host).id, key: 'Succession', desc: 'a crown in doubt', rev: 8, minutes: 631361280, reason: 'manual', note: '' });

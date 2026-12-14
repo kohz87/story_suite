@@ -12,7 +12,7 @@ import { ledgerOf } from '../../world/chronicle/conditions/ledger.js';
 import { slotValue } from '../../../core/slot.js';
 
 /** The entries waiting for a verdict: [{ id, key, name, summary, place, conditions }], oldest first. */
-export function waitingEntries(state) {
+function waitingEntries(state) {
     const events = state?.domains?.chronicle?.events;
     if (!events || typeof events !== 'object') return [];
     return Object.values(events).filter(event => event?.judge?.state === 'pending' && typeof event.judge.key === 'string')

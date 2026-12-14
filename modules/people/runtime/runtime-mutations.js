@@ -4,15 +4,16 @@
    Bodies are moved from runtime-entry.js without change. */
 
 import { currentExclusions } from '../transcript/transcript.js';
-import { NPC_STATE_VERSION, rosterCount, capMessage, applyNpcStateCommand, isTerminalNpcDeath, manualLifeStateRecord, normalizeName, normalizeNpcRecord, setNpcArchived, normalizePortraitSeed, appearanceDraftRecord, appearanceFingerprint, formPortraitKey, normalizeFormPortraitAssets } from '../core/core.js';
+import { NPC_STATE_VERSION, rosterCount, capMessage, applyNpcStateCommand, isTerminalNpcDeath, manualLifeStateRecord, normalizeName, normalizeNpcRecord, setNpcArchived, normalizePortraitSeed, appearanceDraftRecord, appearanceFingerprint, formPortraitKey } from '../core/core.js';
 import { encodeNpcStateBundle, mergeImportedDossierState } from '../bundle/bundle.js';
 import { decodeDeltaNativeBundle, nativeStateForTarget } from '../transfer/native-transfer.js';
 import { addUserDismissedGroup } from '../core/dismissed-groups.js';
 import { reconcileSocialState, removeNpcFromSocialGraph, purgeNpcStructuredReferences } from '../social/social.js';
-import { readPortraitFileDataUrl, savePortraitFile } from '../storage/storage.js';
-import { isPortraitFileRecord } from '../portrait/portrait-file.js';
+import { portraitFilesFromBundle, portraitFilesInlined } from './bundle-portraits.js';
+import { dropFormPortrait, keepFormPortrait } from './form-portrait-keep.js';
 import { portraitAsFile } from './portrait-as-file.js';
-import { markCastPortraitRemoved } from '../dossier/cast-dossier.js';
+import { compressPortrait } from './picked-portrait.js';
+import { markPortraitRemoved } from '../dossier/figure-portrait.js';
 import { getSettings } from '../settings/runtime-settings.js';
 
 export function createMutationsPart(rt, deps) {
@@ -93,7 +94,9 @@ export function createMutationsPart(rt, deps) {
         const epoch = ownershipEpoch(chatKey);
         const { key, action } = portraitAction(chatKey, npc.id);
         try {
-            const portrait = await compressPortrait(file).then(picked => (form ? picked : portraitAsFile(picked, requestHeaders())));
+            const portrait = await compressPortrait(file).then(picked => portraitAsFile(picked, requestHeaders()));
+            // Image data of a main portrait shows in no view and is gone after a reload: the one already there stays.
+            if (portrait.dataUrl && !targetForm) throw new Error('The picture could not be saved to the server; the portrait was not changed. Try again.');
             try { await ensureHydratedStateFresh(chatKey, { reason: 'portrait-commit' }); } catch { return false; }
             if (portraitActions.get(key) !== action || !isCurrent() || getChatKey() !== chatKey
                 || !ownershipEpochCurrent(chatKey, epoch) || Number(stateVersions.get(chatKey) || 0) !== originRevision
@@ -111,25 +114,14 @@ export function createMutationsPart(rt, deps) {
             if (!live) return false;
             if (generatedFrom) portrait.generatedFrom = String(generatedFrom);
             if (targetForm) {
-                // A form portrait is an extra user-owned asset for that named form; the main portrait
-                // and the canonical dossier record are left unchanged.
+                // A form portrait is an extra user-owned picture for that named form; the main portrait and the rest of the dossier are left unchanged.
                 const liveForm = npcFormName(live, targetForm);
                 if (!liveForm) return false;
                 const fingerprint = appearanceFingerprint(live, { form: liveForm });
                 if (fingerprint) portrait.appearanceFingerprint = fingerprint;
                 portrait.appearanceForm = liveForm;
                 portrait.form = liveForm;
-                const state = getChatState(chatKey);
-                state.formPortraitAssets = normalizeFormPortraitAssets(state.formPortraitAssets);
-                const forms = { ...(state.formPortraitAssets[live.id] || {}) };
-                const key = formPortraitKey(liveForm);
-                if (!forms[key] && Object.keys(forms).length >= 8) {
-                    // Images for forms that were renamed or removed from this dossier give way first.
-                    for (const existing of Object.keys(forms)) if (!npcFormName(live, forms[existing]?.form || existing)) delete forms[existing];
-                }
-                if (!forms[key] && Object.keys(forms).length >= 8) throw new Error('Each NPC can keep at most 8 form portraits.');
-                forms[key] = portrait;
-                state.formPortraitAssets[live.id] = forms;
+                keepFormPortrait(getChatState(chatKey), live, liveForm, portrait, name => Boolean(npcFormName(live, name)));
                 persistCritical(chatKey);
                 renderDossier();
                 return true;
@@ -171,21 +163,14 @@ export function createMutationsPart(rt, deps) {
         // Invalidate a prior decode even when there was no portrait to remove yet.
         portraitActions.delete(`${chatKey}::${npc.id}`);
         if (form) {
-            const state = getChatState(chatKey);
-            const key = formPortraitKey(form);
-            const forms = { ...(state.formPortraitAssets?.[npc.id] || {}) };
-            if (!key || !forms[key]) return false;
-            delete forms[key];
-            if (Object.keys(forms).length) state.formPortraitAssets[npc.id] = forms;
-            else delete state.formPortraitAssets[npc.id];
+            if (!dropFormPortrait(getChatState(chatKey), npc, form)) return false;
             persistCritical(chatKey);
             renderDossier();
             return true;
         }
         npc.portrait = null;
-        // A cast dossier remembers the removal: the pack's picture is not put back (castSync fills only a portrait nobody removed).
-        const marked = markCastPortraitRemoved(npc);
-        if (marked !== npc) npc.castFrom = marked.castFrom;
+        // A cast dossier, or one that answers to a pack figure's name, remembers the removal: the pack's picture is not put back (castSync fills only a portrait nobody removed).
+        Object.assign(npc, markPortraitRemoved(npc, rt.peopleAdapter?.packFigures?.({ all: true }) ?? []));
         delete getChatState(chatKey).portraitAssets[npc.id];
         npc.updatedAt = Date.now();
         persistCritical(chatKey);
@@ -287,93 +272,13 @@ export function createMutationsPart(rt, deps) {
         return true;
     }
 
-    async function compressPortrait(file) {
-        if (!file || !file.type?.startsWith('image/')) throw new Error('Choose an image file.');
-        const source = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(new Error('Could not read image.'));
-            reader.readAsDataURL(file);
-        });
-        const image = await new Promise((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(new Error('Could not decode image.'));
-            img.src = source;
-        });
-        if (!Number.isFinite(image.width) || !Number.isFinite(image.height) || image.width <= 0 || image.height <= 0) throw new Error('Could not decode image dimensions.');
-        // Keep enough source resolution for the full-screen dossier viewer and high-DPI mobile/tablet displays.
-        // The old 512 px cap looked acceptable in roster thumbnails but became visibly pixelated when expanded.
-        const maxSide = 1536;
-        const maxDataUrlLength = 1_600_000;
-        const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
-        const context = canvas.getContext('2d', { alpha: false });
-        if (!context) throw new Error('Image processing is unavailable in this browser.');
-        context.imageSmoothingEnabled = true;
-        context.imageSmoothingQuality = 'high';
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-        const encode = quality => {
-            let value = canvas.toDataURL('image/webp', quality);
-            if (!value.startsWith('data:image/webp')) value = canvas.toDataURL('image/jpeg', quality);
-            return value;
-        };
-
-        let dataUrl = encode(0.88);
-        // Prefer preserving pixels. Only lower quality if an unusually complex portrait exceeds the bounded state-file budget.
-        for (const quality of [0.84, 0.80, 0.76, 0.72, 0.68]) {
-            if (dataUrl.length <= maxDataUrlLength) break;
-            dataUrl = encode(quality);
-        }
-        if (dataUrl.length > maxDataUrlLength) {
-            throw new Error('Portrait is still too large after high-resolution compression. Try a smaller image.');
-        }
-        return {
-            dataUrl,
-            mime: dataUrl.slice(5, dataUrl.indexOf(';')),
-            sourceName: file.name,
-            width: canvas.width,
-            height: canvas.height,
-            updatedAt: Date.now(),
-        };
-    }
-
-
-    // (cast portraits) A dossier whose portrait is a file carries the picture in an export: it is read back and put in the bundle as the data
-    // the bundle format always held (its hash and type stay as the mark that it was a file). A file that is gone leaves the normal no-portrait look.
-    async function withPortraitFilesInlined(npcs) {
-        return Promise.all((npcs || []).map(async npc => {
-            if (!isPortraitFileRecord(npc?.portrait)) return npc;
-            const dataUrl = await readPortraitFileDataUrl(npc.portrait);
-            if (!dataUrl) return { ...npc, portrait: null };
-            const { path, ...rest } = npc.portrait;
-            return { ...npc, portrait: { ...rest, dataUrl, mime: npc.portrait.type } };
-        }));
-    }
-    // (cast portraits) The reverse, on import: a portrait the bundle marks as a file (hash and type with its picture) is written as the same
-    // content-named file when it is absent and kept as the file record. Any other portrait (an upload, a generated one, an older bundle) stays as it
-    // was; so does one whose file cannot be written.
-    async function withPortraitFilesFromBundle(npcs) {
-        return Promise.all((npcs || []).map(async npc => {
-            const portrait = npc?.portrait;
-            if (!portrait?.dataUrl || !portrait.hash || !portrait.type) return npc;
-            const filed = await savePortraitFile(portrait.dataUrl, { headers: requestHeaders() });
-            if (!filed) return npc;
-            const { dataUrl, mime, binary, ...rest } = portrait;
-            return { ...npc, portrait: { ...rest, ...filed } };
-        }));
-    }
-
     async function exportBundleBytes() {
         if (!requireReadyChatMutation('export a dossier', getChatKey(), { notify: false })) throw new Error('NPC State chat dossier is not loaded.');
         const state = getChatState();
         const key = getChatKey();
-        const npcs = await withPortraitFilesInlined(state.npcs);
+        const pictures = await portraitFilesInlined(state);
         if (getChatKey() !== key) throw new Error('The active chat changed before export; nothing was exported.');
-        return encodeNpcStateBundle({ ...state, npcs }, {
+        return encodeNpcStateBundle({ ...state, ...pictures }, {
             appVersion: NPC_STATE_VERSION,
             chatKey: key,
         });
@@ -384,7 +289,7 @@ export function createMutationsPart(rt, deps) {
         const settings = getSettings();
         const decoded = decodeDeltaNativeBundle(bytes);
         const targetChatKey = getChatKey();
-        if (Array.isArray(decoded.state?.npcs)) decoded.state.npcs = await withPortraitFilesFromBundle(decoded.state.npcs);
+        if (Array.isArray(decoded.state?.npcs)) Object.assign(decoded.state, await portraitFilesFromBundle(decoded.state, requestHeaders()));
         if (getChatKey() !== targetChatKey) throw new Error('The active chat changed before import; nothing was imported.');
         const foreignOwnership = decoded.metadata.sourceChatKey !== targetChatKey;
         decoded.state = nativeStateForTarget(decoded, targetChatKey);

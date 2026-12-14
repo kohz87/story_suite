@@ -4,6 +4,9 @@ import { normalizeGender } from '../../core/core-identity.js';
 import { derivePortraitContradictionNegatives, extractPortraitVisualAnchorTags, normalizePortraitAppearanceClause, portraitTagFallbackParts, splitPortraitAppearance, uniquePortraitParts } from '../core-portrait-visuals.js';
 import { buildNaturalPortraitProse } from '../core-portrait-prose.js';
 import { DEFAULT_PORTRAIT_STYLE_POSITIVE, DEFAULT_PORTRAIT_STYLE_NEGATIVE, DEFAULT_PORTRAIT_COMPOSITION } from './style-defaults.js';
+import { splitNaturalAppearance } from '../core-portrait-visuals-parts/natural-split.js';
+import { DARK_MIX_THEME } from '../mix/style-text.js';
+import { buildDarkMixPrompts } from '../mix/mix-prompts.js';
 import { PORTRAIT_STYLE_PROMPT_LIMIT, PORTRAIT_COMPOSITION_PROMPT_LIMIT, PORTRAIT_NPC_PROMPT_LIMIT, PORTRAIT_PROMPT_FORMATS } from './limits-formats.js';
 
 export function normalizePortraitPromptFormat(value) {
@@ -12,6 +15,7 @@ export function normalizePortraitPromptFormat(value) {
 }
 export function buildNpcPortraitPrompts(rawNpc = {}, options = {}) {
     const npc = rawNpc && typeof rawNpc === 'object' ? rawNpc : {};
+    if (options.theme === DARK_MIX_THEME) return buildDarkMixPrompts(npc, options, buildNpcPortraitPrompts);
     const format = normalizePortraitPromptFormat(options.format);
     const stylePositive = cleanText(options.stylePositive ?? DEFAULT_PORTRAIT_STYLE_POSITIVE, PORTRAIT_STYLE_PROMPT_LIMIT);
     const styleNegative = cleanText(options.styleNegative ?? DEFAULT_PORTRAIT_STYLE_NEGATIVE, PORTRAIT_STYLE_PROMPT_LIMIT);
@@ -50,7 +54,7 @@ export function buildNpcPortraitPrompts(rawNpc = {}, options = {}) {
             species,
             visualAge,
             role,
-            appearance: splitPortraitAppearance(appearance, true),
+            appearance: splitNaturalAppearance(appearance),
             mood,
             location,
             composition,

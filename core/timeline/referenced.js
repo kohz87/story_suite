@@ -11,7 +11,7 @@
 // participants, pins and any nested `checkpoint`/`checkpoints` field. The walk below covers all of them without naming
 // another module's checkpoint format.
 
-export const TIMELINE_SCHEMA = 1;
+const TIMELINE_SCHEMA = 1;
 
 const EXT = /\.jsonl$/i;
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -30,7 +30,7 @@ function checkpointKey(name) {
 }
 
 /** Add every checkpoint id under a `checkpoint`/`checkpoints` field in a timeline archive (a Set). */
-export function collectCheckpointReferences(timeline) {
+function collectCheckpointReferences(timeline) {
     const found = new Set();
     const seen = new WeakSet();
     const stringsUnder = value => {

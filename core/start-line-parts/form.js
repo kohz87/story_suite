@@ -67,11 +67,12 @@ function engineSays(problem, found, inputs) {
 }
 
 /**
- * `text` as typed; `inputs` is startInputs' answer; `era` the era the greeting's line is written with ('' for the pack's). →
+ * `text` as typed; `inputs` is startInputs' answer; `era` the era the greeting's line is written with ('' for the pack's);
+ * `keep` its `you` and `money` (startFormTexts), written back as they are. →
  * `{ errors: [{ line, message }], keys: [written keys], comment, start: { minutes (null: no date to give), place ({ name, kind, region } or null: the pack's) } }`.
  * `comment` is the start line Save writes ('' for none: nothing written and no start date to write); it is '' while there are errors.
  */
-export function readStartForm(text, inputs, { era = '' } = {}) {
+export function readStartForm(text, inputs, { era = '', keep = {} } = {}) {
     const { calendar, start, world, places, regions } = inputs;
     const { found, errors } = split(text);
     const read = {
@@ -84,11 +85,12 @@ export function readStartForm(text, inputs, { era = '' } = {}) {
     const place = read.place.place ?? null;
     const base = read.date.date ?? (start ? { year: start.year, month: start.month, day: start.day } : null);
     const date = base ? { ...base, ...(read.time.time ?? {}), ...(era ? { era } : {}) } : null;
-    if (!date && !found.date && keys.length) errors.push({ line: found[keys[0]].line, message: 'this world has no start date: add a date: line.' });
+    // (the greeting's other fields need a line, and a line needs a date)
+    if (!date && !found.date && (keys.length || Object.keys(keep).length)) errors.push({ line: found[keys[0]]?.line ?? 1, message: 'this world has no start date: add a date: line.' });
     let comment = '';
     let minutes = null;
     if (date && !errors.length) {
-        comment = composeStartLine({ date, ...(place ? { place: place.slug } : {}) }, { start: start ? { date: start } : null, world, places });
+        comment = composeStartLine({ ...keep, date, ...(place ? { place: place.slug } : {}) }, { start: start ? { date: start } : null, world, places });
         const checked = comment ? resolveStartLine(comment, inputs) : null;
         if (!checked) errors.push({ line: found.place?.line ?? 1, message: 'that place cannot be written in a start line.' });
         else if (!checked.greeting) errors.push(engineSays(checked.problems[0], found, inputs));

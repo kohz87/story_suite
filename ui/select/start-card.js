@@ -1,10 +1,12 @@
 // The greeting's card while the chat's start is still to be made: whether it gets Set start, and the date, time and place its start line gives, which
-// the story takes when the first reply is written (core/turn/chat-start.js), so the card shows them at once. Read from the greeting's text: nothing is stored.
+// the story takes when the first reply is written (core/turn/chat-start.js), so the card shows them at once, with the purse it gives (start-own.js). Read from the greeting's text: nothing is stored.
 
 import { resolveStartLine, startInputs, startUnmade } from '../../core/start-line.js';
 import { lastCarrier } from '../../core/persist.js';
 import { startMinutes } from '../../modules/time/tracker/time.js';
 import { selectCard } from './card.js';
+import { money } from './money.js';
+import { startOwn } from './start-own.js';
 
 const KEYS = ['name', 'kind', 'region'];
 const samePlace = (a, b) => Boolean(a && b) && KEYS.every(key => (a[key] ?? '') === (b[key] ?? ''));
@@ -16,7 +18,7 @@ export function startWhen(calendar, minutes) {
   return { date: scene.date, time: scene.time };
 }
 
-const MADE = ['director.seed', 'scene.startPlace'];
+const MADE = ['director.seed', 'scene.startPlace', 'scene.startYou', 'inventory.startPurse'];
 const SENT = 'You have already sent a message, so the start stays as it is. Delete your message to set it.';
 
 /**
@@ -33,10 +35,17 @@ export function startRefusal({ chat = [], view, receipts = [] }) {
   return seen.chat.readers > 0 ? SENT : '';
 }
 
-// What the greeting's line changes on the card: a place set by hand stays (as the first reply will treat it).
-function fromLine(read, text) {
+// The greeting's line while the first reply will still read it, `{ why, inputs, found }`, else null (no greeting, a start that was made, no clock or no world).
+function lineToCome(read, { chat, view, receipts }) {
+  const why = startRefusal({ chat, view, receipts });
+  if (why && why !== SENT) return null;
+  if (!read('director.calendar', {}) || !read('packs.selected', {})?.world) return null;
   const inputs = startInputs(read);
-  const found = resolveStartLine(text, inputs);
+  return { why, inputs, found: resolveStartLine(String(chat[0].mes ?? ''), inputs) };
+}
+
+// What the greeting's line changes on the card: a place set by hand stays (as the first reply will treat it).
+function fromLine(read, { inputs, found }) {
   if (!found.greeting) return {};
   const month = inputs.calendar.config.months[found.greeting.month - 1]?.name;
   const out = startWhen(inputs.calendar, startMinutes(inputs.calendar, { ...found.greeting, month }));
@@ -45,14 +54,25 @@ function fromLine(read, text) {
   return out;
 }
 
+// `cards` with the purse the line gives on the newest story message's card (a chat may open with several greetings).
+function withPurse(cards, read, start) {
+  const { coin } = startOwn(read, start);
+  if (coin === undefined) return cards;
+  const newest = start.chat.findLastIndex(message => !message.is_user && !message.is_system);
+  const purse = money(coin, read('inventory.currency', {}), { short: true }) || null;
+  return cards.map(card => (card.index === newest && card.closed ? { ...card, closed: { ...card.closed, purse } } : card));
+}
+
 /**
- * `cards` (selectReplyLog's) with the greeting's card, while the first reply will still read its line, showing that line's date, time and place, and
- * marked `closed.setStart` while the start can be set; any other chat's cards as they are. `read` the port's query; `chat`, `view` and `receipts` as startRefusal takes them.
+ * `cards` (selectReplyLog's) while the first reply will still read the greeting's line: the newest card with that line's purse (start-own.js), and the greeting's
+ * card with its date, time and place, marked `closed.setStart` while the start can be set; any other chat's cards as they are. `read` the port's query; `chat`,
+ * `view` and `receipts` as startRefusal takes them.
  */
 export function withStartCard(cards, { read, chat = [], view, receipts = [] }) {
-  if (!cards.some(card => card.index === 0 && card.closed)) return cards;
-  const why = startRefusal({ chat, view, receipts });
-  if (why && why !== SENT) return cards;
-  if (!read('director.calendar', {}) || !read('packs.selected', {})?.world) return cards;
-  return cards.map(card => (card.index === 0 && card.closed ? { ...card, closed: { ...card.closed, ...fromLine(read, String(chat[0].mes ?? '')), setStart: !why } } : card));
+  if (!cards.some(card => card.closed)) return cards;
+  const out = withPurse(cards, read, { chat, view, receipts });
+  if (!out.some(card => card.index === 0 && card.closed)) return out;
+  const line = lineToCome(read, { chat, view, receipts });
+  if (!line) return out;
+  return out.map(card => (card.index === 0 && card.closed ? { ...card, closed: { ...card.closed, ...fromLine(read, line), setStart: !line.why } } : card));
 }

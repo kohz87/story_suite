@@ -26,12 +26,12 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'dm.redefine', 'dm.remove', 'dm.set', 'dm.settle', 'dm.tick', 'dm.vacate', 'events.fire',
         'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag', 'inventory.bagEdit', 'inventory.consume', 'inventory.drop', 'inventory.edit',
         'inventory.equip', 'inventory.give', 'inventory.grant', 'inventory.merge', 'inventory.mountGone', 'inventory.release', 'inventory.repair', 'inventory.restore',
-        'inventory.split', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
+        'inventory.split', 'inventory.startPurse', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
         'mounts.add', 'mounts.edit', 'mounts.remove', 'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse',
         'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow', 'people.heal',
         'people.hit', 'people.memory', 'people.portrait.set', 'people.practice', 'people.rest', 'people.stamp', 'people.strain',
         'people.stub', 'people.timeHeal', 'people.train', 'people.twins', 'people.unroll', 'people.use', 'people.withYou', 'people.write', 'savepoint.make', 'savepoint.restore',
-        'scene.place', 'scene.present', 'scene.startPlace', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive',
+        'scene.place', 'scene.present', 'scene.startPlace', 'scene.startYou', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive',
         'wallet.set',
     ]);
     assert.deepEqual(Object.keys(module.queries).sort(), [
@@ -40,7 +40,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'gear.view', 'interaction.view', 'inventory.armour', 'inventory.bagEdit', 'inventory.bagGroups', 'inventory.condition', 'inventory.counts', 'inventory.currency',
         'inventory.definitions', 'inventory.economy', 'inventory.encumbrance', 'inventory.equipment', 'inventory.find', 'inventory.gear', 'inventory.items',
         'inventory.legendEarned', 'inventory.loads', 'inventory.storyBudget', 'inventory.tryGear', 'inventory.wallet', 'items.carry', 'mounts.list', 'mounts.pace',
-        'packs.calendar', 'packs.content', 'packs.crafts', 'packs.economy', 'packs.frame', 'packs.item', 'packs.itemDefs',
+        'packs.calendar', 'packs.content', 'packs.crafts', 'packs.economy', 'packs.figures', 'packs.frame', 'packs.item', 'packs.itemDefs',
         'packs.list', 'packs.markets', 'packs.own', 'packs.pairing', 'packs.portrait', 'packs.rippleChoice', 'packs.ripples',
         'packs.selected', 'packs.start', 'packs.weather', 'packs.worldStart', 'packs.youRank', 'people.condition', 'people.dossier',
         'people.hash', 'people.list', 'people.secretOwners', 'people.skill', 'people.ties', 'people.travelling', 'persona.name',

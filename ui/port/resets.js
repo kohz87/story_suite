@@ -19,7 +19,7 @@ const MODULE_DEFAULTS = { [D]: defaultsOfModule(D), checks: defaultsOfModule('ch
 const FALLBACK = 'story-block.extractor';
 
 /** The label each page's Reset button carries (ui/settings/page.js). */
-export const resetLabel = name => `Reset ${name} to defaults`;
+const resetLabel = name => `Reset ${name} to defaults`;
 
 const directorPage = keys => () => ({ settings: DIRECTOR_ROWS.filter(r => keys.has(r.key)).map(r => [r.module, r.field, MODULE_DEFAULTS[r.module]?.[r.field]]), features: [] });
 // A page → its writes: [module id (null: host), setting, default] and [feature id, default on] (a feature's default is read from the feature list).

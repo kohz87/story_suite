@@ -3,6 +3,8 @@
 // Names and ids compare without case; the canonical name is the one the pack wrote. A place named "City / Part" sits under the
 // place "City" when the pack has it (`parent`: a district; spec §2 a placeStatus on a city covers its districts). Pure.
 
+import { readOncePer } from './read-once.js';
+
 export const WILDS = 'the Wilds';
 const CLASSES = Object.freeze(['capital', 'city', 'town', 'village', 'outpost', 'site', 'none']);
 /** Generic placement weight by place class: capital/city > town > village > outpost (= site); none is never picked. */
@@ -85,7 +87,7 @@ export function buildGeo(world = {}, { slugs = true } = {}) {
 }
 
 /** What a ref names: `{ kind: 'place'|'region'|'realm'|'route', name, place? }`, or null. Place → region → realm, most specific first. */
-export function resolveRef(geo, ref) {
+export const resolveRef = readOncePer((geo, ref) => {
     const key = low(ref);
     if (!key) return null;
     if (geo.byName.has(key)) return { kind: 'place', name: geo.byName.get(key).name, place: geo.byName.get(key) };
@@ -94,4 +96,4 @@ export function resolveRef(geo, ref) {
     if (key === low(WILDS)) return { kind: 'realm', name: WILDS };
     if (geo.routes.has(key)) return { kind: 'route', name: geo.routes.get(key).name };
     return null;
-}
+});

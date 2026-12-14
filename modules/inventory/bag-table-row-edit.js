@@ -1,5 +1,5 @@
 // Edits one row of the free-form table (H17): the stack's quantity, and its definition's name, description, category path and rarity (so every stack
-// of that definition shows it). A name renames the definition for every stack of it (a pack item, or one someone else carries too, gets a copy of its own that the reader's stacks
+// of that definition shows it). A name renames the definition for every stack of it (a pack item, or one someone else carries too, gets a copy of its own that its owner's stacks
 // move to), as the table shows; a name another item has points this stack at that item (H20). Refusals are ctx.fail.
 
 import { cleanName, resolveDef, slugify, aliasKey } from '../scene/names.js';
@@ -8,11 +8,14 @@ import { MAX_NAME } from './state.js';
 import { BAG_PATH_DEPTH, BAG_SEGMENT_MAX } from './bag-path.js';
 import { refuseBound, stackIn, take, freeId, storeDef } from './stacks.js';
 import { descEdit } from './edit-parts/desc-edit.js';
+import { isPiece } from './bag-table-pieces.js';
 
-// The quantity change: fewer takes the difference off the stack, more adds it (a definition that does not stack takes only one).
+// The quantity change: fewer takes the difference off the stack, more adds it (a definition that does not stack takes only one; more pieces of
+// gear are the Save's to make, after its moves: bag-table-pieces.js).
 function setQty(ctx, inv, stack, qty) {
     refuseBound(ctx, inv, stack);
     const def = inv.defs[stack.def];
+    if (qty > 1 && isPiece(inv, stack)) return;
     if (qty > 1 && def.stack === false) ctx.fail('REFUSED', `${def.name} does not stack: give each one its own row.`);
     if (qty < stack.qty) take(inv, stack, stack.qty - qty);
     else stack.qty = qty;
@@ -25,7 +28,7 @@ function repoint(ctx, inv, stack, target) {
     stack.def = target.id;
 }
 
-// Renames the definition of `stack` for every stack of it; a pack definition, or one another person holds, is copied first and the reader's stacks repointed.
+// Renames the definition of `stack` for every stack of it its owner has; a pack definition, or one another person holds too, is copied first and the owner's stacks repointed.
 function renameDef(ctx, inv, stack, written) {
     const original = inv.defs[stack.def];
     const name = cleanName(String(written ?? ''));
@@ -33,7 +36,7 @@ function renameDef(ctx, inv, stack, written) {
     const found = resolveDef(inv, name);
     if (found.status === 'ambiguous') ctx.fail('INVALID', `More than one item is called ${name}.`);
     if (found.status === 'found' && found.id !== original.id) return repoint(ctx, inv, stack, inv.defs[found.id]);
-    const mine = other => (other.owner ?? 'party') === 'party';
+    const mine = other => (other.owner ?? 'party') === (stack.owner ?? 'party');
     const heldByOthers = Object.values(inv.stacks).some(other => other.def === original.id && !mine(other));
     if (heldByOthers || original.id.startsWith('pack.')) {
         const id = freeId(inv, `story/${slugify(name)}`);
@@ -64,8 +67,11 @@ function setPath(ctx, inv, defId, path) {
  */
 export function editTableRow(ctx, inv, stackId, change) {
     const stack = stackIn(ctx, inv, stackId);
-    if (change.qty !== undefined) setQty(ctx, inv, stack, change.qty);
+    // (more is added once it is the item the row names)
+    const more = change.qty !== undefined && change.qty > stack.qty;
+    if (change.qty !== undefined && !more) setQty(ctx, inv, stack, change.qty);
     if (change.name !== undefined && change.name !== inv.defs[stack.def]?.name) renameDef(ctx, inv, stack, change.name);
+    if (more) setQty(ctx, inv, stack, change.qty);
     if (change.desc !== undefined) descEdit(ctx, inv, stack, { desc: change.desc ?? '' });
     if (change.path !== undefined) setPath(ctx, inv, stack.def, change.path);
     if (change.rarity !== undefined) inv.defs[stack.def].rarity = change.rarity;

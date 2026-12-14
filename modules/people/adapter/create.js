@@ -58,6 +58,7 @@ import { MODULE_ID, MODULE_NAME, PRESET_KIND, RPG_FEATURE } from './names-module
 import { CAST_TAB_ID, DOSSIERS_ICON, DOSSIERS_TITLE, PAGE_SLOT_CLASS } from './names-tab.js';
 import { CAST_SCREEN_ID, CAST_SCREEN_ORDER, CAST_WIDGET, WORLD_FEATURE } from './names-screen.js';
 import { TICK_TURNS } from './names-api.js';
+import { TOGETHER_RULE } from '../meters/npc-meters-parts/together.js';
 
 // Used only if dossier-rows.js cannot be loaded: the same empty line, without the Scan button.
 const fallbackEmptyCast = reason => `<div class="ppl-story-empty-state"><p class="ppl-story-empty">${escapeHtml(reason?.text || 'No NPC is present in the latest scene.')}</p></div>`;
@@ -142,8 +143,10 @@ export function createPeopleAdapter({
         chatKey: () => queriesPart.runtime()?.chatKey?.() ?? '',
         rescan: () => queriesPart.runtime()?.rescanLatest?.(),
         afterHydrate: at => {
-            if (linesMode()) queueNewStubFills(queriesPart.runtime(), queriesPart.runtime()?.chatKey?.() ?? '', at);
-        },   // the fill-in of a `+ npc` stub (NSD6)
+            if (linesMode()) queueNewStubFills(queriesPart.runtime(), queriesPart.runtime()?.chatKey?.() ?? '', at);   // the fill-in of a `+ npc` stub (NSD6)
+            // The host's turn and head events, and a chat opening, ask for the pictures before the cache holds the people the reply's lines made: asked again now that it does.
+            deps.portraitFill?.();
+        },
         carry: peopleCarry,
         keep: (built, slice) => (linesMode() ? keepStampContainers(built, slice) : built),   // lines mode only: with the switch off the view is written as it is
         mark: (index, since) => queriesPart.runtime()?.setScanMarker?.(index, since),
@@ -167,7 +170,7 @@ export function createPeopleAdapter({
     const editorPart = createEditorPart(session, deps);
     Object.assign(deps, editorPart);
     const { watchers, pageApi, offerPage } = castUiPart;
-    const { storyDateText, storyDayNumber, dossierOf, part, sliceEntries, entryFor, ownersNow, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, castGearLine, directorCalendar, castAgeDates, timeJump, send, sliceView, worldSecretsOn } = queriesPart;
+    const { storyDateText, storyDayNumber, dossierOf, part, sliceEntries, entryFor, ownersNow, awayAnswer, awayReadable, awayMemory, castAnswer, castPeople, castMade, packNames, placeName, packPortraitUrl, packFigures, castGearLine, directorCalendar, castAgeDates, timeJump, send, sliceView, worldSecretsOn } = queriesPart;
     // What a command about a held dossier goes out under: its id (namesakes, a dead one beside a living one), when the stored or live dossiers have it;
     // else the name (for an id neither has, the host would make a person out of the id's text).
     const targetOf = (id, name) => (id && (ownersNow().has(id) || dossierOf(id)?.id === id) ? id : name);
@@ -251,8 +254,8 @@ export function createPeopleAdapter({
         /** While hosted: a pack place's name for its id (or name or alias), or ''. */
         placeName,
         worldSecretsOn,
-        /** While hosted: a pack portrait's safe image URL, or null. */
-        packPortraitUrl,
+        /** While hosted: a pack portrait's safe image URL, or null; and the world's named lore figures with a stored picture (`packs.figures`), or []. */
+        packPortraitUrl, packFigures,
         /** While hosted: a pack cast member's "Gear: A, B" line for the narrator's entry, or ''. */
         castGearLine,
         /** While hosted: whether Story Block's RPG feature is on (the custom field "Level" then appears by itself). */
@@ -309,6 +312,8 @@ export function createPeopleAdapter({
         eventWatch,
         /** The record ID of the reply at message `index` (null when the host cannot say): what a reply's own work is keyed by. */
         replySid: index => { try { return session.hosted ? session.sdkRef.query('npc.replySid', { asOf: index }) ?? null : null; } catch { return null; } },
+        /** While hosted: one call of the host's quick model (sdk.callModel's request and answer), else null. It writes nothing. */
+        askQuick: request => (session.hosted && typeof session.sdkRef?.callModel === 'function' ? session.sdkRef.callModel(request) : null),
         /** The place names Story Director's Atlas knows (its `atlas.places` query), [] when it is not there or cannot answer: capitalised words that are places name no one (NSD16). */
         places: () => { try { const got = session.hosted ? session.sdkRef.query('atlas.places', {}) : null; return (Array.isArray(got) ? got : []).flatMap(place => [place?.name, ...(Array.isArray(place?.aliases) ? place.aliases : [])]).filter(name => typeof name === 'string' && name); } catch { return []; } },
         /** While hosted: a story event the scan saw opens these notes of one NPC → `npc.open` (Delta's own send). */
@@ -316,7 +321,7 @@ export function createPeopleAdapter({
         /** The notes a scan wrote for someone new, cleaned to 2 to 5 layers (src/npc-meters.js normalizeGeneratedSecrets). */
         generatedSecrets: list => normalizeGeneratedSecrets(list),
         /** While hosted: Delta's per-reply step now (the host's 'turn' event sends it on its own). */
-        tick: () => send('npc.tick', {}, { own: true }),
+        tick: () => send('npc.tick', { together: TOGETHER_RULE }, { own: true }),
         /** Resolves once the latest per-reply step has settled. */
         ticked: () => session.lastTick,
         /** Start looking for the host (idempotent). */

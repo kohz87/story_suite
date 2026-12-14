@@ -57,7 +57,7 @@ function companionsLine(companions) {
  */
 export function classifierPrompt(message, skills = [], companions = [], scene = null) {
     const own = (Array.isArray(skills) ? skills : []).map(name => clip(String(name), 40)).filter(Boolean);
-    const mine = own.length ? `The reader's own skills (name one of these as <skill> when it is what the action uses): ${own.join(', ')}\n` : '';
+    const mine = own.length ? `The reader's own skills (name one of these as <skill> when it is what the action uses; when none fits, name the plain skill the try uses, such as persuasion or deception): ${own.join(', ')}\n` : '';
     const body = clip(message, MESSAGE_LIMIT);
     const before = `${CLASSIFIER_HEAD}\n${mine}${companionsLine(companions)}`;
     const after = `"""\n${body}\n"""`;

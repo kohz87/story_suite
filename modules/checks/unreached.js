@@ -24,10 +24,17 @@ export function unreachedLine(ctx, line) {
     if (!marked && !said) return null;
     if (!marked) ctx.fail('REFUSED', 'This reply has no numbered rolls.');
     if (!said) ctx.fail('INVALID', 'Write "- check <number> — not reached".');
-    return { number: Number(found[1]) };
+    // (static mark unreachedFrees: with no other roll of the skill in the reply, its practice line counts again)
+    return { number: Number(found[1]), ...(ctx.carrier.rules.includes('unreachedFrees') ? { frees: true } : {}) };
 }
 
-/** `checks.unreached({ number })`: marks roll `number` of the pre-roll on this reply as not reached and takes back what it did. */
+// Whether no reached roll of this reply practised the same skill of the same roller as `row`.
+function alone(log, row) {
+    const key = each => [each.skill, each.who, each.actor].map(value => String(value ?? '').trim().toLowerCase()).join('|');
+    return !Object.values(log).some(each => each.id !== row.id && each.evidence === row.evidence && each.reached !== false && key(each) === key(row));
+}
+
+/** `checks.unreached({ number, frees? })`: marks roll `number` of the pre-roll on this reply as not reached and takes back what it did. */
 export function checksUnreached(ctx, payload) {
     if (ctx.cause === 'ui' || (ctx.caller && ctx.caller !== 'checks' && ctx.caller !== 'story-block')) ctx.fail('REFUSED', 'A roll is left unreached by the story\'s capture.');
     const number = payload?.number;
@@ -39,7 +46,8 @@ export function checksUnreached(ctx, payload) {
     const { undo, practice, ...row } = log[found.id];
     log[found.id] = { ...row, reached: false };
     if (undo) {
-        const { person, ...back } = undo;
+        const { person, ...taken } = undo;
+        const back = { ...taken, ...(payload.frees === true && alone(log, found) ? { frees: true } : {}) };
         if (person) ctx.call('people.unroll', { id: person, check: found.id, ...back });
         else ctx.call('skills.unroll', { check: found.id, ...back });
     }

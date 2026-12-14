@@ -5,12 +5,13 @@ import { isRecord } from '../skills/shape.js';
 import { addStrain, addWounds } from '../skills/condition-change.js';
 import { stepPerson } from './condition-step.js';
 import { readPersonCondition, writePersonCondition } from './condition-people.js';
-import { abilityAt, growAbility } from './domain/skill-grow.js';
+import { abilityAt, growAbility, usedKey } from './domain/skill-grow.js';
+import { freeGrowth } from '../skills/used-claim.js';
 
 const quiet = { summary: '', narrate: false };
 const count = value => (Number.isSafeInteger(value) && value > 0 ? value : 0);
 
-/** `people.unroll({ id, check, skill?, points?, strain?, wounds? })` as a command handler for `domain`. */
+/** `people.unroll({ id, check, skill?, points?, strain?, wounds?, frees? })` as a command handler for `domain`. */
 export function unrollPerson(domain) {
     return (ctx, payload) => {
         if (ctx.caller !== 'checks') ctx.fail('REFUSED', 'A roll is taken back by its check.');
@@ -18,7 +19,11 @@ export function unrollPerson(domain) {
         const record = ctx.read(domain)?.npcs?.[payload.id];
         if (!record || !ctx.claim(`people:unroll:${payload.check}`)) return quiet;
         const at = abilityAt(record, payload.skill);
-        if (count(payload.points) && at >= 0) growAbility(ctx, domain, payload.id, record.abilities[at], -payload.points, null);
+        if (count(payload.points) && at >= 0) {
+            growAbility(ctx, domain, payload.id, record.abilities[at], -payload.points, null);
+            // (`frees`: no other roll of the reply practised it, so a practice line may)
+            if (payload.frees === true && ctx.reply?.sid) freeGrowth(ctx, usedKey(ctx.reply.sid, payload.id, record.abilities[at]));
+        }
         const strain = count(payload.strain);
         const wounds = count(payload.wounds);
         if (strain || wounds) {

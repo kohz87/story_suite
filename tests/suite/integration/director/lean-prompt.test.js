@@ -42,7 +42,8 @@ test('a quiet story: the Director prompt is short and teaches world and faction 
             // 3,500 (measured 3,415, 16 Nov): the time line says a clock face is today's time and how to skip to a later day (B1.1).
             // 3,900 (measured 3,780 and 3,815 with the fight runner, 26 Nov): the pacing rule (let the story breathe, about 490 characters) and the grammar's "something new".
             // 3,950 (28 Nov): the time line's example gives an hour (tomorrow 4:50 am) and says next morning alone is 9 am (owner: a wake before five landed at 9).
-            assert.ok(text.length < 3950, `${text.length} characters`);
+            // 4,350 (14 Dec): who knows what, about 340 characters (owner: people off-screen knew what only the reader had seen).
+            assert.ok(text.length < 4350, `${text.length} characters`);
             assert.match(text, /^\+ agenda\|event\|clock\|beat\|secret Name — summary/m);
             assert.match(text, /^\+ hook\|quest Name — /m);
             assert.match(text, /^~ time 9:30 am \(the clock now/m);
@@ -156,4 +157,46 @@ test('rareKindsUsed reads the state and the packs: a world event or faction, a r
     const pack = name => (name === 'packs.content' ? [{ from: 'A', to: 'B', km: 10, kind: 'road' }] : []);
     assert.equal(rareKindsUsed(view({}, (name, args) => (args?.kind === 'routes' ? pack(name) : []))).routes, true, 'a pack\'s road');
     assert.deepEqual(rareKindsUsed(view({}, () => { throw new Error('no packs'); })), { chronicle: false, map: false, routes: false });
+});
+
+test('opening another chat: the first preview and the first reply carry that chat\'s rules, not those of the chat before', async t => {
+    t.mock.method(console, 'warn', () => {});
+    const made = async lines => {
+        const host = await newHost();
+        try {
+            await host.send('Go on.', reply('The road bends.', ['~ time June 3, 1200, 08:00 am', ...lines]));
+            return structuredClone({ chat: host.ctx.chat, metadata: host.ctx.chatMetadata });
+        } finally { host.close(); }
+    };
+    const chats = { quiet: await made([]), busy: await made(['+ away Ren — scouting the north road', '+ landmark Old Weir | kind: ruin', '+ faction Guild — the guild | area: docks']) };
+    const open = (host, name) => {
+        host.ctx.chatMetadata = structuredClone(chats[name].metadata);
+        return host.st.loadChat(chats[name].chat, name);
+    };
+    const shown = host => host.turn.previewFit().parts.filter(part => part.place === 'static').map(part => part.text).join('\n\n');
+    const written = async host => {
+        const before = sent(host, STATIC_KEY).length;
+        await host.send('We wait.', 'Nothing stirs.');
+        return sent(host, STATIC_KEY)[before];
+    };
+    // What each chat is told on a page that opened no other.
+    const alone = {};
+    for (const name of ['quiet', 'busy']) {
+        const host = await newHost();
+        try { await open(host, name); alone[name] = await written(host); } finally { host.close(); }
+    }
+    assert.match(alone.busy, /\+ away Name[\s\S]*\+ landmark/);
+    assert.doesNotMatch(alone.quiet, /\+ away Name|\+ landmark/);
+    for (const [from, to] of [['busy', 'quiet'], ['quiet', 'busy']]) {
+        for (const look of [true, false]) {
+            const host = await newHost();
+            try {
+                await open(host, from);
+                await written(host);
+                await open(host, to);
+                if (look) assert.equal(shown(host), alone[to], `${from} to ${to}: the first preview`);
+                assert.equal(await written(host), alone[to], `${from} to ${to}: the first reply`);
+            } finally { host.close(); }
+        }
+    }
 });

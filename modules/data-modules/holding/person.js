@@ -53,8 +53,5 @@ function same(state, one, other, pass) {
 /** Whether two names are one person: the same name, or two names of the same record. */
 export const samePerson = (state, one, other) => same(state, one, other, {});
 
-/** Whether the name means one person the story knows (a dossier or a met cast record). */
-export const isKnown = (state, name, pass = {}) => find(listed(state, pass), name) !== null;
-
 /** Whether the story records the person of that name as dead. */
 export const isDead = (state, name, pass = {}) => find(listed(state, pass), name)?.dead === true;

@@ -14,8 +14,8 @@ export const FEATURES = Object.freeze([
     // Read by runtime-entry.js (scanAfterEveryReply): no prompt text, no state. Off, the automatic scan runs every 3 replies (or
     // "Scan every" when larger), reading every reply since the last scan; a manual scan is never held back.
     Object.freeze({ id: FEATURE_SCAN_EVERY_REPLY, label: 'Scan after every reply', describe: 'Off: the automatic scan runs every 3 replies (or the "Scan every" setting if larger) and that scan reads every reply since the last one, so a reply in between is read, not lost. A manual scan always runs.', default: true, presets: LEAN_OFF }),
-    // A story line may say `| via: praise`; the same approach to the same person again soon gives less and then backfires (npc-meters-gate.js).
-    Object.freeze({ id: FEATURE_GATE, label: 'Anti-lever: repeated approaches give less', describe: 'A story line may name its approach (praise, gift, help, flirt, threat, shared danger); repeating it to one person within a few days gives less, then backfires. Story lines only.', default: true, prompt: true, presets: LEAN_OFF }),
+    // A story line may say `| via: praise`; the same approach to the same person again soon gives less and then nothing (npc-meters-gate.js).
+    Object.freeze({ id: FEATURE_GATE, label: 'Anti-lever: repeated approaches give less', describe: 'A story line may name its approach (praise, gift, help, flirt, threat, shared danger); repeating it to one person within a few days gives less, then nothing; help and shared danger always count. Story lines only.', default: true, prompt: true, presets: LEAN_OFF }),
     // Mood and pull (npc-mood.js, npc-instincts.js): code-set state on each record plus tail lines for present NPCs. On by default; a reply
     // already written keeps its stored ops (replay is unchanged), a reader may turn it off in the feature list.
     Object.freeze({ id: FEATURE_MOOD_PULL, label: 'Mood and pull', describe: 'Each person has a mood (how a betrayal or a trust drop left them) and a pull (an instinct such as wanting closure or belonging); the narrator is told both for people present.', default: true, prompt: true, presets: LEAN_OFF }),

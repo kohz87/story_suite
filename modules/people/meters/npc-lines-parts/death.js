@@ -5,9 +5,10 @@
 // Any other label on a death line (`trust:`, `where:`) is ignored, whatever its position.
 import { clean } from '../npc-meters-config.js';
 import { knownPerson } from './stub.js';
+import { namesYou } from '../../you-name-rule.js';
 
 const HOW_MAX = 300;
-export const DIED_FALLBACK = 'Died in the story.';
+const DIED_FALLBACK = 'Died in the story.';
 
 /** Whether this parsed `~ npc` line is a death line: its one text slot is the word died (`~ npc Name | died | how: …`). */
 export const isDiedLine = line => line?.kind === 'npc' && line?.op === '~' && /^died\.?$/i.test(String(line?.text ?? '').trim());
@@ -21,5 +22,7 @@ export function diedLine(ctx, line) {
     const how = clean(line?.labels?.how, HOW_MAX);
     const sid = typeof ctx.carrier?.sid === 'string' ? ctx.carrier.sid : null;
     ctx.call('people.died', { id: found.key, reason: how || DIED_FALLBACK, sid });
-    return { summary: `${name} died.`, data: { key: found.key, died: true }, narrate: false };
+    // (static mark killPractice: what the player's own kill was made with, for the practice after the reply's lines, skills/kill-practice.js)
+    const byYou = ctx.carrier?.rules?.includes('killPractice') === true && how && namesYou(ctx, how) ? { byYou: how } : {};
+    return { summary: `${name} died.`, data: { key: found.key, died: true, ...byYou }, narrate: false };
 }

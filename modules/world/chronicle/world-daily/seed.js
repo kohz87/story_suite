@@ -21,6 +21,9 @@ function mint(ctx) {
     let seed = '';
     for (let i = 0; i < 16; i += 1) seed += Math.floor(ctx.rng() * 16).toString(16);
     chronicle.worldSeed = seed;
+    // The conditions table is there before any reply writes into it, so every later write is stored by its own key: none carries the table whole,
+    // which, replayed after an earlier reply was read again and set one, would reset it.
+    chronicle.conditions ??= {};
     return { summary: '', narrate: false, data: { seed } };
 }
 

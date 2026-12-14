@@ -2,13 +2,17 @@
    half of the public runtime API surface (pageHandles.deltaApi) split from runtime-entry.js. Built by runtime-entry.js with the controller closure so every
    method keeps its live bindings; runtime-entry.js still assigns and freezes the combined object in its original order. */
 import { openPortraitTools } from '../portrait/portrait-tools.js';
+import { formPortraitsByName } from '../portrait/form-portraits.js';
+
+// The newest pack picture that could not be read in this chat, as one Diagnostics line (names and the file name only), or none.
+const portraitMissLine = miss => (miss ? [`Pictures: ${miss.name}'s pack picture (${miss.file}) was not read: ${miss.reason}${miss.stopped ? '; not tried again until this chat is opened again.' : '; it is tried again later.'}`] : []);
 
 export function createPublicApiReadPart(deps) {
     const {
         getContext, NPC_STATE_VERSION, scannerRoutingMetrics, scannerDiagnosticLines, chatLineage,
         firstLineageDivergence, narrationCaptureEnabled, getSettings, UI_ID, rt, scanNow, getChatKey,
         pendingAutoScans, cancelScanOperation, processPendingBackfills, ensureFreshMutationBoundary,
-        findNpcByIdOrName, scanNpcDossier, refreshNpcFromChat, npcFormName, npcImagePromptPair,
+        findNpcByIdOrName, scanNpcDossier, refreshNpcFromChat, npcFormName, npcImagePromptPair, portraitDescription,
         executeNativePortraitGeneration, openPortraitGenerator, portraitSettingsSnapshot, savePortraitSettingsDraft,
         nsdCardSettings, renderDossier, openNpcEditorSafely, openPersonDossier,
         injectionPreview, chatHydrationStatus, hydrationErrors, isScanBusy, scanOperations,
@@ -18,6 +22,13 @@ export function createPublicApiReadPart(deps) {
         ensureHydratedStateFresh, exportBundleBytes, importBundleBytes, reconcileCurrentBranch, diagnosticStore,
     } = deps;
 
+    // A person as their picture shows them: in the named form, when one is asked for.
+    const portraitSubject = (value, form) => {
+        const npc = findNpcByIdOrName(value);
+        const formName = npc && form ? npcFormName(npc, form) : '';
+        return formName ? { ...npc, currentForm: formName, currentFormUnknown: false } : npc;
+    };
+
     return {
     version: NPC_STATE_VERSION,
     scan: () => scanNow({ manual: true }),
@@ -26,6 +37,7 @@ export function createPublicApiReadPart(deps) {
     // (v2 Diagnostics) The scanner's plain lines for Story Block's report: route, profile, calls, last outcome.
     scannerReport: () => scannerDiagnosticLines({ ctx: getContext(), settings: getSettings(), enabled: !!getSettings().enabled }).concat(
         rt.lastCaptureFallback?.chatKey === getChatKey() ? ['Problems: the reply had no NPC capture; scanned it instead.'] : [],
+        portraitMissLine(rt.castPortraitMisses?.last?.(getChatKey())),
     ),
     processBackfills: processPendingBackfills,
     scanDossier: async value => {
@@ -41,15 +53,16 @@ export function createPublicApiReadPart(deps) {
         return npc ? refreshNpcFromChat(npc.id) : false;
     },
     portraitPrompts: (value, { form = '' } = {}) => {
-        const npc = findNpcByIdOrName(value);
+        const npc = portraitSubject(value, form);
         if (!npc) return null;
-        const formName = form ? npcFormName(npc, form) : '';
-        return npcImagePromptPair(formName ? { ...npc, currentForm: formName, currentFormUnknown: false } : npc);
+        const { description, ...prompts } = npcImagePromptPair(npc);
+        return prompts;
     },
+    // The quick model's description for the same picture: { key, write(signal) } (portrait/mix/describe-job.js), or null for a style without one.
+    portraitDescription: (value, { form = '' } = {}) => portraitDescription(portraitSubject(value, form)),
     formPortraits: value => {
         const npc = findNpcByIdOrName(value);
-        const forms = npc ? getChatState().formPortraitAssets?.[npc.id] || {} : {};
-        return Object.fromEntries(Object.values(forms).filter(portrait => portrait?.dataUrl).map(portrait => [portrait.form, structuredClone(portrait)]));
+        return npc ? formPortraitsByName(npc, getChatState().formPortraitAssets?.[npc.id]) : {};
     },
     generatePortraitUrl: async (value, overrides = {}) => {
         const npc = findNpcByIdOrName(value);

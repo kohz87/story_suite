@@ -1,10 +1,10 @@
 // The Pulse and checks page's view-model: the World pulse settings, the recent pulses, the check settings and numbers, and the recent checks.
-import { selectStory } from './story.js';
+import { pulseOf } from './story.js';
 import { gameRows } from './game-rows.js';
 import { checkRows } from './game-checks.js';
 import { checkNumbers } from './game-numbers.js';
 
-const RECENT_SHOWN = 8;
+export const RECENT_SHOWN = 8;
 const PULSE = [
   ['director.pulse', { label: 'World pulse', hint: null }],
   ['director.pulseInvents', { label: 'Pulse invents small events', hint: 'from the people and places around you' }],
@@ -31,7 +31,7 @@ function checkSettings(answers, values) {
 /** `ctx` = { planShown, answers, checkValues (the checks module's settings or null) }. */
 export function selectGamePulse(read, ctx = {}) {
   const shown = ctx.planShown === true;
-  const pulse = selectStory(read, { planShown: shown }).pulse;
+  const pulse = pulseOf(read('pulse.view', {}), shown);
   return {
     shown,
     pulse: { mode: pulse.mode },

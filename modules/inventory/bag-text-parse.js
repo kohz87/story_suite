@@ -44,10 +44,12 @@ function declared(lines, ctx, known, isMount, fail) {
  * carrier, path, key }` (rarity: the one its name ends with, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
  * `{ value, line }` (a person's base); `caps`: Map place key → `{ place, value, line }`. An error: `{ line, message }`. `ctx` = `{ reader,
  * people, known, mounts }`: `known` is a Map key → `{ carry, kind }` of the carriers the Bag has (the start text's); `mounts` the story's
- * mounts as bagText answers them: a carrier that is one has `story` (its name).
+ * mounts as bagText answers them: a carrier that is one has `story` (its name). `roomy`: true for a text the Bag wrote, or the Set of its
+ * lines (trimmed) that keep their length when written again unchanged (readBagLine's).
  */
 export function parseBagText(text, ctx = {}) {
-  const lines = String(text ?? '').split(/\r?\n/).map(raw => (purseLineOf(raw) === null ? readBagLine(raw) : { kind: 'purse', text: purseLineOf(raw) }));
+  const roomy = raw => ctx.roomy === true || (ctx.roomy instanceof Set && ctx.roomy.has(String(raw).trim()));
+  const lines = String(text ?? '').split(/\r?\n/).map(raw => (purseLineOf(raw) === null ? readBagLine(raw, { roomy: roomy(raw) }) : { kind: 'purse', text: purseLineOf(raw) }));
   const known = ctx.known instanceof Map ? ctx.known : new Map();
   const errors = [];
   const fail = (index, message) => errors.push({ line: index + 1, message: `Line ${index + 1}: ${message}` });

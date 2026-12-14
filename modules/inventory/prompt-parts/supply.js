@@ -40,4 +40,4 @@ export function storyDaysPassed(view) {
 }
 
 /** The upkeep line for `days` story days gone by. */
-export const upkeepCue = days => `${days === 1 ? '1 day has' : `${days} days have`} passed: the party ate and used supplies (the Supplies line). Write their change lines (- item Name | qty: n, or ~ item Name | note: what is left, e.g. "3 days of food left").`;
+export const upkeepCue = days => `${days === 1 ? '1 day has' : `${days} days have`} passed: the party ate and used supplies (the Supplies line, and any food in a bag or on a mount). Write their change lines (- item Name | qty: n, or ~ item Name | note: what is left, e.g. "3 days of food left").`;

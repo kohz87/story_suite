@@ -21,7 +21,7 @@ const keyOf = value => String(value ?? '').trim().toLocaleLowerCase();
 const cut = text => (text.length > LINE_CHARS ? `${text.slice(0, LINE_CHARS - 1).trimEnd()}…` : text);
 
 /** Whether the switch is on (`tools.feature`); a host without features has it off. */
-export function witnessesOn(tools) {
+function witnessesOn(tools) {
     try { return typeof tools?.feature === 'function' && tools.feature(WITNESSES) === true; } catch { return false; }
 }
 

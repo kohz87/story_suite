@@ -138,7 +138,7 @@ test('sought elsewhere: a rumor, not a meeting; the tail names her and says she 
         assert.doesNotMatch(JSON.stringify([note, receipts(host, 'cast.rumor').map(item => item.receipt)]), /Temiwa|Last Candle/i);
         assert.equal(receipts(host, 'cast.meet').length, 0);
         // It is told in that reply only, and not again while she is where she was.
-        await host.send('I ask once more for a healer.', said('Nothing.'));
+        await host.send('Once more, I need a healer.', said('Nothing.'));
         await settle();
         await host.send('And again.', said('Still nothing.'));
         assert.deepEqual(castLines(host), []);
@@ -395,7 +395,7 @@ test('the gate: calling and the lead of about, common prose words dropped; the 1
     assert.equal(kindTouches(entries.find(item => item.id === 'hush'), 'Is there a guide here?'), true);
     assert.ok(gate('temiwa').includes('healer'));
     assert.ok(gate('nerissa').includes('pilot'));
-    const prose = 'A long watch of iron guard and card sharp, a chain cell runner with a captain and a knife, the candidate said.';
+    const prose = 'I am looking for a long watch of iron guard and card sharp, a chain cell runner with a captain and a knife, the candidate said.';
     for (const item of entries) assert.equal(kindTouches(item, prose), false, `${item.id}: ordinary prose does not open the gate (${gate(item.id).join(' ')})`);
 });
 

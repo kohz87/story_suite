@@ -77,6 +77,12 @@ export function createSettings({ root, registry, save = () => {} }) {
         return structuredClone({ ...defaults, ...stored(id) });
     }
     settings.stored = stored;
+    // One key's value as settings(id) has it (a plain copy), without copying the rest.
+    settings.value = (id, key) => {
+        const defaults = id === undefined || id === null ? HOST_SETTINGS_DEFAULTS : registry.module(id)?.settings?.defaults ?? {};
+        const own = stored(id);
+        return structuredClone(Object.hasOwn(own, key) ? own[key] : Object.hasOwn(defaults, key) ? defaults[key] : undefined);
+    };
     const fieldOf = (id, key) => {
         const schema = id === undefined || id === null ? HOST_SETTINGS_SCHEMA : registry.module(id)?.settings?.schema;
         return schema && Object.hasOwn(schema, key) ? schema[key] : null;

@@ -65,7 +65,7 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     if (want !== null && !samePath(want, was)) change.path = want;
     return change;
   };
-  const oneKeepsake = edited => { if (isKeepsakeLine(edited) && edited.qty !== 1) fail(edited.line, 'a keepsake is one item: give one at a time.'); };
+  const oneKeepsake = edited => { if (isKeepsakeLine(edited) && (edited.whole ?? edited.qty) !== 1) fail(edited.line, 'a keepsake is one item: give one at a time.'); };
   for (const [start, edited] of pairs) {
     const id = lineIds.get(edited);
     const dest = nowDest(edited);

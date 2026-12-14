@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 import { runDays } from '../../../../modules/world/daily/step.js';
 import { unbornOnDay } from '../../../../modules/cast/cast/entries-parts/born.js';
+import { checkAppears } from '../../../../packs/validate/world-pack-parts/cast-birthday.js';
 import { chronicle, dailyOf } from './daily-host.helpers.js';
 import { world } from './helpers.js';
 import { check, host, lastIndex, packWith, person, play } from './prologue-fix.helpers.js';
@@ -18,7 +19,7 @@ test('+ present, a move\'s companions and the reader\'s list refuse someone not 
     const h = await host({ years: 12, pack: two() });
     await play(h, ['+ present Pim']);
     assert.deepEqual(present(h), []);
-    assert.match(problems(h), /Pim is not born yet/u);
+    assert.match(problems(h), /Pim is not part of the story yet/u);
     await play(h, ['+ present Pim, Marta, Stranger']);
     assert.deepEqual(present(h), ['Marta', 'Stranger']);
     await play(h);
@@ -65,6 +66,30 @@ test('the step: a death, a move, their Journal lines and rumours skip someone no
     const grown = [];
     for (const today of [200, 201, 202, 203, 204]) { out = run(today, born); ({ daily: state, conditions: table } = out); grown.push(...out.report.journal); }
     assert.match(JSON.stringify(grown), /Pim/u);
+});
+
+test('someone born long ago who appears later is held back the same way until that day, then can be met', async () => {
+    const late = { ...person('late', 'Merrin', '4 5, 570'), appears: '10 1, 611' };
+    const h = await host({ years: 1, pack: packWith({ cast: [late, person('elder', 'Marta', '4 5, 570')] }) });
+    await play(h, ['+ present Merrin, Marta']);
+    assert.deepEqual(present(h), ['Marta']);
+    assert.match(problems(h), /Merrin is not part of the story yet/u);
+    assert.equal(h.head().domains.cast.people['prologue:late'].met ?? null, null);
+    for (let n = 0; n < 7; n += 1) await play(h, ['! time +60d']);
+    await play(h, ['+ present Merrin']);
+    assert.ok(present(h).includes('Merrin'));
+    await check(h, 'appears');
+    h.done();
+});
+
+test('appears: a date with its year, kept as written; a bad one is refused', () => {
+    const said = [];
+    assert.equal(checkAppears('10  1, 611', () => said.push('no')), '10 1, 611');
+    for (const bad of ['10 1', 'Icewane 1, 611', '0 1, 611', 611, '']) assert.equal(checkAppears(bad, field => said.push(field)), undefined);
+    assert.deepEqual(said, Array(5).fill('appears'));
+    const held = unbornOnDay({ prologue: true, appears: true }, [{ id: 'late', birthday: '4 5, 570', appears: '10 1, 611' }], { preset: 'gregorian' });
+    assert.deepEqual([held('late', 0), held('late', 10_000_000)], [true, false]);
+    assert.equal(unbornOnDay({ prologue: true }, [{ id: 'late', birthday: '4 5, 570', appears: '99999 1, 611' }, { id: 'later', appears: '10 1, 611' }], { preset: 'gregorian' })('later', 0), false, 'a chat that did not begin with it');
 });
 
 test('unbornOnDay holds only in a prologue chat, only before the birth day', () => {

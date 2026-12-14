@@ -1,5 +1,5 @@
 // What the narrator is told of same-named things kept as several stacks (each story line brings its own note; owner, 29 Nov: "same name items don't get consolidated"):
-// one phrase with the count summed and up to two differing notes (loose things of one kind; never equipment). Only the telling changes; the stacks stay as they are.
+// one phrase with the count summed and up to two differing notes (loose things of one kind; equipment only when alike in everything: pile-key.test.js). Only the telling changes; the stacks stay as they are.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inventoryTail } from '../../../modules/inventory/index.js';
@@ -35,7 +35,7 @@ const mixed = (stacks) => ({ domains: { inventory: {
 } } });
 const told = state => inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800 }).lines.filter(line => /^(?:Carried|Supplies)/.test(line));
 
-test('unworn equipment is told piece by piece, gear on or off', () => {
+test('unworn equipment with notes of its own is told piece by piece, gear on or off', () => {
     const state = mixed([['s0', 'Iron Sword', 1, 'Rell\'s own', { kind: 'equipment' }], ['s1', 'Iron Sword', 1, 'notched', { kind: 'equipment' }]]);
     assert.deepEqual(told(state), ['Carried: Iron Sword (Rell\'s own), Iron Sword (notched)']);
     assert.deepEqual(inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, gear: true }).lines.find(line => line.startsWith('Carried')), 'Carried: Iron Sword (Rell\'s own), Iron Sword (notched)');

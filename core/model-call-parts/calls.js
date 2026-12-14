@@ -101,7 +101,7 @@ export function createModelCalls({ call = stModelCall, featureOn = () => true, f
                     // while it waits leaves it (inner.signal) and is never made.
                     const text = await queue.run(profile, () => {
                         startClock();
-                        return call(req.prompt, { maxTokens, profile, system: typeof req.system === 'string' ? req.system : '', signal: inner.signal });
+                        return call(req.prompt, { maxTokens, profile, system: typeof req.system === 'string' ? req.system : '', signal: inner.signal, role: typeof req.role === 'string' ? req.role : '', module: owner, feature: feature ?? '' });
                     }, { signal: inner.signal, urgent: internal?.urgent === true, yields: yields || internal?.givesWay === true });
                     const out = typeof text === 'string' ? text : answerText(text);
                     return out.trim() ? { ok: true, text: out, error: null } : fail(MODEL_CALL_ERRORS.EMPTY, MODEL_CALL_TEXT.empty);

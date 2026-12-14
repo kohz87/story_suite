@@ -1,6 +1,7 @@
 // Arsveil-Type0: Bluewatch stands at the start date. A chat that starts years early is stepped through autumn CY 611 and on with the wild at its
 // worst and the fall's own rolls forced: the fall waits until 30 days after the Thinning. A chat that already holds a fall never opens the Thinning.
 // The years before it each have their usual autumn Thinning, so the wild is not left to build.
+// The years before are stepped as in a prologue chat begun before the rule mark `prologueNews`, whose events count (arsveil-type0-news-only.test.js has the newer ones).
 // The world is read through a real host; the days are stepped by `runDays` with every draw seeded here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,9 +62,13 @@ function runner({ calendar, holdUntil }, rolls = draw) {
     return run;
 }
 
+// The pack's one-offs that build the pressure wait for the start date now; a chat from before that can hold them already, so these runs let them come early.
+const pressed = world => ({ ...world, events: world.events.map(event => (event.requires?.includes('start') ? { ...event, requires: event.requires.filter(text => text !== 'start') } : event)) });
+
 test('from three years early: Bluewatch stands and Clover keeps the desk on the start date; the fall can come 30 days after the Thinning', async () => {
     const setup = await prologue();
-    const { world, holdUntil, first } = setup;
+    const { holdUntil, first } = setup;
+    const world = pressed(setup.world);
     const desk = world.cast.find(person => person.id === 'clover');
     assert.equal(desk.start.place, 'bluewatch-village-guild-office');
     const run = runner(setup);
@@ -87,7 +92,7 @@ test('a chat that already holds a fall from before the start date: no rumour of 
     // The pack as it was: the fall did not wait for the Thinning.
     const old = {
         ...world,
-        events: world.events.map(event => (event.id === FALL ? { ...event, requires: event.requires.filter(text => !text.startsWith(`fired:${THINNING}`)) } : event)),
+        events: pressed(world).events.map(event => (event.id === FALL ? { ...event, requires: event.requires.filter(text => !text.startsWith(`fired:${THINNING}`)) } : event)),
     };
     const run = runner(setup);
     for (let today = first; today < holdUntil; today += 30) {

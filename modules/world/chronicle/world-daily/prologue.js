@@ -1,6 +1,6 @@
 // World events, the prologue start: which chats are a prologue (they were before the world's start date when their first world step ran), what their daily step is asked
 // with, and the replay guard that has a step planned again only when a delete or a Re-read changes whether the start date has been reached (a step whose guard holds stays as stored). Pure.
-// Only a chat under the `prologueStart` rule mark asks; the start date is the one the clock is seeded from (the chat's frame calendar).
+// Only a chat under the `prologueStart` rule mark asks; one that also began under `prologueNews` has the days before the start date only told (daily/told.js); the start date is the one the clock is seeded from (the chat's frame calendar).
 
 import { makeCalendar } from '../../../time/calendar.js';
 import { packCalendarOf, startMinutes } from '../../../time/tracker/time.js';
@@ -29,6 +29,12 @@ export function prologueDay(view, minutes) {
     const day = Math.floor(at / DAY);
     const before = view.before?.()?.domains?.director?.time?.minutes;
     return [before, minutes].some(clock => Number.isInteger(clock) && Math.floor(clock / DAY) < day) ? day : null;
+}
+
+/** Whether a prologue chat's days before the start are only told: kept from its first step (`chronicle.daily.newsOnly`), else the chat's rule mark `prologueNews`. */
+export function prologueTold(view) {
+    const state = slotValue(view?.state?.domains?.chronicle?.daily);
+    return state ? state.newsOnly === true : view?.rule?.('prologueNews') === true;
 }
 
 // What a prologue step's start state depends on: whether the world is not stepped yet, waiting or begun before this step, and whether the clock has reached the date.

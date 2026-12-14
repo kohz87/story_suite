@@ -25,15 +25,16 @@ const settle = (stack, place) => {
     }
 };
 
-// Moves `qty` of a stack to `place` (null: back to the Bag, into the container `holder` or loose); returns the stack ID that holds it there.
-function move(ctx, inv, stack, qty, place, holder = null) {
+// Moves `qty` of a stack to `place` (null: back to the Bag, into the container `holder` or loose); returns the stack ID that holds it there. `join` false: it
+// stays a stack of its own.
+function move(ctx, inv, stack, qty, place, holder = null, join = true) {
     // (replayed after a delete: with the pile it is picked up from gone, or the stack it is put down from, the whole change is left off,
     // so nothing is made out of a thing that is not there)
     ctx.whileSame?.('inventory', `/stacks/${stack.id}/${stack.place === undefined ? 'def' : 'place'}`);
     const inside = qty === stack.qty ? contentsOf(inv, stack.id) : [];
     const cond = condOf(stack, inv);
     const stackable = inv.defs?.[stack.def]?.stack !== false && stack.key !== true;
-    const found = stackable && !inside.length ? looseMatch(inv, stack.def, stack.owner, stack.note, stack.id, cond, holder, place) : null;
+    const found = join && stackable && !inside.length ? looseMatch(inv, stack.def, stack.owner, stack.note, stack.id, cond, holder, place) : null;
     if (found) {
         found.qty += qty;
         if (stack.story === true) found.story = true;
@@ -60,9 +61,14 @@ function move(ctx, inv, stack, qty, place, holder = null) {
     return stack.id;
 }
 
-/** Puts `qty` of a carried stack down at `place`; returns the stack ID left there. */
-export function leftAt(ctx, inv, stack, qty, place) {
-    return move(ctx, inv, stack, qty, place);
+/** Puts `qty` of a carried stack down at `place`; returns the stack ID left there. `join` false: it stays apart from one like it there. */
+export function leftAt(ctx, inv, stack, qty, place, join = true) {
+    return move(ctx, inv, stack, qty, place, null, join);
+}
+
+/** Picks up this one stack, whole, from its place, apart from a loose one like it: its ID. */
+export function pickUpStack(ctx, inv, stack) {
+    return move(ctx, inv, stack, stack.qty, null, null, false);
 }
 
 /** Picks up at most `qty` of a def left at `place`, into `holder` or loose: { taken, have, stacks } (the carried stack IDs that hold it now). */

@@ -80,6 +80,20 @@ test('a region page edits fields as patches; the climate list is the checker\'s 
     assert.deepEqual(calls.commit.at(-1), [{ op: 'remove', path: ['content', 'regions', 1, 'aliases'] }]);
 });
 
+test('what it makes and lacks are chip lists: adding a thing sets the list, taking the last one off removes the key', () => {
+    const { calls, draw, pack } = setup({ focus: { rec: 'regions.1', path: null } });
+    pack.content.regions[1].makes = ['salt fish'];
+    const page = draw();
+    field(page, 'makes').querySelector('button').click();
+    assert.deepEqual(calls.commit.at(-1), [{ op: 'remove', path: ['content', 'regions', 1, 'makes'] }]);
+    const beast = field(page, 'beasts').querySelector('input');
+    beast.value = 'marsh adders'; beast.dispatch('change');
+    assert.deepEqual(calls.commit.at(-1), [{ op: 'set', path: ['content', 'regions', 1, 'beasts'], value: ['marsh adders'] }]);
+    const add = field(page, 'lacks').querySelector('input');
+    add.value = 'steel'; add.dispatch('change');
+    assert.deepEqual(calls.commit.at(-1), [{ op: 'set', path: ['content', 'regions', 1, 'lacks'], value: ['steel'] }]);
+});
+
 test('a region page lists its places, which open with Go to, and the realm picker moves it between realms', () => {
     const { calls, draw, pack } = setup({ focus: { rec: 'regions.0', path: null } });
     pack.content.realms.push({ id: 'moorfolk', name: 'Moorfolk', regions: ['High Moor'] });

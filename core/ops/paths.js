@@ -8,8 +8,21 @@ export function escapeKey(key) {
     return text.replace(/~/g, '~0').replace(/\//g, '~1');
 }
 
+// The keys of the pointers read lately (a replay reads the same few paths over and over); each read gets its own copy.
+const parsed = new Map();
+const PARSED_KEPT = 4096;
+
 /** The keys of a JSON Pointer ('' is the whole document); throws on a malformed pointer. */
 export function parsePath(path) {
+    const known = typeof path === 'string' ? parsed.get(path) : undefined;
+    if (known) return known.slice();
+    const keys = keysOf(path);
+    if (parsed.size >= PARSED_KEPT) parsed.clear();
+    parsed.set(path, keys);
+    return keys.slice();
+}
+
+function keysOf(path) {
     if (typeof path !== 'string') throw new Error('A change path must be text.');
     if (path === '') return [];
     if (path[0] !== '/') throw new Error(`The change path "${path}" must start with "/".`);

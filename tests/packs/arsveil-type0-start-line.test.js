@@ -35,6 +35,7 @@ test('a CY 599 Hulkrow greeting on the shipped pack, from the first reply to the
         for (const [key, person] of Object.entries(host.head().domains.cast.people)) if (person.met) assert.notEqual(homes.get(key.split(':')[1]), 'bluewatch-village-guild-office', key);
         assert.equal(partyRegionOf((name, args) => host.sdk.query(name, args), host.head()), 'confederacy-heartland');
         assert.equal(host.head().domains.cast.prologue, true);
+        assert.deepEqual(host.sdk.query('director.cast.unborn', { names: ['Merisande', 'Nasai'] }), ['Merisande', 'Nasai'], 'the cast waits for 611');
         const sent = JSON.stringify([host.st.requests, host.st.promptLog]);
         assert.doesNotMatch(sent, /~ start/);
         const startWorld = () => written.start.world.facts.filter(id => dailyOf(host).facts[id]);
@@ -49,6 +50,7 @@ test('a CY 599 Hulkrow greeting on the shipped pack, from the first reply to the
         for (const key of ['wildzone-pushing@bluewatch-reach', 'guild-stretched@bluewatch-reach', 'festival@Bluewatch Village']) assert.ok(chronicle(host).conditions[key], key);
         const now = host.sdk.query('director.time').parts;
         assert.deepEqual([now.year, now.month, now.day], [611, 10, 1]);
+        assert.deepEqual(host.sdk.query('director.cast.unborn', { names: ['Merisande', 'Nasai'] }), []);
         await agrees(host, 'the 599 Hulkrow chat');
     } finally { host.done(); }
 });

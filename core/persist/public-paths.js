@@ -6,7 +6,7 @@ const PREFIX = /^[a-z][a-z0-9_-]{0,31}$/;
 /** The roots Story Block's own paths use; a module's prefix may not be one of them. */
 export const OWN_ROOTS = Object.freeze(['scene', 'money', 'items', 'party', 'blocks']);
 /** The most paths one module is read for (a runaway list is cut here). */
-export const MAX_MODULE_PATHS = 5000;
+const MAX_MODULE_PATHS = 5000;
 
 const fold = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
 const plainData = value => {

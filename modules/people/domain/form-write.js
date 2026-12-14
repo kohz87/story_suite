@@ -12,8 +12,8 @@ const PART = /(?:^|[^\p{L}\p{N}])(?:tails?|wings?|horns?|claws?|ears?|eyes?)$/iu
 /** 'same' for a form whose name ends in a part on the person's own body (Fox tail, Wings), else 'own'. */
 export const formBodyOf = name => (PART.test(String(name ?? '').trim()) ? 'same' : 'own');
 
-/** Writes the form `name` (with `look`, its look now) as the one `record` is in, or with `name` '' their own body. */
-export function writeForm(record, name, look) {
+/** Writes the form `name` (with `look`, its look now) as the one `record` is in, or with `name` '' their own body. `keep(held, said)`: the look a stored form takes (people.fields, rule mark keepsBody). */
+export function writeForm(record, name, look, keep = (held, said) => said) {
     if (!name) {
         delete record.currentForm;
         delete record.currentFormUnknown;
@@ -28,7 +28,7 @@ export function writeForm(record, name, look) {
     const at = forms.findIndex(form => formKey(form?.name) === formKey(name));
     if (look && at >= 0) {
         const held = forms[at];
-        const next = forms.map((form, index) => (index === at ? { ...form, appearance: look } : form));
+        const next = forms.map((form, index) => (index === at ? { ...form, appearance: held.body === 'same' ? look : keep(held.appearance, look) } : form));
         // (a stated age moves to their other forms as a look line's does; a form on their own body is only its change)
         record.appearanceForms = held.body === 'same' ? next : carryAgeToForms(next, held.name, held.appearance, look);
     } else if (look) {

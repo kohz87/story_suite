@@ -8,6 +8,8 @@ import { NEXT, progressStep } from './progress.js';
 import { checkNumbers } from './numbers.js';
 import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
+import { noteAuto, takeBackAuto } from './auto-practice.js';
+import { mayGrow } from './used-claim.js';
 
 const FIELDS = ['skill', 'gain'];
 
@@ -30,13 +32,20 @@ export function useSkill(ctx, payload) {
     return done;
 }
 
-/** One practice from use of `gain` for `row` (in the drafted `slice`): the receipt fields, or null when it already grew in this reply. */
-export function practiseOnce(ctx, slice, row, gain, pass) {
+/**
+ * One practice from use of `gain` for `row` (in the drafted `slice`): the receipt fields, or null when it already grew in this reply. `auto`: it comes by
+ * itself, after the reply's lines, so a later practice line or check of the reply takes its place (auto-practice.js).
+ */
+export function practiseOnce(ctx, slice, row, gain, pass, auto = false) {
     const sid = ctx.reply?.sid ?? null;
-    if (!sid || !ctx.claim(usedKey(sid, row.id))) return null;
+    if (!sid) return null;
+    let from = row;
+    if (!mayGrow(ctx, usedKey(sid, row.id))) from = auto ? null : takeBackAuto(ctx, sid, row);
+    if (!from) return null;
     const numbers = checkNumbers(ctx, pass);
     const points = numbers.practice.use?.[gain - 1] ?? 0;
-    const step = progressStep(standingOf(row), points, numbers);
+    const step = progressStep(standingOf(from), points, numbers);
+    if (auto) noteAuto(ctx, sid, row.id, step.rankUp !== null);
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
     ctx.ifThere('skills', `/skills/${row.id}`);
     slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };

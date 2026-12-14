@@ -9,7 +9,7 @@ const group = (title, ...children) => h('section', { class: 'sgrp st-dry-holds' 
 const rangeText = ([from, to]) => (from === to ? `day ${from}` : `days ${from}–${to}`);
 
 /** `holdRuns(rows)` → `[{ name, place, runs: [[from, to], ...] }]` sorted by first day: each "condition@place" in the rows' `heldAt` (else its `held` names, with no place) and the runs of days it held. */
-export function holdRuns(rows) {
+function holdRuns(rows) {
     const seen = new Map();
     for (const day of rows) for (const key of day.heldAt ?? day.held ?? []) {
         const at = String(key).indexOf('@');

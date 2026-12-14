@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
 import { planBagText } from '../../../modules/inventory/bag-text-plan.js';
+import { parseBagText } from '../../../modules/inventory/bag-text-parse.js';
 import { mockModel, ctxOf } from './bag-text.helpers.js';
 
 function plan(change, model = mockModel()) {
@@ -113,4 +114,20 @@ test('lines of one item must agree; a new line may not take a name already writt
   assert.deepEqual(plan(text => text.replace('Saddlebags | 1 |', 'Saddlebags | 1 |\nRope | 3')).errors, [], 'three ropes on her mare');
   const { payload, errors } = plan(text => text.replace('Fresh boar meat | 1 | wrapped in dock leaves', 'Fresh boar meat, wrapped'));
   assert.deepEqual([payload, errors.map(error => error.line)], [null, [3]]);
+});
+
+test('a keepsake with a note longer than the Bag lets you write is read whole: kept, let go or moved as the Bag wrote it', () => {
+  const long = 'Pair of cured black hornbeam batons banded along the spine with tempered spring-steel straps and swivel side-grips for close work, uncommon';
+  const model = mockModel();
+  model.people[0].keepsakes.push({ name: 'Hornbeam tonfa', description: long }, { name: 'Banded hornbeam tonfa', description: long });
+  const start = bagText(model, { reader: 'Rav' });
+  const run = change => planBagText(model, start, change(start.text), ctxOf(model));
+  assert.deepEqual([run(text => text).payload, run(text => text).errors], [null, []], 'the text as it opened saves as it is');
+  assert.deepEqual(run(text => without(text, `Banded hornbeam tonfa | 1 | ${long}`)).payload, { takeBack: [{ ref: 't1', person: 'npc_ys', name: 'Banded hornbeam tonfa', remove: true }] }, 'a second of it let go');
+  assert.match(run(text => text.replace(`Hornbeam tonfa | 1 | ${long}`, 'Hornbeam tonfa | 1 | short')).errors[0].message, /Ys keeps this as it is/, 'changed in place it is the same keepsake, never a new one');
+  const moved = run(text => without(text, `Hornbeam tonfa | 1 | ${long}`).replace('Fresh boar meat | 1 | wrapped in dock leaves', `Fresh boar meat | 1 | wrapped in dock leaves\nHornbeam tonfa | 1 | ${long}`));
+  assert.deepEqual([moved.errors, moved.payload.takeBack], [[], [{ ref: 't1', person: 'npc_ys', name: 'Hornbeam tonfa' }]]);
+  assert.match(run(text => `${text}\nRope | 1 | ${'x'.repeat(130)}`).errors[0].message, /a note is at most 120 characters/, 'a line the reader writes keeps the limit');
+  const tree = parseBagText(start.text, { ...ctxOf(model), roomy: true });
+  assert.ok(tree.items.some(item => item.name === 'Hornbeam tonfa'), 'the Bag tab shows it');
 });

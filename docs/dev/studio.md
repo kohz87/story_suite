@@ -51,7 +51,7 @@ undo and redo and an autosaved draft.
   in the record side first (its row in the list carries the same `data-rec`). Scrolling to a record, its row or a field
   moves only the box that holds it (`reveal`), never the nav or the frame, and the marked field is brought into view. A change
   that lands while a pointer is down (a field committed on blur by that press) is drawn after the press, so the press's click
-  reaches its row. A lore Go to opens its entry once (`state.seen`), so a later pick from the list stays open across redraws.
+  reaches its row, and the redraw of a check or of a picked portrait waits while a box holds typing not committed yet; after a redraw the focus goes back to the very same box or to none (`studio/redraw.js`). A lore Go to opens its entry once (`state.seen`), so a later pick from the list stays open across redraws.
   The game parts stay one page each (mock MK-7): Names is a table whose › opens a culture's page, and a tracker preset opens
   as a page.
 - **Short fields**: `fieldRow` takes `size: 'short'` (a 160 px box at the right of the label) or `'narrow'` (a 220 px box
@@ -117,6 +117,30 @@ undo and redo and an autosaved draft.
   opens the record's JSON row with the caret on that field's line (or the nearest part of it the record has). F8 does the
   same for the next problem. After a change the page is drawn again and the box being typed in keeps the focus (found as
   the same box of its kind and label in the record).
+- **Lore check** (`studio/lore-check.js`, `studio/views/lore-check.js`; a part in the Check group while a format 4 world is open): what the
+  narrator is left without, apart from the checker's Problems (nothing here is counted there or stops Export). Places with no note, read
+  as the atlas reads one (`cleanAbout`); capitals, cities and towns (by `placeKinds`; not hidden ones) with no lore entry of their own; regions with
+  neither `makes` nor `lacks` that a settlement looks to (probed through the game's `tradeReader`); lore keys that are an everyday word
+  (`studio/common-words.js`), stand in the text of 10 or more other records, are shared by entries or are part of another place's name, matched
+  as SillyTavern matches them (a key that `secondaryKeys` with an "and" logic guard is left alone); and entries over 1,500 characters. A list shows 8 rows until Show all. Each row opens the record at the
+  field; **Start entry** adds a lore entry with the place's title and key and an empty text (one undo step) and opens it at its text. The
+  pack checker refuses an empty text, so Export is off until it is written. Beasts are not asked for: they are optional, and many regions have no
+  open country in the pack.
+- **Paste** (`studio/paste/`, `studio/views/paste.js`; a part in the World group while a format 4 world is open, also opened by **Paste lore and
+  places** in Lore): text in the paste format becomes lore entries, notes, goods, beasts and places. `read.js` splits the text (AI-README.md has the
+  format and its exact rules; `PASTE_FORMAT` is what **Copy the format** copies, with the pack's kinds and regions under it); `book.js` finds the record a name means; `plan.js` makes
+  one item per piece with an offer per change; `apply.js` makes the patches of the ticked offers and runs the pack checker on the pack
+  with them (only problems the pack did not have refuse it). A new entry and a filled gap start ticked; a replaced text or field, a new
+  place, an entry about a hidden place or of a block that may be no piece
+  (`doubt` in `read.js`), lists under a name that a region has too, and beasts where goods are told in their place do not (Tick all takes only the
+  first two). A tick is kept for what the offer says (its old and new text), so another text does not come ticked. The box keeps the pieces
+  of which an Add left something out, or of which some lines can't be used (`lost`), with the doubts they had. Keys are the name as the story says it in its
+  spellings (`studio/lore-keys.js`), plus the name without "The" and the place's other names where the Lore check finds no risk in them.
+  The lines shown under a place are the game's own (`hereLine`, then `marketLine` or else `beastsLine`, as the atlas tells them) on the
+  pack with the ticked offers in it (a new place not ticked yet shows what it would tell); a region's card shows its towns' line and its open country's, with the pack's places that get the latter. A new place without `At` or
+  `Near` goes by the middle of its region (`spot.js`), never within half the map's usual distance of another. All of it is one commit, so one
+  Undo, which also puts the text back in the box (`past`: one entry per Add, so two Undos after two Adds do; a box edited since gets
+  what had gone in put before it). The text and the ticks are kept with the open pack (`ctx.stay`), also while another part is shown. It calls no AI.
 - **Search**: records whose title, id, name, keys or aliases hold the words.
 - **Export** is off while the pack has errors (warnings do not stop it): the header's Export buttons are off, a note
   says "Export is off until the 2 problems are fixed. Warnings don’t stop it." with **Go to the first ›**, and the foot bar

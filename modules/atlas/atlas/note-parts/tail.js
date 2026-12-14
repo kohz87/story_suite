@@ -7,6 +7,9 @@ import { travelTime } from '../travel.js';
 import { TRIP_FEATURE, calendarOf, tripLines, tripView } from '../trip.js';
 import { TAIL_BUDGET } from './grammar.js';
 import { compassWords, kmScale, trustedPoint } from '../where.js';
+import { hereLine, mentionedLine, notedPlace } from './about-lines.js';
+import { beastsLine } from './beasts-line.js';
+import { marketLine } from './market-line.js';
 import { PLACES_TAIL_BUDGET, placesLine } from './places-line.js';
 import { anchorOf, packRegions } from '../anchor.js';
 
@@ -20,7 +23,7 @@ function worldEventsOn(view) {
     try { return typeof view?.feature === 'function' && view.feature('story-director.world-events') === true; } catch { return false; }
 }
 
-/** The scene's place `{ name, kind, region }` through the `scene.place` query, else the state. */
+/** The scene's place `{ name, kind, region, about }` (`about`: what the narrator said a new place is, else '') through the `scene.place` query, else the state. */
 export function scenePlace(view) {
     let place = null;
     try {
@@ -29,7 +32,7 @@ export function scenePlace(view) {
         place = null;
     }
     place ??= view?.state?.domains?.scene?.place ?? null;
-    return { name: String(place?.name ?? ''), kind: String(place?.kind ?? ''), region: String(place?.region ?? '') };
+    return { name: String(place?.name ?? ''), kind: String(place?.kind ?? ''), region: String(place?.region ?? ''), about: String(place?.about ?? '') };
 }
 
 // Any point a place has (the default for a caller without the atlas): routesLine's own callers pass the vouched-for one (where.js).
@@ -100,10 +103,11 @@ export function atlasTail(view) {
         const anchor = anchorOf(world, atlas, packOf(view), here, { region: scenePlace(view).region, regions: packRegions(typeof view?.query === 'function' ? (name, args) => view.query(name, args) : null) });
         if (anchor?.name && anchor.via !== 'pack') line = routesLine(world, anchor.name, { map, pointOf });
     }
-    // Where places lie (as the crow flies): its own room in the part's budget; the last optional line, so the first to go when the tail is full.
+    // What this place is and what is cheap and dear there (in the wild: what lives there), and where places lie (as the crow flies) with what the named ones are: each its own room in the part's budget; the last optional line is the first to go when the tail is full.
+    const noted = notedPlace(world, here);
     const said = [view?.chat?.lastUser, view?.chat?.lastReply].filter(text => typeof text === 'string').join('\n');
     const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4 });
-    return { lines: [], optional: [line, where].filter(Boolean) };
+    return { lines: [], optional: [hereLine(noted), marketLine(world, here) || beastsLine(world, here), line, where, mentionedLine(world, said, noted ?? world.find(here))].filter(Boolean) };
 }
 
 /**

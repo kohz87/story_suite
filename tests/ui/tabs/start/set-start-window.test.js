@@ -95,3 +95,33 @@ test('a refusal keeps the window open with the message', async () => {
   await tick();
   assert.match(activeEditWindow().textContent, /already has a reply/);
 });
+
+test('what the line says of the reader\'s start is shown on the line and kept by Save and Reset, and is no part of the text', async () => {
+  installFakeDom();
+  const doc = globalThis.document;
+  const { current, pack, era, keep } = startFormTexts('<!-- ~ start 99-1-3 07:00 | place: Ledger Ford | age: 35 | always: does not age | money: 0 -->', SMALL, 'Ledger Ford');
+  const sent = [];
+  const win = openSetStart({ doc, sheetHost: doc.body }, { ...model(), era, keep, texts: { current, pack } }, { onSave: line => { sent.push(line); return { ok: true }; } });
+  assert.equal(win.text(), 'place: Ledger Ford\ndate: 3 Frost Moon 99\ntime: 07:00');
+  click(chip('Reset'));
+  type('place: South Gate\ndate: 1 Thaw 98');
+  assert.match(find('.ss-line').textContent, /place: South Gate \| age: 35 \| always: does not age \| money: 0$/);
+  click(editWindowButton('save'));
+  await tick();
+  assert.deepEqual(sent, ['<!-- ~ start Third Age 98-02-01 08:30 | place: South Gate | age: 35 | always: does not age | money: 0 -->']);
+});
+
+test('a field of the line that could not be read is named above the text, and Save keeps the others; a good line says nothing', async () => {
+  open();
+  assert.equal(find('.ss-wrong'), null);
+  installFakeDom();
+  const doc = globalThis.document;
+  const { current, pack, era, keep, wrong } = startFormTexts('<!-- ~ start 99-1-3 07:00 | place: South Gate | always: does not age | money: lots -->', SMALL, 'Ledger Ford');
+  const sent = [];
+  const win = openSetStart({ doc, sheetHost: doc.body }, { ...model(), era, keep, wrong, texts: { current, pack } }, { onSave: line => { sent.push(line); return { ok: true }; } });
+  assert.equal(win.text(), 'place: South Gate\ndate: 3 Frost Moon 99\ntime: 07:00');
+  assert.match(find('.ss-wrong').textContent, /^The greeting's start line has a mistake: its money must be a whole number from 0 to \d+\./);
+  click(editWindowButton('save'));
+  await tick();
+  assert.deepEqual(sent, ['<!-- ~ start Third Age 99-01-03 07:00 | place: South Gate | always: does not age -->']);
+});

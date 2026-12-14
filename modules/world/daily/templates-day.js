@@ -9,20 +9,35 @@ import { dailyChance, rollChance } from './chance.js';
 import { applyEffects } from './effects.js';
 import { scaleDays, seasonDays } from './durations.js';
 import { bindOf, placesFor, weightedPick } from './placement.js';
-import { modifierProduct, requiresHold } from './requires.js';
+import { modifierProduct, requiresAt } from './requires.js';
 import { capBlock, takeSlots } from './caps.js';
 import { protectedHere } from './protected-here.js';
 import { perHolds, rollOpen, settleOpen } from './open-day.js';
 import { textPlace } from './shown-place.js';
 import { fillSummary } from './event-title.js';
+import { onlyTold } from './told.js';
 
-export const DENSITY = Object.freeze({ perRegion: 2, days: 7 });
+const DENSITY = Object.freeze({ perRegion: 2, days: 7 });
 const DEFAULT_CHANCE = Object.freeze({ percent: 70, per: 'season' });
 
 function cooled(ws, def, place, day) {
     if (!def.cooldown) return true;
     const last = ws.cooldowns[def.cooldown.perPlace ? `${def.id}@${place.name}` : def.id];
     return !Number.isInteger(last) || day - last >= scaleDays(def.cooldown.days, ws.tempo);
+}
+
+// Whether a template needs a placeStatus condition at its place (reconstruction: its clearing path, not an ordinary one), and whether it sets one there. Read once per template and step.
+const statuses = new WeakMap();
+function placeStatusOf(ws, def) {
+    let out = statuses.get(def);
+    if (!out) {
+        out = {
+            clearing: def.needs.some(text => /@@?place$/.test(text) && ws.declared.get(text.split('@')[0])?.placeStatus === true),
+            status: def.sets.some(text => /@@?place(?::|$)/.test(text.replace(/\s+/g, '')) && ws.declared.get(text.split('@')[0].trim())?.placeStatus === true),
+        };
+        statuses.set(def, out);
+    }
+    return out;
 }
 
 /** The minor templates for one day. */
@@ -32,10 +47,12 @@ export function templatesDay(ws, templates, day) {
     for (const def of templates) {
         const major = def.severity === 'major';
         if (major && def.open) continue;
-        // A template that needs a placeStatus condition at its place (reconstruction) is its clearing path, not an ordinary one.
-        const clearing = def.needs.some(text => /@@?place$/.test(text) && ws.declared.get(text.split('@')[0])?.placeStatus === true);
-        const status = def.sets.some(text => /@@?place(?::|$)/.test(text.replace(/\s+/g, '')) && ws.declared.get(text.split('@')[0].trim())?.placeStatus === true);
-        const list = placesFor(ws, def.where, day, { template: !clearing }).filter(({ place }) => cooled(ws, def, place, day) && requiresHold(ws, def, day, bindOf(place)) && !(status && protectedHere(ws, place)));
+        // Before the start date it could only answer a condition the story set, and would tell of an end that does not come (told.js).
+        if (def.clears.length && onlyTold(ws, day)) continue;
+        const holds = requiresAt(ws, def, day);
+        if (!holds) continue;
+        const { clearing, status } = placeStatusOf(ws, def);
+        const list = placesFor(ws, def.where, day, { template: !clearing }).filter(({ place }) => holds(bindOf(place)) && cooled(ws, def, place, day) && !(status && protectedHere(ws, place)));
         if (!list.length) continue;
         const key = `template:${def.id}`;
         // The place is picked first so likelier_if / less_if can read its @place / @region / @realm.

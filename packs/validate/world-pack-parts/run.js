@@ -1,7 +1,8 @@
 // The job: running every world-pack check over the content a pack gave and returning what is kept (spec v0.13).
 // Everything here is structural: it does not depend on the world-events switch. Pure.
 
-import { ROUTE_CLASSES, SLUG, WORLD_LIMITS } from '../../limits.js';
+import { PORTRAIT_LIMITS, ROUTE_CLASSES, SLUG, WORLD_LIMITS } from '../../limits.js';
+import { packPortraitNames } from '../../portrait-names.js';
 import { foldKey } from '../../../core/text.js';
 import { isObject } from '../core.js';
 import { buildIndex, routeNameOf } from './index.js';
@@ -127,7 +128,10 @@ export function checkWorldPack({ given, content, packId, weather, calendar = nul
         });
         kept.templates = templates;
     }
-    if (given.lore !== undefined) kept.lore = checkLore(given.lore, makeCtx, add, warn);
+    if (given.lore !== undefined) kept.lore = checkLore(given.lore, makeCtx, add, warn, cast);
+    // The picture files the cast and the lore figures name together (a file both name is one file).
+    const pictures = packPortraitNames({ content: { cast, lore: kept.lore ?? [] } }).length;
+    if (pictures > PORTRAIT_LIMITS.perPack) add('BAD_CONTENT', 'content', `The pack names ${pictures} different picture files (the cast's and the lore figures' together); a pack may name at most ${PORTRAIT_LIMITS.perPack}.`);
 
     // `start.world` (v0.14.10): the beginning world state; its facts count as written. Kept apart from `content` (it belongs to `start`).
     if (rawStart?.world !== undefined) kept.startWorld = checkStartWorld(rawStart.world, makeCtx('start', 'The start', { placeholders: false }));

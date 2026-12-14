@@ -91,12 +91,12 @@ test('on, with an uncertain action: one call, then the pre-roll command and the 
     const out = await before();
     assert.equal(callModel.calls.length, 1);
     assert.equal(callModel.calls[0].prompt, classifierPrompt(ACTION, [], [], { reply: 'The gate.' }));
-    assert.deepEqual(callModel.calls[0].options, { maxTokens: 2048, role: 'quick' });
+    assert.deepEqual(callModel.calls[0].options, { maxTokens: 8000, role: 'quick' });
     assert.deepEqual(out, {
         lines: [CHAIN_LINE],
         commands: [{
             type: PRECHECK,
-            payload: { key: keyOf(1, ACTION), lines: [{ op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }], rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true },
+            payload: { key: keyOf(1, ACTION), lines: [{ op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }], rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true, rollTeaches: true },
         }],
     });
 });
@@ -122,12 +122,12 @@ test('a failed or timed-out call is logged and ignored; a late answer is dropped
     const slow = setup({ answers: [NEVER], timer });
     const pending = slow.before();
     await flush();
-    assert.equal(timer.lastMs, 20000, 'twenty seconds by default');
+    assert.equal(timer.lastMs, 40000, 'forty seconds by default');
     timer.fire();
     assert.equal(await pending, null);
     const last = slow.part.queries['assist.status']().classifier.last;
     assert.equal(last.outcome, 'timeout');
-    assert.match(last.message, /within 20 s/);
+    assert.match(last.message, /within 40 s/);
 
     // A real timer, briefly.
     const quick = setup({ answers: [NEVER], timeoutMs: 5 });
@@ -215,4 +215,17 @@ test('without the skip flag nothing changes: asked, rolled, and a swipe reuses t
     state.chat = [...state.chat, reply('He does not look.')];
     assert.deepEqual(await before(view(), { type: 'swipe' }), live, 'a swipe prepares the same roll');
     assert.equal(callModel.calls.length, 1);
+});
+
+test('a regenerate after the reader added a skill asks again, its prompt naming the skill; the same skills reuse the answer', async () => {
+    const { before, callModel } = setup({ answers: [CHECK, '? check Fade — slipping past the gate guard | dc: hard'] });
+    const withSkills = names => ({ ...view(), query: id => (id === 'skills.list' ? names.map(name => ({ name })) : null) });
+    assert.ok(await before(withSkills([])));
+    assert.equal(callModel.calls.length, 1);
+    const again = await before(withSkills(['Fade']), { type: 'regenerate' });
+    assert.equal(callModel.calls.length, 2, 'asked anew');
+    assert.match(callModel.calls.at(-1).prompt, /The reader's own skills [^\n]*: Fade\n/u);
+    assert.equal(again.commands[0].payload.lines[0].name, 'Fade');
+    assert.deepEqual(await before(withSkills(['Fade']), { type: 'regenerate' }), again);
+    assert.equal(callModel.calls.length, 2, 'the same skills: the answer is reused');
 });

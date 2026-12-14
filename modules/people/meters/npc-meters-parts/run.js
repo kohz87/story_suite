@@ -1,5 +1,6 @@
 // Applies one change to the npc slice: pacing, the anti-lever gate, tiers, meters, mood, milestones, notes and settling.
 import { normalizeRelationshipCaps } from '../../core/core-mechanics.js';
+import { RELATIONSHIP_MILESTONE_THRESHOLDS } from '../../core/core-relationship-model.js';
 import { applyEvents, eventsFromMoves } from '../npc-mood.js';
 import { gateStoryLine } from '../npc-meters-gate.js';
 import { FEATURE_GATE, FEATURE_MOOD_PULL, MAX_MILESTONES, NPC_DOMAIN, isInt, isObject, isReplyId, readLeaf, replyKey, sameReply } from '../npc-meters-config.js';
@@ -43,9 +44,10 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
         const pace = spent ? pacingNote(asked, spent.used, spent.skipped, rule ? dateOf(at, now) : '', rule ? clockDay(at, now) : null) : '';
         const askedNow = spent ? askedOf(mine, id => meterValue(record, defs.find(def => def.id === id))) : null;
         // The anti-lever gate (npc-meters-gate.js): a story line's named approach, repeated to this person within the window, gives
-        // less, then backfires; the ring is written with the move. Not a scan's, not a line the day's allowance held, not without a story day.
+        // less, then nothing (an older reply: backfires); the ring is written with the move. Not a scan's, not a line the day's allowance held, not without a story day.
         const gated = via && story && limit && featureOn(FEATURE_GATE, ctx) && !(spent && !spent.used) ? gateStoryLine({
             changes: mine, read: id => meterValue(record, defs.find(def => def.id === id)), via, day: clockDay(at, now), reply: replyKey(reply, reply), name: record.name, settings: ctx.settings(), stored: record.via, cap: impact ? normalizeRelationshipCaps(impact.caps)[spent?.used ?? impact.tier] : null,
+            steady: ctx.carrier?.rules?.includes('helpSteady') === true, checkpoints: RELATIONSHIP_MILESTONE_THRESHOLDS, calm: ctx.carrier?.rules?.includes('noBackfire') === true,
         }) : null;
         if (gated) { mine = gated.changes; if (gated.ring) record.via = gated.ring; }
         let stepped = mine;

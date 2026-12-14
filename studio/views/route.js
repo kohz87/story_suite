@@ -5,10 +5,11 @@
 //   studio/edit/<x>.js  export function editSection(section, ctx) → Node[]    section: { key, where: 'content'|'top', value, count }
 //   studio/views/<x>.js export function renderPage(ctx) → Node[]             (no nodes: the page is not mounted)
 //   ctx: { doc, kind, legacy, other, refs, problems, focus, commit(patches), setPortrait(name, bytes, { patches, drop }?), openDoc(opened),
-//          go(partId, rec, path?), portrait(name), keep(id), say(text) } — app.js builds it per draw from the pack's present document.
+//          go(partId, rec, path?), portrait(name), keep(id), stay(id), say(text) } — app.js builds it per draw from the pack's present document.
 //          commit and setPortrait are one undo step each → { ok, same?, refusal? } (a format 3 pack refuses; a refusal the editor does
 //          not show by its field is said in the note line); the page is drawn again inside a change and again when the check lands, so
-//          an editor sets what must outlive a draw (an open row, typed text) in keep(id), a plain object per pack, before it commits,
+//          an editor sets what must outlive a draw (an open row, typed text) in keep(id), a plain object per pack, before it commits
+//          (stay(id) is the same but lasts as long as the pack is open, where keep is emptied when another part is shown),
 //          and says a note that follows a change with say(text). refs is the
 //          reference index (studio/model/refs.js), built once per snapshot. focus is { rec, path } (Go to, F8: path is the field below
 //          the record, or null): the editor marks the control for it with the class `st-at` and the caret offset in `data-at`.
@@ -37,13 +38,15 @@ import * as mapPage from './map.js';
 import * as graphPage from './graph.js';
 import * as timelinePage from './timeline.js';
 import * as pairingPage from './pairing.js';
+import * as loreCheckPage from './lore-check.js';
+import * as pastePage from './paste.js';
 import * as convertPage from './convert.js';
 import * as startPage from './start.js';
 import { renderSection } from './records.js';
 
 const EDIT = { overview, lore, cast, places, routes, regions, kinds, conditions, events, templates, start, powers, items,
     'game-calendar': gameCalendar, 'game-money': gameMoney, 'game-weather': gameWeather, 'game-names': gameNames, 'game-rules': gameRules, 'game-trackers': gameTrackers, 'game-start': gameStart };
-const VIEW = { map: mapPage, graph: graphPage, timeline: timelinePage, pairing: pairingPage, convert: convertPage, start: startPage };
+const VIEW = { map: mapPage, graph: graphPage, timeline: timelinePage, pairing: pairingPage, 'lore-check': loreCheckPage, paste: pastePage, convert: convertPage, start: startPage };
 
 /**
  * Content key → editor (`studio/edit/<name>.js`), per kind; `top` is the Overview fields. A format 3 pack is drawn with the world
@@ -68,6 +71,8 @@ export const PAGES = Object.freeze({
     graph: Object.freeze({ file: 'views/graph.js', mount: 'segment', part: 'events', label: 'Graph', when: ({ pack }) => pack?.kind === 'world' }),
     timeline: Object.freeze({ file: 'views/timeline.js', mount: 'part', part: 'timeline', when: ({ world }) => Boolean(world && !world.legacy) }),
     pairing: Object.freeze({ file: 'views/pairing.js', mount: 'part', part: 'pairing', when: ({ world }) => Boolean(world) }),
+    paste: Object.freeze({ file: 'views/paste.js', mount: 'part', part: 'paste', when: ({ world }) => Boolean(world?.doc && !world.legacy) }),
+    'lore-check': Object.freeze({ file: 'views/lore-check.js', mount: 'part', part: 'lore-check', when: ({ world }) => Boolean(world?.doc && !world.legacy) }),
     convert: Object.freeze({ file: 'views/convert.js', mount: 'card', part: 'overview', when: ({ pack }) => Boolean(pack?.legacy && pack.doc) }),
     start: Object.freeze({ file: 'views/start.js', mount: 'start', part: 'start', when: () => true }),
 });

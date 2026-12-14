@@ -1,5 +1,5 @@
 // Story Suite v2: the `chatStart` step, before any `beforeGenerate` hook: what the chat's first reply has to start from (the greeting's start line: the
-// clock and the scene's place), so every beforeGenerate hook plans on it. Every `chatStart(view, info)` is asked on the same view and answers
+// clock, the scene's place, how the reader's character starts and their purse), so every beforeGenerate hook plans on it. Every `chatStart(view, info)` is asked on the same view and answers
 // `{ commands?, problems? }`; their commands are then committed as `system` receipts that the bus marks `ctx.chatStart`, the clock's before the others:
 // when a clock command is refused, the rest of the answers are dropped, so a start is never half applied. With no clock command asked, the rest go.
 

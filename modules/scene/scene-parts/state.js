@@ -3,7 +3,7 @@
 import { isPlainObject } from '../domains/common.js';
 import { trimText } from '../names.js';
 import { validateMounts } from '../mounts.js';
-import { MAX_NAME, MAX_PRESENT, WEATHER_CHARS, WEATHER_KEY_CHARS, YOU_BODY_CHARS, YOU_CHARS, YOU_PARTS, YOU_SHORT, YOU_SHORT_CHARS } from '../constants.js';
+import { MAX_NAME, MAX_PRESENT, PLACE_ABOUT_CHARS, WEATHER_CHARS, WEATHER_KEY_CHARS, YOU_BODY_CHARS, YOU_CHARS, YOU_PARTS, YOU_SHORT, YOU_SHORT_CHARS } from '../constants.js';
 
 export function initialScene() {
     return { place: { name: '', kind: '', region: '' }, present: [] };
@@ -20,6 +20,8 @@ export function validateScene(slice) {
             if (typeof place[field] !== 'string') errors.push(`The place's ${field} is not text.`);
             else if (place[field].length > MAX_NAME) errors.push(`The place's ${field} is longer than ${MAX_NAME} characters.`);
         }
+        // What a new place is (`about:`, a reply marked placeAbout), until the party moves on.
+        if (place.about !== undefined && !(typeof place.about === 'string' && place.about && place.about.length <= PLACE_ABOUT_CHARS)) errors.push(`What the place is must be text of at most ${PLACE_ABOUT_CHARS} characters.`);
     }
     if (!Array.isArray(slice.present)) errors.push('The scene has no list of who is present.');
     else {

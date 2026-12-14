@@ -16,7 +16,7 @@ import { MAX_EVENTS } from '../domain-parts/limits-caps.js';
 const DAY = 1440;
 const MAX_SUMMARY = 240;
 const low = text => String(text ?? '').trim().toLowerCase();
-export const REACHES = Object.freeze(['local', 'regional', 'realm', 'world']);
+const REACHES = Object.freeze(['local', 'regional', 'realm', 'world']);
 /** The `by` of an entry the world's daily step wrote (spec events and templates), never a pack's legacy event. */
 export const WORLD_BY = /^event:world\./;
 

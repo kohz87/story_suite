@@ -87,7 +87,7 @@ weight and soak; `gone` the name of an owner who left, so the Bag offers Take ba
 
 ## Signature gear
 
-Today the built-in join below gives the pack equipment a person's **keepsakes** name (`packs/cast-gear.js` keepsakeGearOf).
+The join that gave a person the pack equipment their **keepsakes** name went with the built-in RPG (its helper was removed 8 Dec 2026).
 
 A pack's cast entry may list `gear` (PACKS.md "The cast"): up to 6 of the pack's equipment items, one to a slot (two accessories at most),
 checked when the pack is read.

@@ -57,6 +57,7 @@ export function validateCast(slice) {
         errors.push('cast.meeting is null or [{ at, keys, rev }].');
     }
     if (slice.prologue !== undefined && slice.prologue !== true) errors.push('cast.prologue is true or left out.');
-    for (const key of Object.keys(slice)) if (!['people', 'notes', 'day', 'meeting', 'prologue'].includes(key)) errors.push(`cast has an unknown field "${key}".`);
+    if (slice.appears !== undefined && slice.appears !== true) errors.push('cast.appears is true or left out.');
+    for (const key of Object.keys(slice)) if (!['people', 'notes', 'day', 'meeting', 'prologue', 'appears'].includes(key)) errors.push(`cast has an unknown field "${key}".`);
     return errors.slice(0, 10);
 }

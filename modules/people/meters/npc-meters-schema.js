@@ -67,7 +67,7 @@ export const SETTINGS_SCHEMA = Object.freeze({
     gateStrength: Object.freeze({
         type: 'choice', label: 'Anti-lever: strength', feature: FEATURE_GATE,
         options: Object.freeze(Object.keys(GATE_STRENGTHS).map(value => Object.freeze({ value, label: value[0].toUpperCase() + value.slice(1) }))),
-        help: 'Light: a repeat gives three quarters and the fourth backfires. Normal: half, the third backfires. Strong: a quarter, the second backfires.',
+        help: 'Light: a repeat gives three quarters, the fourth nothing. Normal: half, the third nothing. Strong: the second gives nothing. Help and shared danger always give at least 1.',
     }),
     // Social checks (feature npc-state-delta.social, src/social-check.js): read by a dice module only.
     socialScale: Object.freeze({

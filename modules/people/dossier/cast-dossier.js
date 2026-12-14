@@ -28,6 +28,8 @@
 // Block answers `packs.portrait` for the entry's `portrait` (runtime-entry.js castSync): only a cast dossier whose portrait is empty and was
 // not removed on purpose (`castFrom.portraitRemoved`), never a picture the reader set or generated. castPortraitWanted says which.
 //
+// A form's own picture (`forms[n].portrait`) is given the same way, into the dossier's `formPortraits` (cast-dossier-parts/form-portrait.js).
+//
 // A dossier made here carries `castFrom` (where it came from: the key, the pack and its name and version, when and where
 // they were met, the starting goal and routine as the pack gave them). Delta's later scans treat the dossier as any other:
 // they add and change as they do for anyone, and every change is marked in the dossier as today.
@@ -47,4 +49,5 @@ export { applyCastEntry } from './cast-dossier-parts/apply-entry.js';
 export { castLinkTargets, linkToCast } from './cast-dossier-parts/link-existing.js';
 export { castLinksNamed, metCastNames, withCastLinks } from './cast-dossier-parts/cast-links.js';
 export { applyCastPortrait, castPortraitWanted, markCastPortraitRemoved } from './cast-dossier-parts/portrait.js';
+export { applyCastFormPortrait, castFormsWanting, dossierFormFor } from './cast-dossier-parts/form-portrait.js';
 export { castBadge, castView } from './cast-dossier-parts/view.js';

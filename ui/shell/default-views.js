@@ -10,7 +10,7 @@ const TITLES = { bag: 'Bag', here: 'Here', world: 'World', journal: 'Journal', s
 const GAME_PAGES = new Set(['people', 'story', 'calendar', 'pulse']);
 
 /** Builds the honest placeholder card for a tab that is not built yet. */
-export function pendingCard(tab) {
+function pendingCard(tab) {
   return h('section', { class: 'card glass su-pending', dataset: { pending: tab } },
     h('div', { class: 'ch' }, h('h3', TITLES[tab] ?? tab)),
     h('p', { class: 'su-pending-note' }, 'This tab is not built yet.'));

@@ -2,6 +2,7 @@
 // a missing portrait only when the host says one is due. Keeps the same send ordering and lastTick promise.
 
 import { metWithEntry } from '../../dossier/cast-dossier.js';
+import { TOGETHER_RULE } from '../../meters/npc-meters-parts/together.js';
 
 export function createTurnPart(session, deps) {
     const {
@@ -23,7 +24,7 @@ export function createTurnPart(session, deps) {
             portraitFill();
             return;
         }
-        session.lastTick = send('npc.tick', {}, { own: true }).then(async out => {
+        session.lastTick = send('npc.tick', { together: TOGETHER_RULE }, { own: true }).then(async out => {
             await madeCastSync();
             return out;
         });

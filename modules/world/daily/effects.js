@@ -12,6 +12,7 @@ import { applyCast } from './cast.js';
 import { evacuate } from './evacuate.js';
 import { recordAnchor } from './anchors.js';
 import { labelOf } from './event-title.js';
+import { keptEffects } from './told.js';
 
 const DAY = 1440;
 const clamp = value => Math.max(-100, Math.min(100, value));
@@ -55,9 +56,11 @@ function standing(ws, kind, name, delta, label) {
 /**
  * Apply `block` ({ set, clear, powers, scores, facts, cast }) for `source` = { kind: 'event' | 'template', id, title, held }
  * on `day` with the placeholder binding `bind`. `held`: sets with no duration are held by the event (its main effects).
+ * Before the world's start date a pack's effects are not applied (told.js).
  * `evac`: a list the placeStatus evacuations are added to (the caller runs them with runEvacuations); none → run at the end here.
  */
-export function applyEffects(ws, block, source, day, bind = {}, evac = null) {
+export function applyEffects(ws, written, source, day, bind = {}, evac = null) {
+    const block = keptEffects(ws, written, source, day);
     if (!block || typeof block !== 'object') return;
     const minute = day * DAY;
     const said = labelOf({ id: source.id, title: source.title, summary: source.summary }, bind);

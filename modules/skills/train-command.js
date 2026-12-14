@@ -1,11 +1,11 @@
 // The `skills.train` command: downtime practice for the reader's skill, from a `~ train` line. Each session is one point, counted up to the
-// days the story clock moved in this reply (at least one day) and at most 60; the rank's weight applies. Once per skill per reply. The story
+// days the story clock moved in this reply (at least one day) and at most 60 (more sessions count as 60, never refused); the rank's weight applies. Once per skill per reply. The story
 // clock is read from the Director (`director.replyClock` for the reply's start, `ctx.time()` now). Not a reader's own action.
 
 import { SKILL_ID } from './ids.js';
 import { isRecord } from './shape.js';
 import { NEXT, progressStep } from './progress.js';
-import { trainPoints, MAX_SESSIONS } from './gain.js';
+import { trainPoints } from './gain.js';
 import { checkNumbers } from './numbers.js';
 import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
@@ -20,7 +20,7 @@ export function trainSkill(ctx, payload) {
     if (extra) ctx.fail('INVALID', `skills.train does not take "${extra}".`);
     if (ctx.cause === 'ui') ctx.fail('REFUSED', 'Training is written by the story.');
     if (!SKILL_ID.test(payload.skill ?? '')) ctx.fail('INVALID', 'A skill id looks like sk_k3f9a2qz.');
-    if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1 || payload.sessions > MAX_SESSIONS) ctx.fail('INVALID', `sessions is a whole number from 1 to ${MAX_SESSIONS}.`);
+    if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
     const slice = draftSkills(ctx);
     const row = slice.skills[payload.skill];
     if (!row) ctx.fail('NOT_FOUND', 'That skill is not there.');

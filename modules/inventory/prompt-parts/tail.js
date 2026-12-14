@@ -14,23 +14,23 @@ import { formatWallet } from '../money.js';
 import { itemText } from '../validate.js';
 import { listItems } from '../queries.js';
 import { keepsakePeople } from '../keepsake-people.js';
-import { samePlace } from '../reach.js';
+import { samePlace, namesPlace } from '../reach.js';
 import { BAG_PLACE } from '../state.js';
 import { carrierOf } from '../carrier-of.js';
 import { mountStands, standOf } from '../mount-load.js';
 import { condText, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply, upkeepCue } from './supply.js';
-import { carriedPhrases, keepsakePhrases, placePhrases, SEG } from './tail-groups.js';
+import { carriedPhrases, keepsakePhrases, placePhrases } from './tail-groups.js';
+import { pileKey } from '../pile-key.js';
 
 // Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed: "Wolf-Meat ×4 (two lean haunches; two more)".
-// Only stacks of one kind, key items apart from the rest, never equipment (each piece is its own); a different condition stays apart. The notes that
+// Which ones are alike is pileKey's (../pile-key.js): of equipment, only pieces that are the same in everything. The notes that
 // are told (promptNote) and differ are all kept for the phrase (`notes`). Only what is told changes; the stacks stay as they are. `list` is one owner's.
 function asOne(list) {
     const out = [], at = new Map();
     for (const item of list) {
-        if (item.kind === 'equipment') { out.push(item); continue; }
-        const key = JSON.stringify([item.kind, item.key === true, String(item.name).trim().toLowerCase(), condText(item)]);
+        const key = pileKey(item);
         let one = at.get(key);
         if (one) one.qty += item.qty;
         else { one = { ...item, notes: [] }; at.set(key, one); out.push(one); }
@@ -39,6 +39,9 @@ function asOne(list) {
     }
     return out;
 }
+
+// The same for things of several owners left at one place: each owner's apart.
+const asOneEach = list => owners(list).flatMap(owner => asOne(list.filter(item => item.owner === owner)));
 
 // The wallet line says it is the purse BEFORE this reply, so a payment the story makes in this reply is not read as already counted.
 // (The ask for a coin line is the coin kind's grammar line alone, once.)
@@ -85,7 +88,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const companions = (Array.isArray(loads) ? loads : []).filter(row => row.owner !== 'party').flatMap(row => {
         const theirs = items.filter(item => item.owner === row.owner && !worn(item));
         const phrases = [...keepsakePhrases(people.find(person => person.id === row.owner)?.keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne, mountOf })];
-        return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1000).lines : [];
+        return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1250).lines : [];
     });
     const withYou = new Set((Array.isArray(loads) ? loads : []).map(row => row.owner));
     let room = chars - [...equipped, ...companions, wallet, ...tail].reduce((sum, line) => sum + line.length + 1, 0);
@@ -96,8 +99,9 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     for (const place of [...new Set(left.map(item => item.place))].sort()) {
         const here2 = left.filter(item => item.place === place);
         // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
-        const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name)).join(' and ')}`);
-        const at = pack(`At ${place} (${samePlace(here, place) ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount)), ...onMounts], Math.max(0, spare));
+        const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name), asOneEach).join(' and ')}`);
+        const isHere = samePlace(here, place) || (onMounts.length > 0 && namesPlace(place, here));
+        const at = pack(`At ${place} (${isHere ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount), asOneEach), ...onMounts], Math.max(0, spare));
         optional.push(...at.lines);
         spare -= at.used;
     }
@@ -117,7 +121,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
             const main = pack(label, phrases, Math.max(0, room));
             lines.push(...main.lines);
             room -= main.used;
-            const rest = pack(`Also ${name.toLowerCase()}`, phrases.slice(main.taken).map(phrase => phrase.replace(SEG, '')), Math.max(0, spare));
+            const rest = pack(`Also ${name.toLowerCase()}`, phrases, Math.max(0, spare), main.taken);
             optional.push(...rest.lines);
             spare -= rest.used;
             more += phrases.length - main.taken - rest.taken;

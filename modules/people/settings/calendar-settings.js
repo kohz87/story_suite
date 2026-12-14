@@ -163,7 +163,7 @@ function bind(root) {
     root.querySelector('#people_reset_calendar')?.addEventListener('click', () => resetCalendar(root));
 }
 
-export function mountCalendarSettings() {
+function mountCalendarSettings() {
     if (typeof document === 'undefined') return false;
     if (document.getElementById(ROOT_ID)) return true;
     const slot = document.querySelector(`#${SETTINGS_ID} [data-delta-settings-group="calendar"] > .delta-settings-group-body`);

@@ -13,6 +13,7 @@ import { PERSON_BASE } from './load-people.js';
 import { BAG_PLACE } from './state.js';
 import { mountHeaders } from './bag-text-mounts.js';
 import { purseWords } from './bag-text-purse.js';
+import { joinPiles } from './bag-text-piles.js';
 
 // (a name or note may not hold the text's own marks: a bar would split it, and a level may not hold ">")
 const plain = text => String(text ?? '').replace(/\|/g, '/');
@@ -56,7 +57,7 @@ function carrierNames(items, isCarrier, parentOf, travellers = new Set()) {
 
 /**
  * `model` (`{ items, people, limits?, caps?, purse?, currency? }`; items with `owner`, `carrier`, `ownPath`; people `[{ id, name, keepsakes }]`) → `{ text,
- * refs }`. `refs[n]` is what line n + 1 shows: `{ stack }` (an item), `{ keep: { person, name } }` (a keepsake), `{ carrier: stack }` (the
+ * refs }`. `refs[n]` is what line n + 1 shows: `{ stack }` (an item; with `pile`, `[{ stack }]`, when alike pieces of gear are one line), `{ keep: { person, name } }` (a keepsake), `{ carrier: stack }` (the
  * header that makes a carrier), `{ mount: name }` (a story mount's header) or null (the purse line too: H25, first when `purse` is a
  * number). `reader` names your Equipment group (You when there is none, or when a traveller has that name). With story mounts the answer
  * also has `mounts` (mountHeaders'), which parseBagText needs to know their headers.
@@ -80,7 +81,7 @@ export function bagText(model, { reader = '' } = {}) {
   const rows = entries => entries.forEach(entry => { lines.push(itemText(entry)); refs.push(entry.ref); });
   // (a category called Equipment right under a person would read as what they wear: it is written "Equipment (2)")
   const pathOf = (item, reserve) => (item.ownPath ?? []).map((name, n) => (reserve && n === 0 && reserve.has(low(name)) ? `${name} (2)` : name));
-  const row = (item, reserve = null) => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, ref: { stack: item.stack }, path: pathOf(item, reserve) });
+  const row = (item, reserve = null) => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, ref: { stack: item.stack }, path: pathOf(item, reserve), ...(item.piece ? { pile: item.pile, piece: true } : {}) });
   // A group: its own header (when it holds loose things with no path, has a number, or must be written: `always`), each path of its loose
   // things under a header of its own; `holding` then its carriers.
   const loose = (base, list, { number = null, always = false, ref = null, reserve = null } = {}) => {
@@ -88,7 +89,7 @@ export function bagText(model, { reader = '' } = {}) {
     if (parts[0].rows.length || number !== null || always) header(base, number, ref);
     parts.forEach((part, n) => {
       if (n > 0) header([...base, ...part.path], null);
-      rows(part.rows);
+      rows(joinPiles(part.rows));
     });
   };
   const holding = (base, list, opts = {}) => {

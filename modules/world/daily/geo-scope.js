@@ -3,6 +3,7 @@
 // event's `where` takes slots in. Pure.
 
 import { WILDS, resolveRef } from './geo.js';
+import { readOncePer } from './read-once.js';
 
 const low = text => String(text ?? '').trim().toLowerCase();
 
@@ -10,7 +11,7 @@ const low = text => String(text ?? '').trim().toLowerCase();
  * The refs that contain `ref`, narrow → broad: a place, the place it sits under (a district's city), its region, its realm; a region
  * and its realm; a realm; a route alone.
  */
-export function ancestors(geo, ref) {
+export const ancestors = readOncePer((geo, ref) => {
     const found = resolveRef(geo, ref);
     if (!found) return [];
     if (found.kind === 'place') {
@@ -19,7 +20,7 @@ export function ancestors(geo, ref) {
     }
     if (found.kind === 'region') return [found.name, geo.regionRealm.get(low(found.name)) ?? WILDS];
     return [found.name];
-}
+});
 
 /**
  * `ref` read as `kind` (a condition's scope fixes which refs it takes, spec §2 Clearing scope): `{ kind, name, place? }` or null.

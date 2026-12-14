@@ -1,7 +1,7 @@
 // The cast editor (views/route.js EDITORS: cast): the list of people with a search and filters, and one person's record page (mock MK-1 "cast"):
 // name, kind and role, the rest behind "more fields" (a companion has every field, a figure only the light ones plus any it already carries), where
 // they start, their birthday, ties (a picker over the cast's ids, then the kind of tie), "Used by" and the JSON row. A record is opened with
-// Go to (focus on "cast.<n>"), so the Studio's redraw and back button keep working. The portrait is cast-portrait.js's group; the NPC State fields
+// Go to (focus on "cast.<n>"), so the Studio's redraw and back button keep working. The portraits (theirs and their forms') are cast-portrait.js's groups; the NPC State fields
 // (Level, meters, stages, secrets, Abilities, Keepsakes) and the "what NPC State seeds" panel are cast-npc.js's.
 
 import { h } from '../../ui/kit/dom.js';
@@ -33,6 +33,7 @@ const MORE = [
     ['look', 'long', 'Look', 'How they look at a glance', true],
     ['start', 'start', 'Start', '', true],
     ['birthday', 'text', 'Birthday', 'A month (its number or name) and a day, like "10 27" or "Icewane 27"; a year may follow ("Icewane 27, 1204"). Blank: none', true],
+    ['appears', 'text', 'Appears from', 'A month number, a day and a year, like "10 1, 611": a story that starts earlier does not bring them in before that day. Blank: from the start', true],
     ['protected', 'toggle', 'Protected', 'Generated world events never move them; only an authored event that names them may kill them', true],
     ['species', 'text', 'Species', 'Blank: human'], ['gender', 'text', 'Gender', ''], ['age', 'text', 'Age', 'A number, or words like "about 300"'],
     ['apparentAge', 'text', 'Looks', 'The age they seem, if it differs'], ['wears', 'long', 'Wears', 'Their usual clothes'],
@@ -181,7 +182,9 @@ function recordPage(list, index, bad, ctx, redraw) {
     const page = h('section', { class: 'st-rec', dataset: { rec }, tabindex: '-1', 'aria-label': String(person.name ?? person.id ?? `Person ${index + 1}`) });
     const names = new Map(list.map(other => [other?.id, other?.name ?? other?.id]));
     const kit = { ctx, where, at: at(index), problems: bad[index], state, focusPath, commit, put, redraw };
-    const groups = [person1, portraitGroup(person, where, list, { ctx, tell, say: ctx.say }), tiesGroup(person, where, list, names, bad[index].filter(problem => String(problem.path).startsWith(`${at(index)}.ties`)), commit, mark),
+    const pictures = { ctx, tell, say: ctx.say };
+    const formPictures = (Array.isArray(person.forms) ? person.forms : []).flatMap((form, n) => (form && typeof form === 'object' ? [portraitGroup(person, where, list, { ...pictures }, n)] : []));
+    const groups = [person1, portraitGroup(person, where, list, pictures), ...formPictures, tiesGroup(person, where, list, names, bad[index].filter(problem => String(problem.path).startsWith(`${at(index)}.ties`)), commit, mark),
         ...npcGroups(person, list, kit), usedGroup(person, names, ctx)];
     const extra = Object.keys(person).filter(key => !FORMED.includes(key));
     const copy = () => {

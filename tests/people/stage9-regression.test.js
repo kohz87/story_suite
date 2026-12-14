@@ -128,7 +128,7 @@ test('the new hosted features off: the npc static line is the NSD2 paragraph alo
     const off = lineOf(false);
     assert.doesNotMatch(off, /via:/, 'features off: no gate wording in the static part');
     assert.ok(off.includes('Relationships: when the scene changes how someone feels about {{user}}'), 'the one-pass lines paragraph (N7) replaces the old meter line');
-    assert.equal(lineOf(true).replace(/ Add \| via:[^.]*\./, ''), off, 'on differs only by the gated sentence');
+    assert.equal(lineOf(true).replace(/ Add \| via:[^.]*\. If they mind it[^.]*\./, ''), off, 'on differs only by the gated approach text');
 });
 
 function uncheckedBundle(manifest) {

@@ -107,7 +107,7 @@ export function readEvent(raw) {
 }
 
 /** One raw template → `{ def }` or `{ why }` (only minor templates are rolled by code; majors are the Director's). */
-export function readTemplate(raw) {
+function readTemplate(raw) {
     const id = isRecord(raw) && typeof raw.template === 'string' ? raw.template : null;
     if (!id) return { why: 'A template has no name ("template").' };
     const needs = list(raw.needs);

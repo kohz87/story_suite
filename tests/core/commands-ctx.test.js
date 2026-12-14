@@ -24,8 +24,10 @@ test('claims: once only, across commands and within one, escaped in the op path'
     const results = [];
     const ctx = setup([mod('quests', {
         'quest.pay'(c, { key }) {
+            const before = c.claimed(key);
             const first = c.claim(key);
             const again = c.claim(key);
+            assert.deepEqual([before, c.claimed(key)], [!first, true], 'claimed asks, and claims nothing');
             results.push([first, again]);
             if (!first) c.fail('CLAIMED', 'That reward was already paid.');
             c.call('wallet.receive', { owner: 'party', coins: 10 });

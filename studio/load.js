@@ -9,6 +9,7 @@
 // portraits: [], unused: [] }`. A game.json picked alone is the pack itself.
 
 import { isZipFile, readPackZip } from '../packs/bundle.js';
+import { packPortraitNames } from '../packs/portrait-names.js';
 
 const isJson = file => /\.json$/i.test(file?.name ?? '') || file?.type === 'application/json';
 const bytesOf = async file => new Uint8Array(await file.arrayBuffer());
@@ -21,11 +22,9 @@ function parse(text) {
     }
 }
 
-// The portrait file names the cast asks for, in cast order, each once.
+// The picture file names the pack asks for: the cast's in cast order, then the lore figures' in lore order, each once.
 export function portraitNames(doc) {
-    const cast = doc?.content?.cast;
-    if (!Array.isArray(cast)) return [];
-    return [...new Set(cast.map(person => person?.portrait).filter(name => typeof name === 'string' && name))];
+    return packPortraitNames(doc);
 }
 
 async function fromZip(file) {

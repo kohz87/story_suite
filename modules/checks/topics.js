@@ -2,7 +2,7 @@
 // check whose words fall under that topic. Pure.
 
 /** The topics and the words that fall under each (tested against the check's words). */
-export const TOPICS = Object.freeze({
+const TOPICS = Object.freeze({
     perception: /\b(?:percep\w*|notic\w*|spot\w*|search\w*|look\w*|listen\w*|investigat\w*|insight\w*|awareness|watch\w*|scout\w*)\b/,
     stealth: /\b(?:stealth\w*|sneak\w*|hid(?:e|es|ing)|hidden|creep\w*|prowl\w*|skulk\w*)\b/,
     lock: /\b(?:lock\w*|pick\w*|disarm\w*|trap\w*|sleight\w*|pickpocket\w*)\b/,

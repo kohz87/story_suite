@@ -1,4 +1,4 @@
-// The greeting's start line, `<!-- ~ start [era] date [HH:MM] [| place: <place>] -->`: when and where a story that opens with that greeting starts. Finding it,
+// The greeting's start line, `<!-- ~ start [era] date [HH:MM] [| place: <place>] [| age, body, always, outfit, money] -->`: when, where and how a story that opens with that greeting starts. Finding it,
 // reading it against the chat's calendar and world (for a chat's first reply: greetingStartOf), writing it, and the Set start window's three lines. Hiding it is capture-parts/strip.js (stripStartLine). Pure.
 // Public face: re-exports its parts.
 

@@ -1,7 +1,9 @@
 // Native bundle dossier merge: folds an imported dossier state and social graph into the current chat's.
-import { isTerminalNpcDeath, normalizeFormPortraitAssets, normalizeName, normalizeNpcRecord, protectTerminalNpc } from '../../core/core.js';
+import { formPortraitKey, isTerminalNpcDeath, normalizeFormPortraitAssets, normalizeName, normalizeNpcRecord, protectTerminalNpc } from '../../core/core.js';
 import { normalizeSocialGraph, remapSocialGraphNpcIds } from '../../social/social.js';
-import { portraitHasImage } from '../../portrait/portrait-file.js';
+import { isPortraitFileRecord, portraitHasImage } from '../../portrait/portrait-file.js';
+import { formPortraitRoom, withFormPortrait } from '../../portrait/form-portrait-change.js';
+import { formPortraitRows } from '../../portrait/form-portraits.js';
 import {
     filterGraphByIds, identityMatchIndex, initImportReport, npcKeys, preserveTargetManualLocks,
     rekeyCollidingImportedSlots, uniqueImportedId, withoutSourceReplyNumbers,
@@ -9,6 +11,25 @@ import {
 
 // P6: no archive flag; the roster cap counts neither an old archived record nor a confirmed death (as the death archive did).
 const offRoster = npc => isTerminalNpcDeath(npc);
+
+// The target's kept form pictures with the imported ones: each replaces the same form's only, a new one is added while there is room, and a "removed" mark
+// never takes a picture the target has (`held`: the target's kept as image data).
+function mergedFormPortraits(old, npc, held = {}) {
+    let out = old;
+    for (const row of formPortraitRows(npc.formPortraits)) {
+        const key = formPortraitKey(row.form);
+        if (row.removed && (held[key] || formPortraitRows(out.formPortraits).some(item => formPortraitKey(item.form) === key))) continue;
+        out = withFormPortrait(out, row.form, row, held);
+    }
+    return out.formPortraits;
+}
+
+// The main portrait after an import: the imported picture, except one that is still image data (it was not kept as a file, so a reload loses it), which
+// never takes the place of the target's own file.
+function mergedPortrait(old, npc) {
+    const gain = portraitHasImage(npc.portrait) && !(npc.portrait.dataUrl && isPortraitFileRecord(old.portrait));
+    return gain ? structuredClone(npc.portrait) : old.portrait || npc.portrait || null;
+}
 
 export function mergeImportedDossierState(currentState, importedState, { maxNpcs = 40, excludeNames = [], report = null, foreignOwnership = false } = {}) {
     const current = currentState && typeof currentState === 'object' ? currentState : {};
@@ -44,6 +65,8 @@ export function mergeImportedDossierState(currentState, importedState, { maxNpcs
     const cap = Math.max(1, Math.min(100, Number(maxNpcs) || 40));
     let activeCount = npcs.filter(npc => !offRoster(npc)).length;
     const acceptedTargetIds = new Map();
+    const currentForms = normalizeFormPortraitAssets(current.formPortraitAssets);
+    const incomingForms = normalizeFormPortraitAssets(incoming.formPortraitAssets);
 
     for (const rawNpc of imported) {
         const npc = structuredClone(rawNpc);
@@ -78,7 +101,8 @@ export function mergeImportedDossierState(currentState, importedState, { maxNpcs
                     .filter(Boolean)
                     .filter(alias => normalizeName(alias) !== normalizeName(effectiveName))
                     .slice(0, 8),
-                portrait: portraitHasImage(npc.portrait) ? structuredClone(npc.portrait) : old.portrait || npc.portrait || null,
+                formPortraits: mergedFormPortraits(old, npc, currentForms[targetId]),
+                portrait: mergedPortrait(old, npc),
                 // Activity counters are chat-local clocks. A foreign dossier may update durable
                 // characterization, but cannot move an existing target record backward or forward
                 // on an unrelated source turn axis.
@@ -164,12 +188,15 @@ export function mergeImportedDossierState(currentState, importedState, { maxNpcs
     });
 
     // Form portraits follow their accepted dossier to its target id. An imported image replaces the
-    // target's image for that same form only; the target's other form portraits are kept.
-    const formPortraitAssets = normalizeFormPortraitAssets(current.formPortraitAssets);
-    const incomingForms = normalizeFormPortraitAssets(incoming.formPortraitAssets);
+    // target's image for that same form only (a kept file stays under it); the target's other form portraits are kept, and a new one needs room.
+    const formPortraitAssets = currentForms;
     for (const [sourceId, targetId] of acceptedTargetIds.entries()) {
+        for (const row of formPortraitRows(imported.find(npc => String(npc.id || '') === sourceId)?.formPortraits)) if (!row.removed && formPortraitAssets[targetId]) delete formPortraitAssets[targetId][formPortraitKey(row.form)];
         if (!incomingForms[sourceId] || !validIds.has(targetId)) continue;
-        formPortraitAssets[targetId] = { ...(formPortraitAssets[targetId] || {}), ...structuredClone(incomingForms[sourceId]) };
+        const forms = { ...(formPortraitAssets[targetId] || {}) };
+        const target = npcs.find(npc => npc.id === targetId);
+        for (const [key, picture] of Object.entries(incomingForms[sourceId])) if (formPortraitRoom(target, picture.form, forms)) forms[key] = structuredClone(picture);
+        formPortraitAssets[targetId] = forms;
     }
 
     return {

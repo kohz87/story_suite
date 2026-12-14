@@ -6,6 +6,7 @@ import { cleanTieSeen, compactKeyRelationshipEntry, KEY_RELATIONSHIP_LIMIT, merg
 import { normalizeMannerisms } from '../core-durable.js';
 import { BEHAVIOR_PROFILE_LIMIT, normalizeBehaviorProfile } from '../core-behavior.js';
 import { PORTRAIT_NPC_PROMPT_LIMIT } from '../../portrait/core-portrait.js';
+import { formPortraitRows } from '../../portrait/form-portraits.js';
 import { normalizeProfileEvidence } from '../core-evidence.js';
 import { normalizeFactMemories } from '../../memory/memory-fact-store.js';
 import { CAST_APPEARANCE_WIDE, castAppearanceKept, normalizeAppearanceCanon, normalizeLifeStateCertainty, normalizeMemoryStamps, normalizePortraitSeed, normalizeStoredMemories, stripRecordCitations } from '../core-record-shared.js';
@@ -96,6 +97,8 @@ export function normalizeNpcRecord(rawInput = {}) {
     npc.portraitPromptNegative = cleanText(raw.portraitPromptNegative ?? raw.portrait_prompt_negative, PORTRAIT_NPC_PROMPT_LIMIT);
     npc.portraitPromptReplace = normalizeBoolean(raw.portraitPromptReplace ?? raw.portrait_prompt_replace);
     npc.portraitSeed = normalizePortraitSeed(raw.portraitSeed ?? raw.portrait_seed);
+    const formPictures = formPortraitRows(raw.formPortraits);   // (their forms' pictures, as files; absent while there are none)
+    if (formPictures.length) npc.formPortraits = formPictures; else delete npc.formPortraits;
     npc.aliases = cleanList(raw.aliases, 8, 120);
     // A dossier carrying memory facts keeps its facts through an exact-text pass only (src/memory-fact-store.js); any other runs the original normalizer.
     const factual = raw.memoryFacts ? normalizeFactMemories(raw.memories, raw.memoryFacts, raw.manualMemories) : null;

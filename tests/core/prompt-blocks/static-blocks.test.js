@@ -65,7 +65,7 @@ test('the blocks the default static prompt sends are in its golden, word for wor
         sent('core.changes.ops'), sent('core.changes.only-block'), sent('core.changes.kinds-head'), sent('scene.core.statics'),
         sent('scene.item.line'), sent('scene.item.gear'), sent('scene.item.supply'), sent('scene.coin.line'), sent('scene.place.line'), sent('scene.present.line'),
         sent('scene.weather.line'), sent('scene.mount.line'),
-        sent('story-director.rules'), sent('story-director.breathe'), sent('story-director.pacing.threads'), sent('story-director.initiative'),
+        sent('story-director.rules'), sent('story-director.who-knows'), sent('story-director.breathe'), sent('story-director.pacing.threads'), sent('story-director.initiative'),
         sent('story-director.kind.agenda').replace(', encounter (the foes, for a fight)', ''), sent('story-director.kind.hook'), sent('story-director.kind.time'), sent('story-director.kind.world'),
         sent('story-director.kind.faction'), sent('story-director.kind.route'), sent('story-director.kind.trip'), sent('story-director.pulse.static'),
     ];
@@ -74,10 +74,10 @@ test('the blocks the default static prompt sends are in its golden, word for wor
 
 test('the look line with the lasting clause is the golden\'s line (the golden\'s packs give no rank word since the Frontier rules Guild became a card field, 2 Dec)', () => {
     const lasting = sent('scene.you.lasting', { body: 300 });
-    const line = sent('scene.you.line', { rank: '', short: 60, chars: 120, lasting });
+    const line = sent('scene.you.line', { rank: '', short: 120, chars: 120, lasting });
     assert.ok(GOLDEN_DEFAULT.includes(line), line);
-    const gear = sent('scene.you.line', { rank: '', short: 60, chars: 120, lasting: '' });
-    assert.equal(gear.startsWith("~ you outfit: how You's clothes look now (at most 60 characters); clothes You gets or buys are also items"), true);
+    const gear = sent('scene.you.line', { rank: '', short: 120, chars: 120, lasting: '' });
+    assert.equal(gear.startsWith("~ you outfit: how You's clothes look now (at most 120 characters); clothes You gets or buys are also items"), true);
 });
 
 test('the marker and the caps the code passes fill the same numbers as before', () => {

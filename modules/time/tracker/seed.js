@@ -103,7 +103,7 @@ export function seedHook(view, info = {}) {
     return { lines: [], commands: [{ type: SEED, payload: {} }] };
 }
 
-/** `chatStart(view, info)`: `{ commands: [director.seed { greeting }] }` when the greeting has a usable start line (its problems are the scene's to tell: scene/start-place.js). */
+/** `chatStart(view, info)`: `{ commands: [director.seed { greeting }] }` when the greeting has a usable start line (its problems and its other fields are the scene's: scene/start-place.js). */
 export function seedStartHook(view, info) {
     if (!view?.state?.domains?.director) return undefined;
     const greeting = greetingStartOf(view, info)?.greeting;

@@ -39,6 +39,7 @@ async function studio(width, { theme = 'dark', swap = {} } = {}) {
   const page = await ctx.browser.newPage({ viewport: { width, height: 900 }, acceptDownloads: true });
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
+  page.on('filechooser', () => {}); // file choosers are caught from here on: caught only from the key press on, one can open before that under load
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
   await page.route('**/*', route => {
     const url = route.request().url();
@@ -81,7 +82,7 @@ test('Ersveil opens, the checker takes it, every part has a page and Export give
       title: document.querySelector('.spage h2').textContent,
       check: document.querySelector('.st-check').dataset.ok,
     }));
-    assert.deepEqual(head, { sub: 'World · Ersveil (open world) · 4.3.2', foot: 'No problems', nav: ['start', 'overview', 'lore', 'cast', 'map', 'conditions', 'events', 'templates', 'powers', 'items', 'calendar', 'money', 'weather', 'names', 'rules', 'trackers', 'game-start', 'timeline', 'pairing', 'problems'], current: 'overview', title: 'Overview', check: 'true' });
+    assert.deepEqual(head, { sub: 'World · Ersveil (open world) · 4.3.2', foot: 'No problems', nav: ['start', 'overview', 'lore', 'cast', 'map', 'conditions', 'events', 'templates', 'powers', 'items', 'paste', 'calendar', 'money', 'weather', 'names', 'rules', 'trackers', 'game-start', 'timeline', 'pairing', 'lore-check', 'problems'], current: 'overview', title: 'Overview', check: 'true' });
     for (const part of head.nav) {
       await page.click(`.snav .si3[data-part="${part}"]`);
       const seen = await page.evaluate(() => ({ title: document.querySelector('.spage h2').textContent, cards: document.querySelectorAll('.spage :is(.sgrp, .reclist > .st-rec)').length }));
@@ -194,7 +195,7 @@ test('format 4: a world zip with game.json opens both packs; a Game part makes t
   const { page, errors } = await studio(1280);
   try {
     await openFile(page, pick('world4.zip', ZIP4, 'application/zip'));
-    assert.deepEqual(await nav(page), { sub: 'World · Studio world 4 (test) · 0.1.0', groups: ['Pack', 'World', 'Game', 'Check'], parts: ['start', 'overview', 'lore', 'cast', 'map', 'conditions', 'events', 'templates', 'powers', 'items', 'calendar', 'money', 'weather', 'names', 'rules', 'trackers', 'game-start', 'timeline', 'pairing', 'problems'], zip: false });
+    assert.deepEqual(await nav(page), { sub: 'World · Studio world 4 (test) · 0.1.0', groups: ['Pack', 'World', 'Game', 'Check'], parts: ['start', 'overview', 'lore', 'cast', 'map', 'conditions', 'events', 'templates', 'powers', 'items', 'paste', 'calendar', 'money', 'weather', 'names', 'rules', 'trackers', 'game-start', 'timeline', 'pairing', 'lore-check', 'problems'], zip: false });
     assert.equal(await page.locator('.st-convert').count(), 0);
     assert.equal(await page.locator('.st-seg').count(), 0);
     assert.equal(await page.textContent('.st-other .lb b'), 'Game pack · Studio game 4 (test) · 0.1.0');
@@ -246,7 +247,7 @@ test('the slots: a page that draws something is mounted where route.js says (seg
   const { page, errors } = await studio(1280, { swap: { '/studio/views/map.js': drawn('map'), '/studio/views/timeline.js': drawn('dry run'), '/studio/views/pairing.js': drawn('pairing') } });
   try {
     await openFile(page, pick('world4.zip', ZIP4, 'application/zip'));
-    assert.deepEqual((await nav(page)).parts.slice(-3), ['timeline', 'pairing', 'problems']);
+    assert.deepEqual((await nav(page)).parts.slice(-4), ['timeline', 'pairing', 'lore-check', 'problems']);
     await page.click('.snav .si3[data-part="map"]');
     assert.deepEqual(await page.$$eval('.st-seg button', bs => bs.map(b => [b.textContent, b.getAttribute('aria-pressed')])), [['List', 'true'], ['Map', 'false']]);
     assert.equal(await page.locator('.spage .st-sec').count(), 4);
@@ -258,7 +259,7 @@ test('the slots: a page that draws something is mounted where route.js says (seg
     // The graph stub draws nothing: no segment on Events. A format 3 world gets no Dry run (its mount needs format 4).
     await openFile(page, ZIP3);
     const legacy = (await nav(page)).parts;
-    assert.ok(!legacy.includes('timeline') && legacy.includes('pairing'));
+    assert.ok(!legacy.includes('timeline') && !legacy.includes('paste') && !legacy.includes('lore-check') && legacy.includes('pairing'));
     await page.click('.snav .si3[data-part="events"]');
     assert.equal(await page.locator('.st-seg').count(), 0);
     assert.deepEqual(errors, []);

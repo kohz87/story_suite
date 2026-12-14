@@ -23,7 +23,8 @@ const KEYS_FULL = ['day', 'date', 'line', 'brief', 'count', 'happened', 'tags', 
 const KEYS_BRIEF = ['day', 'date', 'line', 'brief', 'count', 'made', 'cats'];
 const CATS_CEILING = 2400;
 const CAT_NAMES = ['met', 'relationships', 'events', 'party', 'items', 'standing', 'fame', 'guild', 'reputation', 'news'];
-const textOk = (value, max) => typeof value === 'string' && codePoints(value) <= max;
+// (a string no longer than `max` in UTF-16 units has no more code points than that)
+const textOk = (value, max) => typeof value === 'string' && (value.length <= max || codePoints(value) <= max);
 const textsOk = (list, max, each) => Array.isArray(list) && list.length <= max && list.every(item => textOk(item, each));
 const countOk = value => isInt(value) && value >= 0;
 

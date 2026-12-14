@@ -75,12 +75,12 @@ export function createCommandBus({ store, registry, settings = () => ({}), onCom
     }
 
     const stateTools = createStateTools({ store, findQuery, fail, originOf });
-    const { draftOf, metaOf, readOf, currentState, queryTools, sourceOf, cursorOf, giveProof } = stateTools;
+    const { draftOf, metaOf, readOf, currentState, queryTools, writersOf, sourceOf, cursorOf, giveProof } = stateTools;
     const { guardHook, replayGuardCheck, guardMark } = createGuards({ registry, findQuery });
     if (typeof store.attachGuard === 'function') store.attachGuard(replayGuardCheck, guardMark);
     const { makeCtx, invoke } = createCtxTools({
         registry, settings, resolve, featureOn, featureOrReplacementOn, internal, internalMessage, findQuery, guardHook,
-        sourceOf, cursorOf, currentState, queryTools, readOf, draftOf, metaOf, giveProof,
+        sourceOf, cursorOf, currentState, queryTools, writersOf, readOf, draftOf, metaOf, giveProof,
     });
     const transact = createTransact({ store, registry, resolve, internal, internalMessage, featureOff, invoke, currentState, sourceOf, originOf });
 

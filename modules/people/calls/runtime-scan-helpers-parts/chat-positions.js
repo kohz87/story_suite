@@ -14,12 +14,12 @@ export function latestReplyIndex() {
 }
 
 // Whether the message a chatHeadMark was taken at is still there: the same object at the same place with the same swipe (a reply taken back by a
-// swipe, a delete or another chat is not). The reply a held host command was meant for (src/adapter/queries.js), unlike chatHeadUnchanged it stays
-// true when later replies come.
+// swipe, a delete or another chat is not; one SillyTavern has not numbered yet is on its first swipe, 0). The reply a held host command was meant
+// for (src/adapter/queries.js), unlike chatHeadUnchanged it stays true when later replies come.
 export function markStands(mark) {
     const chat = chatContext().chat || [];
     const message = mark ? chat[(mark.length ?? 0) - 1] ?? null : null;
-    return Boolean(mark) && message === mark.message && (Number.isInteger(message?.swipe_id) ? message.swipe_id : null) === mark.swipe;
+    return Boolean(mark) && message === mark.message && (Number.isInteger(message?.swipe_id) ? message.swipe_id : 0) === (mark.swipe ?? 0);
 }
 
 export function latestMessageId(preferAssistant = false) {

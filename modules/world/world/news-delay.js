@@ -14,7 +14,7 @@ import { courierDays } from './news-courier.js';
 import { placeInfo } from './news-reach.js';
 
 /** Days by reach step, when no route joins the places. */
-export const TIER_DAYS = Object.freeze({ place: 0, region: 1, realm: 4, far: 10 });
+const TIER_DAYS = Object.freeze({ place: 0, region: 1, realm: 4, far: 10 });
 export const DAY = 1440;
 
 // "near Dragonfang", "Bluewatch — Guild Office": the town as the atlas would name it.

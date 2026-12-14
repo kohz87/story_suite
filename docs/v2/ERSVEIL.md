@@ -5,7 +5,7 @@ For Arsveil's sandbox version, made for long play with time skips, see [Arsveil-
 Ersveil is a world of two format 4 packs:
 
 * the **world pack** `ersveil` 4.0.0 ([`examples/packs/ersveil/pack.json`](../../examples/packs/ersveil/pack.json)): the lore, 320 places, 352 routes, 103 world events, 31 people (12 of them companions with portraits) and the start;
-* the **game pack** `ersveil-game` 1.3.0, "Frontier rules" ([`examples/packs/ersveil-game/pack.json`](../../examples/packs/ersveil-game/pack.json)): the calendar, the coins, the weather, the RPG skill set and four data modules (three, and Your Holding, which is off until you turn it on).
+* the **game pack** `ersveil-game` 1.4.0, "Frontier rules" ([`examples/packs/ersveil-game/pack.json`](../../examples/packs/ersveil-game/pack.json)): the calendar, the coins, the weather, the RPG skill set and five data modules (four, and Your Holding, which is off until you turn it on).
 
 `examples/packs/ersveil.zip` holds both (`pack.json`, `game.json`, the twelve portraits and `CONVERSION-NOTES.md`). The packs are edited directly and the zip is built by `node scripts/core/build-example-zip.mjs`. A story begins at Bluewatch Village, in the Guild Office, with 40 copper ("4 silver").
 
@@ -45,6 +45,7 @@ Importing the packs yourself turns none of them on. A card's **Install** turns o
 | Module | What it keeps |
 |---|---|
 | Standing with the powers | Your standing, -100 to 100, with each of ten powers (kinds `gain` and `loss`). Section: Standing with the powers (Reputation tab). |
+| Standing farther afield | The same for twelve more powers (game pack 1.4.0): the Ardelian Empire, the Ironanvil Holds, the Deepwalkers, the Long Watch, the Border Kingdoms, the United Chieftainates, the Verdantleaf Enclaves, the Fairy Court, the Tidebound Covenant, Vargate, Startrace Tower and the Order of the Silver Mark. A list of its own, so the scores of a running chat stay; in such a chat turn it on under Settings › Packs › Custom data. |
 | Fame by region | How well known you are, 0 to 100, in each of sixteen regions (kinds `deed` and `spread`). Section: Fame by region (Reputation tab). |
 | Adventurer Guild membership | Your Guild rank only: whether you registered and your letter, F to S (kinds `register` and `promote`). Shown as a chip under your name on the reply card ("E-rank adventurer"), nothing before you register; not in You or the Story list. Contracts are ordinary quests, and the promotion exam is a quest the Director may raise. How the Guild feels about you is its row in Standing with the powers. A chat on 1.2.1 migrates in Setup and keeps its registration and letter. |
 | Your Holding | Your own company, fief or trading house: seat, people, treasury, renown, loyalty, tier, upkeep and officer posts. Section: Holding tab. |

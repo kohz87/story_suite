@@ -37,7 +37,7 @@ function lineRow(greeting, start, ctx) {
     const line = greetingLine(ctx.doc?.doc ?? ctx.doc, greeting);
     const why = !greeting.date && !start.date
         ? `No start line: neither this greeting nor the pack has a date${greeting.place ? ', so its place is not used. Give it a date' : ''}.`
-        : 'No start line: its date or place cannot be written. See the problems.';
+        : 'No start line: its date, its place or how you start cannot be written. See the problems.';
     // A line the open game pack's calendar (or the built-in one) would make a chat refuse is said here, under the line as written.
     const refused = greetingRefusal(ctx.doc?.doc ?? ctx.doc, greeting, ctx.other);
     const against = ctx.other ? ctx.other.name || ctx.other.id || 'the open game pack' : 'the Built-in game';
@@ -97,7 +97,8 @@ function greetingCard(list, at, start, ctx, put) {
     card.append(text('text', 'label', 'Label', `Your name for it, at most ${LIMIT.label} characters; it is not on the card`),
         text('long', 'text', 'Text', '{{user}} and {{char}} may be used'),
         ...dateRowsFor(greeting, start, ctx, at, put), placeRow(greeting, start, ctx, at, put), lineRow(greeting, start, ctx));
-    const whole = problemAt(ctx, `greetings[${at}]`, true);
+    // (`you` and `money` have no rows here: they are edited in the JSON row below, and shown on the start line)
+    const whole = problemAt(ctx, `greetings[${at}]`, true) || problemAt(ctx, `greetings[${at}].you`) || problemAt(ctx, `greetings[${at}].money`);
     if (whole) card.append(h('p', { class: 'st-problem', role: 'alert' }, whole));
     return card;
 }

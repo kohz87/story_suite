@@ -31,6 +31,8 @@ import { saysBag, makeBags } from './item-bag.js';
 import { loadOnMount } from './item-load.js';
 import { carriedNow, storedFor } from './item-stored.js';
 import { isAmmunition, asAmmunition } from '../ammunition.js';
+import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
+import { loseKeepsake } from './item-keepsake-loss.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -82,8 +84,16 @@ export function captureItem(ctx, line, env) {
     // wallet, as the coin lines read the same words (B-a1-7).
     const currency = currencyIn(ctx);
     if (isCurrencyName(name, currency) || countedMoney(name, currency)) return itemAsCoin(ctx, line, env, currency);
+    // (owner, 12 Dec: a thing a companion keeps is lost from their keepsakes; only for a reply made with the rule)
+    const lotsRule = marked(ctx, 'itemLots');
+    if (lotsRule && line.op === '-') {
+        const known = resolveDef(inv, name);
+        const mine = known.status === 'found' && (reachable(ctx, stacksOf(inv, known.id)).length > 0 || hereStacks(ctx, inv, known.id).length > 0 || lotsFor(ctx, inv, line, known.id, []).length > 0);
+        const lost = loseKeepsake(ctx, line, name, lineQty(ctx, line, 1), !mine);
+        if (lost) return lost;
+    }
     // (owner, 3 Dec: a `-`/`~` line whose name is no item's is the one near item in its reach; only for a reply made with the rule)
-    const near = nearItem(ctx, inv, line.op, name);
+    const near = nearItem(ctx, inv, line.op, name, line);
     if (near) {
         const out = captureItem(ctx, { ...line, name: near.name }, env);
         return { ...out, summary: `${near.from} → ${near.name}: ${out.summary}`, data: { ...out.data, near: near.from } };
@@ -170,7 +180,9 @@ export function captureItem(ctx, line, env) {
         if (!carried.length && place !== null && marked(ctx, 'itemsHere2') && Object.values(inv.stacks).some(stack => stack.def === def.id && stack.place === place)) {
             return { summary: `${def.name} is already at ${place}.`, data: { def: def.id, place }, narrate: false };
         }
-        const held = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
+        const within = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
+        // (owner, 12 Dec: the lots the line names first, what is stored at its `from:` place, a mount's load where the scene is)
+        const held = lotsRule && place === null ? lotsFor(ctx, inv, line, def.id, within) : within;
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
         if (!have) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
         if (have < qty) ctx.fail('NOT_ENOUGH', shortOf(def.name, have));
@@ -214,10 +226,15 @@ export function captureItem(ctx, line, env) {
             def.name = next;
             changes.push(`${old} is now called ${next}`);
         }
+        // (itemLots: with a note or a count, `in:` and `on:` name the lot that lies there already, and nothing moves)
+        const noted = labelOf(line, 'note') !== null;
+        const counted = labelOf(line, 'qty', 'quantity', 'count') !== null;
+        const there = lotsRule && (noted || counted) && liesThere(ctx, inv, lotsFor(ctx, inv, line, def.id, reachable(ctx, carriedNow(ctx, inv, def.id))), line);
+        const lotsBefore = stacksOf(inv, def.id).length;
         const box = containerNameOf(line);
-        if (box !== null) changes.push(moveIntoContainer(ctx, inv, def, box));
+        if (box !== null && !there) changes.push(moveIntoContainer(ctx, inv, def, box));
         const onto = v4 ? labelOf(line, 'on') : null;
-        if (onto !== null && cleanName(onto)) changes.push(loadOnto(ctx, inv, def, onto));
+        if (onto !== null && cleanName(onto) && !there) changes.push(loadOnto(ctx, inv, def, onto));
         const down = linePlace(ctx, inv, line);
         // (cartLoad: with none carried, what is stored at a place or on a stabled mount is the one the line means, and stays where it is)
         const cart3 = marked(ctx, 'cartLoad');
@@ -240,27 +257,36 @@ export function captureItem(ctx, line, env) {
             const carried = cart3 ? carriedNow(ctx, inv, def.id) : stacksOf(inv, def.id);
             // (owner, 3 Dec: with none carried, a thing left where the scene is now can change there: the handcart mended at the cave)
             const here = !carried.length && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
-            const held = !here.length && cart3 ? stored() : here;
+            // (itemLots: not the lot of a companion who is away, when there is another)
+            const near = lotsRule ? reachable(ctx, here) : here;
+            const reach = lotsRule ? lotsFor(ctx, inv, line, def.id, near.length ? near : here) : here;
+            const held = !reach.length && cart3 ? stored() : reach;
             if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
-            if (held.length > 1) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
-            const stack = held[0];
+            // (itemLots: several lots just put together by `in:` or `on:` cannot take a count too: how many went in is not said)
+            const unsure = qty !== null && lotsBefore > 1 && !there && (box !== null || (onto !== null && cleanName(onto)) || down !== null);
+            const lots = held.length === 1 ? held : lotsRule && !unsure ? lotsMeant(ctx, inv, def, held, line) : null;
+            if (!lots) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
+            const [stack] = lots;
             if (qty !== null) refuseBound(ctx, inv, stack);
             if (note !== null) {
-                stack.note = trimText(note, MAX_NOTE);
+                for (const each of lots) each.note = trimText(note, MAX_NOTE);
                 changes.push(`${def.name}: ${stack.note || 'note cleared'}`);
             }
             if (qty !== null) {
                 if (qty > 1 && !def.stack) ctx.fail('REFUSED', `${def.name} does not stack.`);
-                if (qty === 0) delete inv.stacks[stack.id];
-                else if (qty > stack.qty) {
+                const count = held.length === 1 ? { more: Math.max(0, qty - stack.qty), left: 0 } : countLots(inv, lots, held, qty, there || labelOf(line, 'from') !== null);
+                if (!count) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
+                let now = qty;
+                if (count.more > 0) {
                     // A raised count is a gain (r2-1): held to the carry limit.
-                    const held = storyItems(def, qty - stack.qty, true);
+                    const more = storyItems(def, count.more, true);
                     // Asked before the count moves: `add` is weight on top of what is carried now.
-                    if ((stack.place === undefined || !cart3) && !(cart3 && onStabled(ctx, inv, stack)) && storyCarry(ctx, def, held.qty, stack.owner)) heavy = true;
-                    stack.qty += held.qty;
-                    problem = held.problem;
-                } else stack.qty = qty;
-                changes.push(`${def.name} now ${qty === 0 ? 0 : stack.qty}`);
+                    if ((stack.place === undefined || !cart3) && !(cart3 && onStabled(ctx, inv, stack)) && storyCarry(ctx, def, more.qty, stack.owner)) heavy = true;
+                    stack.qty += more.qty;
+                    now = qty - count.more + more.qty;
+                    problem = more.problem;
+                } else if (held.length === 1) takeAcross(inv, held, stack.qty - qty);
+                changes.push(`${def.name} now ${now}${count.left ? ` there (${count.left} more elsewhere)` : ''}`);
             }
         }
         if (!changes.length) ctx.fail('INVALID', `The line changes nothing about ${def.name}.`);

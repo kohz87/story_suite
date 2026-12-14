@@ -2,7 +2,7 @@
 
 import { cleanName, findPlace, keyOf, newId, revOf } from '../domain.js';
 import { recordRef } from '../canonical.js';
-import { packPlace } from '../world.js';
+import { packPlace, worldOf } from '../world.js';
 
 /**
  * The atlas place for `name`, made when there is none: `{ place, created, changed }`.
@@ -15,9 +15,10 @@ import { packPlace } from '../world.js';
  * region wins over the given one: the scene's region is the wider area the story is in ("River
  * Confederacy"), the pack's is where the place is ("Bluewatch Village"). A region that only
  * repeats the given one gives way to the pack's, so a place saved before this rule is mended.
+ * `about` (what the place is) is kept only when neither the place nor its pack says it yet and the reader has not set or cleared it.
  * A region set on purpose (a landmark line's, here; the reader's, commands.js) is marked `regionBy` on the place, and the mend leaves it.
  */
-export function ensurePlace(atlas, ctx, pack, name, { discovered = true, region, kind, layer, coords = null, aliases = [], overwrite = false } = {}) {
+export function ensurePlace(atlas, ctx, pack, name, { discovered = true, region, kind, layer, coords = null, aliases = [], overwrite = false, about = '' } = {}) {
     const given = cleanName(name);
     const fromPack = packPlace(pack, given);
     let place = findPlace(atlas, given) ?? (fromPack ? findPlace(atlas, fromPack.name) : null);
@@ -74,6 +75,12 @@ export function ensurePlace(atlas, ctx, pack, name, { discovered = true, region,
             changed = true;
         }
         if (changed) place.rev = rev;
+    }
+    // What it is, for a place that has no such line yet (its own or its pack's, a renamed one's too): the first one stays until the reader changes it.
+    if (about && !place.aboutBy && !worldOf(atlas, pack).find(place.id)?.note) {
+        place.about = about;
+        place.rev = rev;
+        changed = true;
     }
     for (const alias of aliases.map(keyOf).filter(Boolean)) {
         if (!atlas.keys[alias]) {

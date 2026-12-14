@@ -3,9 +3,10 @@
 // `people.travelling` (who is travelling with the reader, ../travel/), `people.ties` (the social graph's edges between stored people, with the story's tie lines) and `people.secretOwners` (whose dossier holds a secret of that title).
 // Definitions: here = the record's `present` flag (NPC State sets it from the reply) or the same state's scene listing them (then no old place is shown); dormant = the reader's "Dormant after" (default 30) or more replies (the slice's `turn` minus the record's
 // `lastSeenTurn`) unseen, never for someone present, followed, travelling with the reader, deceased or without a `lastSeenTurn` (decision 36.12; the party is excluded by the caller).
-// A portrait is the file path of its file reference, when that is a safe URL (a path on the page's own server, or https); never image bytes.
+// A portrait is the file path of its file reference (the picture of the form they are in now, when that form has one), when that is a safe URL (a path on the page's own server, or https); never image bytes.
 
 import { castLinksNamed, metCastNames } from '../dossier/cast-dossier-parts/cast-links.js';
+import { formPortraitOf } from '../portrait/form-portraits.js';
 import { skillRowsOf } from './skill.js';
 import { edgesWithTies, tieLines } from './ties.js';
 import { TRAVELLING_QUERY, travellingQuery } from '../travel/travelling-query.js';
@@ -13,10 +14,10 @@ import { TRAVELLING_QUERY, travellingQuery } from '../travel/travelling-query.js
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const text = value => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const clone = value => JSON.parse(JSON.stringify(value));
-export const DORMANT_AFTER = 30;
+const DORMANT_AFTER = 30;
 const AXES = ['trust', 'affection', 'desire', 'tension'];
 // What a dossier answer never carries (NPC State's own rule: hidden notes and never-prompt settings do not leave the dossier): the `secrets` list (titles, text and event wording of hidden notes: a locked note must stay hidden; a stored rule keeps its `at` since SOAKPEOPLE F47, see people/view-parts/volatile.js stripVolatile), and these fields.
-const HIDDEN_FIELDS = ['portraitPromptPositive', 'portraitPromptNegative', 'portraitPromptReplace', 'portraitSeed', 'meterSetup', 'castFrom'];
+const HIDDEN_FIELDS = ['portraitPromptPositive', 'portraitPromptNegative', 'portraitPromptReplace', 'portraitSeed', 'meterSetup', 'castFrom', 'figurePortrait', 'figurePortraitRemoved', 'formPortraits'];
 
 // A file path that is safe as an image URL, as NPC State's safeImageUrl judges one: a path on the page's own server (relative or from the root; never `//host`,
 // a bare ?query or #hash, a backslash or a control character) or https. Any other scheme is refused.
@@ -28,7 +29,7 @@ function safeUrl(value) {
 }
 
 function portraitOf(slice, id, record) {
-    const ref = isObject(slice.portraitAssets) && isObject(slice.portraitAssets[id]) ? slice.portraitAssets[id] : (isObject(record.portrait) ? record.portrait : null);
+    const ref = formPortraitOf(record) ?? (isObject(slice.portraitAssets) && isObject(slice.portraitAssets[id]) ? slice.portraitAssets[id] : (isObject(record.portrait) ? record.portrait : null));
     return ref ? safeUrl(ref.path) : null;
 }
 

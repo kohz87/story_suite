@@ -3,6 +3,7 @@
    a public core export. */
 import { normalizeName } from '../core/core-text.js';
 import { portraitPartKey } from './core-portrait-visuals.js';
+import { readPortraitOpening } from './core-portrait-prose-opening.js';
 
 function portraitProseLower(value) {
     const text = String(value ?? '').trim();
@@ -85,12 +86,15 @@ export function buildNaturalPortraitProse({ name, gender, rawGender, species, vi
     const teen = /^(?:teens?|teenage|teenaged|teenager|adolescent)$/i.test(ageText);
     const youngest = numericAge ? Math.min(...ageText.match(/\d+/g).map(Number)) : Infinity;
     const young = gender && (/^(?:boy|girl)$/.test(normalizeName(rawGender)) || youngest < 18 || teen);
-    const nounWord = young ? (gender === 'male' ? 'boy' : 'girl') : noun;
+    // ("Human woman, about 155 cm: slight": the look's own opening is the subject, said once; with no gender given its noun is theirs)
+    const opening = readPortraitOpening(appearance.core[0], { species: speciesText, gender, aged: Boolean(ageText) });
+    const nounWord = young ? (gender === 'male' ? 'boy' : 'girl') : (!gender && opening?.noun) || noun;
     const speciesHasNoun = new RegExp('\\b(?:' + nounWord + '|male|female|man|woman|boy|girl|person)\\b|(?:boy|girl)\\b|beast-?(?:wo)?man\\b', 'i').test(speciesText);
     // "His hair is white" reads "white hair".
     const possessiveIs = item => item.replace(/^(?:his|her|their|its)\s+([a-z][a-z' -]{1,30}?)\s+(?:is|are)\s+(.+)$/i, (whole, thing, value) => `${value} ${thing}`);
     // "Tall, with silver hair" is two clauses: the adjective goes on the subject, the rest follows "with".
-    const rawCore = appearance.core.flatMap(item => item.split(/,\s*(?=(?:with|has|have|having)\s)/i)).map(possessiveIs).map(item => item.replace(/^(?:(?:he|she|they)\s+(?:has|have|is|are)|has|have|having|with)\s+/i, ''));
+    const looks = opening ? [opening.rest, ...appearance.core.slice(1)].filter(Boolean) : appearance.core;
+    const rawCore = looks.flatMap(item => item.split(/,\s*(?=(?:with|has|have|having)\s)/i)).map(possessiveIs).map(item => item.replace(/^(?:(?:he|she|they)\s+(?:has|have|is|are)|has|have|having|with)\s+/i, ''));
     const stripped = rawCore.map(item => portraitProseLower(item));
     const speciesWords = new Set(normalizeName(speciesText).split(' '));
     const adjectiveAt = stripped.map((item, at) => portraitProseIsAdjective(item, rawCore[at]) && !speciesWords.has(normalizeName(item)));
@@ -103,7 +107,7 @@ export function buildNaturalPortraitProse({ name, gender, rawGender, species, vi
     const humanoid = !speciesText || portraitSpeciesIsHumanoid(speciesWordsList);
     const formNoun = humanoid ? (speciesHasNoun ? '' : nounWord) : '';
     const animalSex = !humanoid && gender && !speciesHasNoun ? gender : '';
-    const head = [numericAge ? (approximate ? 'roughly ' : '') + ageText.replace(/\s+/g, '') + '-year-old' : (teen ? 'teenage' : ''), ...adjectives, animalSex, speciesText, formNoun].filter(Boolean).join(' ');
+    const head = [numericAge ? (approximate ? 'roughly ' : '') + ageText.replace(/\s+/g, '') + '-year-old' : (teen ? 'teenage' : ''), ...adjectives, animalSex, opening?.kind, speciesText, formNoun].filter(Boolean).join(' ');
     const clothing = appearance.clothing.map(item => portraitProseLower(item));
     const coreKeys = new Set(core.map(portraitPartKey));
     const clothes = clothing.filter(item => !coreKeys.has(portraitPartKey(item)));
@@ -111,7 +115,9 @@ export function buildNaturalPortraitProse({ name, gender, rawGender, species, vi
     const sentences = [];
     let first = 'A portrait of ' + portraitProseArticle(head);
     if (ageText && !numericAge && !teen) first += ', of apparent age ' + ageText;
-    if (core.length) first += ' with ' + portraitProseList(core);
+    // (what the opening went on with, "about 155 cm: slight", follows the subject; anything else is what they have)
+    const goesOn = Boolean(opening?.rest) && !/^with\s/i.test(opening.rest) && !adjectiveAt[0];
+    if (core.length) first += (goesOn ? ', ' : ' with ') + portraitProseList(core);
     sentences.push(first);
     if (role) sentences.push(subject + ' carries the look of ' + portraitProseArticle(portraitProseLower(portraitProseClean(role))));
     if (clothes.length) sentences.push(subject + ' wears ' + portraitProseList(clothes));

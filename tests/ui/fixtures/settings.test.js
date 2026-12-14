@@ -57,8 +57,8 @@ describe('buildSettings', () => {
   it('three connections: Story read-only, Quick helpers and Background pick one', () => {
     const { connections } = buildSettings();
     assert.deepEqual(connections.map(c => [c.id, c.readOnly]), [['story', true], ['quick', false], ['background', false]]);
-    assert.equal(connections[1].usedFor.length, 3);
-    assert.equal(connections[2].usedFor.length, 4);
+    assert.equal(connections[1].usedFor.length, 4);
+    assert.equal(connections[2].usedFor.length, 5);
   });
 
   it('names no model or vendor, and calls return fresh copies', () => {
@@ -68,7 +68,7 @@ describe('buildSettings', () => {
     a.connections[1].usedFor.push('x');
     a.modules.chat.people.subs.stagesAndMilestones = false;
     const b = buildSettings();
-    assert.equal(b.connections[1].usedFor.length, 3);
+    assert.equal(b.connections[1].usedFor.length, 4);
     assert.equal(b.modules.chat.people.subs.stagesAndMilestones, true);
   });
 });

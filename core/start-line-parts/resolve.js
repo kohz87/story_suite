@@ -1,4 +1,4 @@
-// The job: reading the start line of a greeting against the chat's calendar and the selected world: where and when the story starts, or why the line is not used. Pure.
+// The job: reading the start line of a greeting against the chat's calendar and the selected world: where, when and how the story starts, or why the line is not used. Pure.
 
 import { startMinutes } from '../../modules/time/tracker/time.js';
 import { foldKey } from '../text.js';
@@ -36,7 +36,7 @@ function counted(text) {
  * month a number, or null), world (the selected world's id, or null), places, regions (as `packs.content` gives them) }`.
  *
  * → `{ greeting, place, problems }`. `greeting`: `{ year, month (a number from 1), day, hour, minute }`, or null when there is no usable line. `place`:
- * `{ name, kind, region }` when the line names one, else null (the pack's start place stays). `problems`: `[{ code, message }]`. A line with anything wrong
+ * `{ name, kind, region }` when the line names one, else null (the pack's start place stays). `you` and `money` are there only when the line gives them (fields.js). `problems`: `[{ code, message }]`. A line with anything wrong
  * is not used at all. No line: no greeting and no problem.
  */
 export function resolveStartLine(text, { calendar, start = null, world = null, places = [], regions = [] }) {
@@ -56,10 +56,11 @@ export function resolveStartLine(text, { calendar, start = null, world = null, p
     const greeting = { year: read.year, month: index + 1, day: read.day, ...time };
     if (startMinutes(calendar, { ...greeting, month: months[index].name }) === null) return refuse('START_DATE', `${months[index].name} ${read.day}, ${read.year} is not a date on this story's calendar.`);
     if (start && isLater(greeting, start)) return refuse('START_LATER', 'its date is after the day the world starts on; a story can start on that day or earlier.');
-    if (read.place === null) return { greeting, place: null, problems: extra };
+    const own = { ...(read.you ? { you: read.you } : {}), ...(read.money === undefined ? {} : { money: read.money }) };
+    if (read.place === null) return { greeting, place: null, problems: extra, ...own };
     if (!world) return refuse('START_NO_WORLD', 'it names a place, and no world is selected.');
     const found = findStartPlace(read.place, { world, places });
     if (found.ambiguous) return refuse('START_PLACE_AMBIGUOUS', `"${read.place}" fits more than one place (${found.ambiguous.join(', ')}); write the place's id.`);
     if (!found.place) return refuse('START_PLACE', `the selected world has no place "${read.place}".`);
-    return { greeting, place: scenePlaceOf(found.place, regions), problems: extra };
+    return { greeting, place: scenePlaceOf(found.place, regions), problems: extra, ...own };
 }

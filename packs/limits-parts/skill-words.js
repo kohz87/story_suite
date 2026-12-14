@@ -4,5 +4,5 @@ export const SKILL_TYPES_V1 = Object.freeze(['attack', 'area', 'defence', 'speed
 export const SKILL_RANKS_V1 = Object.freeze(['novice', 'apprentice', 'adept', 'expert', 'master', 'grandmaster', 'legend']);
 // `uses` names the pool a skill draws on: SP or MP. `stamina` and `mana` (the older words) are still accepted and mean the same.
 export const SKILL_USES_V1 = Object.freeze({ sp: 'sp', mp: 'mp', stamina: 'sp', mana: 'mp' });
-// The older words a pack may still write: `combat` is read as `attack`, the earlier stance words as Speed or Focus (core/runtime/skill-slots-parts/stances.js).
+// The older words a pack may still write: `combat` is read as `attack`, the earlier stance words as Speed or Focus.
 export const SKILL_TYPE_ALIASES = Object.freeze({ combat: 'attack', evasion: 'speed', movement: 'speed', agility: 'speed', swift: 'speed', support: 'focus', channel: 'focus', auxiliary: 'focus' });

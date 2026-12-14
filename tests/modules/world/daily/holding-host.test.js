@@ -175,7 +175,7 @@ test('after a card offer the holding is off: no line of it in the prompt, no rem
         const unseed = seedCrypto(11);   // (both runs roll the same dice, so only the pack can make their prompts differ)
         const { host, done } = await offered(game);
         try {
-            assert.deepEqual([done.pinned, done.total, done.failed], [3, 3, []]);
+            assert.deepEqual([done.pinned, done.total, done.failed], [4, 4, []]);
             assert.deepEqual(done.off, game === GAME ? ['Your Holding'] : []);
             const seen = [];
             for (const lines of [[FOUND, SEAT], ['! time +3d'], ['! time +5m'], ['! time +40d'], ['! time +5m']]) {

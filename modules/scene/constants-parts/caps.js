@@ -1,4 +1,6 @@
-// The scene's name and presence caps. Pure.
+// The scene's name, presence and place-line caps. Pure.
 
 export const MAX_NAME = 80;
 export const MAX_PRESENT = 40;
+/** What a new place is (`about:`), as the scene holds it until the map saves it (the atlas cuts it to its own limit at a whole word). */
+export const PLACE_ABOUT_CHARS = 300;

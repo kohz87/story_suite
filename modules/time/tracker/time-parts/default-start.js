@@ -3,13 +3,13 @@
 import { durationMinutes } from './duration.js';
 
 /** The default start's year and clock time: year 1, the first day of the first month, 08:00 (fixed, so it reads the same each time; a replay reads the same for an unchanged calendar setting). */
-export const DEFAULT_YEAR = 1;
+const DEFAULT_YEAR = 1;
 const DEFAULT_MINUTE = 8 * 60;
 
 const wordsOf = line => [line?.name, line?.text].map(part => String(part ?? '').trim()).filter(Boolean).join(' ');
 
 /** The calendar's default start in story minutes (null on a calendar that cannot give one). */
-export function defaultStart(calendar) {
+function defaultStart(calendar) {
     const minutes = calendar.toAbs({ year: DEFAULT_YEAR, month: 0, day: 1, minutes: DEFAULT_MINUTE });
     return Number.isSafeInteger(minutes) ? minutes : null;
 }

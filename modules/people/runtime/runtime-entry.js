@@ -151,7 +151,7 @@ function sidecarMissTrusted(key) {
 // (cast portraits) A loaded chat's file-form portraits are asked about once, in one request (/api/files/verify: no 404); one the server says is
 // gone (deleted by hand) is remembered, so the person shows the normal no-portrait look instead of a broken picture.
 function checkPortraitFilesSoon(state) {
-    const portraits = (state?.npcs || []).map(npc => npc?.portrait).filter(isPortraitFileRecord);
+    const portraits = (state?.npcs || []).flatMap(npc => [npc?.portrait, ...(npc?.formPortraits || [])]).filter(isPortraitFileRecord);
     if (!portraits.length) return;
     verifyPortraitFiles(portraits, { headers: requestHeaders() })
         .then(gone => { if (gone) renderDossier(); })
@@ -242,7 +242,8 @@ function drainPendingAutoScan(chatKey) {
     return withScanIntent(chatKey, () => drainPendingAutoScanInner(chatKey), false, { label: 'drain', what: 'a queued dossier scan', retry: () => drainPendingAutoScan(chatKey) });
 }
 function processPendingBackfills(...args) {
-    return withScanIntent(getChatKey(), () => processPendingBackfillsInner(...args), 0, { label: 'backfills', what: 'a dossier backfill', retry: () => processPendingBackfills(...args) });
+    return withScanIntent(getChatKey(), () => processPendingBackfillsInner(...args), 0, { label: 'backfills', what: 'a dossier backfill', retry: () => processPendingBackfills(...args) })
+        .finally(() => { void castAfterFills().catch(error => console.warn('[NPC State] the pictures after the fill-ins stopped.', error)); });
 }
 function runTargetedDossierPass(job) {
     const key = job?.chatKey || getChatKey();
@@ -373,12 +374,12 @@ function installUiCaptureBridge() {
 }
 
 
-const { castPortraitDue, castSync } = createCastSyncPart(rt, { castList, chatHeadMark, chatHeadUnchanged, chatHydrationStatus, noteChatLineage, ensureFreshMutationBoundary, getChatKey, getChatState, latestMessageId, persistCritical, renderDossier, requestHeaders, setChatState, adapterMeters, updateInjection });
+const { castPortraitDue, castSync, castAfterFills } = createCastSyncPart(rt, { castList, chatHeadMark, chatHeadUnchanged, chatHydrationStatus, noteChatLineage, ensureFreshMutationBoundary, getChatKey, getChatState, latestMessageId, persistCritical, renderDossier, requestHeaders, setChatState, adapterMeters, updateInjection });
 
 const { updateNpcAppearance, updateNpcLifeState, npcFormName, setNpcPortrait, setNpcPortraitSeed, removeNpcPortrait, deleteNpcById, setNpcArchiveStateById, exportBundleBytes, importBundleBytes, addNpcManually } = createMutationsPart(rt, { clearUserDismissedSuppression, closeNpcEditor, noteChatLineage, editorIsMounted, ensureFreshMutationBoundary, ensureHydratedStateFresh, getChatKey, getChatState, hydratedRevision, latestMessageId, ownershipEpoch, ownershipEpochCurrent, persistCritical, persistCriticalDurable, recordFreshnessEvent, renderDossier, requestHeaders, requireReadyChatMutation, setChatState, stampManualEdit, updateInjection, workingCopyAdoption });
 
 
-const { handlePortraitGeneratorEscape, npcImagePromptPair, executeNativePortraitGeneration, closePortraitGenerator, openPortraitGenerator, resetPortraitGeneratorFromDossier, generatePortraitFromDialog, useGeneratedPortrait, portraitSettingsSnapshot, normalizePortraitSettingsDraft, portraitSettingsDraftFromUi, writePortraitCustomPresetOptions, writePortraitSettingsDraftToUi, confirmDiscardPortraitDraft, updatePortraitSettingsSaveUi, markPortraitSettingsDirty } = createPortraitPart(rt, { currentNpcById, eventTargetClosest, flushStateFile, getChatKey, requireReadyChatMutation, setNpcPortrait });
+const { handlePortraitGeneratorEscape, npcImagePromptPair, portraitDescription, executeNativePortraitGeneration, closePortraitGenerator, openPortraitGenerator, resetPortraitGeneratorFromDossier, generatePortraitFromDialog, useGeneratedPortrait, portraitSettingsSnapshot, normalizePortraitSettingsDraft, portraitSettingsDraftFromUi, writePortraitCustomPresetOptions, writePortraitSettingsDraftToUi, confirmDiscardPortraitDraft, updatePortraitSettingsSaveUi, markPortraitSettingsDirty } = createPortraitPart(rt, { currentNpcById, eventTargetClosest, flushStateFile, getChatKey, requireReadyChatMutation, setNpcPortrait });
 
 const { SUITE_API, renderWhatsSent, afterEnabledChange, watchHost } = createNpcApiPart(rt, { chatHydrationStatus, getChatKey, getChatState, liveInjectionText, nextCaptureParts, queueCastRefresh, renderDossier, scenePresenceView, updateInjection });
 const { buildSettingsHtml, bindSettingsGroupMemory, syncSettingsControls } = createSettingsHtmlPart(rt, { portraitSettingsSnapshot, UI_ID, updatePortraitSettingsSaveUi, writePortraitSettingsDraftToUi });
@@ -414,7 +415,7 @@ globalThis.__NPCStateDeltaLifecycle = Object.freeze({
 });
 
 // Small debug surface for deployment tests.
-const publicReadApi = createPublicApiReadPart({ getContext, NPC_STATE_VERSION, scannerRoutingMetrics, scannerDiagnosticLines, chatLineage, firstLineageDivergence, narrationCaptureEnabled, getSettings, UI_ID, rt, scanNow, getChatKey, pendingAutoScans, cancelScanOperation, processPendingBackfills, ensureFreshMutationBoundary, findNpcByIdOrName, scanNpcDossier, refreshNpcFromChat, npcFormName, npcImagePromptPair, executeNativePortraitGeneration, openPortraitGenerator, portraitSettingsSnapshot, savePortraitSettingsDraft, nsdCardSettings, renderDossier, openNpcEditorSafely, openPersonDossier, injectionPreview, chatHydrationStatus, hydrationErrors, isScanBusy, scanOperations, narrationCaptureStats, narrationCaptures, getChatState, editorIsMounted, hostSwipeState, hydratedRevision, hydratedStateMeta, freshnessEvents, hydratedChatKeys, ensureChatStateLoaded, ensureHydratedStateFresh, exportBundleBytes, importBundleBytes, reconcileCurrentBranch, diagnosticStore });
+const publicReadApi = createPublicApiReadPart({ getContext, NPC_STATE_VERSION, scannerRoutingMetrics, scannerDiagnosticLines, chatLineage, firstLineageDivergence, narrationCaptureEnabled, getSettings, UI_ID, rt, scanNow, getChatKey, pendingAutoScans, cancelScanOperation, processPendingBackfills, ensureFreshMutationBoundary, findNpcByIdOrName, scanNpcDossier, refreshNpcFromChat, npcFormName, npcImagePromptPair, portraitDescription, executeNativePortraitGeneration, openPortraitGenerator, portraitSettingsSnapshot, savePortraitSettingsDraft, nsdCardSettings, renderDossier, openNpcEditorSafely, openPersonDossier, injectionPreview, chatHydrationStatus, hydrationErrors, isScanBusy, scanOperations, narrationCaptureStats, narrationCaptures, getChatState, editorIsMounted, hostSwipeState, hydratedRevision, hydratedStateMeta, freshnessEvents, hydratedChatKeys, ensureChatStateLoaded, ensureHydratedStateFresh, exportBundleBytes, importBundleBytes, reconcileCurrentBranch, diagnosticStore });
 const publicStateApi = createPublicApiStatePart({ normalizeChatState, getChatKey, requestHeaders, ensureFreshMutationBoundary, quietly, setChatState, persistCriticalDurable, renderDossier, updateInjection, getChatState, nativeChangeListeners, chatStateCache, branchInheritancePending, chatHydrationStatus, loadingReconcilePending, scanWorkPending, scanIdle, useMessageGate, normalizeRelationshipBaseline, normalizeRelationshipCaps, getSettings, castEmptyReason, addNpcManually, stateVersions, latestReplyIndex, viewNpcCopies, hostedMeterView, scenePresenceView, dossierHostViews, hydrationErrors, portraitFilesVersion, persistedVersions, stateWritePromises, stateWriteTimers, hydratedRevision, hydratedStateMeta, undurableNpcStateSnapshot, runFreshMutation, updateNpcAppearance, updateNpcLifeState, setNpcPortrait, setNpcPortraitSeed, removeNpcPortrait, flushStateFile, setNpcArchiveStateById, deleteNpcById, queueFillsInState: (state, stubs, at) => queueFills(state, stubs, at, queueNpcBackfillInState), freshChatState, installState: state => publicStateApi.installState(state), handleAssistantMessageReceivedInner, processPendingBackfills, hostedOnePass, BACKFILLS_PER_REPLY });
 pageHandles.deltaApi = Object.freeze({ ...publicReadApi, ...publicStateApi });
 pageHandles.suiteApi = SUITE_API;

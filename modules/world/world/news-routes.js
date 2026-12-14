@@ -8,7 +8,7 @@ import { holdingAt } from '../chronicle/conditions/hold-at.js';
 const low = text => String(text ?? '').trim().toLowerCase();
 
 /** The time multiplier of a `routes` effect: "blocked" or "×0 speed" → Infinity, "×N speed" → 1/N; null when it says nothing. */
-export function routeEffect(text) {
+function routeEffect(text) {
     const raw = low(text);
     if (!raw) return null;
     if (raw === 'blocked') return Infinity;

@@ -2,6 +2,93 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## 0.1.11 — 14 Dec 2026
+
+- Hunters, rumours and off-screen plans no longer know what only you and your companions saw: the narrator is told that people act on what they saw, heard or could work out.
+- The Bag lists the clothes the story says you wear under Equipment, and before your first message it shows the money and clothes of the opening you picked; the greeting's card shows that money too.
+- Arsveil-Type0 0.1.22: the card made from the pack now has two openings, the gate of Bluewatch with the wagons and the 596 prologue; import the pack again and make the card again.
+- Arsveil-Type0 0.1.21: people you have not met yet can now set out to find you, and each of the eleven has likes and dislikes of their own; import the pack again.
+- Frontier rules: a second Standing list follows twelve more powers, such as Ardelia, Ironanvil, the Deepwalkers and the Long Watch; import the pack again, and in a running chat turn it on under Packs, Custom data.
+- NPC State: in a long story, new people are no longer left out once 80 have been met; there is now room for 400, and nobody you met loses anything.
+- Storylines: one step without a date no longer holds the next storyline back for good; after a week of story time and five replies with no step played, a new one is planned.
+- How you look now and your outfit keep up to 120 characters, not 60, so the narrator is told the whole of it; before, most descriptions were cut off.
+- With a light SillyTavern theme, the small text in the portrait window and the "Format the code reads" labels under Settings, Prompts are readable.
+- The Game screen and its Settings open sooner in a long story, the World and Journal tabs of the card too, and the pause just after a chat opens is shorter.
+- The prompt size and "Show what's sent" are right at the first look after you open another chat; before, the first look could still count the chat you came from. What was sent was always right.
+- Quicker: a year-long skip with Arsveil-Type0 takes the suite about a third of a second, where it took about five; in a long chat its work on each reply is about a third less, on a swipe about a quarter.
+- Pack Studio: typing in a box right after changing another one no longer loses letters or your place; the pack check that runs in between now waits until you leave the box.
+- Pack Studio: a portrait you just picked no longer wipes what you are typing when it arrives.
+- NPC State: a portrait from the world pack that cannot be saved on the server is now tried again after a few minutes, three times at most, not on every reply.
+- NPC State: importing a bundle whose picture cannot be saved on the server, or an older bundle, no longer takes away the portrait someone already has.
+- NPC State: when a reply brings in someone from the world pack, their portrait now shows right after that reply; before, it came only after the next one, or not even then.
+- NPC State: a large or very detailed portrait you upload or generate no longer stays blank and disappears after a reload; it is made a little smaller and kept. If one of yours is gone, add it again.
+- Arsveil-Type0: the party and Svala are redrawn, and Moonlily's moon form has its own portrait, shown while she is in it; import the pack again to get the pictures.
+- Deleting, re-reading or swiping an earlier reply, even one of many year-long skips or the chat's first, no longer makes a later reply lose what happened in the world during it.
+- A new story that starts before the world's start date now hears the world's events as news only; on the start date every score, power and place stands as the world pack writes it.
+- Arsveil-Type0 0.1.20: dragons have two legs and walk on their wings, and the Hollow-born opening now starts in 596 with the two eggs hatching; import again, press Update the lorebook and make the card again.
+- An opening can now set how you start: the Hollow-born opening gives you your age, an old scar, rags, an empty purse and a note that you do not age, which the narrator sees on every reply.
+- The lasting note an opening can set on you now shows on the You tab, with Edit and Clear; and Set start keeps what it can read of a start line with a mistake in it, and says what is wrong.
+- In a story that starts before the pack's own date, the cast of Arsveil-Type0 no longer turns up early: none of them can be met before 1 October 611. Pack writers can set this per person ("Appears from").
+- Arsveil-Type0: in a story that starts before 611, the great troubles (the Emperor's disappearance, the silent bells, the Glass Cough and others) now wait for October 611; before, they came years early.
+- Portraits: a new style, Dark Fantasy Mix, where your quick model writes the picture from the dossier (you can edit it first); plain-language prompts no longer name a person twice or list clothes as looks.
+- Pack Studio: a new Paste page turns text you or an AI wrote into lore entries, place notes, goods, beasts and new places; you see and tick each change first, and one Undo takes it all back.
+- Pack Studio: a new Lore check lists places with no note, towns with no lore, lore keys that fire too often and very long entries; tap a row to go there.
+- AI-README.md now holds the paste format and ready prompts, so any AI chat can write lore and places for your pack and you can paste its answer into the Studio.
+- Arsveil-Type0 0.1.19: lore takes about a fifth less room in each reply: long entries are split by subject, and words like "river bank" or "eye level" no longer call up banking or rank rules; import again and press Update the lorebook.
+- Out in the wild the narrator now knows what beasts live there, as examples and never a must; every dungeon, and each world of the Auvoth Depths, can have its own (Arsveil-Type0 0.1.18).
+- Arsveil-Type0 0.1.18: everyday prices, typical Guild jobs with their pay, named shops in the cities and 36 creatures; import the pack again and press Update the lorebook.
+- The narrator now knows what is cheap and what is dear where you are, and the map's place sheet shows it too; no shops or fixed prices, only what should cost more or less (Arsveil-Type0 0.1.17).
+- Arsveil-Type0 0.1.17: 135 towns, ports, villages and camps now have a short piece of lore of their own; import the pack again and press Update the lorebook.
+- Arsveil-Type0 0.1.16: all 36 capitals and cities now have proper lore of their own (who rules, the law, roads, work, what is cheap or dear); import the pack again and press Update the lorebook.
+- The narrator is now told what the place you are in is, from the note on your map, and what places you or the story just mentioned are; your own "What it is" text counts too.
+- Arsveil-Type0 0.1.15: Thousand Sails is a proper capital, with fuller lore, five new districts and events of its own; import the pack again and press Update the lorebook.
+- World map: when the story makes up a new place, the narrator now writes a short line on what it is and what you can do there; you can write or change that line for any place under Edit.
+- Arsveil-Type0 0.1.14: every place now has a short note on what it is and what you find there, 121 of them new; a few old ones lost remarks meant for the pack's author; import the pack again.
+- World map: tap a place to read what it is and what you can do or buy there, with its features (river, port, toll), so you can plan where to go next. Places the pack says nothing about show only their features.
+- Bag: the Edit window also shows identical gear as one line with its count; change the number to drop or add some, or write some of them under another bag, person or place to move them.
+- Bag: the Edit window can now move a thing straight from being worn to a place and back; renaming a companion's thing there now works, and lots moved at the same time no longer run together.
+- Pre-roll: the helper model now has four times the room to think before it answers, so a long message with many tries is less likely to come back empty and get no roll.
+- Skills: when you rename or merge a companion's ability, practice the narrator still writes under the old name now counts for the new one; before, it was refused and they gained nothing.
+- Bag: identical things in one place, like a set of throwing knives, show as one row with their count, and the narrator is told them that way too.
+- NPC State: the narrator is now asked to say who killed someone and with what, so a kill made with one of your skills is credited to it more often.
+- Skills: when the story stops before a roll you were given, a practice written for that skill in the same reply now counts; before, it was refused and the skill got nothing.
+- Skills: when you kill someone with a skill and the story says so ("with Mori"), that skill now gains practice even if the narrator forgets to write it.
+- Skills: rolling an ordinary skill you do not have yet (stealth, perception, persuasion) now adds it at Novice with a short description, and that roll already counts toward it; before, such rolls taught nothing.
+- Skills: the narrator is now asked to check, before it ends a reply, which of your skills were used, so a kill, escape or find made with one is less often left without practice.
+- NPC State: repeating yourself no longer turns people against you. Helping or protecting someone again still counts; repeated praise, gifts, flirting or threats wear down to nothing, but never cost trust.
+- Bag: the narrator is now asked to take off things you sell or give away, not only what is used up or lost, and to count food in bags and on mounts when days pass.
+- Bag: using up, selling or updating things now works when they are in two lots, on a cart or mount nearby, stored at a place the story names, or kept by a companion; before, the change was often refused.
+- Bag: the narrator is now told which bag or mount a thing is in on every line of a long list, so things in a sack no longer read as loose.
+- NPC State: when the story only changes someone's clothes, the dossier now swaps the outfit and keeps their face, hair and build; it used to lose whatever the new line left out.
+- NPC State: someone who takes another shape for the first time (a dragon turning human) keeps their own body's look in the dossier, and gets it back when they change back.
+- Arsveil-Type0 0.1.13: Auvoth now eats from the Depths; when the seals strain the gates shut, the harvest stops and food in Auvoth costs double until the gates open again; import the pack again.
+- Skills: the narrator keeps every skill and power to what its description says; rank makes it better at that, not able to do new things.
+- Arsveil-Type0 0.1.12: each band of the Auvoth Depths is now a world of its own (a forest, a sea, a steppe, a storm country and deeper), stronger the deeper you go, with its own map layer and weather; import the pack again.
+- Arsveil-Type0 0.1.11: money on a medieval scale; a laborer earns 1-3 copper a day, an F-rank job pays a few copper to 3 silver, gold is rare, and the narrator knows how much coin a purse or safe holds; import the pack again.
+- Skills: after a long time skip, training of more than 60 days now counts as 60 days instead of being thrown away, for you and for companions.
+- Packs: a world pack's named figures can carry a portrait; Arsveil-Type0 0.1.10 gives 52 of them theirs, shown when you meet them (import the pack again).
+- People: when a pack picture cannot be read (a slow moment, a server hiccup), it is tried again a few minutes later instead of only after a reload, and Diagnostics says whose picture failed and why.
+- Arsveil-Type0 0.1.9: the Guildmaster of Auvoth now has a name and a face, Velmar Stroud, a farmer's son who climbed to S-rank and serves no crown; import the pack again to get him.
+- People: when someone in the story names a local you have not met yet (asked for a healer, say), the narrator is now told to use the world's own name for them instead of making up a new one.
+- Bag: a companion's horse the story writes as "with the party, ridden by" them now stays under them, instead of moving back under you after every reply.
+- Pre-roll: the check before a reply now waits up to 40 seconds for the helper model instead of 20, so a slow, thinking helper no longer leaves the reply with no check; a quick answer is as fast as before.
+- Bag: a companion's keepsake with a long description no longer stops the Bag's Edit from saving; you can now delete a doubled keepsake there, and the Bag tab shows every keepsake.
+- NPC State: companions travelling with you now grow a little closer with time: each week on the road together adds to their trust and affection (up to a point), so long journeys count.
+- NPC State: people travelling with you keep their meters in front of the writer every reply, and a warm, caring or tense moment with a companion now counts as a change even when you know each other well.
+- Map: a new place told as a day and a half (or any part day) along a road is now put that far away, not five times farther, so it no longer lands beyond the town you were heading for.
+- Map: right after a reply moves you to a new spot ("Mardle's Switch / Wagon-Shed"), the map marks the town you are in as "you are here" instead of showing nowhere until your next message.
+- Pre-roll: when none of your own skills fits a try (talking someone round, hiding a secret), the check now names the plain skill it uses, so the helper model stops stalling over which skill to pick.
+- NPC State: when a reply brings two or three new people, their profiles are filled in with one model call instead of one each, so far fewer calls; anyone the answer misses is filled by their own call as before.
+- NPC State: a new person is no longer filled in twice when two background passes start close together, so you get fewer duplicate model calls.
+- Helper calls on a Custom connection profile now ask the model for low thinking and tell the provider what each call is for, keeping your own headers.
+- Cast: the planner is asked who you are looking for only when your message says you are seeking someone ("looking for a healer", "I need a guide"), not on every ordinary word, so far fewer model calls.
+- Models page: the Quick and Background cards now name the fallback switch and the people scan as they appear elsewhere, and list what each one is really used for (world events on Quick, the safety net on Background; the old fight set-up is gone).
+- NPC State: the automatic Refresh skips someone who hasn't been named or changed since their last Refresh (first names count), so it makes fewer model calls and the next person gets the slot.
+- Cast: when you ask for a kind of person on the same reply that moves the story day, one model call answers both instead of two.
+- Skills: a power you use or name yourself for the first time is now added as a new skill, like one the story teaches.
+- Rolls: a regenerate after you add a skill asks the roll picker again, so the roll uses the new skill instead of the old guess.
+- Faster all round: opening a chat, editing a message, Re-read and each reply take noticeably less time, with the same story and prompts.
+
 ## 0.1.10 — 8 Dec 2026
 
 - Rolls: the roll picker now sees where you are, the time, the weather and how the last reply ended, so it sets harder rolls for dark, storms or skilled foes.

@@ -1,6 +1,6 @@
 // The registry of in-flight scan operations per chat: begin, end, cancel, status and expiry.
 
-export const DEFAULT_SCAN_OPERATION_TIMEOUT_MS = 5 * 60 * 1000;
+const DEFAULT_SCAN_OPERATION_TIMEOUT_MS = 5 * 60 * 1000;
 
 export function createScanOperationRegistry({
     timeoutMs = DEFAULT_SCAN_OPERATION_TIMEOUT_MS,

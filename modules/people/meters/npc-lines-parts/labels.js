@@ -4,7 +4,7 @@ import { normalizeApproachKind } from '../npc-meters-gate.js';
 import { DISPOSITION_MAX, REASON_LABELS, clean, isObject, parseMeterValue, slug, tierOf } from '../npc-meters-config.js';
 import { directionOf } from './direction.js';
 
-export const FIELD_LABELS = Object.freeze(['goal', 'status', 'where', 'look', 'gender', 'age', 'birthday', 'mood', 'learns', 'keepsake']);
+const FIELD_LABELS = Object.freeze(['goal', 'status', 'where', 'look', 'gender', 'age', 'birthday', 'mood', 'learns', 'keepsake']);
 
 /** → { changes, words, tier, via, reason, disposition, fields, memory?, problems }; `words` are { def, dir } to price once the tier is known. */
 export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, linesOn = false, towardOn = false, renameOn = false, looksOn = false, formOn = false, conditionOn = false }) {

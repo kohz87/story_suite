@@ -4,7 +4,7 @@ import { parseChanges } from '../../../core/capture.js';
 import { PRESETS, makeCalendar } from '../../time/calendar.js';
 import { durationMinutes, splitStretchClock, splitTimeLine } from '../../time/tracker/time.js';
 
-export const MAX_STRETCH_MINUTES = 24 * 60;
+const MAX_STRETCH_MINUTES = 24 * 60;
 const UNIT = { m: 1, h: 60, d: 1440 };
 // Only to tell a clock time from other words, in a stretch with a clock time ("+10d 7 pm").
 const CALENDAR = makeCalendar(PRESETS.gregorian);

@@ -10,7 +10,7 @@ import { scenePlace } from './note.js';
 import { calendarOf, dateText, tripOf, tripView } from './trip.js';
 import { packWorld, worldOf } from './world.js';
 
-export const MOVERS_SHOWN = 8;
+const MOVERS_SHOWN = 8;
 // The thread kinds behind the scenes (screens/reveal.js BEHIND): what world/known.js never shows, so neither do the movers.
 const BEHIND = new Set(['agenda', 'clock', 'beat', 'secret']);
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -36,7 +36,7 @@ function ask(query, name, fallback) {
  * anything the arc planner made, and an event named like one of those. `[{ id, name, summary, from, to, fromId, toId, arrive, t }]`, `t` the
  * share of the leg done (from when the leg was written to its arrival), soonest arrival first.
  */
-export function moversOf(state, world, { now, calendar, idOf = place => place.id }) {
+function moversOf(state, world, { now, calendar, idOf = place => place.id }) {
     const director = state?.domains?.director;
     const threads = Object.values(isRecord(director?.threads) ? director.threads : {}).filter(isRecord);
     if (!isInt(now) || !threads.length) return [];

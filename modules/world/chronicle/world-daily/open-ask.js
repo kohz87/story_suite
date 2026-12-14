@@ -11,7 +11,7 @@ import { OPEN_SYSTEM, openPrompt, readOpenAnswer, slotBlock } from './open-promp
 import { ARC_SYSTEM } from './open-arc-prompt.js';
 import { loreText, slotView } from './open-context.js';
 
-export const OPEN_FEATURE = 'story-director.world-events';
+const OPEN_FEATURE = 'story-director.world-events';
 const MODULE = 'story-director open templates';
 const TRANSIENT = new Set(['BUSY', 'ABORTED', 'UNAVAILABLE', 'FEATURE_OFF']);
 const MAX_TOKENS = 1200;
@@ -94,7 +94,7 @@ const SCOPES = 3;
 
 /** The asker: `kick(view, input, slots)` starts a batch for the slots not yet asked; `drain(scope, stored, wanted)` the finished answers of that chat not stored yet.
  * What is kept is per chat scope (`scopeOf`): a chat's answers and calls are only ever handed to that chat, and only the last few scopes are kept. */
-export function createOpenAsker() {
+function createOpenAsker() {
     const scopes = new Map();
     const scopeState = scope => {
         let found = scopes.get(scope);

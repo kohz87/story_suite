@@ -1,5 +1,6 @@
 // NPC anti-lever gate: a story line that repeats one approach (praise, gift, help, flirt, threat, shared danger) to the
-// same NPC gives less each time, backfires on the repeat the strength sets, and reads praise or a gift from low trust as
+// same NPC gives less each time, then nothing from the repeat the strength sets (a reply before the rule mark `noBackfire`: it
+// backfires there), and reads praise or a gift from low trust as
 // pressure. Pure: no DOM, no clock, no randomness, no mutation of the inputs. The story day and the reply are given in.
 // The recent-approach ring (`via` on the NPC record) is written by the caller in the same op as the move it gates, so a
 // replay, a rebuild, a swipe and a Re-read give the live values.
@@ -11,7 +12,7 @@
 //
 // Only source 'story' (the story's own meter lines) is gated. A scan-forwarded change passes through unchanged and writes
 // no ring entry. The delta is the reply's meter move { trust, affection, tension } in integer step units; the gate adds
-// tension (backfire, pressure) and sets trust below zero only on a backfire.
+// tension (pressure; an older reply's backfire) and sets trust below zero only on an older reply's backfire.
 //
 // Called by: src/npc-meters.js run() through gateStoryLine() (a story line with `| via:`, only while the feature
 // npc-state-delta.anti-lever is on); src/npc-meters-pacing.js (the last-event record) and src/npc-meters-prompt.js (the cue).

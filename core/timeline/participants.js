@@ -31,7 +31,7 @@ export async function boundedParticipant(callback, timeoutMs = PARTICIPANT_TIMEO
     } finally { clearTimeout(timer); }
 }
 
-export const CALLBACKS = Object.freeze(['checkpoint', 'prepare', 'activate', 'abort', 'status']);
+const CALLBACKS = Object.freeze(['checkpoint', 'prepare', 'activate', 'abort', 'status']);
 const MODULE_ID = /^[a-z0-9][a-z0-9._-]*$/;
 const STATUSES = Object.freeze(['prepared', 'active', 'aborted']);
 const text = value => typeof value === 'string' && value.length > 0;

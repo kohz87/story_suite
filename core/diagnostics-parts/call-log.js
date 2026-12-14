@@ -2,7 +2,7 @@
 // asked, the connection and model, the limits, how long it took, how it ended, the prompt and the raw answer. Kept in memory only: never saved
 // into the chat, never sent anywhere; a reload starts a new list.
 
-export const MAX_CALLS = 100;
+const MAX_CALLS = 100;
 const MAX_TEXT = 120_000;
 const calls = [];
 let seq = 0;

@@ -1,5 +1,6 @@
 // World events, the daily step: an event fires (outcome picked, effects applied: event-level first, then the outcome's) and
-// ends (on_end applied, its holds and displacements released). Lapsed or Replaced events end too, without on_end. Pure (on `ws`).
+// ends (on_end applied, its holds and displacements released). Lapsed or Replaced events end too, without on_end. One before the world's
+// start date leaves no anchor and no effect (told.js). Pure (on `ws`).
 
 import { recordAnchor } from './anchors.js';
 import { applyEffects, runEvacuations } from './effects.js';
@@ -9,11 +10,12 @@ import { weightValue } from './weight.js';
 import { fillSummary, titleOf, unfiredSummary } from './event-title.js';
 import { eventWords, townBind } from './event-words.js';
 import { neverOpened } from './never-opened.js';
+import { counts } from './told.js';
 
 const DAY = 1440;
 
 /** The chosen outcome (one is certain; none written → none), from the seeded draw `${id}#outcome`. */
-export function pickOutcome(ws, def, day) {
+function pickOutcome(ws, def, day) {
     const list = def.outcomes ?? [];
     if (!list.length) return null;
     const weights = list.map(outcome => weightValue(ws, outcome.weight));
@@ -40,7 +42,7 @@ export function fireEvent(ws, def, day, bind, realms) {
     Object.assign(row, { state: 'active', fired: day, realms, major: def.severity === 'major' });
     if (outcome) row.outcome = outcome.name; else delete row.outcome;
     if (bind?.place) { row.bind = bind; row.places = { ...(row.places ?? {}), [bind.place]: day }; } else delete row.bind;
-    recordAnchor(ws.anchors, `fired:${def.id}`, day);
+    if (counts(ws, def.id, day)) recordAnchor(ws.anchors, `fired:${def.id}`, day);
     // With no summary to say, the authored title is the text (never the id); with neither, the outcome's words alone, or no line.
     const base = saidOf(ws, def, bind, outcome?.name);
     const more = outcome?.summary ? fillSummary(outcome.summary, townBind(ws.geo, bind), outcome.name) : '';
@@ -64,7 +66,7 @@ export function endEvent(ws, def, day) {
     const row = ws.events[def.id];
     const bind = row.bind ?? {};
     const outcome = (def.outcomes ?? []).find(each => each.name === row.outcome);
-    recordAnchor(ws.anchors, `ended:${def.id}`, day);
+    if (counts(ws, def.id, row.fired)) recordAnchor(ws.anchors, `ended:${def.id}`, day);
     const said = saidOf(ws, def, row.bind ?? null, outcome?.name);
     const source = { kind: 'event', id: def.id, title: def.title, held: false, summary: said, evenInParty: def.evenInParty === true, survived: [] };
     const evac = [];
@@ -83,7 +85,7 @@ export function endEvent(ws, def, day) {
 export function closeEvent(ws, def, day, state, why = '') {
     const row = ws.events[def.id];
     Object.assign(row, { state, closed: day });
-    if (state === 'lapsed') recordAnchor(ws.anchors, `lapsed:${def.id}`, day);
+    if (state === 'lapsed' && counts(ws, def.id, day)) recordAnchor(ws.anchors, `lapsed:${def.id}`, day);
     releaseHolds(ws, def.id, day * DAY);
     releaseDisplaced(ws, def.id, day * DAY);
     // For the step's card (summary.js): the words a reader sees, and whether a lapsed event's branch never opened.

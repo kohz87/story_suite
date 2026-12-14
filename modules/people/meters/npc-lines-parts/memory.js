@@ -11,7 +11,7 @@ import { sameReplyRetelling } from '../../core/core-record-merge.js';
 import { knownPerson, readStub } from './stub.js';
 import { knownOrCast } from './cast-first.js';
 
-export const MEMORY_PER_REPLY = 2;
+const MEMORY_PER_REPLY = 2;
 const MEMORY_MAX = 300;
 const MEMORY_STORE_MAX = 400;   // what people.memory takes (Story Block's own cap is 500)
 

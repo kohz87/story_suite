@@ -7,6 +7,7 @@ import { activeReplyIds } from '../transcript/transcript.js';
 import { chatContext, inReplay } from '../calls/runtime-scan-helpers.js';
 import { normalizeAllowance } from '../relationship/relationship-pacing.js';
 import { effectiveCustomFieldNames } from '../settings/runtime-settings.js';
+import { formPortraitsByName } from '../portrait/form-portraits.js';
 import { recordReadMark } from './runtime-narration.js';
 
 const quietKeys = new Set(['timeline', 'catchUp']);
@@ -59,7 +60,7 @@ function createReplayBoundaries(deps) {
         head: () => {
             const chat = chatContext().chat || [];
             const last = chat[chat.length - 1] ?? null;
-            return { key: getChatKey(), length: chat.length, last, swipe: Number.isInteger(last?.swipe_id) ? last.swipe_id : null, state: fingerprint(getChatState()) };
+            return { key: getChatKey(), length: chat.length, last, swipe: Number.isInteger(last?.swipe_id) ? last.swipe_id : 0, state: fingerprint(getChatState()) };
         },
         install: async state => { await installState(state); },
         writeCatchUp: field => writeLive(live => { if (field) live.catchUp = field; else delete live.catchUp; }),
@@ -259,9 +260,9 @@ export function createPublicApiStatePart(deps) {
     getDossierState: () => {
         const state = getChatState();
         const formPortraits = {};
-        for (const [npcId, forms] of Object.entries(state.formPortraitAssets || {})) {
-            formPortraits[npcId] = Object.fromEntries(Object.values(forms || {}).filter(portrait => portrait?.dataUrl)
-                .map(portrait => [portrait.form, { dataUrl: portrait.dataUrl, appearanceFingerprint: portrait.appearanceFingerprint || '' }]));
+        for (const npc of state.npcs || []) {
+            const forms = formPortraitsByName(npc, state.formPortraitAssets?.[npc?.id]);
+            if (Object.keys(forms).length) formPortraits[npc.id] = forms;
         }
         return { turn: state.turn, reply: latestReplyIndex(), npcs: viewNpcCopies(scenePresenceView(hostedMeterView(state.npcs))), portraitAssets: {}, formPortraits, customFieldNames: [...effectiveCustomFieldNames()], ...dossierHostViews(state) };
     },

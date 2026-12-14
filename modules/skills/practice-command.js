@@ -10,8 +10,10 @@ import { checkNumbers } from './numbers.js';
 import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { usedKey } from './use-command.js';
+import { takeBackAuto } from './auto-practice.js';
+import { mayGrow } from './used-claim.js';
 
-const FIELDS = ['skill', 'check', 'band', 'dc', 'skillsPass'];
+const FIELDS = ['skill', 'check', 'band', 'dc', 'skillsPass', 'takesBack'];
 const CALLERS = ['checks'];
 const BANDS = ['great', 'success', 'at a cost', 'failure'];
 const CHECK_ID = /^ck_[0-9a-z]{8}$/;
@@ -27,6 +29,7 @@ export function practiceSkill(ctx, payload) {
     if (!BANDS.includes(payload.band)) ctx.fail('INVALID', 'A band is great, success, at a cost or failure.');
     if (!Number.isSafeInteger(payload.dc) || payload.dc < 1 || payload.dc > 40) ctx.fail('INVALID', 'dc is a whole number from 1 to 40.');
     if (payload.skillsPass !== undefined && payload.skillsPass !== true) ctx.fail('INVALID', 'skillsPass is true or left out.');
+    if (payload.takesBack !== undefined && payload.takesBack !== true) ctx.fail('INVALID', 'takesBack is true or left out.');
     const pass = payload.skillsPass === true;
     const slice = draftSkills(ctx);
     const row = slice.skills[payload.skill];
@@ -35,9 +38,11 @@ export function practiceSkill(ctx, payload) {
     // (quiet, never a refusal: a refused call would take the whole check with it)
     if (!ctx.claim(key)) return done(payload, { skill: row.id, gained: 0, rank: null, progress: null, rankUp: null });
     // (a practice line of the same reply then adds nothing more for this skill)
-    if (ctx.reply?.sid) ctx.claim(usedKey(ctx.reply.sid, row.id));
+    const first = !ctx.reply?.sid || mayGrow(ctx, usedKey(ctx.reply.sid, row.id));
+    // (`takesBack`, the mark rollTeaches: a check of a Continue takes the place of the practice the skill got by itself, auto-practice.js)
+    const from = (!first && payload.takesBack ? takeBackAuto(ctx, ctx.reply.sid, row) : null) ?? row;
     const numbers = checkNumbers(ctx, pass);
-    const step = progressStep(standingOf(row), practiceGain({ band: payload.band, dc: payload.dc }, numbers, pass), numbers);
+    const step = progressStep(standingOf(from), practiceGain({ band: payload.band, dc: payload.dc }, numbers, pass), numbers);
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
     ctx.ifThere('skills', `/skills/${row.id}`);
     slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };

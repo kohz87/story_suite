@@ -22,6 +22,7 @@ export const PARTS = Object.freeze([
     { id: 'templates', name: 'Templates', group: 'World', icon: '❖', desc: 'Kinds of small happening', kind: 'world', keys: ['templates'] },
     { id: 'powers', name: 'Powers & scores', group: 'World', icon: '⚖', desc: 'Factions, rulers and world meters', kind: 'world', keys: ['powers', 'scores'] },
     { id: 'items', name: 'Items & foes', group: 'World', icon: '▣', desc: 'Named items and the bestiary', kind: 'world', keys: ['items', 'foes'] },
+    { id: 'paste', name: 'Paste', title: 'Paste lore and places', group: 'World', icon: '⎘', desc: 'Turn text you or an AI wrote into lore entries and places', kind: 'world', keys: [], page: 'paste' },
     { id: 'calendar', name: 'Calendar', group: 'Game', icon: '◷', desc: 'Months, weeks, seasons and holidays', kind: 'game', keys: ['calendar'] },
     { id: 'money', name: 'Money', group: 'Game', icon: '¤', desc: 'Coins and the price scale', kind: 'game', keys: ['currency', 'economy'] },
     { id: 'weather', name: 'Weather', group: 'Game', icon: '☁', desc: 'How the weather is drawn', kind: 'game', keys: ['weather'] },
@@ -32,6 +33,7 @@ export const PARTS = Object.freeze([
     { id: 'other', name: 'Other', group: 'Pack', icon: '⚙', desc: 'Anything else the pack holds, as written', kind: null, keys: [], rest: true },
     { id: 'timeline', name: 'Dry run', group: 'Check', icon: '▶', desc: 'Run the world for some days, as a chat would, and see what fires. Nothing is saved and the pack does not change', kind: 'world', keys: [], page: 'timeline' },
     { id: 'pairing', name: 'Pairing', group: 'Check', icon: '⇄', desc: 'The world against a game', kind: 'world', keys: [], page: 'pairing' },
+    { id: 'lore-check', name: 'Lore check', group: 'Check', icon: '❡', desc: 'What the narrator is told of your places, and what is missing', kind: 'world', keys: [], page: 'lore-check' },
     { id: 'problems', name: 'Problems', group: 'Check', icon: '⚠', desc: 'What the pack checker says', kind: null, keys: [], always: true },
 ]);
 

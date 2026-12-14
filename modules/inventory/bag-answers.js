@@ -12,6 +12,9 @@ import { readerLoad } from './queries-parts/own-load.js';
 import { storyMountsOf } from './story-mounts.js';
 import { WALLET_KEY, resolveCurrency } from './money.js';
 import { kitOpen } from './edit-parts/kit.js';
+import { listItems } from './queries-parts/list.js';
+import { pileKey } from './pile-key.js';
+import { isPiece } from './bag-table-pieces.js';
 
 const settingsOf = env => { try { return env?.settings?.() ?? {}; } catch { return {}; } };
 const keepsakesOf = (state, id) => keepsakePeople(state).find(person => person.id === id)?.keepsakes ?? [];
@@ -25,7 +28,8 @@ const sceneMounts = picture => picture.animals.filter(row => row.withParty).map(
  * `loadLimit` (the load setting: your base when the chat has none of its own) and `mounts` (the scene's mounts and carts with you, `[{ name,
  * carry }]`: they add to your limit); (H25) `purse` (your wallet in the smallest unit), `currency` (inventory.currency's) and `starting` (true
  * while the story has not begun: a purse set then is the starting purse). `storyMounts` (story-mounts.js; left out when there is none):
- * every mount and cart of the story, as the Bag shows it.
+ * every mount and cart of the story, as the Bag shows it. An item not worn has its `pile` (pile-key.js): the Bag tab shows those alike as one row. Gear whose every piece is a stack
+ * of its own has `piece: true`: the Edit shows those alike as one line.
  */
 export function bagEditAnswer(state, args, env, tools = null) {
     const inv = state?.domains?.inventory;
@@ -33,7 +37,13 @@ export function bagEditAnswer(state, args, env, tools = null) {
     const mounts = storyMountsOf(state, tools, env, { people: model.people, known: [...new Set([...model.items.map(item => item.place).filter(Boolean), ...Object.keys(inv?.caps ?? {})])] });
     // (a stack on a story mount carries that mount's key, `mount`: the Bag text writes it under the mount's header, mount-load.js)
     const keys = new Set(mounts.map(mount => mount.key));
-    const items = model.items.map(item => (keys.has(inv?.stacks?.[item.stack]?.on) ? { ...item, mount: inv.stacks[item.stack].on } : item));
+    const piles = new Map(listItems(inv, null, null, true).filter(row => row.equipped === null).map(row => [row.stack, pileKey(row)]));
+    const items = model.items.map(item => ({
+        ...item,
+        ...(keys.has(inv?.stacks?.[item.stack]?.on) ? { mount: inv.stacks[item.stack].on } : {}),
+        ...(piles.has(item.stack) ? { pile: piles.get(item.stack) } : {}),
+        ...(isPiece(inv, inv?.stacks?.[item.stack]) ? { piece: true } : {}),
+    }));
     return {
         ...model,
         items,

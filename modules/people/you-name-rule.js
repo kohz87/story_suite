@@ -15,7 +15,7 @@ const list = value => (Array.isArray(value) ? value : []);
 const labelsOf = record => [record?.name, ...list(record?.aliases)].filter(item => typeof item === 'string' && item.trim());
 
 /** The player's name a marked line is read by: the name Edit stored, else the one pinned on the reply ('' when neither). */
-export function playerNameOf(ctx) {
+function playerNameOf(ctx) {
     return String(ask(ctx, 'skills.reader')?.name || ctx?.carrier?.you || '').trim();
 }
 
@@ -41,4 +41,18 @@ export function isYouName(ctx, name) {
     const words = bareTokens(name);
     if (!words.length) return false;
     return !otherNames(ctx).some(label => { const theirs = new Set(bareTokens(label)); return words.every(word => theirs.has(word)); });
+}
+
+const plain = text => String(text ?? '').normalize('NFKC').replace(/[‘’ʼ]/g, "'");
+
+/** True when the words of `text` name the player: you or your, their whole name, or a word with a capital that is their name (isYouName). */
+export function namesYou(ctx, text) {
+    if (ctx?.carrier?.rules?.includes(YOU_NAME_RULE) !== true) return false;
+    const said = plain(text);
+    const own = plain(playerNameOf(ctx)).trim();
+    // (their whole name in any case; one of a single word as it is written, so Rose is not "rose")
+    const any = /\s/u.test(own) || !/[\p{Lu}\p{Ll}]/u.test(own);
+    if (own && new RegExp(`(?<![\\p{L}\\p{N}])${own.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, any ? 'iu' : 'u').test(said) && isYouName(ctx, own)) return true;
+    const words = new Set(said.replace(/'s(?![\p{L}\p{N}])/gu, '').match(/[\p{L}\p{N}](?:[\p{L}\p{N}']|-(?!-))*/gu) ?? []);
+    return [...words].some(word => /^you(?:r|rs|rself)?(?:'\p{L}+)?$/iu.test(word) || (/^\p{Lu}/u.test(word) && isYouName(ctx, word.replace(/['-]+$/u, ''))));
 }

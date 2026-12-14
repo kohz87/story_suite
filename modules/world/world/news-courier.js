@@ -7,13 +7,13 @@
 
 const DAY_HOURS = 24;
 /** Courier km a day by route class (the midpoints of spec §1); `sea` is the ship pace for a lane with no `hours`. */
-export const CLASS_SPEED = Object.freeze({ 'relay-road': 135, road: 60, trail: 35, river: 60, pass: 60, sea: 110 });
+const CLASS_SPEED = Object.freeze({ 'relay-road': 135, road: 60, trail: 35, river: 60, pass: 60, sea: 110 });
 const CLASSES = new Set([...Object.keys(CLASS_SPEED), 'none']);
 const low = text => String(text ?? '').trim().toLowerCase();
 const tidy = value => Math.round(value * 1e6) / 1e6;
 
 /** The engine class of a route kind (`routeKinds` maps a pack's own kinds), or null when it maps to none of them. */
-export function routeClass(kind, routeKinds = {}) {
+function routeClass(kind, routeKinds = {}) {
     const mapped = Object.entries(routeKinds ?? {}).find(([key]) => low(key) === low(kind))?.[1];
     if (CLASSES.has(low(mapped))) return low(mapped);
     return CLASSES.has(low(kind)) ? low(kind) : null;
@@ -57,7 +57,7 @@ function nodeOf(geo, edges, name) {
  * Every place's courier `{ days, km, hops }` from place `from` (one shortest-path run; routes go both ways, so it is also the time
  * to `from`): a Map by place name, empty for a place the map does not know. `env`: `{ geo, routes, routeKinds, pace, factorOf }`.
  */
-export function courierMap(env, from) {
+function courierMap(env, from) {
     // The graph is built once per question (kept on `env`, which news.js makes fresh for each one).
     const edges = env.edges ?? (env.edges = edgesOf(env));
     const start = nodeOf(env.geo, edges, from);

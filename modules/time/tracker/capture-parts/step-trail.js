@@ -13,7 +13,7 @@ import { replyKey } from '../../../world/reply-keys.js';
 import { STEP_KEPT, stepOrder } from '../domain-parts/shared-step-keys.js';
 
 /** Most steps a trail shows (the newest). */
-export const STEP_ROOM = 12;
+const STEP_ROOM = 12;
 /** Longest step text kept, in characters (the validator's limit). */
 const STEP_CHARS = 600;
 

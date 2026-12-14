@@ -36,7 +36,11 @@ NPC State keeps each person's mood current. The narrator writes a new mood whene
 
 ## How do I get a person's portrait?
 
-A world pack's people come with the pack's pictures, and they appear as soon as the story brings the person in, even before the world counts the meeting. Ersveil's 31 people have new portraits: import the pack again to get them (in [Packs](settings:packs)). Tap a portrait on a person's page to see it large; ✕ or another tap closes it, and Profile › opens the profile. Changing your own persona's picture in SillyTavern updates the suite at once.
+A world pack's people come with the pack's pictures, and they appear as soon as the story brings the person in, even before the world counts the meeting. Ersveil's 31 people have new portraits: import the pack again to get them (in [Packs](settings:packs)). Tap a portrait on a person's page to see it large; ✕ or another tap closes it, and Profile › opens the profile.
+
+To make a picture yourself, open a person's page, ⋯ › **Portrait**. The window builds a prompt from their dossier in the style you chose under [Settings → People](settings:people), Portraits; copy it, or press Generate Portrait if SillyTavern's Image Generation is set up. The **Dark Fantasy Mix** style also asks your quick model to write the picture out in plain words (who they are, build, clothes, pose, light and place). You see the prompt built by rule until that text is ready, you can edit either, and Generate prompts from dossier writes it anew. If the quick model does not answer, the rule-built prompt stays. Anyone called a child, a teen, a girl or a boy, or under 18 or looking it, is described by face, hair, clothes and place only. The negative prompt is optional: only some image models use it.
+
+Changing your own persona's picture in SillyTavern updates the suite at once.
 
 ## What is the world pack's lorebook, and why Update?
 

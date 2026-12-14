@@ -123,6 +123,7 @@ export function createRuntime({
             // A failing item.define hook goes to the Problems list (the turn is made below).
             problem: entry => turn?.report(entry),
             settings: () => settings(CORE_MODULE_ID),
+            setting: key => settings.value(CORE_MODULE_ID, key),
             // The chatter the reader may send back to the story (its setting): the replies and how to read one.
             // The head reply's index too, for `scene.moved` (the store is made below; asked only later).
             // Whether Story Director's World screen is there (it shows the chatter; else Scene does: `scene.chatter`).

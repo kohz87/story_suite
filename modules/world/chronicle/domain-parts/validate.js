@@ -6,7 +6,8 @@ import { validateConditions } from '../conditions/validate.js';
 import { validateLedger } from '../conditions/ledger.js';
 import { validateDaily } from '../world-daily/validate.js';
 import { isWorldSeed } from '../world-daily/seed.js';
-import { MAX_EVENTS, MAX_FACTIONS, MAX_RESOLVED } from './limits-caps.js';
+import { overCap } from './cap-per-change.js';
+import { MAX_EVENTS, MAX_FACTIONS } from './limits-caps.js';
 import { EVENT_ID, FACTION_ID, STATES } from './limits-ids.js';
 import { LASTING_BY } from './limits-lasting.js';
 import { MAX_AKA, MAX_NAME, MAX_NAMED, MAX_SUMMARY } from './limits-text.js';
@@ -90,14 +91,14 @@ export function validateChronicle(slice) {
     else {
         for (const [id, event] of Object.entries(events)) errors.push(...eventErrors(id, event));
         const all = Object.values(events);
-        if (all.length > MAX_EVENTS) errors.push(`The chronicle keeps at most ${MAX_EVENTS} events.`);
-        if (all.filter(event => event?.state === 'resolved').length > MAX_RESOLVED) errors.push(`The chronicle keeps at most ${MAX_RESOLVED} resolved events.`);
+        // How many are kept (MAX_RESOLVED, MAX_EVENTS) is prune's, on every write: after a deleted reply the ones it had pruned are back until the next write (cap-per-change.js).
+        if (overCap(all, MAX_EVENTS)) errors.push(`One change writes at most ${MAX_EVENTS} events.`);
         errors.push(...clashes(events, 'events'));
     }
     if (!isRecord(slice.factions)) errors.push('chronicle.factions is not an object.');
     else {
         for (const [id, faction] of Object.entries(slice.factions)) errors.push(...factionErrors(id, faction));
-        if (Object.keys(slice.factions).length > MAX_FACTIONS) errors.push(`The chronicle keeps at most ${MAX_FACTIONS} factions.`);
+        if (overCap(Object.values(slice.factions), MAX_FACTIONS)) errors.push(`One change writes at most ${MAX_FACTIONS} factions.`);
         errors.push(...clashes(slice.factions, 'factions'));
     }
     if (!isInt(slice.round) || slice.round < 0) errors.push('chronicle.round must be a whole number.');

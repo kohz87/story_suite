@@ -3,7 +3,7 @@
 // its document, history, check and draft slot); the active one is the one Overview, Problems, the foot bar, Undo and Export act on, and
 // picking a part of the other makes that one active. The parts are drawn through views/route.js, whose editors get the editing context
 // (`ctx`): `commit` and `setPortrait` change the pack as one undo step each, `openDoc` opens a document as if it had been picked, and a
-// change redraws the page, keeping its scroll and the text box being typed in. Export is off while the pack has errors.
+// change redraws the page (redraw.js), keeping its scroll and the text box being typed in. Export is off while the pack has errors.
 
 import { h } from '../ui/kit/dom.js';
 import { applyTheme } from '../ui/theme/apply.js';
@@ -17,6 +17,7 @@ import { exportLorebook, loreState } from './lorebook-export.js';
 import { bindKeys } from './keys.js';
 import { saveFile } from './save-file.js';
 import { openPicked } from './load.js';
+import { createRedraw } from './redraw.js';
 import { openDoc as documentOf } from './model/doc.js';
 import { buildRefs } from './model/refs.js';
 import { PARTS, kindOf, partsOf } from './parts.js';
@@ -56,6 +57,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
     const state = { packs: { world: null, game: null }, active: null, parts: [], current: null, focus: null, query: '', problemAt: -1, views: {}, theme: storage?.getItem?.(THEME_KEY) === 'light' ? 'light' : 'dark' };
     const urls = new Map(); // the world pack's portraits
     let heldFrom = null;
+    let placing = false; // a picked picture is being put in the document
     const save = download ?? ((file, type) => saveFile(doc, file, type));
     const store = idb === undefined ? undefined : { idb };
     const drafts = {
@@ -79,7 +81,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         }
         return pack.refsFor.refs;
     }
-    const keepOf = (pack, id) => { if (!pack.keep.has(id)) pack.keep.set(id, {}); return pack.keep.get(id); };
+    const keepOf = (pack, id, of = 'keep') => { if (!pack[of].has(id)) pack[of].set(id, {}); return pack[of].get(id); };
 
     // A change made clears the last note; a refused one is said in the note line unless the editor shows it by the field already
     // (looked for once the editor's handler has run).
@@ -97,8 +99,10 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
     // say(text) puts a note in the note line, which a draw keeps (a change draws the page again inside commit).
     const ctxFor = (pack, extra = {}) => ({
         doc: pack.doc, kind: pack.kind, legacy: pack.legacy, other: state.packs[OTHER[pack.kind]]?.doc ?? null, get refs() { return refsOf(pack); }, problems: [], focus: null,
-        commit: patches => edited(pack.commit(patches)), setPortrait: (name, bytes, more) => edited(pack.setPortrait(name, bytes, more)), openDoc: opened => openDocument(opened),
-        say: text => shell.setNotice(text), keep: id => keepOf(pack, id), go, portrait, ...extra,
+        commit: patches => edited(pack.commit(patches)),
+        setPortrait: (name, bytes, more) => { placing = Boolean(bytes); try { return edited(pack.setPortrait(name, bytes, more)); } finally { placing = false; } },
+        openDoc: opened => openDocument(opened),
+        say: text => shell.setNotice(text), keep: id => keepOf(pack, id), stay: id => keepOf(pack, id, 'stay'), go, portrait, ...extra,
     });
 
     // The nav: the active pack's shared parts, the world's parts, the game's, and the page parts whose mount applies. A part page is
@@ -138,8 +142,8 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
     function offerNode(pack) {
         const offer = pack.offer;
         if (!offer) return null;
-        const use = () => { pack.offer = null; drafts.clear(pack.kind, pack.draftId); redraw(); };
-        const take = () => { pack.offer = null; const done = pack.restore(offer); if (!done.ok) shell.setNotice(done.refusal); redraw(); };
+        const use = () => { pack.offer = null; drafts.clear(pack.kind, pack.draftId); redraw.now(); };
+        const take = () => { pack.offer = null; const done = pack.restore(offer); if (!done.ok) shell.setNotice(done.refusal); redraw.now(); };
         return h('div', { class: 'cfm rec st-restore', role: 'group', 'aria-label': 'Restore your draft?' },
             h('b', 'Restore your draft?'), h('small', `Saved ${day(offer.at)} · changes not exported. Using the file deletes the draft.`),
             h('span', { class: 'ctl' }, h('button', { type: 'button', class: 'btn2 pri st-take', onClick: take }, 'Restore the draft'), h('button', { type: 'button', class: 'btn2 st-use', onClick: use }, 'Use the file')));
@@ -234,36 +238,17 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         return true;
     }
 
-    // Draws the current page again after a change, keeping its scroll and the box being typed in (with its caret).
-    // A change that lands while a pointer is down (a field committed on blur by that press) is drawn after the press, so its click
-    // reaches the row it was aimed at instead of the row drawn again under it.
-    let pressing = false, held = false;
-    const press = on => () => { pressing = on; if (!on && held) { held = false; setTimeout(redraw); } };
-    const presses = [['pointerdown', press(true)], ['pointerup', press(false)], ['pointercancel', press(false)]];
-    for (const [type, fn] of presses) doc.addEventListener?.(type, fn, true);
-    function redraw() {
-        if (pressing) { held = true; return; }
-        if (!active() || state.query) { if (active()) refresh(); return; }
+    // Draws the current page again after a change, keeping its scroll; true when it is the same page drawn again (redraw.js keeps its focus).
+    function paint() {
+        if (!active()) return false;
         refresh();
+        if (state.query) return false;
         const part = state.parts.find(item => item.id === state.current);
-        if (!part) { show('overview'); return; }
-        const typing = doc.activeElement?.closest?.('.spage') ? doc.activeElement : null;
-        const rec = typing?.closest('[data-rec]')?.dataset.rec;
-        const cls = typing?.classList?.[0];
-        const caret = typing && 'selectionStart' in typing ? [typing.selectionStart, typing.selectionEnd] : null;
-        // The box is found again as the same one among the record's boxes of its kind and label (a chip box is not the first text box).
-        const label = typing?.getAttribute?.('aria-label') ?? null;
-        const boxes = () => (rec && cls ? [...shell.el.querySelectorAll(`.spage [data-rec="${CSS.escape(rec)}"] ${typing.tagName.toLowerCase()}.${CSS.escape(cls)}`)] : []);
-        const alike = list => list.filter(node => node.getAttribute('aria-label') === label);
-        const nth = Math.max(0, alike(boxes()).indexOf(typing));
+        if (!part) { show('overview'); return false; }
         draw(part, true);
-        if (!rec || !cls) return;
-        const after = boxes();
-        const again = alike(after)[nth] ?? after[0];
-        if (!again) return;
-        again.focus({ preventScroll: true });
-        if (caret) try { again.setSelectionRange?.(...caret); } catch { /* a number box has no caret */ }
+        return true;
     }
+    const redraw = createRedraw({ doc, root, paint, waiting: () => { if (active()) refresh(); } });
 
     function searchFor(text) {
         state.query = String(text ?? '').trim();
@@ -283,20 +268,21 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         }
     }
 
-    // What a session says: its document changed (redraw at once; the portraits are drawn from the present snapshot), its check landed
-    // (the foot bar, Export and the page's problem lines), or its draft was saved.
+    // What a session says: its document changed (drawn at once; the portraits are drawn from the present snapshot; a picked picture is read for a
+    // while, so its change waits while something is being typed), its check landed (the foot bar, Export and the page's problem lines, the page once
+    // nothing is being typed), or its draft was saved.
     function changed(pack, what) {
         if (state.packs[pack.kind] !== pack) return;
         if (what === 'doc') pack.offer = null;
         if (pack.kind === 'world' && pack.portraits !== heldFrom) holdPortraits(pack.portraits);
         if (what === 'draft') { if (pack === active()) refresh(); return; }
-        redraw();
+        if (what === 'check' || placing) redraw.idle(); else redraw.now();
     }
 
     function sessionOf(opened) {
         const session = createSession(opened, { ...kindOf(opened.doc), delay, drafts, onUpdate: what => changed(session, what) });
         session.offer = null;
-        session.keep = new Map();
+        Object.assign(session, { keep: new Map(), stay: new Map() });
         return session;
     }
 
@@ -307,7 +293,7 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         if (!found.ok || !found.draft || state.packs[pack.kind] !== pack || pack.edited) return;
         if (found.draft.text === pack.text && samePictures(found.draft.portraits, pack.portraits)) { drafts.clear(pack.kind, pack.draftId); return; }
         pack.offer = found.draft;
-        redraw();
+        redraw.idle();
     }
 
     // A world (or a format 3 pack) takes the world slot and a game pack the game slot; the other slot is kept. A game.json opened
@@ -360,12 +346,12 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         const before = [pack.check, game?.check];
         pack.flush();
         game?.flush();
-        if (pack.check !== before[0] || game?.check !== before[1]) redraw();
+        if (pack.check !== before[0] || game?.check !== before[1]) redraw.idle();
         if (exportBlock(pack, game)) { shell.setNotice(''); refresh(); return null; }
         const file = zip ? exportZip(pack, game) : exportJson(pack);
         save(file, zip ? 'application/zip' : 'application/json');
         pack.fresh = false;
-        shell.setNotice(file.missing?.length ? `Exported ${file.name}; the cast names portraits that were not opened: ${file.missing.join(', ')}.` : `Exported ${file.name}.`);
+        shell.setNotice(file.missing?.length ? `Exported ${file.name}; the pack names portraits that were not opened: ${file.missing.join(', ')}.` : `Exported ${file.name}.`);
         return file;
     }
 
@@ -440,6 +426,6 @@ export function startStudio({ doc = globalThis.document, root, storage = globalT
         show,
         exportAs,
         get state() { return state; },
-        destroy() { unbind(); for (const [type, fn] of presses) doc.removeEventListener?.(type, fn, true); for (const pack of Object.values(state.packs)) pack?.dispose(); for (const url of urls.values()) URL.revokeObjectURL(url); shell.el.remove(); },
+        destroy() { unbind(); redraw.stop(); for (const pack of Object.values(state.packs)) pack?.dispose(); for (const url of urls.values()) URL.revokeObjectURL(url); shell.el.remove(); },
     };
 }

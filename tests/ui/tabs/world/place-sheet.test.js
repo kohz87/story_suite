@@ -35,6 +35,27 @@ test('sheet for a busy place shows chips, news, quests, people and the Edit and 
   assert.match(sheet.querySelector('.fine').textContent, /say so in the story/);
 });
 
+test('the sheet says what the place is and its features first; a place without a note shows neither', () => {
+  installFakeDom();
+  const w = worldFor();
+  const sheet = placeSheet(place(w, 'auvoth'), w, {}, () => {});
+  assert.match(sheet.querySelector('.about').textContent, /^Guild market town/);
+  assert.equal(rows(sheet).Features, 'toll');
+  const bare = placeSheet(place(w, 'oldweir'), w, {}, () => {});
+  assert.equal(bare.querySelector('.about'), null);
+  assert.equal(rows(bare).Features, undefined);
+});
+
+test('the sheet says what is cheap and dear there; a place without a market shows neither', () => {
+  installFakeDom();
+  const w = worldFor();
+  const sheet = placeSheet({ ...place(w, 'auvoth'), cheap: ['grain', 'salt fish'], dear: ['steel'] }, w, {}, () => {});
+  assert.equal(rows(sheet)['Cheap here'], 'grain, salt fish');
+  assert.equal(rows(sheet)['Dear here'], 'steel');
+  const bare = rows(placeSheet({ ...place(w, 'auvoth'), cheap: [], dear: [] }, w, {}, () => {}));
+  assert.deepEqual([bare['Cheap here'], bare['Dear here']], [undefined, undefined]);
+});
+
 test('people names come from faction members, with a capitalised id as the fallback; tapping goes to People', () => {
   installFakeDom();
   const w = worldFor();

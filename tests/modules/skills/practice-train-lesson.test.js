@@ -51,6 +51,9 @@ test('training counts sessions up to the days the clock moved in this reply, onc
     const noClock = run(state, 'skills.train', { skill: id, sessions: 9 }, { cause: 'story', caller: 'skills', reply, time: null, queries: {} });
     assert.equal(noClock.result.data.v2.result.gained, 1);
     assert.equal(run(state, 'skills.train', { skill: id, sessions: 1 }, { cause: 'ui', reply }).code, 'REFUSED');
+    const long = run(state, 'skills.train', { skill: id, sessions: 90 }, { cause: 'story', caller: 'skills', reply, time: 120 * 1440, queries });
+    assert.equal(long.ok, true, long.message);
+    assert.equal(long.result.data.v2.result.gained, 60, 'a long skip: 90 sessions count as 60, not refused');
 });
 
 test('a lesson is 5 times the threat factor of the foe kind against the rank; a threat that teaches nothing is refused', () => {

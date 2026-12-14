@@ -27,5 +27,11 @@ export function withRuleOverlay(base, { registry, state }) {
         for (const key of keys) if (typeof key === 'string' && Object.hasOwn(overlay, key)) values[key] = structuredClone(overlay[key]);
         return values;
     };
-    return Object.assign(settings, base);
+    Object.assign(settings, base);
+    // One key as settings(id) has it: a rule key reads through the overlay, any other the base's own.
+    settings.value = (id, key) => {
+        const keys = id === undefined || id === null ? null : registry.module?.(id)?.settings?.rules;
+        return Array.isArray(keys) && keys.includes(key) ? settings(id)[key] : typeof base.value === 'function' ? base.value(id, key) : base(id)?.[key];
+    };
+    return settings;
 }

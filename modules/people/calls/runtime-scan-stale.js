@@ -4,7 +4,7 @@
 import { applyStaleNpcLifecycle, normalizeName, npcMatchesLabel } from '../core/core.js';
 import { rosterCount } from '../core/roster-count.js';
 
-export function collectStaleCleanupProtectedIds(state, scanResult, transcript = '') {
+function collectStaleCleanupProtectedIds(state, scanResult, transcript = '') {
     const ids = new Set();
     const npcs = Array.isArray(state?.npcs) ? state.npcs : [];
     const addReference = (id, label) => {

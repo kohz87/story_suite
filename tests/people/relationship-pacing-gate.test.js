@@ -62,7 +62,7 @@ for (const seed of fuzzSeeds(process.env.FUZZ_SEEDS, [3, 11, 29])) {
 // ---- the anti-lever gate (npc-meters-gate.js; feature npc-state-delta.anti-lever, off by default) ----
 
 
-test('gate: the same approach to the same person gives less, the third time backfires (tension up, trust down), with the receipt words and the cue', async () => {
+test('gate: the same approach to the same person gives less, the third time nothing and never a backfire, with the receipt words and the cue', async () => {
     const s = await suite({ allowance: null, features: gateOn });
     await s.setDay(1);
     await s.say([praise()]);
@@ -72,9 +72,9 @@ test('gate: the same approach to the same person gives less, the third time back
     assert.equal(s.npc('Oren').meters.affection, 4, 'the second gives half (3 → 1)');
     assert.equal(gateOf(s), 'via praise · 2nd in 1 day · less');
     await s.say([praise()]);
-    assert.deepEqual(s.npc('Oren').meters, { trust: -1, affection: 4, desire: 0, tension: 1 }, 'the third: no affection, tension +1, trust −1');
-    assert.equal(gateOf(s), 'via praise · 3rd in 1 day · backfired');
-    assert.ok(tailOf(s).optional.includes('Oren has noticed the repeated praise; it backfires.'), JSON.stringify(tailOf(s)));
+    assert.deepEqual(s.npc('Oren').meters, { trust: 0, affection: 4, desire: 0, tension: 0 }, 'the third: no affection, and nothing lost');
+    assert.equal(gateOf(s), 'via praise · 3rd in 1 day · less');
+    assert.ok(tailOf(s).optional.includes('Oren has heard this praise before; it lands less.'), JSON.stringify(tailOf(s)));
     assert.deepEqual(validateNpcSlice(s.host.head().domains.people?.bonds ?? { npcs: {}, problems: [] }), []);
 });
 
@@ -101,12 +101,13 @@ test('gate: praise or a gift from low trust reads as pressure (tension instead o
     assert.ok(tailOf(s).optional.every(line => !/pressure/.test(line)), 'the cue is only for the reply that fired it');
 });
 
-test('gate: settings: strength strong backfires the second time; a one-day window makes the next day a first', async () => {
+test('gate: settings: strength strong gives nothing the second time; a one-day window makes the next day a first', async () => {
     const strong = await suite({ allowance: null, features: gateOn, settings: { gateStrength: 'strong' } });
     await strong.setDay(1);
     await strong.say([praise()]);
     await strong.say([praise()]);
-    assert.equal(gateOf(strong), 'via praise · 2nd in 1 day · backfired');
+    assert.deepEqual(strong.npc('Oren').meters, { trust: 0, affection: 3, desire: 0, tension: 0 });
+    assert.equal(gateOf(strong), 'via praise · 2nd in 1 day · less');
     const short = await suite({ allowance: null, features: gateOn, settings: { gateDays: 1 } });
     await short.setDay(1);
     await short.say([praise()]);
@@ -144,7 +145,7 @@ test('gate: feature off and old lines: byte-identical state, no ring, and the st
     const text = s => s.host.registry.module(MODULE_ID).context.static();
     assert.doesNotMatch(text(off), /via:/);
     assert.match(text(on), /Add \| via: praise, gift, help, flirt, threat, shared-danger/);
-    assert.equal(text(on).replace(/ Add \| via:[^.]*\./, ''), text(off), 'the only difference is the one gated sentence');
+    assert.equal(text(on).replace(/ Add \| via:[^.]*\. If they mind it[^.]*\./, ''), text(off), 'the only difference is the gated approach text');
 });
 
 test('gate: replay equals live: rebuild, a swipe, a Re-read, a middle delete and a cold reload; the stored shapes validate', async () => {

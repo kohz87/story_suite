@@ -27,7 +27,7 @@ const TEMPLATE = `
       <span class="main" data-if="len(q.currency.coins) == 0">${html(C.wallet, { coin: '<b>{{ state.inventory.wallets.party.coin }}</b>', money: '<span data-if="state.inventory.wallets.party.coin == 1">{{ q.currency.name }}</span><span data-if="state.inventory.wallets.party.coin != 1">{{ q.currency.plural }}</span>' })}</span>
       <span class="main" data-if="len(q.currency.coins) > 0" title="{{ fmt.money(state.inventory.wallets.party.coin) }}">${html(C.wallet, { coin: '<b>{{ fmt.money(state.inventory.wallets.party.coin) }}</b>', money: '' })}</span></span>
     </li>
-    <li class="tile line place tone-info" data-if="changed('state.scene.place')">
+    <li class="tile line place tone-info" data-if="changed('state.scene.place.name')">
       <span class="ico"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
       <span class="tx" data-if="state.scene.place.name"><span class="main">${html(C.movedTo)}</span> <span class="sub" title="{{ state.scene.place.name }}">{{ state.scene.place.name }}</span></span>
       <span class="tx" data-if="!state.scene.place.name"><span class="main">${html(C.placeCleared)}</span></span>

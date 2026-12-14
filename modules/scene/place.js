@@ -4,7 +4,7 @@
 import { labelOf } from './domains/common.js';
 import { cleanName } from './names.js';
 import { foldKey } from '../../core/text.js';
-import { MAX_NAME, MAX_PRESENT } from './constants.js';
+import { MAX_NAME, MAX_PRESENT, PLACE_ABOUT_CHARS } from './constants.js';
 import { companions } from './present.js';
 import { unbornAmong, unbornProblem } from './unborn.js';
 import { clearLook } from './you-look.js';
@@ -37,7 +37,7 @@ function packPlaceKind(ctx, name) {
 // region is kept unless the line says otherwise. Who was
 // present stays behind: after a move only the people named in `with` (they came along) are here, and
 // the story adds whoever it meets there (`+ present`). The same place keeps everyone; `with` adds to them.
-export function setPlace(ctx, { name, kind, region, with: along }, { keepPresent = false, departed = [], fromMap = false } = {}) {
+export function setPlace(ctx, { name, kind, region, about, with: along }, { keepPresent = false, departed = [], fromMap = false } = {}) {
     const scene = ctx.draft('scene');
     const fromPlace = scene.place.name;
     const written = field(ctx, name, 'name');
@@ -61,10 +61,14 @@ export function setPlace(ctx, { name, kind, region, with: along }, { keepPresent
     const known = fromMap && moved ? knownPlace(ctx, placeName) : null;
     const fromKnown = what => (typeof known?.[what] === 'string' && known[what].trim() ? field(ctx, known[what], what) : null);
     const filled = [given.kind === null && fromKnown('kind') ? 'kind' : '', given.region === null && fromKnown('region') ? 'region' : ''].filter(Boolean);
+    // What a new place is, for the map (a reply marked `placeAbout`): kept beside the place until the party moves on; the atlas saves it at its visit.
+    const said = ctx.carrier?.rules?.includes('placeAbout') && typeof about === 'string' ? about.replace(/\s+/g, ' ').trim().slice(0, PLACE_ABOUT_CHARS).replace(/\p{Cs}$/u, '') : '';
+    const kept = said || (moved ? '' : scene.place.about);
     scene.place = {
         name: placeName,
         kind: given.kind ?? fromKnown('kind') ?? (moved ? field(ctx, packPlaceKind(ctx, placeName), 'kind') ?? '' : scene.place.kind),
         region: given.region ?? fromKnown('region') ?? scene.place.region,
+        ...(kept ? { about: kept } : {}),
     };
     const keys = list => new Set(list.map(person => person.toLowerCase()));
     const cameKeys = keys(came);
@@ -89,7 +93,7 @@ export function setPlace(ctx, { name, kind, region, with: along }, { keepPresent
     };
 }
 
-/** `~ place Name | kind | region | with: who came along` (or `+ place`). */
+/** `~ place Name | kind | region | about: what a new place is | with: who came along` (or `+ place`). */
 export function capturePlace(ctx, line) {
     if (line?.op !== '~' && line?.op !== '+') {
         ctx.fail('INVALID', `"${line?.op} place" is not a change the scene understands; use ~ place Name.`);
@@ -102,6 +106,7 @@ export function capturePlace(ctx, line) {
         name: cleanName(line.name),
         kind: labelOf(line, 'kind', 'type'),
         region: labelOf(line, 'region', 'area'),
+        about: line.text ? null : labelOf(line, 'about'),   // ("Oakham — Back Room" is read as Oakham: the line is about the room)
         with: labelOf(line, 'with', 'present'),
     }, { keepPresent, departed: keepPresent ? ctx.carrier.assistLeft : [], fromMap: Boolean(ctx.carrier?.rules?.includes('placeFromMap')) });
 }

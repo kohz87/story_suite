@@ -15,7 +15,7 @@ export function startUnmade(view) {
 }
 
 /**
- * `view` and `info` are a `chatStart` hook's. → `resolveStartLine`'s `{ greeting, place, problems }`, or null when this reply reads no line: it does not
+ * `view` and `info` are a `chatStart` hook's. → `resolveStartLine`'s `{ greeting, place, problems, you?, money? }`, or null when this reply reads no line: it does not
  * commit, it writes the greeting itself (`info.writesGreeting`), the start is no longer to be made (startUnmade), or message 0 is not the story's or
  * holds nothing like a start line.
  */

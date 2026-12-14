@@ -1,11 +1,11 @@
 // The edited Bag text as one Bag Edit (H20; H22 Bag v4): the text the window opened with and the text now, read and matched line to line
-// (bag-text-match.js) and carrier to carrier (bag-text-carriers.js), become the one `inventory.bagEdit` payload of the Save: renames,
+// (bag-text-match.js, bag-text-piles.js) and carrier to carrier (bag-text-carriers.js), become the one `inventory.bagEdit` payload of the Save: renames,
 // counts, notes, groups and moves of your items, new items, deletes, keepsakes taken back, new, moved, renamed and deleted carriers and their
 // numbers (a thing you have turned into one included), and the limits written on a person or a place; a story mount's header moved or
 // renamed is not in that payload but in `mounts` (bag-text-mounts.js, mountRenames below). Pure.
 
 import { parseBagText } from './bag-text-parse.js';
-import { matchBagLines } from './bag-text-match.js';
+import { matchPiles } from './bag-text-piles.js';
 import { bagTextChecks } from './bag-text-checks.js';
 import { lineOps } from './bag-text-ops.js';
 import { carrierOps } from './bag-text-carriers.js';
@@ -90,8 +90,9 @@ function purseOp(model, parsed) {
  * The start text read, with each line's ref and the carriers the Bag has (`known`, for reading the edited text): `{ before, known }`.
  * `model` gives each carrier's kind as stored.
  */
-export function readStart(model, start, ctx = {}) {
-  const before = parseBagText(start.text, { ...ctx, mounts: start.mounts });
+function readStart(model, start, ctx = {}) {
+  // (the Bag's own text reads whole: a keepsake's longer note is never dropped from it)
+  const before = parseBagText(start.text, { ...ctx, mounts: start.mounts, roomy: true });
   for (const item of before.items) item.ref = start.refs[item.line - 1] ?? null;
   const kinds = new Map((model?.items ?? []).filter(item => item.carrier).map(item => [item.stack, item.carrier.kind]));
   const known = new Map();
@@ -114,7 +115,9 @@ export function readStart(model, start, ctx = {}) {
 export function planBagText(model, start, text, ctx = {}) {
   const read = readStart(model, start, ctx);
   const { known } = read;
-  let parsed = parseBagText(text, { ...ctx, known, mounts: start.mounts });
+  // (a line written again as the Bag wrote it keeps its length; one the reader wrote or changed is held to the limits)
+  const own = new Set(String(start.text ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean));
+  let parsed = parseBagText(text, { ...ctx, known, mounts: start.mounts, roomy: own });
   const before = sparedOld(read.before, parsed, new Map((model?.items ?? []).map(item => [item.stack, item])));
   const had = new Set(before.groups.map(group => group.key));
   const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
@@ -122,8 +125,8 @@ export function planBagText(model, start, text, ctx = {}) {
   const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh, purse: purse.amount, mounts: [] });
   if (parsed.errors.length || purse.errors.length) return done([...parsed.errors, ...purse.errors]);
   const renamed = mountRenames(before, parsed);
-  const matched = matchBagLines(before.items, parsed.items);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
+  const matched = matchPiles(before.items, parsed.items, stack => items.get(stack)?.piece === true);
   const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs, start.mounts);
   // (a line a header turned into its carrier is that header now: deleted, it changes nothing more; still written, it is a line error and the
   // preview and the loads count the thing once, as its header)

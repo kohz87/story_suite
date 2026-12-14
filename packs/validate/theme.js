@@ -10,7 +10,7 @@ import { isObject, shapeProblem } from './core.js';
 const TOKEN = /^--[a-z][a-z0-9-]{0,47}$/;
 const CSS_VALUE_ESCAPE = /url\s*\(|expression\s*\(|@import|[<>{};\\]/i;
 
-export function checkTheme(theme, add, path) {
+function checkTheme(theme, add, path) {
     if (!isObject(theme)) {
         add('BAD_THEME', path, `${path} must map CSS custom properties to values: { "--ss-accent": "#7c5cff" }.`);
         return {};

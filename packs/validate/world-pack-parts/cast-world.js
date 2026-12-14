@@ -8,7 +8,7 @@ import { pairs, plain, relationships, ties } from './cast-fields.js';
 import { behaviour, meters, stages } from './cast-ladder.js';
 import { secrets } from './cast-secrets.js';
 import { castFormRows } from './cast-forms.js';
-import { checkBirthday } from './cast-birthday.js';
+import { checkAppears, checkBirthday } from './cast-birthday.js';
 import { checkCastGear } from './cast-signature.js';
 import { checkAbilities } from './cast-abilities.js';
 import { RETIRED_CAST_KEYS, noteRetiredCastFields } from './cast-retired.js';
@@ -21,9 +21,9 @@ const LOOK_AND_WEARS = 1195;
 
 const startMax = key => (key === 'routine' ? 300 : 200);
 
-// Format 4 adds `birthday` and `gear` and says where a retired format 3 field went; format 3 keeps its own list and wording.
+// Format 4 adds `birthday`, `appears` and `gear` and says where a retired format 3 field went; format 3 keeps its own list and wording.
 function oneEntry(record, say, v4, items, packId) {
-    const fields = v4 ? [...WORLD_CAST_FIELDS, 'birthday', 'gear'] : WORLD_CAST_FIELDS;
+    const fields = v4 ? [...WORLD_CAST_FIELDS, 'birthday', 'appears', 'gear'] : WORLD_CAST_FIELDS;
     for (const key of Object.keys(record)) if (!fields.includes(key) && !RETIRED_CAST_KEYS.includes(key)) say(key, `"${key}" is not a cast field${v4 && Object.hasOwn(RETIRED_CAST_FIELDS, key) ? ` (${RETIRED_CAST_FIELDS[key]})` : ` (expected ${fields.join(', ')})`}.`, 'UNKNOWN_FIELD');
     if (!CAST_KINDS.includes(record.kind)) say('kind', `kind must be "companion" or "figure".`);
     if (typeof record.id !== 'string' || !SLUG.test(record.id)) say('id', 'id must be a lower-case slug like "sir-lothar".');
@@ -59,6 +59,7 @@ function oneEntry(record, say, v4, items, packId) {
         }
     }
     if (v4 && record.birthday !== undefined) { const birthday = checkBirthday(record.birthday, say); if (birthday) out.birthday = birthday; }
+    if (v4 && record.appears !== undefined) { const appears = checkAppears(record.appears, say); if (appears) out.appears = appears; }
     if (v4 && record.gear !== undefined) { const gear = checkCastGear(record.gear, items, packId, say); if (gear) out.gear = gear; }
     for (const flag of ['protected', 'canDieUnmet']) if (record[flag] !== undefined) { if (typeof record[flag] === 'boolean') out[flag] = record[flag]; else say(flag, `${flag} must be true or false.`); }
     if (record.portrait !== undefined) { if (typeof record.portrait === 'string' && PORTRAIT_NAME.test(record.portrait)) out.portrait = record.portrait; else say('portrait', 'portrait must be the name of an image file beside the pack, like "lothar.webp".'); }

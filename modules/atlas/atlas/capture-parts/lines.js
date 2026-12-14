@@ -63,8 +63,8 @@ function noRoom(atlas, reply, { places = 0, routes = 0 }) {
 // Whether `name` is a place the atlas has (by its name or the pack's name for it).
 const onMap = (atlas, pack, name) => Boolean(findPlace(atlas, name) ?? findPlace(atlas, packPlace(pack, name)?.name));
 
-/** A whole-number route time from `days:` / `hours:` labels: `{ time }` (maybe `{}`) or `{ error }`. */
-export function routeTime(labels = {}) {
+// The `days:` / `hours:` labels as the line says them, each in its own unit (`{ days, hours }`, undefined when not given), or `{ error }`.
+function readTime(labels = {}) {
     const read = (value, unit) => {
         if (value === undefined) return { value: undefined };
         const match = asText(value).trim().match(AMOUNT);
@@ -74,17 +74,23 @@ export function routeTime(labels = {}) {
         const inUnit = said.startsWith('d') ? 'days' : said.startsWith('h') ? 'hours' : unit;
         return { value: inUnit === unit ? amount : unit === 'days' ? amount / 24 : amount * 24 };
     };
-    const days = read(labels.days, 'days');
-    const hours = read(labels.hours, 'hours');
-    if (days.error || hours.error) return { error: days.error ?? hours.error };
-    if (days.value === undefined && hours.value === undefined) return { time: {} };
-    const total = (days.value ?? 0) * 24 + (hours.value ?? 0);
+    const days = read(labels?.days, 'days');
+    const hours = read(labels?.hours, 'hours');
+    return days.error || hours.error ? { error: days.error ?? hours.error } : { days: days.value, hours: hours.value };
+}
+
+/** A whole-number route time from `days:` / `hours:` labels: `{ time }` (maybe `{}`) or `{ error }`. */
+export function routeTime(labels = {}) {
+    const said = readTime(labels);
+    if (said.error) return { error: said.error };
+    if (said.days === undefined && said.hours === undefined) return { time: {} };
+    const total = (said.days ?? 0) * 24 + (said.hours ?? 0);
     if (!(total > 0)) return { error: 'A route takes some time: give hours or days above 0.' };
-    const whole = [days.value, hours.value].every(value => value === undefined || Number.isInteger(value));
+    const whole = [said.days, said.hours].every(value => value === undefined || Number.isInteger(value));
     if (!whole) return { time: { hours: Math.max(1, Math.round(total)) } };
     const time = {};
-    if (days.value) time.days = days.value;
-    if (hours.value) time.hours = hours.value;
+    if (said.days) time.days = said.days;
+    if (said.hours) time.hours = said.hours;
     return { time };
 }
 
@@ -170,7 +176,10 @@ export function applyRouteLine(ctx, line) {
     // other (told-point.js), `km:` or the route's time giving how far.
     const way = wayOf(line?.labels?.way);
     const era = mapSettings(typeof ctx.settings === 'function' ? ctx.settings()?.map : undefined).era;
-    const km = Number(line?.labels?.km) > 0 && Number.isFinite(Number(line.labels.km)) ? Number(line.labels.km) : routeKm(route, era);
+    // (the time as the line says it: a part day kept as clock hours would be walked as road hours)
+    const told = readTime(line?.labels);
+    const said = Object.keys(time.time).length ? { kind: route.kind, days: told.days ?? 0, hours: told.hours ?? 0 } : route;
+    const km = Number(line?.labels?.km) > 0 && Number.isFinite(Number(line.labels.km)) ? Number(line.labels.km) : routeKm(said, era);
     const placed = way && km ? (placeTold(ctx, atlas, pack, b, { from: a.id, way, km }) ? b : placeTold(ctx, atlas, pack, a, { from: b.id, way, km, back: true }) ? a : null) : null;
     return {
         summary: `${created ? 'A' : 'The'} ${what} joins ${a.name} and ${b.name}${when ? ` (${when})` : ''}.${placed ? ` ${placed.name} is on the map.` : ''}`,

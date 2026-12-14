@@ -189,3 +189,13 @@ test('a story mount\'s header renamed in place renames that mount (two at once t
     assert.ok(rows(host).some(([name]) => name === 'Dun ox'));
     await same(t, host, 'renamed');
 });
+
+test('a companion\'s mount the story writes as "with the party, ridden by" them stays under them', async t => {
+  const host = await story(t, { lines: ['+ mount Nettle | kind: pony | where: with the party, ridden by Wren', '+ mount Piebald ox | kind: ox | where: Low Ford, led by Wren', '+ mount Dun | kind: horse | where: with the party, ridden by Marlow'] });
+  const { start, plan } = planned(host);
+  const top = headers(start.text);
+  assert.ok(top.some(line => line.startsWith('[Inventory > Wren > Nettle |')), top.join(' / '));
+  assert.ok(top.some(line => line.startsWith('[Inventory > Wren > Piebald ox |')), 'a place first, then who leads it');
+  assert.ok(top.some(line => line.startsWith('[Inventory > Marlow > Dun |')), 'the reader\'s own stays the reader\'s');
+  assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []], 'unchanged text: no ops');
+});

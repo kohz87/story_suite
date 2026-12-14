@@ -6,7 +6,7 @@
 
 import { recordAnchor } from './anchors.js';
 
-export const CUE_REPLIES = 3;
+const CUE_REPLIES = 3;
 
 /** The pending cues of the daily state: `[{ id, text, by }]` (for the world note). */
 export function pendingCues(daily) {

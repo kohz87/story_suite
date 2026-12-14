@@ -1,7 +1,7 @@
 // Dossier field copies and portrait URL helpers for the Story Suite v2 adapter. A pure part of
 // src/adapter/queries.js (same owner, moved without change); queries.js re-exports every public name it exported before.
 import { DOSSIER_FIELDS } from '../fields/registry.js';
-import { portraitFileSrc } from '../portrait/portrait-file.js';
+import { portraitFileSrc, portraitSrc } from '../portrait/portrait-file.js';
 
 const RELATIONSHIP_KEYS = ['trust', 'affection', 'desire', 'tension'];
 
@@ -70,7 +70,7 @@ export function safeImageUrl(value) {
 /**
  * The portrait Delta shows for one NPC record, as its dossier and present cast do: the current
  * appearance form's own image when that form has one, else the main portrait. `formPortraits` is
- * Delta's { [form name]: { dataUrl } }. A safe URL (safeImageUrl) or null.
+ * Delta's { [form name]: { dataUrl } or a file reference }. A safe URL (safeImageUrl) or null.
  */
 export function portraitUrl(npc, formPortraits = {}) {
     if (!npc || typeof npc !== 'object') return null;
@@ -78,7 +78,7 @@ export function portraitUrl(npc, formPortraits = {}) {
     const form = typeof npc.currentForm === 'string' ? npc.currentForm.trim().toLocaleLowerCase() : '';
     if (form && formPortraits && typeof formPortraits === 'object') {
         const image = Object.entries(formPortraits).find(([name]) => String(name).trim().toLocaleLowerCase() === form)?.[1];
-        if (image && typeof image === 'object') candidates.push(image.dataUrl);
+        if (image && typeof image === 'object') candidates.push(portraitSrc(image));
     }
     const main = npc.portrait && typeof npc.portrait === 'object' ? npc.portrait : {};
     candidates.push(main.dataUrl, portraitFileSrc(main), main.url, main.src);

@@ -24,7 +24,7 @@ export function checkConditionText(text, ctx, field, { duration = 'allow' } = {}
 }
 
 /** A threshold: the power or score named by id exists, and N is inside its range. */
-export function checkThresholdText(text, ctx, field) {
+function checkThresholdText(text, ctx, field) {
     const parsed = parseThreshold(text);
     if (parsed.error) return ctx.say(field, parsed.error), null;
     const owner = parsed.kind === 'power' ? ctx.index.power(parsed.id) : ctx.index.score(parsed.id);

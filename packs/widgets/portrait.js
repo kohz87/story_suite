@@ -5,7 +5,7 @@
 import { h, initials, safeImageUrl, setTone, shell, str } from './dom.js';
 import { defineWidget, resolveProps } from './props.js';
 
-export const FRAMES = Object.freeze(['circle', 'rounded', 'square', 'hex', 'diamond', 'none']);
+const FRAMES = Object.freeze(['circle', 'rounded', 'square', 'hex', 'diamond', 'none']);
 export const SIZES = Object.freeze(['sm', 'md', 'lg', 'xl']);
 
 const props = {

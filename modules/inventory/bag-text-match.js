@@ -1,6 +1,6 @@
 // Which line of the edited Bag text is which line of the text the window opened with (H20). The item lines are matched in three passes: the
-// lines that read the same, in order (a longest common subsequence: a line whose header changed still matches); then a line gone from one
-// place and one of the same name come elsewhere (a move); then, between the same two matched lines and under the same header (or the header
+// lines that read the same, in order (a longest common subsequence, under the same header where it can be: a line whose header changed still matches); then a line gone from one
+// place and one of the same name come elsewhere (a move; one that reads the same first); then, between the same two matched lines and under the same header (or the header
 // it was edited into: headerMap), the lines left over in order (a rename, a new count or note). What is left is deleted (start) or added
 // (edited): a line deleted in one group and a new one written in another stay a delete and an add, so the new thing never takes the old
 // one's kind, slot or stats. Pure over parseBagText's items.
@@ -8,19 +8,21 @@
 const low = text => String(text ?? '').toLowerCase();
 const same = item => `${low(item.name)}|${item.qty}|${item.note}`;
 
-// The longest common subsequence of the key lists `keyA` and `keyB`: the index pairs, in order.
-function common(keyA, keyB) {
+// The longest common subsequence of the key lists `keyA` and `keyB`: the index pairs, in order; of two as long, the one with more pairs `near(i, j)` holds for.
+const LONG = 4096;
+function common(keyA, keyB, near = () => false) {
+  const worth = (i, j) => (near(i, j) ? LONG + 1 : LONG);
   const rows = keyA.length + 1;
   const cols = keyB.length + 1;
   const table = new Uint32Array(rows * cols);
   for (let i = keyA.length - 1; i >= 0; i -= 1) {
     for (let j = keyB.length - 1; j >= 0; j -= 1) {
-      table[i * cols + j] = keyA[i] === keyB[j] ? table[(i + 1) * cols + j + 1] + 1 : Math.max(table[(i + 1) * cols + j], table[i * cols + j + 1]);
+      table[i * cols + j] = Math.max(keyA[i] === keyB[j] ? table[(i + 1) * cols + j + 1] + worth(i, j) : 0, table[(i + 1) * cols + j], table[i * cols + j + 1]);
     }
   }
   const out = [];
   for (let i = 0, j = 0; i < keyA.length && j < keyB.length;) {
-    if (keyA[i] === keyB[j]) { out.push([i, j]); i += 1; j += 1; }
+    if (keyA[i] === keyB[j] && table[i * cols + j] === table[(i + 1) * cols + j + 1] + worth(i, j)) { out.push([i, j]); i += 1; j += 1; }
     else if (table[(i + 1) * cols + j] >= table[i * cols + j + 1]) i += 1;
     else j += 1;
   }
@@ -76,7 +78,7 @@ function headerMap(start, edited, kept) {
  * Each item is in exactly one of them.
  */
 export function matchBagLines(start, edited) {
-  const kept = common(start.map(same), edited.map(same));
+  const kept = common(start.map(same), edited.map(same), (i, j) => start[i].key === edited[j].key);
   const pairs = kept.map(([i, j]) => [start[i], edited[j]]);
   const usedA = new Set(kept.map(([i]) => i));
   const usedB = new Set(kept.map(([, j]) => j));
@@ -90,6 +92,11 @@ export function matchBagLines(start, edited) {
     restA = restA.filter(n => n !== i);
     restB = restB.filter(n => n !== j);
   };
+  // (one that reads the same before one that only has the name: a line moved past another keeps its own count and note)
+  for (const i of [...restA]) {
+    const j = restB.find(n => same(edited[n]) === same(start[i]));
+    if (j !== undefined) take(i, j);
+  }
   for (const i of [...restA]) {
     const j = restB.find(n => low(edited[n].name) === low(start[i].name));
     if (j !== undefined) take(i, j);

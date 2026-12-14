@@ -28,7 +28,7 @@ const same = (a, b) => {
 };
 
 /** The owner ids only Story Block itself registers (through `registerOwn`): a module's `registerCardSettings` is refused for them. */
-export const RESERVED_OWNERS = Object.freeze(['story-block']);
+const RESERVED_OWNERS = Object.freeze(['story-block']);
 
 export function createCardSettings() {
     const owners = new Map();

@@ -8,7 +8,7 @@ import { rung } from '../npc-meters-config.js';
 const rungsOf = stages => (Array.isArray(stages) ? stages : []).map(row => rung(row));
 
 /** The highest pack stage (1-based) whose needs all hold, by the ladder's own test; 0 for none. */
-export function stageReached(record, stages, byId) {
+function stageReached(record, stages, byId) {
     const defs = [...byId.values()];
     let reached = 0;
     rungsOf(stages).forEach((step, at) => { if (step && rungMet(record, step, defs)) reached = at + 1; });

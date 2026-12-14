@@ -36,7 +36,7 @@ const TEMPLATE = `
     <dt><i class="fa-solid fa-cloud-sun" aria-hidden="true"></i> Weather</dt>
     <dd>{{ q.status.weather }}</dd>
   </div>
-  <div class="sd-row sd-place" data-if="state.scene.place.name" data-class="sd-new: changed('state.scene.place')">
+  <div class="sd-row sd-place" data-if="state.scene.place.name" data-class="sd-new: changed('state.scene.place.name')">
     <dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Place</dt>
     <dd>{{ q.status.place }}</dd>
   </div>

@@ -332,6 +332,35 @@ test('reach rule 2: a goal pull from three days away sets out on a journey, and 
     }
 });
 
+test('someone met while still on a journey towards the party can be moved again afterwards', async t => {
+    quiet(t);
+    const source = withRoads(castSource([FENNA, SERA]));
+    source.routes = [{ from: 'gwenmar', to: 'harrow', kind: 'road', km: 60, hours: 72 }];
+    const model = createFakeModel(['> cast sera | her hunt for her brother\'s killer led her to Harrow', '~ cast sera | Kesh | went to Kesh instead', '~ cast sera | Kesh | went to Kesh instead', '~ cast sera | Kesh | went to Kesh instead']);
+    const host = await started({ source, model });
+    const sera = () => people(host)['ersveil:sera'];
+    try {
+        await host.send('Sleep.', said('Morning.', DAY2));
+        await settle();
+        await host.send('Wait.', said(`Nothing. ${host.everyone()}`));
+        assert.ok(sera().coming?.[0], 'on the road');
+        await host.send('Ride out.', said('You ride to Gwenmar.', ['~ place Gwenmar | region: Harrow']));   // (the region her goal names, so her journey goes on)
+        await settle();
+        await host.send('Look around.', said(`${SERA.name} stands at the gate. "I am ${SERA.name}."`, [`+ present ${SERA.name}`]));
+        assert.ok(sera().coming?.[0], 'her journey is still on record');
+        assert.ok(sera().met, 'met on the way');
+        await host.send('Ride back.', said('You ride home alone.', ['~ place Harrow', `- present ${SERA.name}`, '~ time July 5, 1200, 08:00 am']));
+        await settle();
+        await host.send('Wait.', said('Nothing.'));
+        assert.equal(sera().where, 'Kesh', 'moved by the planner');
+        const live = JSON.stringify(host.head());
+        host.store.rebuild();
+        assert.equal(JSON.stringify(host.head()), live, 'replay equals live');
+    } finally {
+        host.close();
+    }
+});
+
 test('LF4-8: a planner prompt names the party\'s region, never its pack id', async () => {
     const { whereText, regionName } = await import('../../../../modules/cast/cast/hooks-parts/where-text.js');
     const query = (name, args) => (name === 'packs.content' && args.kind === 'regions' ? [{ id: 'bluewatch-reach', name: 'Bluewatch Reach' }] : null);

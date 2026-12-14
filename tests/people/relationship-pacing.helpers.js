@@ -57,6 +57,15 @@ export function fuzzLine(r, who) {
 }
 
 export const shape = s => JSON.stringify(s.host.head());
+// An older reply: every rule mark it would get except `without`. Returns the way back to new replies.
+export function olderReplies(host, ...without) {
+    const { setRuleMarks } = host.store;
+    host.store.setRuleMarks = (index, names) => {
+        for (const name of without) if (names.includes(name)) names.splice(names.indexOf(name), 1);
+        return setRuleMarks(index, names);
+    };
+    return () => { host.store.setRuleMarks = setRuleMarks; };
+}
 export const gateOn = { [FEATURE_GATE]: true };
 export const praise = (who = 'Oren', by = 3, via = 'praise') => `~ npc ${who} | affection: +${by} | via: ${via} | impact: major`;
 export const record = (s, key = 'oren') => s.host.head().domains.people.bonds.npcs[`npc_${key}`];

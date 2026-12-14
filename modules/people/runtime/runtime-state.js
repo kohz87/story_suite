@@ -4,7 +4,9 @@
 // `?t=` re-imports in the tests, a reloaded extension) starts from fresh state exactly as the former
 // module-level variables did; nothing in this file is a module singleton. Parts receive the object (or
 // the collections taken from it) from runtime-entry.js; none of them imports it for its own copy.
-// This file holds initial values only: no behaviour, no host imports.
+// This file holds initial values only: no behaviour, no host imports (the pack-picture miss memory is a pure part, ./cast-portrait-misses.js).
+
+import { createPortraitMisses } from './cast-portrait-misses.js';
 
 export function createRuntimeState() {
     return {
@@ -84,7 +86,7 @@ export function createRuntimeState() {
         chatCacheTouches: new Map(),
         lifecycleEventOperations: new Map(),
         lifecycleRetryTimers: new Map(),
-        castPortraitMisses: new Set(),
+        castPortraitMisses: createPortraitMisses(),
         // Chats whose canonical sidecar this session watched another session retire. The tombstone makes a
         // later hydration start an empty dossier (intentional reuse of a retired name), but the same open
         // chat must stay blocked: retrying Scan would otherwise revive the retired dossier from the stale
@@ -118,6 +120,8 @@ export function createRuntimeState() {
         // Running targeted passes. An explicit edit or swipe of the reply a pass tolerates being rewritten in
         // place ends that tolerance: from then on any change to the history makes the result stale.
         runningTargetedPasses: new Set(),
+        // Whose queued fill-in is running now (`chat key|person id`): nothing else changes their dossier meanwhile on its own (runtime-cast-sync.js).
+        fillsInFlight: new Set(),
         portraitActions: new Map(),
     };
 }

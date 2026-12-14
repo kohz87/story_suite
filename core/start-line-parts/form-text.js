@@ -16,22 +16,25 @@ function dated(calendar, date) {
 }
 
 /**
- * `greeting`: message 0's text; `inputs`: startInputs' answer; `home`: the pack's start place's name ('' for none). → `{ current, pack, era }`: `pack` the
+ * `greeting`: message 0's text; `inputs`: startInputs' answer; `home`: the pack's start place's name ('' for none). → `{ current, pack, era, keep?, wrong? }`: `pack` the
  * pack's own start; `current` the greeting's line (what it leaves out the pack's; a line that cannot be used keeps its own words, to be fixed), the pack's
- * without one; `era` the era its line is written with ('' for none).
+ * without one; `era` the era its line is written with ('' for none). `keep`: the line's `you` and `money` (fields.js), which the window does not show and Save
+ * writes back; only when the line gives any. `wrong` (only then): what in the line could not be read, a message each; the parts that could be are shown and kept.
  */
 export function startFormTexts(greeting, inputs, home = '') {
     const { calendar, start } = inputs;
     const pack = lines({ place: home, ...dated(calendar, start) });
     const line = findStartLines(greeting)[0];
     const parsed = line ? parseStartLine(line.body, { eras: [calendar.config.era, start?.era].filter(Boolean) }) : null;
-    if (!parsed?.ok) return { current: pack, pack, era: '' };
+    const own = { ...(parsed?.you ? { you: parsed.you } : {}), ...(parsed?.money === undefined ? {} : { money: parsed.money }) };
+    if (!parsed) return { current: pack, pack, era: '' };
+    const more = { ...(Object.keys(own).length ? { keep: own } : {}), ...(parsed.ok ? {} : { wrong: parsed.wrong }) };
+    const named = parsed.place ? findStartPlace(parsed.place, inputs).place?.name : home;
     const found = resolveStartLine(greeting, inputs);
-    if (found.greeting) {
-        const named = parsed.place === null ? null : findStartPlace(parsed.place, inputs).place;
-        return { current: lines({ place: named?.name ?? home, ...dated(calendar, found.greeting) }), pack, era: parsed.era };
-    }
+    if (found.greeting) return { current: lines({ place: named ?? home, ...dated(calendar, found.greeting) }), pack, era: parsed.era, ...more };
+    const usual = dated(calendar, start);
     const month = /^\d+$/.test(parsed.month) ? calendar.config.months[Number(parsed.month) - 1]?.name ?? parsed.month : parsed.month;
-    const time = parsed.hour === null ? dated(calendar, start).time : `${two(parsed.hour)}:${two(parsed.minute)}`;
-    return { current: lines({ place: parsed.place ?? home, date: `${parsed.day} ${month} ${parsed.year}`, time }), pack, era: parsed.era };
+    const date = parsed.year === undefined ? usual.date : `${parsed.day} ${month} ${parsed.year}`;
+    const time = Number.isInteger(parsed.hour) ? `${two(parsed.hour)}:${two(parsed.minute)}` : usual.time;
+    return { current: lines({ place: named ?? parsed.place, date, time }), pack, era: parsed.era ?? '', ...more };
 }

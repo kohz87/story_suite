@@ -9,17 +9,21 @@ const STATES = ['looming', 'ongoing', 'resolved'];
 // kind → the command, the id key, and the text fields (key, label, long?) the form offers.
 const KINDS = Object.freeze({
   news: { command: 'chronicle.edit', idKey: 'id', noun: 'news', fields: [['name', 'Title'], ['summary', 'What happened', true], ['state', 'State', 'state'], ['place', 'Place']] },
-  place: { command: 'atlas.edit', idKey: 'place', noun: 'place', fields: [['name', 'Name'], ['kind', 'Kind'], ['region', 'Region']] },
+  place: { command: 'atlas.edit', idKey: 'place', noun: 'place', fields: [['name', 'Name'], ['kind', 'Kind'], ['region', 'Region'], ['about', 'What it is', true]] },
 });
 
-/** The payload of changed fields only (a blank text keeps the old one); null when nothing changed. `values` and `current` are { field: text }. */
+// (a text box gives back \n for a pack's \r\n: the same text)
+const plain = value => String(value ?? '').replace(/\r\n?/g, '\n').trim();
+const HINT = { news: 'A blank field keeps what is there.', place: 'A blank field keeps what is there; a blank "What it is" takes yours away. The narrator is told it when you are there.' };
+
+/** The payload of changed fields only (a blank text keeps the old one, but a blank `about` clears it); null when nothing changed. `values` and `current` are { field: text }. */
 export function editPayload(kind, id, values, current) {
   const spec = KINDS[kind];
   if (!spec) return null;
   const patch = {};
   for (const [key] of spec.fields) {
-    const next = String(values[key] ?? '').trim();
-    if (next && next !== String(current[key] ?? '').trim()) patch[key] = next;
+    const next = plain(values[key]);
+    if ((next || key === 'about') && next !== plain(current[key])) patch[key] = next;
   }
   return Object.keys(patch).length ? { [spec.idKey]: id, ...patch } : null;
 }
@@ -59,7 +63,7 @@ export function openWorldEditor(ctx = {}, target) {
   const ended = wayOut(target, async payload => { if (await done(payload)) win.close(); });
   const form = h('div', { class: 'qsheet wsheet', dataset: { edit: target.kind, id: target.id } },
     ...spec.fields.map(([key, label]) => editField(label, inputs[key])),
-    h('p', { class: 'ew-hint' }, 'A blank field keeps what is there. Changes are kept as written by you.'),
+    h('p', { class: 'ew-hint' }, `${HINT[target.kind]} Changes are kept as written by you.`),
     ended);
   win = openEditWindow(ctx, {
     id: 'world-editor',

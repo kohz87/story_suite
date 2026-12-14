@@ -14,6 +14,6 @@ export const sceneCommands = {
     'scene.present': (ctx, payload = {}) => markEdit(ctx, payload.set === undefined ? changePresent(ctx, payload) : setPresent(ctx, payload.set)),
     // { text?, key? } (a module's rule; the story writes `~ weather`)
     'scene.weather': Object.assign((ctx, payload = {}) => markEdit(ctx, setWeather(ctx, payload)), { feature: WEATHER_FEATURE }),
-    // { rank?, wearing?, condition? } ('' clears a part; the story writes `~ you`)
+    // { rank?, wearing?, condition?, outfit?, look?, position?, body?, always? } ('' clears a part; the story writes `~ you`, but never `always`)
     'scene.you': Object.assign((ctx, payload = {}) => markEdit(ctx, setYou(ctx, payload)), { feature: YOU_FEATURE }),
 };

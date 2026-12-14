@@ -1,14 +1,19 @@
 // Checking places and routes on the map.
 
-import { CLIMATES, PLACE_FIELDS, LIMITS, RECORD_LIMITS, MARKET_WORD, MARKET_LIMITS, RARITIES, ROUTE_FIELDS } from '../../limits.js';
+import { CLIMATES, PLACE_FIELDS, TRADE_FIELDS, LIMITS, RECORD_LIMITS, MARKET_WORD, MARKET_LIMITS, RARITIES, ROUTE_FIELDS } from '../../limits.js';
 import { oneLine, foldKey } from '../../../core/text.js';
 import { isNumber, isText, isObject, slugify } from '../core.js';
+import { checkBeasts } from './beasts.js';
+import { checkTrade } from './trade.js';
 
-// A place on the map: a name, coordinates in map units (x east, y north) and what it is. Format 4 (`v4`) adds `climate`, which overrides its region's.
+// What format 4 adds to a place.
+const V4_FIELDS = ['climate', ...TRADE_FIELDS, 'beasts'];
+
+// A place on the map: a name, coordinates in map units (x east, y north) and what it is. Format 4 (`v4`) adds `climate`, and `makes`, `lacks` and `beasts`, which override its region's.
 export function checkPlace(record, path, label, add, v4 = false) {
     let ok = true;
     const say = (field, message, code = 'BAD_RECORD') => { ok = false; add(code, `${path}.${field}`, `${label}: ${message}`); };
-    for (const key of Object.keys(record)) if (!PLACE_FIELDS.includes(key) && !(v4 && key === 'climate')) say(key, `"${key}" is not a place field (expected ${PLACE_FIELDS.join(', ')}).`, 'UNKNOWN_FIELD');
+    for (const key of Object.keys(record)) if (!PLACE_FIELDS.includes(key) && !(v4 && V4_FIELDS.includes(key))) say(key, `"${key}" is not a place field (expected ${[...PLACE_FIELDS, ...(v4 ? V4_FIELDS : [])].join(', ')}).`, 'UNKNOWN_FIELD');
     for (const axis of ['x', 'y']) if (!isNumber(record[axis]) || Math.abs(record[axis]) > 1e6) say(axis, `${axis} must be a number (map units).`);
     for (const field of ['region', 'kind', 'layer']) if (record[field] !== undefined && !isText(record[field], LIMITS.name)) say(field, `${field} must be text of at most ${LIMITS.name} characters.`);
     if (v4 && record.climate !== undefined && !CLIMATES.includes(record.climate)) say('climate', `climate must be one of ${CLIMATES.join(', ')}.`);
@@ -24,6 +29,7 @@ export function checkPlace(record, path, label, add, v4 = false) {
     if (!Array.isArray(placeTags) || placeTags.length > MARKET_LIMITS.tags || placeTags.some(tag => typeof tag !== 'string' || !MARKET_WORD.test(tag))) say('tags', `tags must be a list of at most ${MARKET_LIMITS.tags} lowercase words like "river" or "port".`);
     // The most the story's items may be here { maxRarity }, one of the five; absent = no extra limit.
     if (record.loot !== undefined && !(isObject(record.loot) && Object.keys(record.loot).every(key => key === 'maxRarity') && RARITIES.includes(record.loot.maxRarity))) say('loot', `loot must be { "maxRarity": ${RARITIES.map(word => `"${word}"`).join(' | ')} }.`);
+    const told = v4 ? { ...checkTrade(record, say), ...checkBeasts(record, say) } : {};
     if (!ok) return null;
     return {
         name: oneLine(record.name, LIMITS.name), aliases: [...new Set(aliases.map(alias => oneLine(alias, LIMITS.name)))],
@@ -36,6 +42,7 @@ export function checkPlace(record, path, label, add, v4 = false) {
         ...(record.market !== undefined ? { market: record.market } : {}),
         ...(record.loot !== undefined ? { loot: { maxRarity: record.loot.maxRarity } } : {}),
         ...(placeTags.length ? { tags: [...new Set(placeTags)] } : {}),
+        ...told,
     };
 }
 

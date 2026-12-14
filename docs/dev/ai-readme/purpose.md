@@ -17,7 +17,8 @@ Version of the extension, read from `core/version.js` (one number for the whole 
 
 - Call the people module **NPC State** in anything a person reads. Its folder is `modules/people`.
 - The code map is the way into the code: `docs/codemap.md` lists every file with its one job, its exports and its tests;
-  `docs/codemap/` has one map per area. `docs/dev/codemap.md` says how it is made. Never hand-edit a generated map.
+  `npm run codemap` makes it from the source and the two lists written by hand: the job sentences
+  (`docs/codemap/jobs.json`) and the features (beside it in the same folder). Never hand-edit the map.
 - Developer docs: `docs/dev/` (how each part works), `docs/v2/SPEC.md` (the contract), `docs/v2/MODULES.md` (decisions and
   layouts), `docs/v2/PACKS.md` (the pack format). Where a doc and the code disagree, the code and its tests are right; fix
   the doc in the same change.
@@ -28,6 +29,7 @@ What a reader of this file can build:
 |---|---|---|
 | Add a rule, a tracker or a screen's data to the story | a module | "How a module plugs in" and the worked example |
 | Ship a world (places, routes, lore, a cast, events) | a world pack | "How a pack is written" and its example |
+| Fill in a world's places and lore | notes, lore entries, keys, goods, beasts | "Writing places, notes and lore", with three ready prompts and a format to paste back |
 | Ship rules for a game (currency, calendar, weather, start) | a game pack | the same section |
 | Change how the view looks | the UI layer | "The UI layer" |
 

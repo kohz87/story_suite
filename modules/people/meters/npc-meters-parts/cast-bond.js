@@ -7,10 +7,10 @@ import { restMood, restingMood } from '../npc-mood.js';
 import { asStored } from '../npc-meters-slice.js';
 
 /**
- * Makes `who.key`'s entry in `slice.npcs` from `person.entry` (normalizeCast's entry). `tools`: { defs, ensure, note, moodPull, minutes, notesOn }.
+ * Makes `who.key`'s entry in `slice.npcs` from `person.entry` (normalizeCast's entry). `tools`: { defs, ensure, note, moodPull, minutes, notesOn, npcRoom (./records.js ensure) }.
  * → true when the entry was made; false when it was there already or could not be made (a meter list that is full).
  */
-export function seedCastBond(ctx, slice, who, person, { defs, ensure, note, moodPull, minutes, notesOn }) {
+export function seedCastBond(ctx, slice, who, person, { defs, ensure, note, moodPull, minutes, notesOn, npcRoom }) {
     if (Object.hasOwn(slice.npcs, who.key)) return false;
     // The pack's first meter values (by id or label); a meter this chat does not have is a problem line, not an error.
     const byId = new Map(defs.flatMap(def => [[def.id, def], [slug(def.label), def]]));
@@ -22,7 +22,7 @@ export function seedCastBond(ctx, slice, who, person, { defs, ensure, note, mood
         else unknown.push(`${person.name}: "${clean(name, 40)}" is not a meter here (meters: ${defs.map(item => item.id).join(', ')}).`);
     }
     for (const [field, left] of Object.entries(person.entry.overflow ?? {})) if (left.length) unknown.push(`${person.name}: ${left.length} ${field} over NPC State's limit were not kept: ${clean(left.join(', '), 160)}.`);
-    try { ensure(ctx, slice.npcs, who, defs, seed); } catch { return false; }
+    try { ensure(ctx, slice.npcs, who, defs, seed, npcRoom); } catch { return false; }
     // Temperament (feature mood-pull): a person whose pack words give a resting mood starts at it, so it is stored with the record.
     const rest = moodPull && Number.isInteger(minutes) && slice.npcs[who.key] ? restingMood(person.entry.personality, person.entry.role) : null;
     if (rest && (rest.v || rest.a || rest.d)) slice.npcs[who.key].mood = asStored(ctx, who.key, 'mood', restMood(rest, minutes));

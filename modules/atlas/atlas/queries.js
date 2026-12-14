@@ -6,19 +6,25 @@
 // (note.js) uses the reader's map settings.
 
 import { mapSettings, parseLocation } from '../places.js';
-import { findPlace, keyOf } from './domain.js';
+import { STORY_ABOUT, cleanAbout, findPlace, keyOf } from './domain.js';
 import { ensurePlace } from './capture.js';
 import { courierDays } from './courier.js';
 import { anchorOf, lastMapPlaceOf, packRegions } from './anchor.js';
 import { atlasView, mapProps } from './map.js';
 import { scenePlace } from './note.js';
-import { placeLine, tidyPlaces } from './parent.js';
+import { parentOf, placeLine, tidyPlaces } from './parent.js';
 import { travelTime } from './travel.js';
 import { packPlace, packWorld, worldOf } from './world.js';
 
 const toolsQuery = tools => (typeof tools?.query === 'function' ? (name, args) => tools.query(name, args) : null);
 const worldFrom = (state, tools) => worldOf(state?.domains?.atlas ?? { places: {}, routes: {}, keys: {}, focus: null }, packWorld(toolsQuery(tools)));
-const hereOf = (state, tools) => scenePlace({ state, query: toolsQuery(tools) }).name;
+// The map's "you are here": the scene's place, else the town its name puts it in ("Mardle's Switch / Wagon-Shed"). The spot itself goes on
+// the map only when the next reply starts (beforeGenerate's atlas.visit), and the map should not lose the reader until then.
+function hereOf(state, tools, world = worldFrom(state, tools)) {
+    const name = scenePlace({ state, query: toolsQuery(tools) }).name;
+    if (!keyOf(name) || world.find(name)) return name;
+    return parentOf(name, world)?.parent?.id ?? name;
+}
 // The reader's map settings when the host hands the part its settings (module.js), else v1's default.
 function mapOf(tools) {
     try {
@@ -96,13 +102,17 @@ export const queries = {
         return at ? world.routes.filter(route => route.from === at.id || route.to === at.id).map(route => routeOut(world, route, { map: settings, from: at.id })) : [];
     },
     /** Exactly `ss.map`'s props: `{ nodes, edges, layers, current, discovered, kinds }`. */
-    'atlas.map': (state, _args, tools) => mapProps(worldFrom(state, tools), hereOf(state, tools)),
+    'atlas.map': (state, _args, tools) => {
+        const world = worldFrom(state, tools);
+        return mapProps(world, hereOf(state, tools, world));
+    },
     /**
      * The atlas Map widget's data (map.js `atlasView`): every place the reader may know of, visited
      * or not, the routes, the layers with places, and the reader's map orientation.
      */
     'atlas.view': (state, _args, tools) => {
-        const view = atlasView(worldFrom(state, tools), hereOf(state, tools), { map: mapOf(tools) });
+        const world = worldFrom(state, tools);
+        const view = atlasView(world, hereOf(state, tools, world), { map: mapOf(tools) });
         return view.tidy ? { ...view, tidy: tidyCount(state, tools) } : view;
     },
     /** The place line ("Town · Spot") of a scene's place name, whether or not the atlas has the place yet; '' for no name. */
@@ -112,7 +122,10 @@ export const queries = {
      * place it sits in as the atlas saved it, parent.js; null for none and for a pack's place), `here` (it is the scene's place) and `trip`: from the scene's place by known routes
      * `{ fromId, fromName, km, days, unit, mode, hops, by, text }`, or null.
      */
-    'atlas.place': (state, { id = null, name = null } = {}, tools) => placeDetail(worldFrom(state, tools), id ?? name, mapOf(tools), hereOf(state, tools)),
+    'atlas.place': (state, { id = null, name = null } = {}, tools) => {
+        const world = worldFrom(state, tools);
+        return placeDetail(world, id ?? name, mapOf(tools), hereOf(state, tools, world));
+    },
     /**
      * The scene's place as the atlas knows it: `{ id, name, kind, placeKind, region }`: the scene's
      * kind, else the atlas's or the pack's (a `~ place` line that moves the scene may leave the
@@ -156,7 +169,7 @@ export const queries = {
 
 /**
  * `beforeGenerate(view)` (SPEC §4.1 step 3): the scene's place goes on the map when the atlas
- * has not got it, has it only by hearsay, or lacks the kind or region the scene gives. Commits
+ * has not got it, has it only by hearsay, or lacks the kind, region or line of what it is that the scene gives. Commits
  * through `{ commands: [{ type: 'atlas.visit', payload }] }`; nothing when there is nothing new.
  */
 export function beforeGenerate(view) {
@@ -168,13 +181,17 @@ export function beforeGenerate(view) {
     const name = parseLocation(scene.name).name.trim();
     if (!keyOf(name)) return commands.length ? { commands } : undefined;
     const known = findPlace(atlas, name);
+    // What a new place is: not a spot's ("Auvoth · Guild Hall" is Auvoth here), not one the place or its pack has, nor one the reader set or cleared.
+    const line = parseLocation(scene.name).spot || known?.aboutBy ? '' : cleanAbout(scene.about, STORY_ABOUT);
+    const about = line && !worldOf(atlas, packWorld(view.query ?? null)).find(name)?.note ? line : '';
     // A region saved from the scene where a pack says better is mended by a visit (ensurePlace).
     const packRegion = known && !known.regionBy && scene.region && known.region === scene.region ? packPlace(packWorld(view.query ?? null), name)?.region : '';
-    const fresh = !known || !known.discovered || (scene.kind && !known.kind) || (scene.region && !known.region) || Boolean(packRegion && packRegion !== known.region);
+    const fresh = !known || !known.discovered || (scene.kind && !known.kind) || (scene.region && !known.region) || Boolean(packRegion && packRegion !== known.region) || Boolean(about);
     if (!fresh) return commands.length ? { commands } : undefined;
     const payload = { name: scene.name.trim(), parents: true };
     if (scene.kind) payload.kind = scene.kind;
     if (scene.region) payload.region = scene.region;
+    if (about) payload.about = about;
     return { commands: [...commands, { type: 'atlas.visit', payload }] };
 }
 
