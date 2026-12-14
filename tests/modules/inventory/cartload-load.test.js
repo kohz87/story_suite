@@ -38,10 +38,10 @@ test('a gain on a travelling cart is on it and counts in the load; the narrator 
   assert.match(tail(host).lines.join('\n'), /on Peat handcart: Dried plums ×3/);
 });
 
-test('an inventory carrier of the name still wins over a story mount; an unknown name keeps the old reason', async t => {
+test('a story mount named again as an item is that mount; an unknown name keeps the old reason', async t => {
   const host = await started(t, [...CART, '+ item Peat handcart | mount', '+ item Rope | on: Peat handcart', '+ item Salt | on: Goat cart']);
-  assert.equal(stacksNamed(host, 'Rope')[0].on, undefined);
-  assert.ok(stacksNamed(host, 'Rope')[0].in, 'on the carrier item');
+  assert.equal(stacksNamed(host, 'Peat handcart').length, 0, 'no second one in the Bag (one-mount.test.js)');
+  assert.equal(stacksNamed(host, 'Rope')[0].on, 'm:peat handcart');
   assert.match(notUsed(host).join('\n'), /No one with you has Goat cart to load it on, so it is carried loose/);
   assert.equal(stacksNamed(host, 'Salt')[0].on, undefined);
 });

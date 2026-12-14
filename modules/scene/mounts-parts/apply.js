@@ -34,6 +34,7 @@ export function apply(ctx, { match, rename: to = null, kind, count, pace, condit
         let at = rowKey(name);
         for (let n = 2; Object.hasOwn(scene.mounts, at); n += 1) at = `${rowKey(name)}#${n}`;
         const row = { name, kind: kind ?? '', count: count ?? 1, pace: pace ?? paceOfKind(kind), condition: condition ?? '', where: where ?? '' };
+        if (carry) row.carry = carry;
         scene.mounts[at] = row;
         return { summary: fill(M.added, { name, n: row.count > 1 ? ` ×${row.count}` : '', about: [row.kind, `${row.pace} km/day`].filter(Boolean).join(', ') }), data: { name, key: at, created: true }, narrate: told(ctx), ...(notes.length ? { problem: notes.join(' ') } : {}) };
     }

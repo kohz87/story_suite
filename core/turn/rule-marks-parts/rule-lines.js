@@ -256,4 +256,7 @@ export const RULE_LINES = Object.freeze({
     npcRoom: () => false,
     // (owner, 14 Dec) `~ skill Name | name: … | desc: …` renames or rewords a skill when the reader's message asks (skills/reword-line.js). Static: an older reply's line is read as it was.
     skillReword: () => false,
+    // (owner, 14 Dec) one animal or cart is one entry: a `+ mount` or `~ mount` line takes over the item the Bag has of that name, with its load, and an item line that names
+    // the story's mount is read as that mount's (scene/mounts-parts/one-mount.js, inventory/story-parts/item-mount.js). Static: an older reply keeps both.
+    oneMount: () => false,
 });

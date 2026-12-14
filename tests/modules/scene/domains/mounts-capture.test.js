@@ -1,5 +1,7 @@
 // The party's mounts (src/v2/domains/mounts.js, feature `story-block.mounts`): pace, validator, capture and prompt.
 import test from 'node:test';
+import { blockText } from '../../../../core/prompt-blocks/block-text.js';
+import { INVENTORY_PROMPT_BLOCKS } from '../../../../modules/inventory/prompt-blocks.js';
 import assert from 'node:assert/strict';
 import {
     DEFAULT_PACE, KIND_PACE, MAX_ROWS, MOUNTS_FEATURE, WALK_PACE, mountsPace, mountsTail, paceOfKind, validateMounts,
@@ -187,7 +189,8 @@ test('the grammar line and the tail line: one line each, the same bytes reply to
     await host.send('On.', block('More.', ['+ mount Pia | kind: pony']));
     const off = staticText(host);
     assert.notEqual(off, on, 'the grammar line goes once');
-    assert.equal(off, on.split('\n').filter(line => !line.startsWith('+ mount Name')).join('\n'), 'and only that line');
+    const asItem = line => (line.startsWith('+ item Name') ? line.replace(blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.mounts'), blockText(INVENTORY_PROMPT_BLOCKS, 'inventory.teach.mount-items')) : line);
+    assert.equal(off, on.split('\n').filter(line => !line.startsWith('+ mount Name')).map(asItem).join('\n'), 'and only that line, and a mount is taught as an item');
     assert.doesNotMatch(tailText(host), /Mounts:|mount/i, 'no narrator line');
     assert.deepEqual(host.turn.problems().filter(item => item.index === lastIndex(host)).map(item => [item.code, item.quiet]), [['FEATURE_OFF', true]], 'the line written while off is quietly not used');
     assert.equal(host.sdk.query('mounts.list'), null, 'queries are off with it');

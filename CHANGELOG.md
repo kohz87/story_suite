@@ -6,6 +6,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 - Skills: ask in your message, "(OOC: rename Mori to Soul Grasp)", and the narrator can now rename a skill or change its description; rank and practice stay, and nothing changes unless you ask.
 - Skills: after a rename, also one under Edit, a roll or practice under the old name still counts for that skill; before, it could add a second skill at Novice.
+- Bag: a mule or cart the narrator wrote down twice is now one entry and counts once toward what you can carry; a Bag that has one twice is put right when the story next names it.
+- Bag: deleting a mount's or cart's line in Edit now removes it; before, one the story had added always came back.
 - You tab: the line that began "Always" is now called Lasting note, and says that the narrator is told it in every reply.
 
 ## 0.1.11 — 14 Dec 2026

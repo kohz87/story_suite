@@ -7,7 +7,8 @@
 // A person who does not travel with you (people.travelling) gets a keepsake as before, whatever it is.
 // `+ item X | from: Sai` finds X in their bag too. Pure over the inventory draft; the callers do the keepsake path.
 
-import { knownCarrier, headNoun, bagCarry } from '../carrier-names.js';
+import { knownCarrier, bagCarry } from '../carrier-names.js';
+import { headNoun } from '../mount-name.js';
 import { carrierOf } from '../carrier-of.js';
 import { contentsOf } from '../container-holder.js';
 import { weightFor } from '../gear/stats-parts/weight.js';

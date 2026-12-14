@@ -1,6 +1,6 @@
 // The story's mounts and carts in the Bag (made-up people and animals): written as carrier headers under whoever has them or the place they
 // are stabled, with the carry limit's own number; an unchanged Save does nothing; a moved header is the reader's `mounts.edit`; a header
-// left out keeps the mount; nothing may be written under one; a name the Bag has gets "(2)"; Mounts off shows none; replay equals live.
+// left out takes the mount away; nothing may be written under one; a name the Bag has gets "(2)"; Mounts off shows none; replay equals live.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
@@ -82,7 +82,7 @@ test('the text writes each mount under whoever has it or where it is stabled, wi
   assert.deepEqual(tags, [['Marlow', 'Piebald ox', `mount +${ox}`], ['Wren', 'Nettle', `mount +${pony}`], ['Place › the Reed Barn', 'Peat handcart', 'mount +60, stabled']]);
 });
 
-test('moving a mount\'s header changes where through mounts.edit; a typed number is ignored; a header left out keeps the mount', async t => {
+test('moving a mount\'s header changes where through mounts.edit; a typed number is ignored; a header left out takes the mount away', async t => {
   const host = await story(t);
   const before = stacksNamed(host, 'Peat handcart').length;
   const toMe = await save(host, moved('Peat handcart', 'Inventory > Marlow'));
@@ -97,7 +97,7 @@ test('moving a mount\'s header changes where through mounts.edit; a typed number
   assert.deepEqual([number.errors, number.payload, number.mounts], [[], null, []]);
   assert.equal([...number.parsed.carriers.values()].find(row => row.story === 'Peat handcart').carry, 60);
   const gone = planned(host, text => text.split('\n').filter(line => !line.includes('Piebald ox')).join('\n')).plan;
-  assert.deepEqual([gone.errors, gone.payload, gone.mounts], [[], null, []]);
+  assert.deepEqual([gone.errors, gone.payload, gone.mounts], [[], null, [{ mount: 'Piebald ox', remove: true }]]);
   assert.equal(rows(host).length, 3);
   assert.equal(stacksNamed(host, 'Peat handcart').length, before, 'no carrier item was made');
   assert.equal(Object.keys(host.head().domains.inventory.stacks).length, 1, 'only the rope');
@@ -162,7 +162,7 @@ test('a refusal after part was saved says so', async () => {
   assert.deepEqual(await saveBagText(port, null, [{ mount: 'A', where: '' }]), { ok: false, message: 'No.' });
 });
 
-test('a story mount\'s header renamed in place renames that mount (two at once too): no Bag-made one, the carry limit stays; a header left out with a new carrier elsewhere keeps the mount', async t => {
+test('a story mount\'s header renamed in place renames that mount (two at once too): no Bag-made one, the carry limit stays; a header left out with a new bag elsewhere takes the mount away', async t => {
     const host = await story(t);
     const limit = () => host.sdk.query('inventory.loads').map(row => row.limit).join(',');
     const before = limit();
@@ -182,11 +182,11 @@ test('a story mount\'s header renamed in place renames that mount (two at once t
     assert.deepEqual(moved.mounts.map(row => [row.mount, row.name]), [['Ash handcart', 'Old handcart']]);
     assert.deepEqual(rows(host).map(([name]) => name).sort(), ['Nettle', 'Old handcart', 'Old ox']);
     await save(host, text => text.replace('Old ox |', 'Dun ox |'));
-    // (the ox's header left out and a new bag written elsewhere: the bag is new, the ox stays as it was)
+    // (the ox's header left out and a new bag written elsewhere: the bag is new, the ox is gone)
     const swapped = await save(host, text => text.split('\n').filter(line => !line.startsWith('[Inventory > Marlow > Dun ox')).join('\n') + '\n\n[Inventory > Marlow > Leather pack | 10]');
-    assert.deepEqual(swapped.mounts, []);
+    assert.deepEqual(swapped.mounts, [{ mount: 'Dun ox', remove: true }]);
     assert.ok(swapped.payload?.containers?.add?.some(row => row.name === 'Leather pack'), JSON.stringify(swapped.payload));
-    assert.ok(rows(host).some(([name]) => name === 'Dun ox'));
+    assert.ok(!rows(host).some(([name]) => name === 'Dun ox'));
     await same(t, host, 'renamed');
 });
 

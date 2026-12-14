@@ -23,7 +23,7 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount'];
 // A record's own `mv` and `reply: true` are newer than that build too (gear is always on).
 const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
@@ -46,7 +46,11 @@ const LOOK_ROOM = text => text.replace(/(clothes look now|gone at the next move)
 const WHO_KNOWS = text => text.replace(/Who knows what: people know only [^"]*? may guess wrong\.\\n/g, '');
 // (and the `~ skill` words of the skill line, 14 Dec)
 const SKILL_REWORD = text => text.replace(/; ~ skill <name> \| name: <new name>[^"]*?from then on\)/g, '');
-const unsent = value => JSON.parse(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(JSON.stringify(value)))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
+// (and the mount sentence of 14 Dec: one + mount line, not an item)
+const MOUNT_LINE = text => text.replace(/ An animal you ride or lead, or a cart, is a mount: [^.]*\. Stabling it is [^;]*; what it carries stays on it\./g, '')
+    .replace(/(Yew bow \| from: Sai\\*" takes it back\.)/g, (_, said) => `${said} A new mount or cart is ${Q(said)}+ item Brown mare | mount${Q(said)}, and stabling it is ${Q(said)}- item Brown mare | left at: North-Mire stable${Q(said)}; what it carries stays on it.`);
+const Q = said => /\\*"/.exec(said)[0];
+const unsent = value => JSON.parse(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });

@@ -3,7 +3,7 @@
 // line's reason. Pure over the stacks the caller says may take the item.
 
 import { resolveDef, looseKey } from '../../scene/names.js';
-import { headNoun } from '../carrier-names.js';
+import { headNoun } from '../mount-name.js';
 
 const wordsOf = name => looseKey(name).replace(/ #.*$/, '').split(' ').filter(Boolean);
 

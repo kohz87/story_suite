@@ -20,7 +20,12 @@ test('every inventory block registers, and no id is repeated', () => {
 
 test('the item teaching is the text the item grammar teaches now', () => {
     assert.match(byId('inventory.teach.desc').text, /^An item line may end with "\| desc: a few words on what the item is", at most 120 characters; /);
-    assert.match(byId('inventory.teach.containers').text, /^An item put in a carried pack, quiver or pouch takes "\| in: Pack", and one loaded on a mount or cart takes "\| on: Brown mare"\. .*takes it back\. A new mount or cart is "\+ item Brown mare \| mount", .*what it carries stays on it\. Clothes and other things bought or found for someone are items too: .*"\+ item Calfskin boots \| equipped"\. Arrows, bolts and the like are their own item in the quiver: \+ item Iron arrows \| qty: 16 \| in: Quiver\.$/);
+    assert.match(byId('inventory.teach.containers').text, /^An item put in a carried pack, quiver or pouch takes "\| in: Pack", and one loaded on a mount or cart takes "\| on: Brown mare"\. .*takes it back\. Clothes and other things bought or found for someone are items too: .*"\+ item Calfskin boots \| equipped"\. Arrows, bolts and the like are their own item in the quiver: \+ item Iron arrows \| qty: 16 \| in: Quiver\.$/);
+});
+
+test('a mount is one + mount line, and an item only with Transport off', () => {
+    assert.match(byId('inventory.teach.mounts').text, /write only its \+ mount line, never a \+ item line for it too\. Stabling it is "~ mount Brown mare \| where: stabled at/);
+    assert.match(byId('inventory.teach.mount-items').text, /^A new mount or cart is "\+ item Brown mare \| mount", .*what it carries stays on it\.$/);
 });
 
 test('the money line for the default currency fills from the single-unit sentence', () => {
