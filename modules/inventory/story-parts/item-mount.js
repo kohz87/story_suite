@@ -34,14 +34,15 @@ export function asMountLine(ctx, inv, line, name) {
     // (a thing of that name in the Bag or left somewhere, "Nettle" the herb and the pony, is what an item line means; one it had, when the name is no mount's, too)
     const known = resolveDef(inv, name);
     if (known.status === 'ambiguous' || Object.values(inv.stacks).some(stack => stack.def === known.id && stack.id !== held?.stack)) return null;
-    if (known.status === 'found' && !held && !cartByName(name)) return null;
+    if (known.status === 'found' && !held && !said) return null;
     const move = (op, labels = {}) => captureMount(ctx, { op, name: row.name, text: '', labels });
     const query = (ask, args) => ctx.query(ask, args);
     const ours = to => Boolean(to) && namesMember(to, partyNames(query, { persona: false }));
     const left = label('left at');
     const to = label('to');
     if (line.op === '-') {
-        if (qty > row.count) return null;
+        // (part of a string left or given: which of them cannot be said on one entry)
+        if (qty > row.count || (qty < row.count && (left || ours(to)))) return null;
         if (left) return move('~', { where: stabledAt(left) });
         if (ours(to)) return move('~', { where: `led by ${to}` });
         // (one of a string: the others stay)

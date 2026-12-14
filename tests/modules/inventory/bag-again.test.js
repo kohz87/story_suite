@@ -84,10 +84,22 @@ test('one more of a thing somebody else has; not twice in one group, nor with ot
     assert.deepEqual(all(host, 'Calf boots'), boots);
     assert.match(planned(host, under('Inventory > Wren', 'Calf boots | 1 |')).errors[0].message, /already on line \d+; one line per item/);
     assert.match(planned(host, under('Inventory > Marlow', 'Calf boots | 1 | far too big')).errors[0].message, /one item has one note/);
+    assert.match(planned(host, under('Inventory > Marlow', 'Calf boots (epic) | 1 |')).errors[0].message, /one item has one rarity/);
+    assert.match(planned(host, text => `${text}\n\n[Inventory > Marlow > Food]\nOat cakes | 7 |`).errors[0].message, /already on line \d+; one line per item/, 'a category is not another place');
     await same(t, host, 'more');
 });
 
-test('deleting the reply that first gave the item keeps what you wrote back', async t => {
+test('what was a bag last is a plain item again when more than one is written', async t => {
+    const host = await story(t);
+    await save(host, drop('Oat cakes'));
+    await save(host, text => `${text}\n\n[Inventory > Marlow > Oat cakes | 10]`);
+    await save(host, text => text.replace(/^\[Inventory > Marlow > Oat cakes[^\n]*$/m, ''));
+    await save(host, under('Inventory > Marlow', 'Oat cakes | 6 |'));
+    assert.deepEqual(stacksNamed(host, 'Oat cakes').map(stack => stack.qty), [6]);
+    await same(t, host, 'plain');
+});
+
+test('deleting the reply that first gave an item written back: replay equals live', async t => {
     const host = await story(t);
     const at = host.ctx.chat.length - 1;
     await host.send('Go.', reply('On.', []));

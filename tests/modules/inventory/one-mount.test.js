@@ -117,6 +117,16 @@ test('a string of mules, a herb with the pony\'s name left somewhere, a mule sta
     await same(t, stabled, 'stabled');
 });
 
+test('an animal with a name of its own is one entry in every order', async t => {
+    const item = '+ item Burr | mount';
+    const mount = '+ mount Burr | kind: horse';
+    for (const replies of [[[item, mount], [mount, item]], [[mount, item], [item, mount]], [[item], [mount], [item]]]) {
+        const host = await story(t, ...replies);
+        assert.deepEqual([mounts(host).length, items(host), yours(host).limit], [1, [], 70]);
+        await same(t, host, 'Burr');
+    }
+});
+
 test('left alone: a thing of the same name, a companion\'s, a mount lost that only the Bag has, Transport off', async t => {
     const herb = await story(t, ['+ mount Nettle | kind: pony', '+ item Nettle | qty: 3'], ['- item Nettle | qty: 1']);
     assert.deepEqual([mounts(herb).length, Object.values(inv(herb).stacks)[0].qty], [1, 2]);

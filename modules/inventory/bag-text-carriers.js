@@ -49,7 +49,8 @@ function pairUp(start, edited, turned) {
 export function leftIn(before, parsed, pairs, row) {
   const at = before.groups.findIndex(group => group.line === row.line);
   const now = new Set(parsed.groups.map(group => group.key));
-  const above = before.groups.slice(0, Math.max(at, 0)).findLast(group => now.has(group.key))?.key ?? null;
+  // (a bag or mount above it that is gone too is passed over; any other group above it is where its lines would fall)
+  const above = before.groups.slice(0, Math.max(at, 0)).findLast(group => now.has(group.key) || !group.chain.length)?.key ?? null;
   // (not the line of that group itself, whose higher count took what was in it: bag-text-piles.js)
   const its = line => pairs.some(([was, other]) => other.line === line.line && was.carrier !== row.key);
   const still = pairs.find(([was, line]) => was.carrier === row.key && above !== null && line.key === above && !its(line));

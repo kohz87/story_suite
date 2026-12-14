@@ -11,8 +11,11 @@ export const wantedPath = item => (PATHED.has(item.root.kind) || item.root.inven
 /** `a` and `b` are the same path (null is no path). */
 export const samePath = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-/** Whether the new line `added` is one more of the item the matched line `[start, edited]` has: in another group, its name not changed in this Save, and no keepsake. */
-export const isMore = ([start, edited], added) => Boolean(start.ref?.stack) && low(edited.name) === low(start.name) && low(added.name) === low(edited.name) && (added.key ?? '') !== (edited.key ?? '');
+// Who has a line's item, and in or on what.
+const spot = ({ root, carrier }) => JSON.stringify([root.kind, root.inventory === true, root.person?.id ?? null, low(root.place), carrier ?? null]);
+
+/** Whether the new line `added` is one more of the item the matched line `[start, edited]` has: with someone else or somewhere else (a category is no other place), its name not changed in this Save, and no keepsake. */
+export const isMore = ([start, edited], added) => Boolean(start.ref?.stack) && low(edited.name) === low(start.name) && low(added.name) === low(edited.name) && spot(added) !== spot(edited);
 
 /**
  * The errors `{ line, message }` of `pairs` (`[[start, edited]]`, start items with `ref`) and `added`: lines of one item (`defOf(stack)`) that
@@ -70,7 +73,9 @@ export function bagTextChecks(pairs, added, defOf, nameOf = () => null) {
     const other = lines.find(pair => !isMore(pair, edited));
     const line = other?.[1].line ?? fresh.get(at(edited));
     const noted = lines.find(([, has]) => edited.note && edited.note !== has.note);
+    const rated = lines.find(([, has]) => edited.rarity && edited.rarity !== (has.rarity ?? 'common'));
     if (other === undefined && noted) fail(edited.line, `${edited.name} is also on line ${noted[1].line}; one item has one note, so give both lines the same note.`);
+    else if (other === undefined && rated) fail(edited.line, `${edited.name} is also on line ${rated[1].line}; one item has one rarity, so give both lines the same rarity.`);
     else if (line !== undefined) fail(edited.line, `${edited.name} is already on line ${line}; one line per item, so change the count there.`);
     else fresh.set(at(edited), edited.line);
   }

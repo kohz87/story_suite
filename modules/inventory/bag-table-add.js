@@ -28,6 +28,11 @@ export function addTableRow(ctx, inv, env, row, made = null) {
     const { def, created } = gone ? { def: gone, created: true } : defineByName(ctx, inv, row.name, env, { note: '', owner: 'party' }, true, {});
     if (!created) ctx.fail('REFUSED', `You already have an item called ${row.name}.`);
     made?.add(def.id);
+    // (more than one of it, written as a line: no longer the one bag it was last)
+    if (gone && def.box === true && qty > 1) {
+        delete def.box;
+        def.stack = true;
+    }
     const desc = cleanDesc(row.desc);
     // (written back with no words, it keeps the ones it had)
     if (desc !== null) def.desc = desc;
