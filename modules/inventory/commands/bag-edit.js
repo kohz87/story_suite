@@ -18,6 +18,7 @@ import { deleteTableRow } from '../bag-table-row-delete.js';
 import { isPiece, morePieces } from '../bag-table-pieces.js';
 import { keepsakePeople } from '../keepsake-people.js';
 import { takeBackRow } from '../bag-take-back.js';
+import { bringDefs } from '../bag-edit-brings.js';
 import { TOLD, createWalletCommands } from './wallet.js';
 
 const NEW = 'new:';
@@ -43,6 +44,7 @@ export function createBagEditCommands(env) {
             if (edit.categories.order.length) orderCategories(ctx, inv, edit.categories.order.map(id => idOf(id, 'A category')));
             for (const row of edit.containers.add) refs.set(NEW + row.ref, addCarrier(ctx, inv, env, row));
             const made = new Set();
+            const before = ctx.read('inventory');
             // (the gear the Save wants more pieces of, by stack: made once it is where it goes)
             const pieces = new Map();
             for (const row of edit.table.add) {
@@ -82,6 +84,7 @@ export function createBagEditCommands(env) {
             for (const id of edit.containers.remove) removeContainer(ctx, inv, idOf(id, 'A container'));
             for (const id of edit.table.delete) deleteTableRow(ctx, inv, idOf(id, 'An item'));
             for (const id of apart) joinAlike(ctx, inv, id);
+            bringDefs(ctx, before, inv, refs.values());
             for (const row of edit.limits) setLimit(ctx, inv, row.owner, row.value);
             for (const row of edit.caps) setCap(ctx, inv, row.place, row.value);
             const purse = edit.purse ? setPurse(ctx, { amount: edit.purse.amount, ...(edit.purse.starting ? { starting: true } : {}) }) : null;

@@ -210,6 +210,15 @@ export function createCtxTools({
                 const at = `/domains/${escapeKey(domain)}${path}`;
                 tx.listed.set(at, [...(tx.listed.get(at) ?? []), structuredClone(item)]);
             },
+            // What this command writes stands on the thing at `path` (an item's definition a new stack names), which an earlier reply made: the thing as it was
+            // found is stored with the block (`ifGone`), and a replay puts it back when that reply was deleted (SPEC §2.2 rule t). Nothing there: nothing is stored.
+            bring(domain, path) {
+                open();
+                const owner = registry.domainOwner(domain);
+                if (owner !== moduleId) fail('NOT_OWNER', `${moduleId} cannot bring a thing of ${domain}: only its owner can.`);
+                if (typeof path !== 'string' || !/^\/[^~]/.test(path)) fail('INVALID', `A thing to bring is a path inside the domain, like "/defs/x", not "${path}".`);
+                tx.bring.add(`/domains/${escapeKey(domain)}${path}`);
+            },
             // This command's appends to the list at `path` (`add <path>/-`) are a set's: whoever is added is there
             // once. Marked `unique`, they are passed over on replay when the list holds that item already
             // (the reply that dropped it was deleted), instead of listing it twice (SPEC §2.2 rule e).

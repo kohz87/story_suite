@@ -45,7 +45,7 @@ const STEER = [
 ];
 
 function story(shown) {
-  const arc = (id, title, done, total, next, active = true) => ({ id, active, status: active ? 'Active' : 'Ended', done, total, title: shown ? title : '', next: shown ? next : '' });
+  const arc = (id, title, done, total, next, active = true) => ({ id, active, status: active ? 'Active' : 'Ended', done, total, title: shown ? title : '', next: shown ? next : '', text: shown && active ? `ARC: ${title}\nBEAT: The escort — ${next}` : '' });
   const gate = items => ({ count: items.length, items: shown ? items : [] });
   return {
     plan: { shown, off: false }, busy: false, error: '',

@@ -6,7 +6,7 @@ import { DIGEST } from './digest-constants.js';
 const QUIET_TYPES = new Set([DIGEST, 'chronicle.note', 'chronicle.surface', 'director.seed', 'director.pulse']);
 // The arc planner's commands (arc/commands.js): what was planned stays behind the scenes, so an arc's
 // name and counts are never a fact of the day (the Journal shows only what {{user}} knows).
-export const PLANNED_TYPES = new Set(['director.arc.accept', 'director.arc.update', 'director.arc.end']);
+export const PLANNED_TYPES = new Set(['director.arc.accept', 'director.arc.update', 'director.arc.edit', 'director.arc.end']);
 export const quiet = receipt => QUIET_TYPES.has(receipt.type) || (receipt.cause === 'system' && receipt.narrate !== true);
 // Receipts a section of the digest already tells (places, money, world), or the reader's own edits:
 // never repeated under "happened".

@@ -97,6 +97,8 @@ export function createHarness(modules, { state, settings = {} } = {}) {
             },
             // Appends to a list that are a set's (SPEC §2.2 rule e): the fake bus stores whole domains, so nothing to mark.
             unique: () => {},
+            // What a write stands on (SPEC §2.2 rule t): whole domains are stored here, so nothing to bring.
+            bring: () => {},
             claim: key => {
                 if (working.meta.claims[key]) return false;
                 working.meta.claims[key] = true;

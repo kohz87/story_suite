@@ -101,10 +101,12 @@ test('+ New arc opens the plan editor in the edit window, sends the written plan
   await tick();
   assert.equal(activeEditWindow(), null);
   page.querySelector('[data-act="arc-edit-one"]').click();
-  activeEditWindow().querySelector('.gplan-text').value = 'BEAT: The gate — it opens';
+  const opened = activeEditWindow().querySelector('.gplan-text').value;
+  assert.match(opened, /^ARC: The Thinning/, 'Edit opens with the arc in it');
+  activeEditWindow().querySelector('.gplan-text').value = 'ARC: The Thinning\nBEAT: The gate — it opens';
   editWindowButton('save').click();
   await tick();
-  assert.deepEqual(sent.at(-1), ['director.arc.update', { arc: 'arc_a', line: 'BEAT: The gate — it opens' }]);
+  assert.deepEqual(sent.at(-1), ['director.arc.edit', { arc: 'arc_a', from: opened, plan: 'ARC: The Thinning\nBEAT: The gate — it opens' }]);
   page.querySelector('[data-act="arc-edit-one"]').click();
   activeEditWindow().querySelector('[data-act="arc-end"]').click();
   await tick();
@@ -113,4 +115,20 @@ test('+ New arc opens the plan editor in the edit window, sends the written plan
   page.querySelector('[data-act="arc-new"]').click();
   editWindowButton('cancel').click();
   assert.equal(activeEditWindow(), null);
+});
+
+test('with the plan hidden, Edit says so and shows no empty box; the arc can still be ended there', async () => {
+  installFakeDom();
+  const sent = [];
+  const page = buildStoryPage(buildGame({ planShown: false }).story, { command: (n, p) => { sent.push([n, p]); return { ok: true }; } });
+  page.querySelector('[data-act="arc-edit-one"]').click();
+  assert.equal(activeEditWindow().querySelector('.gplan-text'), null);
+  assert.match(activeEditWindow().textContent, /The plan is hidden/);
+  editWindowButton('save').click();
+  await tick();
+  assert.deepEqual([activeEditWindow(), sent], [null, []]);
+  page.querySelector('[data-act="arc-edit-one"]').click();
+  activeEditWindow().querySelector('[data-act="arc-end"]').click();
+  await tick();
+  assert.deepEqual(sent, [['arc.end', {}]]);
 });

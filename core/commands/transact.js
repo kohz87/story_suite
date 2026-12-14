@@ -100,6 +100,11 @@ export function createTransact({ store, registry, resolve, internal, internalMes
             // Appends to a list marked with ctx.unique carry it (`unique`, rule e).
             for (const change of changes) if (change.op === 'add' && change.path.endsWith('/-') && tx.unique.has(change.path.slice(0, -2))) change.unique = true;
             if (changes.length) touched.push(name);
+            // The things the changes stand on (ctx.bring, rule t) go first, as they were found.
+            for (const at of changes.length ? tx.bring : []) {
+                const found = at.startsWith(`${path}/`) ? valueAt(tx.head, at) : undefined;
+                if (found !== undefined) ops.push({ op: 'add', path: at, value: clone(found), ifGone: true });
+            }
             ops.push(...changes);
         }
         // The command's conditions (ctx.whileSame, rule k) go on its first change: replay asks them for the whole block.
@@ -144,7 +149,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 standing: cause === 'story' && isRecord(standing) ? (isDeepFrozen(standing) ? standing : deepFreeze(clone(standing))) : null,
                 standingReceipts: cause === 'story' && Array.isArray(standingReceipts) ? deepFreeze(clone(standingReceipts)) : null,
                 receiptsBefore: cause === 'system' && Array.isArray(receiptsBefore) ? deepFreeze(clone(receiptsBefore)) : null,
-                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), stepped: new Map(), within: new Set(), unique: new Set(), whileSame: new Map(), listed: new Map(),
+                drafts: new Map(), meta: null, failure: null, closed: false, absolute: new Set(), anchored: new Map(), stepped: new Map(), within: new Set(), bring: new Set(), unique: new Set(), whileSame: new Map(), listed: new Map(),
                 clockBoundaries: [], guard: null, recorded: null, source: undefined, pending: 0, ordinal: undefined, proofs: newRoot(), cursor: undefined, opsBefore: null, reusing,
                 // The proof a Re-read's earlier lines gave (planned, not stored yet), for parents and story.evidence.
                 planned: Array.isArray(planned) ? planned : [],

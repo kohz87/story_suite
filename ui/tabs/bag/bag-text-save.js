@@ -1,5 +1,7 @@
-// Sends one Save of the Bag's Edit: the Bag's own changes as one `inventory.bagEdit`, then each story mount whose header was deleted or
+// Sends one Save of the Bag's Edit: the Bag's own changes as `inventory.bagEdit` (the new things that stand alone in ones of their own, bag-save-split.js), then each story mount whose header was deleted or
 // moved as the reader's `mounts.remove` or `mounts.edit` (their own commands, the reader's only, so the Bag Edit cannot send them). A refusal stops there.
+
+import { splitSave } from '../../../modules/inventory/bag-save-split.js';
 
 const PART = 'The rest of the Bag was saved: close this window and open Edit again.';
 
@@ -10,7 +12,7 @@ const PART = 'The rest of the Bag was saved: close this window and open Edit aga
 export async function saveBagText(port, payload, mounts = [], refresh = () => {}) {
   let answer = null;
   let saved = false;
-  for (const [type, args] of [...(payload ? [['inventory.bagEdit', payload]] : []), ...mounts.map(({ remove, ...move }) => [remove ? 'mounts.remove' : 'mounts.edit', move])]) {
+  for (const [type, args] of [...(payload ? splitSave(payload).map(each => ['inventory.bagEdit', each]) : []), ...mounts.map(({ remove, ...move }) => [remove ? 'mounts.remove' : 'mounts.edit', move])]) {
     answer = await port.command(type, args);
     if (answer?.ok === false) {
       if (!saved) return answer;

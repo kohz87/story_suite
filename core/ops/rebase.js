@@ -147,6 +147,7 @@ const UNIQUE_BEFORE_MARK = '/domains/scene/present';
  * And (rule k, replayed) a block with a condition (ctx.whileSame, ./conditions.js) that no longer holds is passed over whole: only its
  * `/meta/rev` is kept, and the result says `lapsed: true`.
  * And (rule s) a stepped count (`by`, `min`, `max`: `ctx.stepped`, ./stepped.js) takes its step on the count replay finds and is clamped there.
+ * And (rule t) an `add` marked `ifGone` (ctx.bring) puts its thing back only when it is not there.
  * Ops are not changed in place.
  */
 export function rebaseOps(state, ops, { scratch = null, replayed = false, seed = null, holders = null, receipts = [] } = {}) {
@@ -170,6 +171,14 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
     const ran = new Map();
     const out = [...seeded, ...remade.made];
     for (const op of scratch ? scratchOps(state, remade.ops, scratch) : remade.ops) {
+        // Rule (t): a thing the block brought (ctx.bring) is put back only when it is gone, and what would hold it is there.
+        if (op?.ifGone === true && typeof op.path === 'string') {
+            const above = valueAt(state, op.path.slice(0, op.path.lastIndexOf('/')));
+            if (writtenAbove(op.path) || !isPlainObject(above) || valueAt(state, op.path) !== undefined) continue;
+            out.push({ op: 'add', path: op.path, value: op.value });
+            written.push(op.path);
+            continue;
+        }
         // Rule (k), `drop` / `drops` (ctx.whileListed): the list as it is now, less that item (those items), instead of the whole list the reply stored.
         if (replayed && (op?.drop !== undefined || Array.isArray(op?.drops)) && typeof op.path === 'string') {
             const now = valueAt(state, op.path);
