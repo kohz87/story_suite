@@ -2,6 +2,11 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## Unreleased
+
+- Skills: ask in your message, "(OOC: rename Mori to Soul Grasp)", and the narrator can now rename a skill or change its description; rank and practice stay, and it is refused when you did not ask.
+- You tab: the line that began "Always" is now called Lasting note, and says that the narrator is told it in every reply.
+
 ## 0.1.11 — 14 Dec 2026
 
 - Hunters, rumours and off-screen plans no longer know what only you and your companions saw: the narrator is told that people act on what they saw, heard or could work out.

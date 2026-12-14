@@ -2,6 +2,11 @@ This is the detailed record of every change, kept as it was written; the short l
 
 # Changelog
 
+## Unreleased (detail)
+
+- `~ skill Name | name: … | desc: …` (14 Dec, owner: an OOC message could not rename a skill; the narrator could only add a second one). `modules/skills/reword-line.js` checks the message the reply answers (`ctx.chat.lastUser`): it must name the skill and give the new name or a word of asking (rename, change, update, call …). `skills.reword` (`reword-command.js`) changes the row in place, so id, rank, practice and cost stay; a name another skill has is refused. Static rule mark `skillReword`: an older reply's line is read as it was. The words are in the skill line's grammar; the static golden and fixtures changed by them and the mark only.
+- You tab: the lasting note's row is labelled "Lasting note" with one line on what it is for.
+
 ## 0.1.11 (detail) — 14 Dec 2026
 
 - Who knows what (14 Dec, owner: people hunted the girls who hatched from the eggs, though nobody living had seen it). A static rule of the Director, `story-director.who-knows`, between its rules and the breathing rule: people know only what they saw, were told or could work out, in off-screen plans, searches, rewards and rumours too; what only the reader and those with them saw stays unknown. The arc planner's prompt and the off-screen cast planner's have the same rule. It is for every pack; with Story Director off it is not sent. The static golden and the frozen prompts changed by that line only.

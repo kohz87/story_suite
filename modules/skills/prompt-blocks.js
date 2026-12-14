@@ -6,7 +6,7 @@ const block = (id, title, kind, text) => Object.freeze({ id, module: 'skills', t
 
 export const SKILLS_PROMPT_BLOCKS = Object.freeze([
     block('skills.line.skill', 'Skill line (read by the code)', 'format',
-        '+ skill <name> | rank: <rank> | desc: <a few words>'),
+        '+ skill <name> | rank: <rank> | desc: <a few words>; ~ skill <name> | name: <new name> | desc: <new words> (only when {{user}} asks to rename or reword a skill they have: one ~ line, never a new + skill; its rank stays)'),
     block('skills.line.train', 'Train line (read by the code)', 'format',
         '~ train <skill> | sessions: <n> | who: Name'),
     block('skills.teach.skills', 'Skills: how they grow', 'wording',

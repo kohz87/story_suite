@@ -23,7 +23,7 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword'];
 // A record's own `mv` and `reply: true` are newer than that build too (gear is always on).
 const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
@@ -44,7 +44,9 @@ const ABOUT = ['region: wider area | about: what it is and what can be done or f
 const LOOK_ROOM = text => text.replace(/(clothes look now|gone at the next move) \(at most 120 characters\)/g, '$1 (at most 60 characters)');
 // (and the Director's "Who knows what" line of 14 Dec)
 const WHO_KNOWS = text => text.replace(/Who knows what: people know only [^"]*? may guess wrong\.\\n/g, '');
-const unsent = value => JSON.parse(WHO_KNOWS(LOOK_ROOM(JSON.stringify(value))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
+// (and the `~ skill` words of the skill line, 14 Dec)
+const SKILL_REWORD = text => text.replace(/; ~ skill <name> \| name: <new name>[^"]*?its rank stays\)/g, '');
+const unsent = value => JSON.parse(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(JSON.stringify(value)))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });

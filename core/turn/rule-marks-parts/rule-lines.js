@@ -254,4 +254,6 @@ export const RULE_LINES = Object.freeze({
     lookRoom: () => false,
     // (owner, 14 Dec) NPC State keeps meters for up to 400 people, not 80 (people/meters/npc-meters-config-parts/people-room.js). Static: an older reply is refused the 81st as it was.
     npcRoom: () => false,
+    // (owner, 14 Dec) `~ skill Name | name: … | desc: …` renames or rewords a skill when the reader's message asks (skills/reword-line.js). Static: an older reply's line is read as it was.
+    skillReword: () => false,
 });

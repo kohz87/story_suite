@@ -1,5 +1,5 @@
 // The skills module (core, one switch: Skills): the reader's skills (name, rank, practice toward the next rank, short description and Strain
-// cost) and their condition (wounds and strain; companions' is in the people domain), the `+ skill`, `~ train`, `~ lesson`, `~ hit`, `~ heal` and
+// cost) and their condition (wounds and strain; companions' is in the people domain), the `+ skill`, `~ skill`, `~ train`, `~ lesson`, `~ hit`, `~ heal` and
 // `~ rest` lines, and their commands and queries. Checks read the bonus and the practice through the
 // commands and queries here; with the switch off, checks are checks without skills. Public face: the part.
 
@@ -17,7 +17,7 @@ import { rolledSteps } from './rolled-step.js';
 const line = id => () => blockText(SKILLS_PROMPT_BLOCKS, id);
 
 const KINDS = Object.freeze({
-    skill: Object.freeze({ grammar: line('skills.line.skill'), heads: Object.freeze(['+ skill']), feature: SKILLS_FEATURE }),
+    skill: Object.freeze({ grammar: line('skills.line.skill'), heads: Object.freeze(['+ skill', '~ skill']), feature: SKILLS_FEATURE }),
     // (training counts the days the reply's time lines moved the clock, so it runs after the reply's other lines)
     train: Object.freeze({ grammar: line('skills.line.train'), heads: Object.freeze(['~ train']), feature: SKILLS_FEATURE, runsLast: true }),
     // (practice from use runs after the reply's checks: a skill a check already practised grows no more in this reply)

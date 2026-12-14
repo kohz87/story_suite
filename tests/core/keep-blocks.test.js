@@ -40,6 +40,7 @@
 // H22 (Bag v4) rewrote it by script for its intended changes only: the item grammar line's carriers, places and keepsakes sentence, the tail's
 // `Carried (You, N of 30):` line before the wallet, and the state hashes the new rule mark `bagCarriers` moves (with the mark left out, every
 // old hash matched; every text matched).
+// And for the new rule mark `skillReword` (state hashes only; without the mark every old hash matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
