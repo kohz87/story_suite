@@ -31,7 +31,7 @@ export function addTableRow(ctx, inv, env, row, made = null) {
     // (more than one of it, written as a line: no longer the one bag it was last)
     if (gone && def.box === true && qty > 1) {
         delete def.box;
-        def.stack = true;
+        def.stack = def.kind !== 'equipment';
     }
     const desc = cleanDesc(row.desc);
     // (written back with no words, it keeps the ones it had)

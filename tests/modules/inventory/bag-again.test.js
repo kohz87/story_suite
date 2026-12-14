@@ -96,6 +96,11 @@ test('what was a bag last is a plain item again when more than one is written', 
     await save(host, text => text.replace(/^\[Inventory > Marlow > Oat cakes[^\n]*$/m, ''));
     await save(host, under('Inventory > Marlow', 'Oat cakes | 6 |'));
     assert.deepEqual(stacksNamed(host, 'Oat cakes').map(stack => stack.qty), [6]);
+    await save(host, drop('Iron sword'));
+    await save(host, text => `${text}\n\n[Inventory > Marlow > Iron sword | 10]`);
+    await save(host, text => text.replace(/^\[Inventory > Marlow > Iron sword[^\n]*$/m, ''));
+    await save(host, under('Inventory > Marlow', 'Iron sword | 2 |'));
+    assert.deepEqual(stacksNamed(host, 'Iron sword').map(stack => stack.qty), [1, 1], 'gear is still one piece each');
     await same(t, host, 'plain');
 });
 
