@@ -38,7 +38,10 @@ test('the static part is byte-identical whatever the tracker holds, and names no
     // v1's rules, merged (the lean diet, 3 Nov), every one still there: the ops, write only changes, never act for {{user}}, the Pacing rules.
     for (const rule of [/~ only what changed, never the whole list/, /- closes it \(— reason\)/, /! fires a due item \(— what happened\)/, /Never write or decide what \{\{user\}\} does/]) assert.match(empty, rule);
     for (const rule of [/only where it fits/, /on-screen if \{\{user\}\} is there/, /later as news, signs or aftermath/, /never cut into or bend the scene for a beat/, /off-screen \(!\) or waits/]) assert.match(pacingText(), rule);
-    assert.ok(staticText().length < CHANGE_INSTRUCTION.length + PACING.length, 'shorter than v1\'s instruction and Pacing');
+    // (v1 had no rule on who knows what: the line of 14 Dec is left out of the comparison)
+    const who = staticText().split('\n').find(line => line.startsWith('Who knows what: '));
+    assert.match(who, /only \{\{user\}\} and those with \{\{user\}\} saw.*stays unknown to everyone else/);
+    assert.ok(staticText().length - who.length < CHANGE_INSTRUCTION.length + PACING.length, 'shorter than v1\'s instruction and Pacing');
     assert.doesNotMatch(empty, /offer/);
     // v1's Fields: every field is still named, now in the grammar lines (agenda carries the five thread kinds, hook the hook and quest).
     const lines = [GRAMMAR.agenda, GRAMMAR.hook].join('\n');

@@ -3,7 +3,7 @@
 import { blockText } from '../../../../core/prompt-blocks/block-text.js';
 import { TRACKER_PROMPT_BLOCKS } from '../prompt-blocks.js';
 
-// The Director's rules, the breathing rule and the Pacing paragraph are prompt blocks (../prompt-blocks.js): the reader may edit them.
+// The Director's rules, who knows what, the breathing rule and the Pacing paragraph are prompt blocks (../prompt-blocks.js): the reader may edit them.
 // The date rule is in the rules block, not in a grammar line, so it is said while the threads feature is off too.
 const text = id => blockText(TRACKER_PROMPT_BLOCKS, id);
 
@@ -16,7 +16,7 @@ const text = id => blockText(TRACKER_PROMPT_BLOCKS, id);
  * names and no real-world day or month names. The calendar is a setting, so the line is the same every reply of a story.
  */
 export function staticText({ threads = true, calendarRule = '' } = {}) {
-    return [text('story-director.rules'), calendarRule, text('story-director.breathe'), threads ? text('story-director.pacing.threads') : ''].filter(Boolean).join('\n');
+    return [text('story-director.rules'), calendarRule, text('story-director.who-knows'), text('story-director.breathe'), threads ? text('story-director.pacing.threads') : ''].filter(Boolean).join('\n');
 }
 
 /** The Pacing paragraph (a due item comes in only where it fits), the feature `story-director.threads`' own. */

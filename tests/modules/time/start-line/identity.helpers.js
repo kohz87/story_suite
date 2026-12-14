@@ -42,7 +42,9 @@ const SOLD = ['when used up, lost, sold or given away', 'when used up or lost'];
 const ABOUT = ['region: wider area | about: what it is and what can be done or found there, in one short line (kind, region and about only', 'region: wider area (kind and region only'];
 // (and the 120 characters of the `~ you` line's outfit and look of 14 Dec)
 const LOOK_ROOM = text => text.replace(/(clothes look now|gone at the next move) \(at most 120 characters\)/g, '$1 (at most 60 characters)');
-const unsent = value => JSON.parse(LOOK_ROOM(JSON.stringify(value)).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
+// (and the Director's "Who knows what" line of 14 Dec)
+const WHO_KNOWS = text => text.replace(/Who knows what: people know only [^"]*? may guess wrong\.\\n/g, '');
+const unsent = value => JSON.parse(WHO_KNOWS(LOOK_ROOM(JSON.stringify(value))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });

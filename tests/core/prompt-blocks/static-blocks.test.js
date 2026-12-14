@@ -65,7 +65,7 @@ test('the blocks the default static prompt sends are in its golden, word for wor
         sent('core.changes.ops'), sent('core.changes.only-block'), sent('core.changes.kinds-head'), sent('scene.core.statics'),
         sent('scene.item.line'), sent('scene.item.gear'), sent('scene.item.supply'), sent('scene.coin.line'), sent('scene.place.line'), sent('scene.present.line'),
         sent('scene.weather.line'), sent('scene.mount.line'),
-        sent('story-director.rules'), sent('story-director.breathe'), sent('story-director.pacing.threads'), sent('story-director.initiative'),
+        sent('story-director.rules'), sent('story-director.who-knows'), sent('story-director.breathe'), sent('story-director.pacing.threads'), sent('story-director.initiative'),
         sent('story-director.kind.agenda').replace(', encounter (the foes, for a fight)', ''), sent('story-director.kind.hook'), sent('story-director.kind.time'), sent('story-director.kind.world'),
         sent('story-director.kind.faction'), sent('story-director.kind.route'), sent('story-director.kind.trip'), sent('story-director.pulse.static'),
     ];
