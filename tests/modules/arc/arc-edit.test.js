@@ -16,7 +16,6 @@ async function setUp(t) {
     const host = await createHost({ callModel: createFakeModel([]), modules: [module()] });
     t.after(() => host.close());
     await host.send('Hello.', said('The harbour.', ['~ time June 3, 1200, 08:00 am', '+ hook Old Debt — Mira owes the guild']));
-    await host.send('Wait.', said('An hour goes by.', ['~ time June 3, 1200, 09:00 am']));
     assert.equal((await host.sdk.command('director.arc.accept', { plan: PLAN })).ok, true);
     return host;
 }
@@ -108,8 +107,10 @@ test('a name the story already follows is refused; a hook the arc took up is let
     assert.match(refused.message, /already the name of a hook the story follows/);
     const { arc } = textOf(host);
     assert.equal((await host.sdk.command('director.arc.update', { arc, line: 'HOOK: Old Debt — Mira owes the guild a ship' })).ok, true);
-    if (/Old Debt/.test(textOf(host).text)) assert.equal((await change(host, text => text.replace(/\nHOOK: Old Debt.*/, ''))).ok, true);
-    assert.doesNotMatch(textOf(host).text, /Old Debt/);
-    assert.equal(named(host, 'Old Debt').status, 'active');
+    assert.equal((await change(host, text => text.replace('HOOK: Old Debt', 'HOOK: The Guild Debt'))).ok, true);
+    assert.match(textOf(host).text, /The Guild Debt/);
+    assert.equal((await change(host, text => text.replace(/\nHOOK: The Guild Debt.*/, ''))).ok, true);
+    assert.doesNotMatch(textOf(host).text, /Guild Debt/);
+    assert.equal(named(host, 'The Guild Debt').status, 'active');
     await same(t, host, 'let go');
 });

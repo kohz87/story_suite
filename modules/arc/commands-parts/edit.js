@@ -22,9 +22,9 @@ function openThread(director, arcId, key) {
 }
 
 // A line deleted: its thread goes with it. One the story had before the arc took it up is let go of instead, and stays the story's.
-function remove(director, thread, arc) {
-    const born = thread.track?.created?.time;
-    if (Number.isSafeInteger(born) && Number.isSafeInteger(arc.minutes) && born < arc.minutes) {
+// (director.arc.update claims each thread it takes up)
+function remove(ctx, director, arcId, thread) {
+    if (ctx.claimed(`arc:${arcId}:${lineKey(thread.key)}`)) {
         const { arc: _arc, ...track } = thread.track;
         thread.track = track;
         return;
@@ -40,6 +40,7 @@ function rename(ctx, director, arcId, thread, key) {
     if (has(director.keys, lineKey(key)) && director.keys[lineKey(key)] !== thread.id) fail(ctx, 'CONFLICT', `"${key}" is already the name of another thread.`);
     if (director.keys[was] === thread.id) delete director.keys[was];
     director.keys[lineKey(key)] = thread.id;
+    if (ctx.claimed(`arc:${arcId}:${was}`)) ctx.claim(`arc:${arcId}:${lineKey(key)}`);
     thread.key = key;
     for (const other of Object.values(director.threads)) if (other.track?.arc === arcId && other.fields?.after && lineKey(other.fields.after) === was) other.fields.after = key;
 }
@@ -94,7 +95,7 @@ export function editArc(ctx, payload = {}) {
         if (!thread) continue;
         const at = was.desc ? fresh.findIndex(item => item.kind === was.kind && item.desc === was.desc) : -1;
         if (at < 0) {
-            remove(director, thread, slice.arcs[current.id]);
+            remove(ctx, director, current.id, thread);
             counts.removed += 1;
             continue;
         }
@@ -117,5 +118,5 @@ export function editArc(ctx, payload = {}) {
         counts.changed += 1;
     }
     const said = Object.entries(counts).filter(([, n]) => n).map(([word, n]) => `${n} ${word}`).join(', ');
-    return { summary: `The arc's plan edited (${said || 'nothing changed'}).`, narrate: false, data: { arc: current.id, ...counts } };
+    return { summary: `The arc's plan edited (${said || 'nothing changed'}).`, narrate: false, data: { arc: current.id, ...counts, edit: true } };
 }

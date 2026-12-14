@@ -93,6 +93,8 @@ test('deleting the very reply a Save is stored on undoes it, and that is told; t
     assert.deepEqual(holds(host), ['Rope x1']);
     assert.match(JSON.stringify(host.st.notices.slice(before)), /undid a change you made yourself/);
     const after = host.st.notices.length;
+    // (what a module stores by itself is no change of the reader's)
+    await writePeople(host, [WREN]);
     await host.st.deleteMessage(host.ctx.chat.length - 1);
     assert.equal(host.st.notices.length, after);
 });

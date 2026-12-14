@@ -8,7 +8,7 @@ const listed = words => (words.length > 2 ? `${words.slice(0, 2).join(' ')} (and
 /** `{ remember(), told() }`: `remember` keeps the reader's edits that stand now; `told` the sentence for those a delete undid since, or '' (asked after the rebuild). */
 export function createLostEdits({ ctx, store }) {
     let standing = new Map();
-    // Receipt id → { sid, summary } of each of the reader's edits that stands; the summary is '' for one the story is not told (a plan's may hold a spoiler).
+    // Receipt id → { sid, off, summary } of each of the reader's edits (`data.edit`: a module's own writes have the cause `ui` too); the summary is '' for one the story is not told (a plan's may hold a spoiler).
     function read() {
         const off = new Set((store.problems?.() ?? []).flatMap(problem => problem?.receipts ?? []));
         const edits = new Map();
@@ -18,7 +18,7 @@ export function createLostEdits({ ctx, store }) {
             if (!record) continue;
             sids.add(record.sid);
             for (const each of record.receipts ?? []) {
-                if (each?.cause === 'ui') edits.set(each.id, { sid: record.sid, off: off.has(each.id), summary: each.narrate === false ? '' : String(each.summary ?? '').trim() });
+                if (each?.cause === 'ui' && each.data?.edit === true) edits.set(each.id, { sid: record.sid, off: off.has(each.id), summary: each.narrate === false ? '' : String(each.summary ?? '').trim() });
             }
         }
         return { edits, sids };
