@@ -12,6 +12,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Bag: what you add or raise under Edit stays when you delete an older reply, also the one that first gave you that item; if a delete undoes an edit you saved, a notice now says so.
 - Story page: Edit on the running arc opens with what is still to come in it, to change, add or delete line by line; before, it opened empty. With the plan hidden it says how to show it.
 - Bag: when the narrator calls something you carry by another name, "Iron throwing-spikes" for your Balanced throwing-spikes, it is now that item when it is the only one of that kind and its description fits; before, nothing was taken away.
+- Bag: knives, daggers, darts and throwing spikes now weigh 1 each unless you set a weight under Edit; before, each counted as heavy as a sword (3), so a dozen throwing knives weighed 36.
 - Story page: Plan arc now always goes by the Director's note in the box; before, a second plan with the same note left it out. The line under the note says whether it was used or still waits.
 - You tab: the line that began "Always" is now called Lasting note, and says that the narrator is told it in every reply.
 
