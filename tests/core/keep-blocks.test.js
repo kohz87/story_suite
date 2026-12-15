@@ -42,6 +42,7 @@
 // old hash matched; every text matched).
 // And for the new rule mark `skillReword` (state hashes only; without the mark every old hash matched).
 // And for `oneMount` and the item line's mount sentence of 14 Dec (one + mount line, no item; without the mark every old hash matched, every other text too).
+// And for the new rule mark `itemHead` of 15 Dec (state hashes only, by script; every other field matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

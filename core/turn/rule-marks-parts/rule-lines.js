@@ -259,4 +259,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 14 Dec) one animal or cart is one entry: a `+ mount` or `~ mount` line takes over the item the Bag has of that name, with its load, and an item line that names
     // the story's mount is read as that mount's (scene/mounts-parts/one-mount.js, inventory/story-parts/item-mount.js). Static: an older reply keeps both.
     oneMount: () => false,
+    // (owner, 15 Dec) a `- item` or `~ item` line whose name is no item's, and near none, is the one item within its reach whose name ends on the same word
+    // ("Iron throwing-spikes" → "Balanced throwing-spikes"; inventory/story-parts/item-near.js). Static: an older reply's line stays refused.
+    itemHead: () => false,
 });
