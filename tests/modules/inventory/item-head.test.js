@@ -19,7 +19,7 @@ function older(host) {
 }
 async function stocked(t) {
   const host = await fresh(t);
-  await host.send('Arm.', reply('You arm.', ['+ item Leather harness | kind: bag', '+ item Balanced throwing-spikes | qty: 6 | kind: weapon | in: Leather harness | desc: Six flat, heavy iron throwing-spikes', '+ item Bone-handled carving knife | kind: weapon | desc: an old steel knife', '+ item Leaf-balanced throwing knives | qty: 2 | kind: weapon']));
+  await host.send('Arm.', reply('You arm.', ['+ item Leather harness | kind: bag', '+ item Balanced throwing-spikes | qty: 6 | kind: weapon | in: Leather harness | desc: Six flat, heavy iron throwing-spikes', '+ item Bone-handled carving knife | kind: weapon | desc: an old knife with a bone haft', '+ item Leaf-balanced throwing knives | qty: 2 | kind: weapon']));
   return host;
 }
 
@@ -38,7 +38,7 @@ test('a new reply: the one item of the same kind is lost and the receipt names i
   assert.deepEqual(notUsed(host), []);
   assert.equal(qty(host, 'Balanced throwing-spikes'), 0);
   assert.match(receipts(host), /Iron throwing-spikes → Balanced throwing-spikes: Lost Balanced throwing-spikes ×6/);
-  await host.swipe(reply('You keep two.', ['- item Iron spikes | qty: 4']));
+  await host.swipe(reply('You keep two.', ['- item Iron throwing-spikes | qty: 4']));
   assert.equal(qty(host, 'Balanced throwing-spikes'), 2, 'the swipe decides anew');
   assert.equal((await host.sdk.reread(host.store.headIndex())).ok, true);
   assert.equal(qty(host, 'Balanced throwing-spikes'), 2, 'the Re-read');
@@ -47,7 +47,7 @@ test('a new reply: the one item of the same kind is lost and the receipt names i
 
 test('a new reply: two items of that kind are refused naming them; a gain is a new item', async t => {
   const host = await stocked(t);
-  await host.send('Cut.', reply('You cut.', ['+ item Folding knife | kind: weapon | note: old', '~ item Old knife | note: dull']));
+  await host.send('Cut.', reply('You cut.', ['+ item Folding knife | kind: weapon | note: an old knife', '~ item Old knife | note: dull']));
   assert.match(notUsed(host).join('\n'), /There is no Old knife in the inventory; it could be Bone-handled carving knife or Folding knife/);
   await host.send('Buy.', reply('You buy.', ['+ item Iron throwing-spikes | qty: 1']));
   assert.equal(qty(host, 'Iron throwing-spikes'), 1);
@@ -61,6 +61,15 @@ test('never a thing of that kind the item is not said to be, a near item out of 
   const why = notUsed(host).join('\n');
   for (const name of ['Small healing potion', 'Iron sword', 'Ring of fire', 'Pack mule', 'Travel bag']) assert.match(why, new RegExp(`There is no ${name}`), name);
   for (const name of ['Mana potion', 'Steel sword', 'Gold ring', 'Leather bag', 'Rope']) assert.equal(qty(host, name), 1, name);
+});
+
+test('the name must be said of the item as a phrase, not word by word', async t => {
+  const host = await fresh(t);
+  await host.send('Stock.', reply('You stock up.', ['+ item Steel sword | kind: weapon | desc: a steel sword with an iron crossguard', '+ item Mana potion | kind: consumable | note: bought beside the healing draughts']));
+  await host.send('Use.', reply('You use them.', ['- item Iron sword', '- item Healing potion']));
+  assert.match(notUsed(host).join('\n'), /There is no Iron sword[\s\S]*There is no Healing potion/);
+  assert.equal(qty(host, 'Steel sword'), 1);
+  assert.equal(qty(host, 'Mana potion'), 1);
 });
 
 test('an older reply refuses as before, live and on Re-read', async t => {
