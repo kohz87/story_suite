@@ -14,6 +14,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Bag: when the narrator calls something you carry by another name, "Iron throwing-spikes" for your Balanced throwing-spikes, it is now that item when it is the only one of that kind and its description fits; before, nothing was taken away.
 - Bag: knives, daggers, darts and throwing spikes now weigh 1 each unless you set a weight under Edit; before, each counted as heavy as a sword (3), so a dozen throwing knives weighed 36.
 - Bag: a horse or cart the story says a companion rides or leads ("led by Az") now adds to their carrying limit, and what is loaded on it is theirs; before, every animal with you added to yours.
+- Arsveil-Type0 0.1.23: the last lore about "completing" the dead is gone (the law, the Church, armies, seasons, elf and clan burials), so the narrator no longer has unburied dead rise or fines short-salted graves.
 - Story page: Plan arc now always goes by the Director's note in the box; before, a second plan with the same note left it out. The line under the note says whether it was used or still waits.
 - You tab: the line that began "Always" is now called Lasting note, and says that the narrator is told it in every reply.
 
