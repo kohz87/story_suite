@@ -35,7 +35,8 @@ export function readerLoad(state, tools, env, how = {}) {
     const rows = held && typeof held === 'object' && Object.keys(held).length ? mountRowsOf(tools) : [];
     const crew = how.riders === false || !rows.length ? [] : partyNames(query, { persona: how.stored !== true });
     const split = how.mountOwners !== false && how.legacy !== true && rows.length > 0;
-    const who = split ? { party: crew, people: membersOf(query, { withAway: true }) } : null;
+    // (the owner is read from the names held in the chat only, as the Bag reads it, so the live persona name never changes it)
+    const who = split ? { party: partyNames(query, { persona: false }), people: membersOf(query, { withAway: true }) } : null;
     const ownerOf = where => (who ? mountOwnerOf(where, who) : 'party');
     const animals = animalsOf(rows, { place: state?.domains?.scene?.place?.name ?? '', crew }).map(animal => ({ ...animal, owner: animal.withParty ? ownerOf(animal.where) : null }));
     // (a stabled mount's load is at its place: what is on it weighs nothing on the reader)

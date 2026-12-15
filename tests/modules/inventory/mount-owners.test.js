@@ -55,8 +55,8 @@ test('a companion\'s mount adds to their limit and its load is theirs; yours sta
 
 test('the first rider named decides: you, or nobody named, is yours; Wren first is Wren\'s; stabled is nobody\'s; a story line agrees', async t => {
   const host = await story(t, ['+ mount Ash | kind: horse | where: with the party, ridden by Marlow', '+ mount Dun | kind: pony | where: stabled at the Reed Barn',
-    '+ mount Cob | kind: horse | where: led on a halter by Wren', '+ mount Bay | kind: horse | where: ridden by Marlow and Wren', '+ mount Roan | kind: pony | where: ridden by Wren and Marlow']);
-  assert.deepEqual(loads(host).map(row => row[2]), [30 + kindCarry('horse') * 3, 30 + kindCarry('pony')], '"led on a halter by" names no rider: yours, as before');
+    '+ mount Cob | kind: horse | where: led on a halter by Wren', '+ mount Bay | kind: horse | where: ridden by Marlow and Wren', '+ mount Roan | kind: pony | where: ridden by Wren and Marlow', '+ mount Grey | kind: pony | where: Marlow, Wren']);
+  assert.deepEqual(loads(host).map(row => row[2]), [30 + kindCarry('horse') * 3, 30 + kindCarry('pony') * 2], '"led on a halter by" names no rider: yours, as before; a bare list reads only the names the chat holds');
   await host.send('Buy.', reply('You buy.', [`+ item Iron bar | qty: ${30 + kindCarry('horse') * 3}`]));
   assert.doesNotMatch(receipts(host), /past what you can carry/, 'the story line reads the same limit as the Bag');
 });

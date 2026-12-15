@@ -15,7 +15,7 @@ function ridersIn(where, party) {
 
 /**
  * Whose Equipment and limit a mount with the party is under: the first named rider's ID when they are one of `people` (`[{ id, name }]`, the
- * companions), else 'party'. `party`: the names the party is called by (gear/carry-parts/party-names.js), for a bare list of riders.
+ * companions), else 'party'. `party`: the names the chat holds for the party (gear/carry-parts/party-names.js, without the persona), for a bare list of riders.
  */
 export function mountOwnerOf(where, { party = [], people = [] } = {}) {
     const first = ridersIn(where, party)[0];
