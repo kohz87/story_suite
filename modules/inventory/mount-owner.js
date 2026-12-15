@@ -1,7 +1,7 @@
 // Whose a story mount or cart travelling with the party is (owner, 15 Dec: "led by Az" is Az's filly, so it adds to Az's limit, not the reader's):
-// the companion its `where` names as rider or leader, else the reader's ('party'). The Bag shows it under that person, and their limit counts it.
+// the first rider or leader its `where` names, when that is a companion travelling with the reader; anyone else first (the reader, "you", a
+// stranger) or nobody named makes it the reader's ('party'). The persona name is never needed, so the Bag and a story line's carry check agree.
 
-import { foldKey } from '../../core/text.js';
 import { namesMember, ridersOf } from '../scene/mounts-parts/riders.js';
 
 // The riders a `where` names: the whole of it, else its last part after a comma that names any ("with the party, ridden by Ys", as the
@@ -14,13 +14,11 @@ function ridersIn(where, party) {
 }
 
 /**
- * Whose Equipment and limit a mount with the party is under: 'party' when the reader rides it or no companion does, else the first named
- * companion's ID. `party`: the names the party is called by (gear/carry-parts/party-names.js); `people`: `[{ id, name }]`; `persona`: the
- * reader's name, '' for a story line (judged without the live persona name).
+ * Whose Equipment and limit a mount with the party is under: the first named rider's ID when they are one of `people` (`[{ id, name }]`, the
+ * companions), else 'party'. `party`: the names the party is called by (gear/carry-parts/party-names.js), for a bare list of riders.
  */
-export function mountOwnerOf(where, { party = [], people = [], persona = '' } = {}) {
-    const riders = ridersIn(where, party);
-    if (riders.some(rider => foldKey(rider) === 'you' || (persona && namesMember(rider, [persona])))) return 'party';
-    const companion = riders.map(rider => people.find(person => namesMember(rider, [person.name]))).find(Boolean);
+export function mountOwnerOf(where, { party = [], people = [] } = {}) {
+    const first = ridersIn(where, party)[0];
+    const companion = first === undefined ? null : people.find(person => namesMember(first, [person.name]));
     return companion ? String(companion.id) : 'party';
 }

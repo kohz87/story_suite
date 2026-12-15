@@ -20,12 +20,8 @@ function placeOf(where, known) {
     return found ?? said;
 }
 
-// Whose Equipment a mount with the party is under (mount-owner.js): the reader's when they ride it or no companion does.
-function ownerOf(where, people, query) {
-    let persona = '';
-    try { persona = String(query('persona.name') ?? '').trim(); } catch { persona = ''; }
-    return mountOwnerOf(where, { party: partyNames(query), people, persona });
-}
+// Whose Equipment a mount with the party is under (mount-owner.js): the companion named first as its rider or leader, else the reader's.
+const ownerOf = (where, people, query) => mountOwnerOf(where, { party: partyNames(query), people });
 
 /** `[{ key, name, carry, where, owner, place }]` for every mount row (`key`: its row's key under /domains/scene/mounts, what a stack's `on` holds), in story order: `place` null while it is with the party (`owner` 'party' or a companion's ID), else where it is stabled. `people`: `[{ id, name }]`; `known`: the places the Bag has. */
 export function storyMountsOf(state, tools, env, { people = [], known = [] } = {}) {
