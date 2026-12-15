@@ -8,6 +8,7 @@ import { membersOf } from './validate-parts/party.js';
 import { personLoad } from './load-people.js';
 import { loadLimitOf } from './load-limit.js';
 import { limitLevel } from './bag-tree-loads.js';
+import { atLimit } from './gear/carry-parts/load.js';
 import { readerLoad } from './queries-parts/own-load.js';
 import { storyMountsOf } from './story-mounts.js';
 import { WALLET_KEY, resolveCurrency } from './money.js';
@@ -19,8 +20,8 @@ import { isPiece } from './bag-table-pieces.js';
 const settingsOf = env => { try { return env?.settings?.() ?? {}; } catch { return {}; } };
 const keepsakesOf = (state, id) => keepsakePeople(state).find(person => person.id === id)?.keepsakes ?? [];
 const copy = value => (isPlainObject(value) ? { ...value } : {});
-// The scene's mounts and carts with the party (load-animals.js), as the reader's carriers: `{ stack: null, name, kind: 'mount', carry, scene: true }`.
-const sceneMounts = picture => picture.animals.filter(row => row.withParty).map(row => ({ stack: null, name: row.name, kind: 'mount', carry: row.carry, scene: true }));
+// The scene's mounts and carts with the party that are `owner`'s (load-animals.js; own-load.js: a companion's when its `where` names them as rider or leader), as their carriers: `{ stack: null, name, kind: 'mount', carry, scene: true }`.
+const sceneMounts = (picture, owner = 'party') => picture.animals.filter(row => row.withParty && (row.owner ?? 'party') === owner).map(row => ({ stack: null, name: row.name, kind: 'mount', carry: row.carry, scene: true }));
 
 /**
  * `inventory.bagEdit { people }` (`people`: who travels with you, `[{ id, name }]`): the Bag Edit model (bag-table-model.js), each person with
@@ -74,9 +75,12 @@ export function loadsAnswer(state, tools, env) {
         name: typeof persona === 'string' && persona.trim() ? persona.trim() : 'You', gender: '',
     };
     const npcs = state?.domains?.people?.npcs ?? {};
-    const others = membersOf(query, { withAway: true }).map(member => ({
-        ...personLoad(inv, member.id, { fixed, keepsakes: keepsakesOf(state, member.id).length }),
-        name: member.name, gender: String(npcs[member.id]?.gender ?? ''),
-    }));
+    // (a companion's own mounts add to their limit, and what is loaded on them is their load)
+    const others = membersOf(query, { withAway: true }).map(member => {
+        const own2 = personLoad(inv, member.id, { fixed, keepsakes: keepsakesOf(state, member.id).length, also: stack => own.heldBy?.[stack.id] === member.id });
+        const mounts = sceneMounts(own, member.id);
+        const limit = own2.limit + mounts.reduce((sum, row) => sum + row.carry, 0);
+        return { ...own2, carriers: [...own2.carriers, ...mounts], limit, encumbered: atLimit(own2.load, limit), name: member.name, gender: String(npcs[member.id]?.gender ?? '') };
+    });
     return [reader, ...others].map(row => ({ ...row, level: limitLevel(row.load, row.limit) }));
 }

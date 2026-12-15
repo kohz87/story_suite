@@ -70,14 +70,17 @@ const moved = (name, root) => text => {
 test('the text writes each mount under whoever has it or where it is stabled, with the carry limit\'s number', async t => {
   const host = await story(t);
   const { model, start, plan } = planned(host);
-  const ox = model.mounts.find(row => row.name === 'Piebald ox').carry;
-  const pony = model.mounts.find(row => row.name === 'Nettle').carry;
+  const ox = model.storyMounts.find(row => row.name === 'Piebald ox').carry;
+  const pony = model.storyMounts.find(row => row.name === 'Nettle').carry;
+  assert.deepEqual(model.mounts.map(row => row.name), ['Piebald ox'], 'only yours add to your limit: Nettle is Wren\'s (owner 15 Dec)');
   assert.deepEqual(headers(start.text), ['[Inventory > Marlow]', '[Inventory > Marlow > Equipment]', `[Inventory > Marlow > Piebald ox | ${ox}]`,
     '[Inventory > Wren | 30]', '[Inventory > Wren > Equipment]', `[Inventory > Wren > Nettle | ${pony}]`, '[Place > Reed Barn > Peat handcart | 60]'].map(line => line.replace('Reed Barn', 'the Reed Barn')));
   assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []], 'unchanged text: no ops, no new item');
   const loads = textLoads(plan.parsed, model, 'Marlow');
   const real = host.sdk.query('inventory.loads');
   assert.deepEqual(loads.map(row => [row.name, row.load, row.limit]), [['Marlow', real[0].load, real[0].limit], ['Wren', real[1].load, real[1].limit]], 'the preview\'s loads are the Bag\'s');
+  assert.equal(real[1].limit, real[1].base + pony, 'Nettle, ridden by Wren, adds to Wren\'s limit');
+  assert.ok(!real[0].carriers.some(row => row.name === 'Nettle') && real[0].carriers.some(row => row.name === 'Piebald ox'), 'and not to yours');
   const tags = bagTree(plan.parsed, { reader: 'Marlow', people: model.people }).flatMap(top => top.subs.map(sub => [top.title, sub.title, sub.tags[0].text]));
   assert.deepEqual(tags, [['Marlow', 'Piebald ox', `mount +${ox}`], ['Wren', 'Nettle', `mount +${pony}`], ['Place › the Reed Barn', 'Peat handcart', 'mount +60, stabled']]);
 });

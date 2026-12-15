@@ -1954,6 +1954,8 @@
   "tests/people/npc-form-keeps-look.test.js": "Tests the keepsBody mark: a blank Look takes the own body before another body's form, and going back never leaves the form's look as Wears.",
   "tests/people/npc-form-keeps-wear.test.js": "Tests the formKeepsWear mark: a different body's form look leaves Wears; without it Wears takes the line as before.",
   "tests/people/npc-look-bodyless.test.js": "Tests the lookBodyless mark: a creature look with no trait word and nothing worn is the Look; without it the line goes to Wears as before.",
+  "modules/inventory/mount-owner.js": "Says whose a story mount or cart travelling with the party is: the companion its where names as rider or leader, else the reader's.",
+  "tests/modules/inventory/mount-owners.test.js": "Tests the mountOwners mark: a companion's mount adds to their limit and its load is theirs, the chips, the Edit preview and items.carry agree, each mount counts once, an old reply's line counts it as yours; replay equals live.",
   "modules/inventory/story-mounts.js": "Gives the story's mounts and carts as the Bag shows them: each row's carry number and whose Equipment or which place it is under, and the where that stables one at a place.",
   "modules/inventory/bag-text-mounts.js": "Handles the story mounts in the Bag's text: their header names, finding a header that names one, refusing lines under one, and the mounts.edit changes for moved headers.",
   "ui/tabs/bag/bag-text-save.js": "Sends one Save of the Bag's Edit: the inventory.bagEdit payload, then a mounts.edit for each story mount moved.",

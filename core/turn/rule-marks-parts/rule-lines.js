@@ -262,4 +262,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 15 Dec) a `- item` or `~ item` line whose name is no item's, and near none, is the one item within its reach whose name ends on the same word
     // ("Iron throwing-spikes" → "Balanced throwing-spikes"; inventory/story-parts/item-near.js). Static: an older reply's line stays refused.
     itemHead: () => false,
+    // (owner, 15 Dec) a mount or cart with the party whose `where` names a companion as rider or leader ("led by Az") adds to that companion's limit, and what is
+    // loaded on it is their load, not the reader's (inventory/mount-owner.js, queries-parts/own-load.js). Static: an older reply's item lines count every mount with the party as the reader's.
+    mountOwners: () => false,
 });
