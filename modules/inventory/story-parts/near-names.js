@@ -1,5 +1,5 @@
 // Whether two item names are near (the itemNear rule's reading, and the cartLoad rule's for `in:` and `on:` names), or name the same kind of thing
-// (the itemHead rule's reading: the same last word).
+// (the itemHead rule's reading: the same last word, every word said of the item).
 
 import { looseKey, portionless } from '../../scene/names.js';
 
@@ -28,4 +28,11 @@ function headOf(name) {
 export function sameHead(a, b) {
     const x = headOf(a);
     return x !== '' && x === headOf(b);
+}
+
+/** Whether every word of `name` is said in `texts` (an item's name, notes and description): "Iron throwing-spikes" of spikes described as "heavy iron throwing-spikes". */
+export function toldIn(name, texts) {
+    const have = new Set(wordsOf(texts.filter(text => typeof text === 'string').join(' ')));
+    const want = wordsOf(name);
+    return want.length > 0 && want.every(word => have.has(word));
 }

@@ -19,7 +19,7 @@ function older(host) {
 }
 async function stocked(t) {
   const host = await fresh(t);
-  await host.send('Arm.', reply('You arm.', ['+ item Leather harness | kind: bag', '+ item Balanced throwing-spikes | qty: 6 | kind: weapon | in: Leather harness', '+ item Bone-handled carving knife | kind: weapon', '+ item Leaf-balanced throwing knives | qty: 2 | kind: weapon']));
+  await host.send('Arm.', reply('You arm.', ['+ item Leather harness | kind: bag', '+ item Balanced throwing-spikes | qty: 6 | kind: weapon | in: Leather harness | desc: Six flat, heavy iron throwing-spikes', '+ item Bone-handled carving knife | kind: weapon | desc: an old steel knife', '+ item Leaf-balanced throwing knives | qty: 2 | kind: weapon']));
   return host;
 }
 
@@ -47,11 +47,20 @@ test('a new reply: the one item of the same kind is lost and the receipt names i
 
 test('a new reply: two items of that kind are refused naming them; a gain is a new item', async t => {
   const host = await stocked(t);
-  await host.send('Cut.', reply('You cut.', ['+ item Folding knife | kind: weapon', '~ item Old knife | note: dull']));
+  await host.send('Cut.', reply('You cut.', ['+ item Folding knife | kind: weapon | note: old', '~ item Old knife | note: dull']));
   assert.match(notUsed(host).join('\n'), /There is no Old knife in the inventory; it could be Bone-handled carving knife or Folding knife/);
   await host.send('Buy.', reply('You buy.', ['+ item Iron throwing-spikes | qty: 1']));
   assert.equal(qty(host, 'Iron throwing-spikes'), 1);
   assert.equal(qty(host, 'Balanced throwing-spikes'), 6);
+});
+
+test('never a thing of that kind the item is not said to be, a near item out of reach, a mount, or a bag with something in it', async t => {
+  const host = await fresh(t);
+  await host.send('Stock.', reply('You stock up.', ['+ item Healing potion | left at: Old Mill', '+ item Mana potion | kind: consumable', '+ item Steel sword | kind: weapon', '+ item Gold ring', '+ item Grey mule | mount | desc: a grey pack mule', '+ item Leather bag | kind: bag | desc: a travel bag', '+ item Rope | in: Leather bag']));
+  await host.send('Use.', reply('You use them.', ['- item Small healing potion', '- item Iron sword', '- item Ring of fire', '- item Pack mule', '- item Travel bag']));
+  const why = notUsed(host).join('\n');
+  for (const name of ['Small healing potion', 'Iron sword', 'Ring of fire', 'Pack mule', 'Travel bag']) assert.match(why, new RegExp(`There is no ${name}`), name);
+  for (const name of ['Mana potion', 'Steel sword', 'Gold ring', 'Leather bag', 'Rope']) assert.equal(qty(host, name), 1, name);
 });
 
 test('an older reply refuses as before, live and on Re-read', async t => {

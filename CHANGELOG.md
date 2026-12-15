@@ -11,7 +11,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Bag: an item, bag or cart you deleted can be written back in Edit; before, it said you already had it. You can also add one more of a thing a companion still has.
 - Bag: what you add or raise under Edit stays when you delete an older reply, also the one that first gave you that item; if a delete undoes an edit you saved, a notice now says so.
 - Story page: Edit on the running arc opens with what is still to come in it, to change, add or delete line by line; before, it opened empty. With the plan hidden it says how to show it.
-- Bag: when the narrator calls something you carry by another name, "Iron throwing-spikes" for your Balanced throwing-spikes, it is now that item if it is the only one of that kind; before, nothing was taken away.
+- Bag: when the narrator calls something you carry by another name, "Iron throwing-spikes" for your Balanced throwing-spikes, it is now that item when it is the only one of that kind and its description fits; before, nothing was taken away.
 - Story page: Plan arc now always goes by the Director's note in the box; before, a second plan with the same note left it out. The line under the note says whether it was used or still waits.
 - You tab: the line that began "Always" is now called Lasting note, and says that the narrator is told it in every reply.
 
