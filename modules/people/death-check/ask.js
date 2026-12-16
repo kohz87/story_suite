@@ -32,7 +32,7 @@ const fold = text => String(text ?? '').trim().toLocaleLowerCase();
 export function readDeathAnswer(text, flags) {
     const found = new Map();
     for (const raw of withoutReasoning(String(text ?? '')).split('\n')) {
-        const match = raw.replace(/^[\s>*•-]+/, '').replace(/\*\*/g, '').match(/^(.+?)\s*:\s*(dead|alive|unsure)\b(.*)$/i);
+        const match = raw.replace(/^[\s>*•-]+/, '').replace(/^\d+[.)]\s*/, '').replace(/\*\*/g, '').match(/^(.+?)\s*:\s*(dead|alive|unsure)\b(.*)$/i);
         if (!match) continue;
         const flag = flags.find(item => fold(item.name) === fold(match[1]));
         if (!flag) continue;

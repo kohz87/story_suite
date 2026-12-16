@@ -11,7 +11,7 @@ import { FEATURE_DEATH_CHECK } from '../meters/npc-meters-config-parts/feature-i
 // The quick model may think first (side calls need room and time): 2048 tokens, 45 s.
 export const DEATH_TOKENS = 2048;
 export const DEATH_TIMEOUT_MS = 45000;
-const TRIES = 4;
+const TRIES = 3;
 const WAIT_MS = 2000;
 // Replies the check never reads: a Continue's text was read with its reply, a Re-read reads the stored lines, background writes are not story.
 const SKIP = new Set(['continue', 'reread', 'quiet', 'impersonate']);
@@ -41,9 +41,11 @@ export function createDeathCheck({ ask, people, chat = () => null, wait = ms => 
             try { rows = people(); } catch { rows = null; }
             const flags = deathFlags(reply.mes, rows, reply.lines);
             const swipe = Number.isInteger(reply.swipe) ? reply.swipe : 0;
-            const key = `${index}|${swipe}|${reply.sid ?? ''}`;
-            if (!flags.length || done.has(key)) return null;
-            done.add(key);
+            // Once per reply record (a reply with no record ID is not remembered: it is asked about each time it comes).
+            const key = typeof reply.sid === 'string' && reply.sid ? `${index}|${swipe}|${reply.sid}` : null;
+            if (!flags.length || (key && done.has(key))) return null;
+            if (done.size > 500) done.clear();
+            if (key) done.add(key);
             const out = await call({ feature: FEATURE_DEATH_CHECK, role: 'quick', system: DEATH_SYSTEM, prompt: deathPrompt(flags), maxTokens: DEATH_TOKENS, timeoutMs: DEATH_TIMEOUT_MS, yields: true });
             const verdicts = out?.ok ? readDeathAnswer(out.text, flags) : flags.map(flag => ({ id: flag.id, name: flag.name, verdict: 'unsure', how: '' }));
             const dead = verdicts.filter(item => item.verdict === 'dead');
@@ -51,10 +53,14 @@ export function createDeathCheck({ ask, people, chat = () => null, wait = ms => 
             if (dead.length && typeof reply.capture === 'function') {
                 // `read: check` marks the line as the check's (death.js: it never counts as the reader's own kill for practice).
                 const lines = dead.map(item => `~ npc ${item.name} | died | how: ${item.how || 'Died in the story.'} | read: check`);
-                result = await reply.capture(lines.join('\n'), { index, swipe }, { assist: true });
+                try { result = await reply.capture(lines.join('\n'), { index, swipe }, { assist: true }); } catch { result = null; }
             }
-            if (result?.dropped) return result;   // (the reply was swiped or deleted meanwhile: nothing to ask about)
-            const unsure = verdicts.filter(item => item.verdict === 'unsure');
+            // A death the store does not hold now (the next reply came first, the line was refused or kept for the next reply) is asked about
+            // too; a question whose reply was swiped or deleted meanwhile is never shown (ui/select/death-asks.js), and one whose death lands later closes.
+            let after = null;
+            try { after = people(); } catch { after = null; }
+            const deadNow = new Set((Array.isArray(after) ? after : []).filter(row => row?.lifeState === 'deceased').map(row => row.id));
+            const unsure = verdicts.filter(item => item.verdict === 'unsure' || (item.verdict === 'dead' && !deadNow.has(item.id)));
             if (unsure.length) addDeathAsks(chat, unsure.map(item => ({ id: item.id, name: item.name, index, sid: typeof reply.sid === 'string' ? reply.sid : null })));
             return result;
         } catch {

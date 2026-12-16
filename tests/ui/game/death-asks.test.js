@@ -10,14 +10,15 @@ import { KEY } from '../../../core/persist.js';
 
 const reply = sid => ({ mes: 'x', is_user: false, extra: { [KEY]: { v: 2, sid, ops: [], receipts: [], narrated: [] } } });
 
-test('a question stays open while the person lives and its reply still stands (same record); else it is gone', () => {
-    const chat = [reply('r0'), reply('r1'), reply('r2')];
+test('a question stays open while the person lives and its reply still stands (same record, found earlier after a middle delete); else it is gone', () => {
+    const chat = [reply('r0'), reply('r1'), reply('r3')];   // (r2 was deleted: r3 moved from index 3 to 2)
     const ctx = () => ({ chat, chatMetadata: { [ASKS_KEY]: [
-        { id: 'a', name: 'Hessa', index: 1, sid: 'r1' }, { id: 'b', name: 'Brelka', index: 2, sid: 'swiped' }, { id: 'c', name: 'Velt', index: 2, sid: 'r2' },
-        { id: 'd', name: 'Gone', index: 9, sid: 'r9' }, { id: 'e', name: 'Nobody', index: 1, sid: 'r1' },
+        { id: 'a', name: 'Hessa', index: 1, sid: 'r1' }, { id: 'b', name: 'Brelka', index: 2, sid: 'swiped' }, { id: 'c', name: 'Velt', index: 2, sid: 'r3' },
+        { id: 'd', name: 'Gone', index: 9, sid: 'r9' }, { id: 'e', name: 'Nobody', index: 1, sid: 'r1' }, { id: 'f', name: 'Wat', index: 3, sid: 'r3' },
+        { id: 'g', name: 'Kit', index: 1, sid: null },
     ] } });
-    const list = [{ id: 'a', name: 'Hessa' }, { id: 'b', name: 'Old Brelka' }, { id: 'c', name: 'Sander Velt', lifeState: 'deceased' }, { id: 'd', name: 'Gone' }];
-    assert.deepEqual(openDeathAsks(ctx, list), [{ personId: 'a', name: 'Hessa', index: 1 }]);
+    const list = [{ id: 'a', name: 'Hessa' }, { id: 'b', name: 'Old Brelka' }, { id: 'c', name: 'Sander Velt', lifeState: 'deceased' }, { id: 'd', name: 'Gone' }, { id: 'f', name: 'Wat' }, { id: 'g', name: 'Kit' }];
+    assert.deepEqual(openDeathAsks(ctx, list), [{ personId: 'a', name: 'Hessa', index: 1 }, { personId: 'f', name: 'Wat', index: 2 }]);
     assert.deepEqual(openDeathAsks(() => null, list), []);
 });
 

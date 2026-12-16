@@ -22,6 +22,13 @@ test('a living person named beside a death word is flagged; the dead, one the re
     assert.deepEqual(deathFlags('Hessa was found dead.', PEOPLE, ['~ npc Hessa | died | how: hanged']), [], 'a died line already');
 });
 
+test('names match in any case; more phrasings; a pronoun sentence right after the name is read with it', () => {
+    assert.deepEqual(names(deathFlags('HESSA was shot dead. the old brelka? brelka was beaten to death.', PEOPLE, [])), ['Hessa', 'Old Brelka']);
+    const [flag] = deathFlags('Hessa fell from the wall. She was dead before she hit the stones.', PEOPLE, []);
+    assert.deepEqual(flag.sentences, ['Hessa fell from the wall. She was dead before she hit the stones.']);
+    assert.deepEqual(deathFlags('Hessa fell from the wall. The guard was dead.', PEOPLE, []), [], 'no pronoun: someone else');
+});
+
 test('a shared first name never matches alone; a unique surname does; story lines are read like the story', () => {
     assert.deepEqual(names(deathFlags('Sander was found dead.', PEOPLE, [])), [], 'two people are called Sander');
     assert.deepEqual(names(deathFlags('Velt burns to death in his smithy.', PEOPLE, [])), ['Sander Velt']);
@@ -42,7 +49,7 @@ test('the prompt lists the sentences once and each person; the answer reader tak
     const prompt = deathPrompt(flags);
     assert.equal(prompt.split('Hessa was found hanging.').length, 2, 'a sentence is told once');
     assert.match(prompt, /People:\n- Hessa\n- Old Brelka\n- Az\n- Wat$/);
-    const read = readDeathAnswer('<think>let me see</think>\n- **Hessa**: dead | how: hanged in the barn | by the miller\nold brelka: Alive\nAz: dead\nAz: alive\nSomeone: dead', flags);
+    const read = readDeathAnswer('<think>let me see</think>\n1. **Hessa**: dead | how: hanged in the barn | by the miller\nold brelka: Alive\nAz: dead\nAz: alive\nSomeone: dead', flags);
     assert.deepEqual(read.map(item => [item.name, item.verdict, item.how]), [['Hessa', 'dead', 'hanged in the barn, by the miller'], ['Old Brelka', 'alive', ''], ['Az', 'unsure', ''], ['Wat', 'unsure', '']]);
 });
 
@@ -66,8 +73,9 @@ test('the hook: dead → a died line through the safety-net capture; unsure → 
     const calls = [];
     const captured = [];
     const ctx = { chatMetadata: {} };
-    const check = createDeathCheck({ ask: async request => { calls.push(request); return { ok: true, text: 'Hessa: dead | how: hanged in the barn\nOld Brelka: unsure' }; }, people: () => PEOPLE, chat: () => ctx, wait: async () => {} });
-    const reply = { index: 7, swipe: 0, sid: 'r7', type: 'normal', mes: 'Hessa was found hanging. Brelka lay dead.', lines: ['~ weather rain'], capture: async (text, at, opts) => { captured.push([text, at, opts]); return { receipts: [] }; } };
+    const rows = PEOPLE.map(row => ({ ...row }));   // (the store: the capture records the death)
+    const check = createDeathCheck({ ask: async request => { calls.push(request); return { ok: true, text: 'Hessa: dead | how: hanged in the barn\nOld Brelka: unsure' }; }, people: () => rows, chat: () => ctx, wait: async () => {} });
+    const reply = { index: 7, swipe: 0, sid: 'r7', type: 'normal', mes: 'Hessa was found hanging. Brelka lay dead.', lines: ['~ weather rain'], capture: async (text, at, opts) => { captured.push([text, at, opts]); rows[0].lifeState = 'deceased'; return { receipts: [{}] }; } };
     await check.afterReply(reply);
     assert.equal(calls.length, 1);
     assert.deepEqual([calls[0].role, calls[0].maxTokens, calls[0].yields], ['quick', DEATH_TOKENS, true]);
@@ -76,11 +84,11 @@ test('the hook: dead → a died line through the safety-net capture; unsure → 
     await check.afterReply(reply);
     await check.afterReply({ ...reply, type: 'continue', sid: 'r8' });
     await check.afterReply({ ...reply, missing: true, sid: 'r9' });
-    await check.afterReply({ ...reply, mes: 'Hessa sang.', sid: 'r10' });
+    await check.afterReply({ ...reply, mes: 'Brelka sang.', sid: 'r10' });
     assert.equal(calls.length, 1);
 });
 
-test('the hook waits out NPC State\'s own call in flight; a failed call, a refusal or a throw asks about everyone flagged; a dropped capture asks nothing', async () => {
+test('the hook waits out NPC State\'s own call in flight; a failed call, a refusal or a throw asks about everyone flagged; a death not recorded is asked about', async () => {
     const ctx = { chatMetadata: {} };
     const answers = [{ ok: false, error: 'BUSY' }, { ok: false, error: 'BUSY' }, { ok: true, text: 'Hessa: dead' }];
     const waits = [];
@@ -88,13 +96,23 @@ test('the hook waits out NPC State\'s own call in flight; a failed call, a refus
     const lines = [];
     await busy.afterReply({ index: 2, sid: 's2', mes: 'Hessa died.', capture: async text => { lines.push(text); return {}; } });
     assert.deepEqual([waits.length, lines], [2, ['~ npc Hessa | died | how: Died in the story. | read: check']]);
+    assert.deepEqual(deathAsks(ctx).map(item => item.name), ['Hessa'], 'the scripted store never records her: asked about');
     for (const ask of [async () => ({ ok: false, error: 'FEATURE_OFF' }), async () => { throw new Error('down'); }, () => null]) {
         const fresh = { chatMetadata: {} };
         await createDeathCheck({ ask, people: () => PEOPLE, chat: () => fresh, wait: async () => {} }).afterReply({ index: 4, sid: 's4', mes: 'Hessa and Brelka were slain.', capture: async () => ({}) });
         assert.deepEqual(deathAsks(fresh).map(item => item.name), ['Hessa', 'Old Brelka']);
     }
-    const gone = { chatMetadata: {} };
-    await createDeathCheck({ ask: async () => ({ ok: true, text: 'Hessa: dead\nOld Brelka: unsure' }), people: () => PEOPLE, chat: () => gone, wait: async () => {} })
-        .afterReply({ index: 5, sid: 's5', mes: 'Hessa and Brelka were slain.', capture: async () => ({ dropped: true }) });
-    assert.deepEqual(deathAsks(gone), [], 'the reply was swiped or deleted meanwhile');
+    // (the next reply came first, the line was refused, or the capture threw: the store still has Hessa alive, so she is asked about)
+    for (const capture of [async () => ({ dropped: true }), async () => ({ receipts: [], problems: ['refused'] }), async () => { throw new Error('gone'); }]) {
+        const kept = { chatMetadata: {} };
+        await createDeathCheck({ ask: async () => ({ ok: true, text: 'Hessa: dead\nOld Brelka: unsure' }), people: () => PEOPLE, chat: () => kept, wait: async () => {} })
+            .afterReply({ index: 5, sid: 's5', mes: 'Hessa and Brelka were slain.', capture });
+        assert.deepEqual(deathAsks(kept).map(item => item.name), ['Hessa', 'Old Brelka']);
+    }
+    // A death the store now holds is not asked about.
+    const rows = PEOPLE.map(row => ({ ...row }));
+    const done = { chatMetadata: {} };
+    await createDeathCheck({ ask: async () => ({ ok: true, text: 'Hessa: dead\nOld Brelka: unsure' }), people: () => rows, chat: () => done, wait: async () => {} })
+        .afterReply({ index: 6, sid: 's6', mes: 'Hessa and Brelka were slain.', capture: async () => { rows[0].lifeState = 'deceased'; return { receipts: [{}] }; } });
+    assert.deepEqual(deathAsks(done).map(item => item.name), ['Old Brelka']);
 });
