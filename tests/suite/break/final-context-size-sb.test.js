@@ -35,11 +35,11 @@ const sent = h => ({ static: last(h, 'story_suite_static'), tail: last(h, 'story
 test('a small context: the tail is cut so Story Suite in all fits its share, optional lines first', async t => {
     // The Big module is sized so the share still leaves the tail at least its minimum (MIN_TAIL_BUDGET): the core's own static text grows over time,
     // and above that line the documented minimum (never below 200 tokens) wins over the share by design.
-    // (4800 since 3 Dec: the core's static text grew with the Bag, clothes and practice teaching; 4900 since 6 Dec: the approved gift sentences; 5000 since 14 Dec: one mount, one line)
-    const h = await host(t, { contextSize: 5000, words: 400 });
+    // (4800 since 3 Dec: the core's static text grew with the Bag, clothes and practice teaching; 4900 since 6 Dec: the approved gift sentences; 5000 since 14 Dec: one mount, one line; 5200 since 16 Dec: the approved moving-out item sentences)
+    const h = await host(t, { contextSize: 5200, words: 400 });
     await h.send('I wait.', 'Rain.');
     const { static: stat, tail } = sent(h);
-    const share = Math.floor(5000 * DEFAULT_CONTEXT_SHARE / 100);
+    const share = Math.floor(5200 * DEFAULT_CONTEXT_SHARE / 100);
     assert.ok(share - estimateTokens(stat) >= MIN_TAIL_BUDGET, `precondition: room ${share - estimateTokens(stat)} >= the tail minimum ${MIN_TAIL_BUDGET}`);
     assert.ok(estimateTokens(stat) < share, 'the instructions fit the share here');
     assert.ok(estimateTokens(stat) + estimateTokens(tail) <= share, `static ${estimateTokens(stat)} + tail ${estimateTokens(tail)} within ${share}`);
@@ -102,12 +102,13 @@ test('a large context: the same prompt as without a context size (the tail budge
 });
 
 test('contextShare: a host setting, held to 10–90 %', async t => {
-    const h = await host(t, { contextSize: 8192, words: 100, settings: { core: { contextShare: 20 } } });
+    // (9,216 since 16 Dec: at 8,192 the 20 % share no longer held the core's static text and the tail minimum after the moving-out item sentences)
+    const h = await host(t, { contextSize: 9216, words: 100, settings: { core: { contextShare: 20 } } });
     await h.send('Look.', 'Seen.');
     const { static: stat, tail } = sent(h);
     const fit = h.turn.previewFit().fit;
     assert.equal(fit.percent, 20);
-    assert.equal(fit.share, Math.floor(8192 * 0.2));
+    assert.equal(fit.share, Math.floor(9216 * 0.2));
     assert.ok(estimateTokens(stat) + estimateTokens(tail) <= fit.share);
     assert.equal(contextFit({ room: 1000 }, 0, { contextShare: 5 }).percent, 10);
     assert.equal(contextFit({ room: 1000 }, 0, { contextShare: 99 }).percent, 90);
