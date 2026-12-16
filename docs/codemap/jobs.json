@@ -95,6 +95,7 @@
   "tests/ui/rendered/bag-text-box-height.test.js": "Rendered check of the Bag text editor under SillyTavern's textarea cap: the text box is as tall as the coloured copy and never scrolls by itself; neither is text-autosized.",
   "tests/ui/rendered/card-panel-grows.test.js": "Rendered check that the reply card's open tab panel has no height cap or scroll of its own at phone and desktop widths.",
   "tests/ui/rendered/appearance-in-edit-window.test.js": "Rendered check that NPC State's Appearance section attaches to the shared edit window after the profile fields, filled, and that the window's Save applies an edit made in it.",
+  "tests/ui/rendered/life-state-in-edit-window.test.js": "Rendered check that NPC State's edit window has the Alive / Unknown / Deceased control on its state line, and that Apply marks the person dead.",
   "packs/limits-parts/cast-forms.js": "The field names of a world cast entry's forms rows (name, look, body, portrait) and the two bodies a form may have (same, own).",
   "packs/validate/world-pack-parts/cast-forms.js": "Checks a world cast entry's forms rows: name and look as plain lines, an optional body of same or own, an optional portrait file name, at most six.",
   "tests/packs/world-cast-form-body.test.js": "Tests that a world cast entry's forms rows keep an optional same or own body, refuse another word and reach NPC State with same as the default.",

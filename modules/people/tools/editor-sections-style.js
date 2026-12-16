@@ -8,6 +8,11 @@ const CSS = `
 .pes [hidden]{display:none!important}
 .pes-state{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--g-soft,#a3a6bb)}
 .pes-pill{flex:none;border-radius:999px;padding:1px 9px;background:#123326;color:#7fe0b0;font-weight:800;font-size:12px}
+.pes-state .delta-editor-life-control{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
+.pes-state .delta-editor-life-control label{display:flex;align-items:center;gap:6px;margin:0}
+.pes-state .delta-editor-life-control select{width:auto;min-width:0;margin:0}
+.pes-state .delta-editor-life-control .menu_button{margin:0;width:auto}
+.pes-state [data-delta-life-status]{display:none}
 .pes-body{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 .pes-nav{display:grid;gap:2px;align-content:start}
 .pes-nav button{display:grid;gap:1px;width:100%;margin:0;padding:10px;border:0;border-bottom:1px solid var(--g-rule,#26283a);border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
