@@ -17,6 +17,7 @@ export const INVENTORY_PROMPT_BLOCKS = Object.freeze([
     block('inventory.teach.received', 'Items: things given to you', 'wording',
         'When someone hands, lends or sells something to you or your party, or you buy for a companion, write + item for it.'),
     // (owner, 4 Dec: a camp set up in a cave left no base in the Bag: the narrator wrote no left at: line for the gear set out)
+    // (owner, 16 Dec: moving out with everything, then leaving the horses and packs at a cave home, wrote no item lines; the last two sentences)
     block('inventory.teach.camp', 'Items: gear set out at a camp', 'wording',
-        "When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again."),
+        "When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again. When moving out of a place and taking what was kept there, write + item X | from: the place for each thing while still there. When mounts or gear stay behind at camp or home while the story goes on elsewhere, write - item X | left at: the place for each thing, and for each mount the line that stables it."),
 ]);

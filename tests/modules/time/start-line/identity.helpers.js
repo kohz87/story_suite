@@ -34,6 +34,8 @@ const GIVEN = ' When someone hands, lends or sells something to you or your part
 const KIND_FIRST = ' (kind first: ! agenda Name)';
 // (and the camp sentence of 4 Dec, "When you make camp …")
 const CAMP = ' When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again.';
+// (and its two sentences of 16 Dec on moving out and leaving mounts or gear behind)
+const MOVE_OUT = text => text.replace(/ When moving out of a place and taking what was kept there,[^"]*? the line that stables it\./g, '');
 // (and the arrows sentence of 4 Dec)
 const AMMO = ' Arrows, bolts and the like are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.';
 // (and the item grammar's ", sold or given away" of 12 Dec)
@@ -50,7 +52,7 @@ const SKILL_REWORD = text => text.replace(/; ~ skill <name> \| name: <new name>[
 const MOUNT_LINE = text => text.replace(/ An animal you ride or lead, or a cart, is a mount: [^.]*\. Stabling it is [^;]*; what it carries stays on it\./g, '')
     .replace(/(Yew bow \| from: Sai\\*" takes it back\.)/g, (_, said) => `${said} A new mount or cart is ${Q(said)}+ item Brown mare | mount${Q(said)}, and stabling it is ${Q(said)}- item Brown mare | left at: North-Mire stable${Q(said)}; what it carries stays on it.`);
 const Q = said => /\\*"/.exec(said)[0];
-const unsent = value => JSON.parse(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
+const unsent = value => JSON.parse(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value)))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
