@@ -103,7 +103,7 @@ export function createEvents(s, deps) {
             // Re-read leaves them too (B-a1-3, B-a1-10).
             let hidden = hideBlock(message.mes, 'Changes', { ...(at ?? {}), stopped, heads });
             if (result.off.length) hidden = markOff(hidden, result.off, at?.from ?? 0);
-            hidden = withCaps(hidden, at?.from ?? 0);
+            hidden = withCaps(hidden, at?.from ?? 0, false, id);
             if (hidden !== message.mes) {
                 message.mes = hidden;
                 if (Array.isArray(message.swipes) && Number.isInteger(message.swipe_id)) message.swipes[message.swipe_id] = hidden;

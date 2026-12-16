@@ -8,6 +8,7 @@ export { HIDDEN_MARKER, HIDDEN_CLOSE, hiddenPairs } from './blocks-parts/marker.
 export { commentSafe, commentText, sectionTags } from './blocks-parts/comment-text.js';
 export { commentParts, commentBlocks } from './blocks-parts/comment-parts.js';
 export { hasHidden, markOff, markCaps, capsOf } from './blocks-parts/comment-header.js';
+export { markDate } from './blocks-parts/comment-date.js';
 export { blockBody, findBlocks, wholeLines } from './blocks-parts/find.js';
 export { reasoningPairs, withoutReasoning, maskReasoning, defangMarker } from './blocks-parts/reasoning.js';
 export { bareBlocks } from './blocks-parts/bare.js';

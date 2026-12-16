@@ -61,8 +61,10 @@ async function host() {
     if (!installed.ok) throw new Error(JSON.stringify(installed.errors));
     return h;
 }
+// (and the story date in a hidden comment's header of 16 Dec, `date:June-3-1200`: written for readers of the chat text, never read back)
+const UNDATED = text => (typeof text === 'string' ? text.replace(/ date:\S+/g, '') : text);
 const output = h => ({
-    requests: digest(unsent(h.st.requests)), prompts: digest(unsent(h.st.promptLog)), state: digest(h.head().domains), texts: digest(h.ctx.chat.map(message => [message.mes, message.swipes ?? null])),
+    requests: digest(unsent(h.st.requests)), prompts: digest(unsent(h.st.promptLog)), state: digest(h.head().domains), texts: digest(h.ctx.chat.map(message => [UNDATED(message.mes), message.swipes?.map(UNDATED) ?? null])),
     records: digest(h.ctx.chat.map(message => [message.extra?.storySuite ?? null, (message.swipe_info ?? []).map(slot => slot.extra?.storySuite ?? null)])),
     problems: digest(h.turn.problems().map(item => [item.code, item.message])),
 });

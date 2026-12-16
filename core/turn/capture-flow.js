@@ -5,8 +5,9 @@
 // `problem`); it never imports turn.js.
 import { MAX_CHANGE_LINES } from '../sdk.js';
 import {
-    assistSections, grammarHeads, markCaps, parseChanges, sameChangeLine, strayLines,
+    assistSections, grammarHeads, markCaps, markDate, parseChanges, sameChangeLine, strayLines,
 } from '../capture.js';
+import { runQuery } from '../sdk.js';
 import { cutAt } from '../text.js';
 import { asNotUsed } from './not-used.js';
 import { refusedWhy } from '../../modules/assist/safety.js';
@@ -159,9 +160,21 @@ export function createCaptureFlow(s, deps) {
         const cap = entry && !entry.off ? entry.display?.perReply : undefined;
         return Number.isInteger(cap) && cap > 0 && cap !== CHATTER_MAX ? { chatter: cap } : {};
     }
-    const withCaps = (mes, from = 0, always = false) => {
+    // The story date after reply `index` (the time part's `time.now`), '' with no story clock or no time part.
+    const dateAt = index => {
+        try {
+            const now = runQuery(registry, store.at(index), 'time.now', {}, { receipts: () => store.receipts?.() ?? [] });
+            return typeof now?.date === 'string' ? now.date : '';
+        } catch {
+            return '';
+        }
+    };
+    // `index` given: the comment also carries that reply's story date (capture.js markDate), so a tool that reads the chat
+    // text (a memory book) knows the day; written only, never read back.
+    const withCaps = (mes, from = 0, always = false, index = null) => {
         const caps = keptCaps();
-        return always || Object.keys(caps).length ? markCaps(mes, caps, from) : mes;
+        const capped = always || Object.keys(caps).length ? markCaps(mes, caps, from) : mes;
+        return Number.isInteger(index) ? markDate(capped, dateAt(index), from) : capped;
     };
     const { captureEach } = createCaptureEach(s, { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads, view });
     // The held-module check of a Re-read (capture-held.js).

@@ -1,4 +1,5 @@
 {
+  "core/capture/blocks-parts/comment-date.js": "The story date a reply's hidden comment carries in its header, so a tool that reads only the chat text (a memory book) knows the day of each reply; written, never read back.",
   "modules/arc/plan/auto-parts/moved.js": "When a beat of an arc last changed (story minute and reply count), which tells an arc that plays on from one that stands still.",
   "modules/people/meters/npc-meters-config-parts/people-room.js": "How many people NPC State keeps meters for, and the room a reply has by its rule marks (npcRoom: 400, before it 80).",
   "tests/modules/arc/standing-still.test.js": "Tests that an arc left with an undated or long past beat counts as stalled after the stall window and five quiet replies, never at one long skip.",

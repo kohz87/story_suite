@@ -126,7 +126,7 @@ export function createReread(s, deps) {
         held.settle(true);
         // The lines it left in the story are listed in the hidden comment (capture.js), and every comment's
         // display lines are marked as this read found their features (markOff).
-        const hidden = withCaps(markOff(hideBlock(mes, 'Changes', { heads }), off, 0), 0, true);
+        const hidden = withCaps(markOff(hideBlock(mes, 'Changes', { heads }), off, 0), 0, true, index);
         if (hidden !== stored) {
             message.mes = hidden;
             if (Array.isArray(message.swipes) && Number.isInteger(message.swipe_id)) message.swipes[message.swipe_id] = hidden;
