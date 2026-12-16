@@ -27,7 +27,7 @@ export function createLateEvents(s, deps) {
             // reply's comment holds besides its block, the lines left in the story, stays as it was).
             const base = String(message.mes ?? '');
             const from = base.trimEnd().length;
-            const mes = withCaps(markOff(hideBlock(`${base}\n\n<Changes>\n${parsed.lines.map(line => line.raw).join('\n')}\n</Changes>`, 'Changes', { from }), result.off, from), from);
+            const mes = withCaps(markOff(hideBlock(`${base}\n\n<Changes>\n${parsed.lines.map(line => line.raw).join('\n')}\n</Changes>`, 'Changes', { from }), result.off, from), from, false, index);
             message.mes = mes;
             if (Array.isArray(message.swipes) && Number.isInteger(message.swipe_id)) message.swipes[message.swipe_id] = mes;
         }
@@ -87,7 +87,7 @@ export function createLateEvents(s, deps) {
         const main = block === null ? [] : readBlock(index, block).lines;   // the cap counts block + previous late lines first, as a Re-read does
         const used = main.length + lateLines(index, main.map(line => line.raw)).length;
         const result = await captureLines(index, [], mes, 'late', { assist: kept, used });
-        store1(withCaps(markOff(withAssist(mes, kept.map(line => line.raw), { repair }), result.off, mes.trimEnd().length), mes.trimEnd().length));
+        store1(withCaps(markOff(withAssist(mes, kept.map(line => line.raw), { repair }), result.off, mes.trimEnd().length), mes.trimEnd().length, false, index));
         if (store.dirty()) {
             if (store.saveIdle?.() !== true) await trySave('after the safety net\'s lines');
         } else await saveText();

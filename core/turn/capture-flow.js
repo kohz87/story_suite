@@ -169,12 +169,13 @@ export function createCaptureFlow(s, deps) {
             return '';
         }
     };
-    // `index` given: the comment also carries that reply's story date (capture.js markDate), so a tool that reads the chat
-    // text (a memory book) knows the day; written only, never read back.
+    // `index` given: every comment of the reply also carries its story date now (capture.js markDate, from 0: late lines that
+    // move the clock date the comments before them too), so a tool that reads the chat text (a memory book) knows the day;
+    // written only, never read back.
     const withCaps = (mes, from = 0, always = false, index = null) => {
         const caps = keptCaps();
         const capped = always || Object.keys(caps).length ? markCaps(mes, caps, from) : mes;
-        return Number.isInteger(index) ? markDate(capped, dateAt(index), from) : capped;
+        return Number.isInteger(index) ? markDate(capped, dateAt(index), 0) : capped;
     };
     const { captureEach } = createCaptureEach(s, { ctx, store, bus, registry, settings, events, problem, readBlock, changeHeads, view });
     // The held-module check of a Re-read (capture-held.js).

@@ -7,7 +7,8 @@ import { hiddenPairs } from './marker.js';
 // Only written, never read back as state: a tool that summarises the chat (a memory book) sees which story
 // day a reply is on, which the reply's own lines only say on a skip (`! time`).
 const dateWord = date => {
-    const text = String(date ?? '').replace(/,/g, ' ').trim().split(/\s+/).filter(Boolean).join('-');
+    // No `--` or `>` (a calendar's month name is the pack's): the word stays inside the HTML comment.
+    const text = String(date ?? '').replace(/[,<>]/g, ' ').trim().split(/\s+/).filter(Boolean).join('-').replace(/-{2,}/g, '-');
     return text ? `date:${text}` : '';
 };
 
