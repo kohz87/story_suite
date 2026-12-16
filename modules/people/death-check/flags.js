@@ -3,7 +3,7 @@
 import { stripBlock, withoutReasoning } from '../../../core/capture.js';
 
 // Death words and phrases (owner, 16 Dec: deaths the narrator showed but wrote no died line for). Wide on purpose: the check asks the model before marking anyone.
-const DEATH = /\b(died|dies|killed|kills|killing|slain|murder|murdered|shot dead|\w+ to death|throats? (?:slit|cut)|slit (?:his|her|their) throats?|(?:he|she|they|it)'s dead|strangled|throttled|drowned|executed|beheaded|hanged|hanging from|found hanging|snuffed|corpses?|stone-dead|lifeless|last breath|found (?:\w+ ){0,4}?(?:dead|cold|hanging|stiff)|(?:lies|lay|lying|fell|falls|drops|dropped|is|was|are|were|lie|left|now|already) dead|dead (?:man|woman|body|men|women)|turns? up (?:dead|cold)|neck (?:snapped|broken)|broken neck|perish(?:ed|es)?|slaughtered|severed head|bled out|burn(?:s|ed)? to death|cold in the ground|dragged stiff)\b/i;
+const DEATH = /\b(died|dies|killed|kills|killing|slain|murder|murdered|shot dead|\w+ to death|throats? (?:slit|cut)|slit (?:his|her|their) throats?|(?:he|she|they|it)['’]s dead|strangled|throttled|drowned|executed|beheaded|hanged|hanging from|found hanging|snuffed|corpses?|stone-dead|lifeless|last breath|found (?:\w+ ){0,4}?(?:dead|cold|hanging|stiff)|(?:lies|lay|lying|fell|falls|drops|dropped|is|was|are|were|lie|left|now|already) dead|dead (?:man|woman|body|men|women)|turns? up (?:dead|cold)|neck (?:snapped|broken)|broken neck|perish(?:ed|es)?|slaughtered|severed head|bled out|burn(?:s|ed)? to death|cold in the ground|dragged stiff)\b/i;
 // The story lines whose text tells what happened (a world event, a hook, a beat): read like the story.
 const TOLD = /^[!+~-]\s*(?:beat|hook|agenda|event|world|news)\b/i;
 const WROTE = /^[~+]\s*npc\s+([^|\n]+?)\s*(?:\||$)/i;
