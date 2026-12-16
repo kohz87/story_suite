@@ -51,4 +51,6 @@ export const PEOPLE_SHAPE = {
   ties: {
     $optional: [{ a: T.STRING, b: T.STRING, kind: { $enum: ['friend', 'kin', 'rival', 'owes'] } }],
   },
+  // NPC State's death check: people it flagged but could not mark (ui/select/death-asks.js), asked about at the top of the page.
+  deathAsks: { $optional: [{ personId: T.STRING, name: T.STRING, index: T.NUMBER }] },
 };

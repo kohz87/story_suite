@@ -170,6 +170,8 @@ export function createSbPort({ sdk, writes = null, tools = null, selectors = {},
       if (type === 'npc.portrait') return portraitCommand(payload);
       // Edit, Delete and Mark alive go to NPC State's own editor and dossier tools the same way.
       if (type === 'npc.edit' || type === 'npc.delete' || type === 'npc.markAlive' || type === 'npc.add') return manageCommand(type, payload);
+      // The People page's death question: Mark dead (as Edit's Deceased) or Not dead; either closes it in the chat's metadata.
+      if (type === 'npc.markDead' || type === 'npc.notDead') { const answer = await manageCommand(type, payload, undefined, chat); announce(answer); return answer; }
       if (typeof type === 'string' && type.startsWith('interaction.')) {
         const verb = type.slice('interaction.'.length);
         return Object.hasOwn(INTERACTION, verb) ? interact(verb, payload) : Promise.resolve({ ...FAILED, message: `The engine does not take ${type}.` });

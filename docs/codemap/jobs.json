@@ -2016,5 +2016,14 @@
   "tests/ui/tabs/you/you-always.test.js": "Tests the You tab's lasting note: the row, no row without a note, Edit, Clear, refusals, and both on a real host.",
   "tests/ui/rendered/start-note-rows.test.js": "Rendered check of the You tab's lasting note and the Set start window's message about a wrong field, at 390 and 1280.",
   "tests/modules/world/daily/prologue-appears-host.test.js": "Tests that a pack person's first day counts only in a chat that began with it, through Re-read, swipe and reload.",
-  "tests/people/npc-together.test.js": "Tests time together on the road: a week's growth with no allowance spent, the four-week cap, short ticks, a fresh joiner and a leaver, away, dead and tense companions, the 35 ceiling, an old tick without the rule, and swipe, Re-read, delete, rebuild and reload equal to live."
+  "tests/people/npc-together.test.js": "Tests time together on the road: a week's growth with no allowance spent, the four-week cap, short ticks, a fresh joiner and a leaver, away, dead and tense companions, the 35 ceiling, an old tick without the rule, and swipe, Re-read, delete, rebuild and reload equal to live.",
+  "modules/people/death-check/flags.js": "Who a reply may have killed without a died line: a living person named beside a death word, in the story or its story lines, that the reply wrote no line for.",
+  "modules/people/death-check/ask.js": "The death check's question to the quick model and the reading of its answer: dead with how, alive, or unsure per person.",
+  "modules/people/death-check/asks.js": "The People page's open death questions, kept in the chat's metadata: list, add (one per person) and drop.",
+  "modules/people/death-check/hook.js": "NPC State's after-reply death check: asks the quick model about flagged people, writes sure deaths as the reply's own died lines, and asks about the rest on the People page.",
+  "ui/select/death-asks.js": "The People page's death questions still open: the person still alive and the reply still standing as it was.",
+  "ui/game/people/death-asks-view.js": "The People page's death questions: Did this person die? with Mark dead and Not dead.",
+  "tests/people/death-check.test.js": "Tests the death check's parts: the flags, the prompt and answer reader, the questions store and the after-reply hook with a scripted model.",
+  "tests/suite/integration/death-check.test.js": "Suite test of the death check with a scripted model: a died line kept on the reply through swipe, delete, Re-read and rebuild; alive, unsure, a failed call and the switch off; no practice from a check line.",
+  "tests/ui/game/death-asks.test.js": "Tests the People page's death questions: which stay open, and Mark dead / Not dead at the top of the page."
 }

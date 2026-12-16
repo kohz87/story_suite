@@ -18,6 +18,7 @@ What changed in each release, in short. The full record of every change is in [t
 - People: the narrator is now told to write every death, also when several people die in one reply, in a time skip, or when a body is found, so they move to the dead instead of staying alive.
 - Bag: the narrator is now told to take things along when you move out of a place, and to leave horses and gear at your camp or home when you go on without them, so the Bag shows where they are.
 - People: a person's Edit window has the Alive / Unknown / Deceased choice again, at the top beside their state, so you can mark someone dead (or alive) yourself.
+- People: when a reply shows someone dying but records no death, a small follow-up check now marks it; when it can't tell, the People page asks you (Mark dead / Not dead). Off under Features: Death check after a reply.
 - Story page: Plan arc now always goes by the Director's note in the box; before, a second plan with the same note left it out. The line under the note says whether it was used or still waits.
 - You tab: the line that began "Always" is now called Lasting note, and says that the narrator is told it in every reply.
 

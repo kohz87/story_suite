@@ -6,6 +6,7 @@ import { activeEditWindow, assertInEditWindow, editWindowButton } from '../helpe
 import { manageCommand, MANAGE_NAMES } from '../../../ui/port/people-manage.js';
 import { pageHandles } from '../../../modules/people/runtime/handles.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
+import { ASKS_KEY } from '../../../modules/people/death-check/asks.js';
 
 const sdk = { command: async () => ({ ok: true }), modules: () => [] };
 
@@ -17,7 +18,7 @@ test('the port answers npc.edit, npc.delete, npc.markAlive and npc.add itself, a
     const port = createSbPort({ sdk });
     for (const name of MANAGE_NAMES) assert.equal(port.can(name), true, name);
     assert.equal(port.can('npc.merge'), false);
-    for (const name of MANAGE_NAMES) assert.deepEqual(await port.command(name, { personId: 'np_1' }), { ok: true });
+    for (const name of ['npc.edit', 'npc.delete', 'npc.markAlive', 'npc.add']) assert.deepEqual(await port.command(name, { personId: 'np_1' }), { ok: true });
     assert.deepEqual(seen, [['edit', 'np_1'], ['delete', 'np_1'], ['alive', 'np_1', 'alive', 'chat-1'], ['add', '']]);
   } finally { pageHandles.deltaApi = null; }
 });
@@ -52,4 +53,25 @@ test('npc.edit hands NPC State a mount that opens the editor in the edit window,
   assert.deepEqual(saved, ['save']);
   assert.equal(activeEditWindow(), null);
   assert.equal(closed, 1);
+});
+
+test('the death question: Mark dead records the death as Edit\'s Deceased does and closes it; Not dead only closes it; both through the port, announced', async () => {
+  const seen = [];
+  pageHandles.deltaApi = { updateLifeState: async (id, choice, options) => { seen.push([id, choice, options.chatKey]); return true; }, uiStatus: () => ({ chatKey: 'chat-1' }) };
+  const ctx = { chatMetadata: { [ASKS_KEY]: [{ id: 'np_1', name: 'Hessa', index: 4 }, { id: 'np_2', name: 'Brelka', index: 4 }] } };
+  try {
+    const port = createSbPort({ sdk, chat: () => ctx });
+    const heard = [];
+    port.on?.('change', answer => heard.push(answer));
+    assert.deepEqual(await port.command('npc.markDead', { personId: 'np_1' }), { ok: true });
+    assert.deepEqual(seen, [['np_1', 'deceased', 'chat-1']]);
+    assert.deepEqual(await port.command('npc.notDead', { personId: 'np_2' }), { ok: true });
+    assert.deepEqual(seen.length, 1, 'Not dead changes no record');
+    assert.deepEqual(ctx.chatMetadata[ASKS_KEY], []);
+    assert.match((await port.command('npc.notDead', { personId: 'np_2' })).message, /already closed/);
+  } finally { pageHandles.deltaApi = null; }
+  const refuses = { updateLifeState: async () => false, uiStatus: () => ({ chatKey: 'c' }) };
+  const kept = { chatMetadata: { [ASKS_KEY]: [{ id: 'np_1', name: 'Hessa', index: 4 }] } };
+  assert.match((await manageCommand('npc.markDead', { personId: 'np_1' }, refuses, kept)).message, /marked dead/);
+  assert.equal(kept.chatMetadata[ASKS_KEY].length, 1, 'a refused death keeps the question');
 });

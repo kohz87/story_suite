@@ -59,6 +59,7 @@ import { CAST_TAB_ID, DOSSIERS_ICON, DOSSIERS_TITLE, PAGE_SLOT_CLASS } from './n
 import { CAST_SCREEN_ID, CAST_SCREEN_ORDER, CAST_WIDGET, WORLD_FEATURE } from './names-screen.js';
 import { TICK_TURNS } from './names-api.js';
 import { TOGETHER_RULE } from '../meters/npc-meters-parts/together.js';
+import { createDeathCheck } from '../death-check/hook.js';
 
 // Used only if dossier-rows.js cannot be loaded: the same empty line, without the Scan button.
 const fallbackEmptyCast = reason => `<div class="ppl-story-empty-state"><p class="ppl-story-empty">${escapeHtml(reason?.text || 'No NPC is present in the latest scene.')}</p></div>`;
@@ -96,6 +97,8 @@ export function createPeopleAdapter({
     linesMode = () => false,
     // True while the custom Level field is on (a configured field, or the host's RPG feature): a `~ npc` line may then state `level: N` (src/npc-lines-parts/level.js). Off, a `level:` label is an unknown one.
     levelOn = () => false,
+    // SillyTavern's context (the death check's People-page questions live in the chat's metadata, death-check/asks.js); null: none kept.
+    chatMeta = () => null,
     // Delta's dossier list markup (dossier-rows.js) for the Dossiers tab; its rows are the plain ones (adapter/cast-ui/dossier-list.js).
     loadDossierList = () => import('../dossier-rows.js').then(tabs => ({ rowNodes: tabs.dossierRowNodes })),
     // How long Delta waits for the host's head-selection barrier to come down, and how often it looks (messageGate.settled).
@@ -133,6 +136,8 @@ export function createPeopleAdapter({
     deps.timeline = { get queries() { return timelinePartRef.timeline.queries; }, get catchUp() { return timelinePartRef.timeline.catchUp; } };
     const queriesPart = createQueriesPart(session, deps);
     Object.assign(deps, queriesPart);
+    // The death check after a reply (death-check/hook.js): the host's quick model (none while not hosted: everyone flagged is asked about instead), the stored people.
+    deps.deathCheck = createDeathCheck({ ask: request => (session.hosted && typeof session.sdkRef?.callModel === 'function' ? session.sdkRef.callModel(request) : null), people: () => session.sdkRef?.query?.('people.list', {}) ?? null, chat: chatMeta });
     // The people live in the host's `people` domain: Delta's memory is a cache hydrated from it on every head move and chat load, and each change of
     // Delta's own is one `people.write` for the reply the cache stands on (a head that moved refuses it and the cache hydrates again).
     const peopleSync = createPeopleSync({

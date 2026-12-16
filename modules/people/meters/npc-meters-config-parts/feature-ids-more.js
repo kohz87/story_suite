@@ -6,3 +6,5 @@ export const FEATURE_GATE = 'npc-state-delta.anti-lever';
 export const FEATURE_MOOD_PULL = 'npc-state-delta.mood-pull';
 // Dossier notes (src/npc-notes-kinds.js): lies told, what a person knows of others, tastes, ties; story kinds `~ lie|know|taste|tie`.
 export const FEATURE_NOTES = 'npc-state-delta.notes';
+// The death check after a reply (death-check/hook.js, owner, 16 Dec): one quick call, only on a reply that may have killed someone without a died line.
+export const FEATURE_DEATH_CHECK = 'npc-state-delta.death-check';

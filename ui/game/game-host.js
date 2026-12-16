@@ -84,7 +84,7 @@ export function createGameHost(options = {}) {
   // (a page whose view cannot be read: the Problems list in Diagnostics says why)
   const page = (name, draw) => memo => (vm.has(name) ? draw(vm.part(name), memo) : h('p', { class: 'ghint', role: 'status' }, 'This page could not be read. Diagnostics lists the problem.'));
   const pages = {
-    people: page('people', (people, memo) => buildPeoplePage(people, { memo, openPerson, addPerson: can({ port }, 'npc.add') ? name => send('npc.add', name ? { name } : {}) : null })),
+    people: page('people', (people, memo) => buildPeoplePage(people, { memo, openPerson, addPerson: can({ port }, 'npc.add') ? name => send('npc.add', name ? { name } : {}) : null, answerDeath: can({ port }, 'npc.markDead') ? (personId, dead) => send(dead ? 'npc.markDead' : 'npc.notDead', { personId }) : null })),
     calendar: page('calendar', (calendar, memo) => buildCalendarPage(calendar, { memo, command: send, window: { doc, backStack } })),
     story: page('story', story => buildStoryPage(story, { command: send, setSetting, setSpoiler, window: { doc, backStack }, openTrackers: where => openTrackersSheet(where, { port, doc, backStack }) })),
     pulse: page('pulse', (pulse, memo) => buildPulsePage(pulse, { memo, setSetting, onReset: reset, window: { doc, backStack } })),
