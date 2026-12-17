@@ -265,4 +265,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 15 Dec) a mount or cart with the party whose `where` names a companion as rider or leader ("led by Az") adds to that companion's limit, and what is
     // loaded on it is their load, not the reader's (inventory/mount-owner.js, queries-parts/own-load.js). Static: an older reply's item lines count every mount with the party as the reader's.
     mountOwners: () => false,
+    // (owner, 17 Dec) `~ npc Name | role: …` gives a listed person a new role when their place in the story changes (grew up, a new job, a promotion, who they
+    // are revealed; people/meters/npc-lines-parts/live-fields.js); a role the reader protected in Edit is kept. Static: an older reply's label stays unused, as an unknown one.
+    npcRole: () => false,
 });
