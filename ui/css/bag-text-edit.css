@@ -22,6 +22,8 @@
 .su-root .bt-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid #202129; font-size: 12.5px; color: #c9cbe0; }
 
 /* Text left, preview right; each scrolls on its own, without a scrollbar */
+.su-root .bt-outfit { padding: 8px 14px 10px; border-bottom: 1px solid #202129; }
+.su-root .bt-outfit .ew-field { margin: 0; }
 .su-root .bt-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 0; }
 .su-root .bt-ed { border-right: 1px solid #22232b; overflow: auto; padding: 10px 0; font: 500 13px/1.75 var(--bt-mono); }
 /* (no text autosizing: on a wide touch screen Chrome boosts the coloured copy's font but not the text box's, so the invisible box drifted away from

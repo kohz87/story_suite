@@ -153,7 +153,8 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const reader = String(ctx()?.name1 ?? '');
       // (H22: the tab's table folds carriers and categories inside their owner, as the Edit's preview does; each person's load on a chip)
       const tree = edit ? withWorn(bagTabTree(edit, { reader, newStacks }), wearing, { reader, people: company }) : null;
-      return { ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [] } : {}) };
+      // (`outfit`: the words the worn row shows, for the Edit window's Outfit field; null while the look is switched off)
+      return { ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [], outfit: you || own.outfit ? wearing : null } : {}) };
     },
     // (the death check's open questions ride along: death-asks.js)
     people: read => { const parts = peopleParts(read); return { ...selectPeople(parts), deathAsks: openDeathAsks(ctx, parts.list) }; },

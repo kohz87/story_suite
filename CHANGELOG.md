@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: the Edit window now has an Outfit line, the words the Bag shows as worn, so you can correct or shorten how your clothes are described; the narrator is told the new words.
 - Memory books: each new reply's hidden Story Suite note now carries its story date, so a memory book that reads the chat knows the day even when the reply only names a clock time. The narrator never sees it.
 - Skills: ask in your message, "(OOC: rename Mori to Soul Grasp)", and the narrator can now rename a skill or change its description; rank and practice stay, and nothing changes unless you ask.
 - Skills: after a rename, also one under Edit, a roll or practice under the old name still counts for that skill; before, it could add a second skill at Novice.
