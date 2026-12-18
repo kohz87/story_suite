@@ -149,9 +149,12 @@ export function validateAtlas(slice) {
     const focus = slice.focus;
     const packFocus = typeof focus === 'string' && focus.startsWith(PACK_NODE) && keyOf(focus.slice(PACK_NODE.length)) === focus.slice(PACK_NODE.length) && focus.length > PACK_NODE.length;
     if (focus !== null && !packFocus && !(typeof focus === 'string' && places && Object.hasOwn(places, focus))) errors.push('atlas.focus must be null or a place on the map.');
+    // `here`: the id of the place the story last went to (a visit that asks `near`, capture-parts/commands.js), so a new place can go beside
+    // it. A middle delete can take that place away while a later reply's `here` stays: it is then read as none (settle.js), never refused.
+    if (slice.here !== undefined && !(typeof slice.here === 'string' && slice.here)) errors.push('atlas.here is a place id when present.');
     errors.push(...policyErrors(slice, places));
     for (const key of Object.keys(slice)) {
-        if (!['places', 'routes', 'keys', 'focus', 'regions', 'placeRegions', 'placeRefs', 'danger', 'writes', 'trips', 'tripRest'].includes(key)) errors.push(`atlas has an unknown field "${key}".`);
+        if (!['places', 'routes', 'keys', 'focus', 'regions', 'placeRegions', 'placeRefs', 'danger', 'writes', 'trips', 'tripRest', 'here'].includes(key)) errors.push(`atlas has an unknown field "${key}".`);
     }
     return errors;
 }

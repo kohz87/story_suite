@@ -104,7 +104,7 @@ export const queries = {
     /** Exactly `ss.map`'s props: `{ nodes, edges, layers, current, discovered, kinds }`. */
     'atlas.map': (state, _args, tools) => {
         const world = worldFrom(state, tools);
-        return mapProps(world, hereOf(state, tools, world));
+        return mapProps(world, hereOf(state, tools, world), { regions: packRegions(toolsQuery(tools)) });
     },
     /**
      * The atlas Map widget's data (map.js `atlasView`): every place the reader may know of, visited
@@ -112,7 +112,7 @@ export const queries = {
      */
     'atlas.view': (state, _args, tools) => {
         const world = worldFrom(state, tools);
-        const view = atlasView(world, hereOf(state, tools, world), { map: mapOf(tools) });
+        const view = atlasView(world, hereOf(state, tools, world), { map: mapOf(tools), regions: packRegions(toolsQuery(tools)) });
         return view.tidy ? { ...view, tidy: tidyCount(state, tools) } : view;
     },
     /** The place line ("Town · Spot") of a scene's place name, whether or not the atlas has the place yet; '' for no name. */
@@ -186,9 +186,13 @@ export function beforeGenerate(view) {
     const about = line && !worldOf(atlas, packWorld(view.query ?? null)).find(name)?.note ? line : '';
     // A region saved from the scene where a pack says better is mended by a visit (ensurePlace).
     const packRegion = known && !known.regionBy && scene.region && known.region === scene.region ? packPlace(packWorld(view.query ?? null), name)?.region : '';
-    const fresh = !known || !known.discovered || (scene.kind && !known.kind) || (scene.region && !known.region) || Boolean(packRegion && packRegion !== known.region) || Boolean(about);
+    const fresh = !known || !known.discovered || (scene.kind && !known.kind) || (scene.region && !known.region) || Boolean(packRegion && packRegion !== known.region) || Boolean(about)
+        // (a return to a place the map has: where the story is now, atlas.here, so a new place it names next goes beside it; a chat whose
+        // map has no `here` yet starts it at its next new place, so an older chat plays on as it did until then)
+        || (atlas.here !== undefined && known.id !== atlas.here);
     if (!fresh) return commands.length ? { commands } : undefined;
-    const payload = { name: scene.name.trim(), parents: true };
+    // (`near`: a new place with no parent goes beside where the story just was before the middle of its region; parent-parts/settle.js)
+    const payload = { name: scene.name.trim(), parents: true, near: true };
     if (scene.kind) payload.kind = scene.kind;
     if (scene.region) payload.region = scene.region;
     if (about) payload.about = about;

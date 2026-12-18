@@ -4,13 +4,17 @@ import { keyOf } from '../domain.js';
 import { placeLine } from '../parent.js';
 import { iconFor, label } from './icons.js';
 import { mapSettings } from '../../places-parts/settings.js';
+import { regionReader } from '../region-key.js';
 import { tradeAt } from '../trade.js';
 import { roadScale } from '../where.js';
 
 const layerKey = (type, name) => `${type}:${keyOf(name)}`;
 
-/** The layer a place shows on in the atlas widget: its plane's, else its region's, else '' (only "All"). */
-export const viewLayerOf = place => (place.layer ? layerKey('plane', place.layer) : place.region ? layerKey('region', place.region) : '');
+/**
+ * The layer a place shows on in the atlas widget: its plane's, else its region's, else '' (only "All"). `regionKey`: a region's key
+ * (region-key.js `regionReader(regions).key`, so a pack's id and the story's name for one region are one layer), else the text's own.
+ */
+export const viewLayerOf = (place, regionKey = keyOf) => (place.layer ? layerKey('plane', place.layer) : place.region ? `region:${regionKey(place.region)}` : '');
 
 /**
  * The atlas widget's data:
@@ -21,8 +25,10 @@ export const viewLayerOf = place => (place.layer ? layerKey('plane', place.layer
  * - layers: `[{ id, name, type: 'region' | 'plane' }]`, only those with at least one place, regions
  *   first, each by name; `layer`: the one to open on (the current place's, else '' for all);
  * - kinds: the legend `{ kind: { label, icon? } }`; orient: `{ north, east }` from the map settings.
+ * `regions`: the packs' regions (anchor.js packRegions): a region the story names and the pack's id for it are one layer, under the pack's name.
  */
-export function atlasView(world, current = '', { map = {} } = {}) {
+export function atlasView(world, current = '', { map = {}, regions = [] } = {}) {
+    const region = regionReader(regions);
     const here = current ? world.find(current) : null;
     const drawn = world.places.filter(place => !place.hidden || place.id === here?.id);
     const ids = new Set(drawn.map(place => place.id));
@@ -38,8 +44,8 @@ export function atlasView(world, current = '', { map = {} } = {}) {
         const icon = iconFor(place.kind);
         if (place.kind && !kinds[place.kind]) kinds[place.kind] = { label: label(place.kind), icon };
         const trade = tradeAt(world, place.name);
-        const layer = viewLayerOf(place);
-        if (layer && !layers.has(layer)) layers.set(layer, { id: layer, name: place.layer || place.region, type: place.layer ? 'plane' : 'region' });
+        const layer = viewLayerOf(place, region.key);
+        if (layer && !layers.has(layer)) layers.set(layer, { id: layer, name: place.layer || region.name(place.region), type: place.layer ? 'plane' : 'region' });
         return {
             id: place.id, name: place.name, aliases: [...(place.aliases ?? [])], region: place.region, kind: place.kind, icon,
             plane: place.layer, layer, x: place.x, y: place.y, line: placeLine(place, world),
@@ -56,7 +62,7 @@ export function atlasView(world, current = '', { map = {} } = {}) {
         places,
         routes,
         layers: [...layers.values()].sort((a, b) => order[a.type] - order[b.type] || keyOf(a.name).localeCompare(keyOf(b.name)) || (a.id < b.id ? -1 : 1)),
-        layer: here ? viewLayerOf(here) : '',
+        layer: here ? viewLayerOf(here, region.key) : '',
         current: here && ids.has(here.id) ? here.id : '',
         kinds,
         // "Tidy the map" is offered while a visited atlas place has no coordinates (atlas.edit { tidy: true }); the `atlas.view` query

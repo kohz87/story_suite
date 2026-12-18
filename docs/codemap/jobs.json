@@ -953,6 +953,8 @@
   "modules/atlas/atlas/note-parts/places-line.js": "Builds the narrator's \"Where places lie\" line: direction and distance as the crow flies to the places the reader's message and the last reply name, then to the nearest city or capital each way.",
   "tests/modules/atlas/places-line.test.js": "Tests the \"Where places lie\" line, the map scale from the pack's roads and which points may give a compass word.",
   "modules/atlas/atlas/capture-parts/told-point.js": "Puts a new place the story tells the way to (a route's way:, a landmark's at: 12 km north of Place) on the map from the place it is told from, so later lines give its direction from the code.",
+  "modules/atlas/atlas/region-key.js": "One key for a region whatever spelling names it (the pack's id, its name or another name), and the packs' regions to read it by.",
+  "tests/modules/atlas/near-previous.test.js": "Tests that a new place the story gives no way to goes beside the last place in its region, else its region's middle, and that a region's id and name are one map layer.",
   "tests/modules/atlas/told-point.test.js": "Tests the way words, a route's way: and a landmark's at: putting a new place on the map, and that a vouched-for or pack place is never moved.",
   "tests/ui/select/reply-own-lines.test.js": "Tests that a receipt's own card line becomes a Changes row, and a refused one is shown as not applied with its why.",
   "core/boot/screen-source.js": "Finds a screen a registered module declares (its widget, title and feature) for a view that draws plug-in screens.",

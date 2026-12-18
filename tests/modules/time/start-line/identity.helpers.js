@@ -24,8 +24,23 @@ const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
 const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount', 'itemHead', 'mountOwners', 'npcRole'];
-// A record's own `mv` and `reply: true` are newer than that build too (gear is always on).
-const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
+// A record's own `mv` and `reply: true` are newer than that build too (gear is always on), and the map's `atlas.here` of 18 Dec (where the story
+// went last; its op on a visit's record and the field in the state; checked: without these, only it differed).
+const HERE_OP = item => item?.path === '/domains/atlas/here';
+// (a record's spans count its ops: a span that held a `here` op counts one less without it)
+const noHereSpans = value => JSON.parse(JSON.stringify(value ?? null, (key, item) => {
+    if (!item || typeof item !== 'object' || !Array.isArray(item.ops) || !Array.isArray(item.spans)) return item;
+    let at = 0;
+    const spans = item.spans.map(span => {
+        const n = Number(span?.n) || 0;
+        const less = item.ops.slice(at, at + n).filter(HERE_OP).length;
+        at += n;
+        return less ? { ...span, n: n - less } : span;
+    });
+    return { ...item, spans };
+}));
+const plain = value => JSON.parse(JSON.stringify(noHereSpans(value), (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) || (key === 'here' && typeof item === 'string' && /^pl_/.test(item)) ? undefined
+    : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : Array.isArray(item) && item.some(HERE_OP) ? item.filter(entry => !HERE_OP(entry)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
 // An old chat's greeting that holds a start line: the earlier build sent it, this one hides it. Both builds' sends are compared without it.
 // (The items sentence the owner approved on 3 Dec, "When someone hands, lends or sells …", is new since that build: compared without it.)
