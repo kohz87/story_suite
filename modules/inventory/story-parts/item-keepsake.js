@@ -34,7 +34,11 @@ export function giveLine(ctx, inv, line, name, qty) {
         const routed = giftTo(ctx, inv, unbound(ctx, inv, notAway(ctx, inv, stacksOf(inv, def.id, 'party'))).map(stack => stack.id), person, qty);
         if (routed) return { result: { summary: routed.said, data: { def: def.id, qty, to: person.name }, narrate: false } };
     }
-    if (qty !== 1) ctx.fail('REFUSED', 'A keepsake is one item: give one at a time.');
+    if (qty !== 1) {
+        // (giveMany: more than one leaves your Bag as the ordinary loss, as a gift to someone NPC State does not hold does)
+        if (marked(ctx, 'giveMany')) return { notUsed: `a keepsake is one item, so the ${qty} ${def.name} left your Bag and ${person.name} keeps none of them as a keepsake` };
+        ctx.fail('REFUSED', 'A keepsake is one item: give one at a time.');
+    }
     const stack = unbound(ctx, inv, marked(ctx, 'cartLoad') ? notAway(ctx, inv, stacksOf(inv, def.id)) : stacksOf(inv, def.id))[0] ?? ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
     locked(ctx, person);
     const data = { def: def.id, qty: 1, to: person.name };

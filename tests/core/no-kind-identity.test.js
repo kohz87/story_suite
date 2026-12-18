@@ -19,6 +19,7 @@
 // And for the rule mark `mountOwners` of 15 Dec only (two lines of the mark list), checked in the diff.
 // And for the camp sentence's two moving-out sentences of 16 Dec only (owner-approved), checked in the diff.
 // And for the rule mark `npcRole` of 17 Dec only (two lines of the mark list), checked in the diff.
+// And for the rule mark `giveMany` of 18 Dec only (two lines of the mark list), checked in the diff.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

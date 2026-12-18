@@ -128,3 +128,13 @@ test('a companion who is away keeps their keepsake in Equipment', async t => {
     assert.deepEqual(bag(host).equipment.map(group => group.name), ['You', 'Sai']);
     await same(t, host, 'away with a keepsake');
 });
+
+test('more than one given to someone NPC State holds who is not with you leaves your Bag as the ordinary loss, with a note; no keepsake is made', async t => {
+    const host = await fresh(t);
+    await host.send('Gear.', reply('Gear.', ['+ item Sheep-shears | qty: 4', '+ item Bread | qty: 3']));
+    await writePeople(host, [{ id: 'npc_giles0001', name: 'Giles', withYou: false }]);
+    await host.send('Hand over.', reply('You hand them over.', ['- item Sheep-shears | qty: 4 | to: Giles']));
+    assert.deepEqual([stacksNamed(host, 'Sheep-shears').length, kept(host, 'Giles')], [0, []]);
+    assert.deepEqual(notUsed(host), ['a keepsake is one item, so the 4 Sheep-shears left your Bag and Giles keeps none of them as a keepsake']);
+    await same(t, host, 'given many');
+});

@@ -50,6 +50,10 @@ export function createSession(s, deps) {
         }
         // The "planned again" note is one note: the newest replaces the ones before, so deletes do not pile up identical rows.
         if (item.code === 'REPLANNED') for (let at = s.problemLog.length - 1; at >= 0; at -= 1) if (s.problemLog[at].code === 'REPLANNED') s.problemLog.splice(at, 1);
+        // A limit note that is not a reply's receipt and says the same words as an earlier one ("Your look was cut to 120 characters.", nearly every reply) is listed
+        // once, as the newest: the same note again would push the other rows out of the kept list (problem-keep.js).
+        const repeats = old => old.code === 'LIMITED' && old.kind === undefined && old.module === item.module && old.message === item.message;
+        if (item.code === 'LIMITED' && item.kind === undefined) for (let at = s.problemLog.length - 1; at >= 0; at -= 1) if (repeats(s.problemLog[at])) s.problemLog.splice(at, 1);
         s.problemLog.push(item);
         if (s.problemLog.length > MAX_PROBLEMS) s.problemLog.splice(0, s.problemLog.length - MAX_PROBLEMS);
         keepLog();

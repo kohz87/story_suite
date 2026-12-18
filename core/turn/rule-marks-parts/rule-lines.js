@@ -268,4 +268,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 17 Dec) `~ npc Name | role: …` gives a listed person a new role when their place in the story changes (grew up, a new job, a promotion, who they
     // are revealed; people/meters/npc-lines-parts/live-fields.js); a role the reader protected in Edit is kept. Static: an older reply's label stays unused, as an unknown one.
     npcRole: () => false,
+    // (owner's chat, 18 Dec) `- item X | qty: 4 | to: Person` for someone NPC State holds who is not travelling with you: a keepsake is one item, so the line is the
+    // ordinary loss with a note, not refused whole (inventory story-parts/item-keepsake.js). Static: an older reply's line is refused as it was.
+    giveMany: () => false,
 });

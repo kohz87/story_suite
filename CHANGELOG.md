@@ -4,6 +4,9 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Problems: a note that comes nearly every reply ("Your look was cut to 120 characters") is now listed once, as the newest, and a Re-read no longer lists the same refused line again, so the kept list keeps the real problems (in your chat 85 of 100 rows were these).
+- People: a tie with you that the narrator ends (`~ tie Name | with: You | tag: -mentor`) is no longer listed as a problem; it changes nothing, as before.
+- Bag: giving several of a thing to someone NPC State knows who is not travelling with you (four sheep-shears to Giles) now takes them out of your Bag, with a note that no keepsake was made; before, the whole line was refused and they stayed.
 - Saves: each new in-game day now stores about 14 KB less world-event bookkeeping (empty event rows and spent cooldowns), so a long chat's file grows more slowly. Nothing about the world changes.
 - Portraits: someone grown up whose history says they were born or hatched as a baby (a dragon that took a newborn's form) now gets their figure in the picture; a dragon whose look is a young woman is drawn as a woman, not a dragon.
 - Map: on a phone, one finger now moves the map from the start; before, it only did after zooming in, and the map opens zoomed in on where you are. Zoomed out to every place, a finger scrolls the page again.

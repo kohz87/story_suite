@@ -62,3 +62,13 @@ test('a Re-read that stored nothing keeps the earlier receipts; the record ID fi
     settle(false);
     assert.deepEqual(notUsedOf(rows, 3, 'sw_one').map(row => row.line), ['old']);
 });
+
+test('a stored Re-read that writes the same line again with the same reason lists it once: the earlier row goes', () => {
+    const rows = [{ ...notUsedRow('people', 5, '~ tie Noll | with: You | tag: -mentor', 'a tie with you takes no drop'), sid: 'sw_one' }, { ...notUsedRow('people', 5, 'other', 'b'), sid: 'sw_one' }];
+    for (let read = 0; read < 3; read += 1) {
+        const settle = rereadReceipts(rows, 5, 'sw_one');
+        rows.push({ ...notUsedRow('people', 5, '~ tie Noll | with: You | tag: -mentor', 'a tie with you takes no drop'), sid: 'sw_one' });
+        settle(true);
+    }
+    assert.deepEqual(rows.map(row => [row.line, row.kind ?? null]), [['other', null], ['~ tie Noll | with: You | tag: -mentor', 'notUsed']], 'one row for the line, the newest; a line this read did not write again stays as a retired row');
+});

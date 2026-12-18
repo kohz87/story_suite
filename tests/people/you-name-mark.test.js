@@ -59,9 +59,15 @@ test('a new reply: a tie with the player (whole name, first name or you) fills w
     assert.equal(oren(s).relationshipSummary, 'A rival', 'a sentence already there is kept');
 });
 
-test('a new reply: a dropped tag with the player, or an unknown one, is refused; a lie to the player by name is to You', async () => {
+test('a new reply: a dropped tag with the player changes nothing and is no problem; an unknown one, or a drop beside a tag, is refused; a lie to the player by name is to You', async () => {
     const s = await rig();
-    const said = await warned(() => s.say(['~ tie Oren | with: Corvan Ashe | tag: -kin', '~ lie Oren | to: Corvan Ashe | said: I was at the mill all night']));
+    const before = JSON.stringify(people(s).npcs.npc_oren);
+    const dropped = await warned(() => s.say(['~ tie Oren | with: Corvan Ashe | tag: -kin']));
+    assert.equal(dropped, '', 'no refusal for a drop');
+    assert.equal(JSON.stringify(people(s).npcs.npc_oren), before, 'nothing changed');
+    const mixed = await warned(() => s.say(['~ tie Oren | with: Corvan Ashe | tag: +kin, -ally']));
+    assert.match(mixed, /a tie with you is who you are to them/);
+    const said = await warned(() => s.say(['~ tie Oren | with: Corvan Ashe | tag: +stranger', '~ lie Oren | to: Corvan Ashe | said: I was at the mill all night']));
     assert.match(said, /a tie with you is who you are to them/);
     const lies = JSON.parse(s.host.head().domains.people.bonds.npcs.npc_oren.lies);
     assert.deepEqual(lies.map(lie => lie.to), ['You']);
