@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Saves: each new in-game day now stores about 14 KB less world-event bookkeeping (empty event rows and spent cooldowns), so a long chat's file grows more slowly. Nothing about the world changes.
 - Portraits: someone grown up whose history says they were born or hatched as a baby (a dragon that took a newborn's form) now gets their figure in the picture; a dragon whose look is a young woman is drawn as a woman, not a dragon.
 - Map: on a phone, one finger now moves the map from the start; before, it only did after zooming in, and the map opens zoomed in on where you are. Zoomed out to every place, a finger scrolls the page again.
 - Map: a new place the narrator gives no direction to now goes beside where you just were, not the middle of its region (a culvert near Ninebarge Crossing was drawn in Thousand Sails); a region is now one map layer, so its pack towns show with the story's places.

@@ -77,7 +77,7 @@ test('on the start date the step stands as in a chat that starts there, and goes
     const hits = { fair: [98, 101], siege: [80, 102], later: [90, 103] };
     const early = run(w, { hits }).to(99);
     assert.equal(early.state.events.siege.state, 'active');
-    assert.equal(early.state.events.later.fired, undefined, 'a stage that waits on another event does not come before the start');
+    assert.equal(early.state.events.later?.fired, undefined, 'a stage that waits on another event does not come before the start');
     early.to(START);
     const { prologue, newsOnly, ...state } = early.state;
     const there = runDays({ world: w, today: START, seed: 'told', draw: drawWith({ hits }) });

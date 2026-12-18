@@ -18,6 +18,7 @@ import { authoredReads } from './open-reads.js';
 import { settleOpen } from './open-day.js';
 import { makeStepCalendar } from './cal.js';
 import { lapseUnpaired, unpairedEvents } from './pair-lapse.js';
+import { storedCooldowns, storedEvents } from './stored.js';
 import { datedEvents } from './told.js';
 import { beginStartWorld, forgetStartWorld, keepStartWorld, releaseStartWorld } from './start-world.js';
 import { regionKey } from './near.js';
@@ -174,8 +175,8 @@ export function runDays({ state = null, table = {}, world = {}, today, seed, tem
     if (first > today && ws.pending.length) settleOpen(ws, today);
     const days = today - first + 1;
     const daily = {
-        seed: campaign, start: ws.startDay, day: today, events: ws.events, anchors: ws.anchors, lastMajor: ws.lastMajor, cast: ws.cast,
-        standings: ws.standings, facts: ws.facts, masks: ws.masks, minors: ws.minors, cooldowns: ws.cooldowns,
+        seed: campaign, start: ws.startDay, day: today, events: storedEvents(ws.events), anchors: ws.anchors, lastMajor: ws.lastMajor, cast: ws.cast,
+        standings: ws.standings, facts: ws.facts, masks: ws.masks, minors: ws.minors, cooldowns: storedCooldowns(ws.cooldowns, defs.templates, today),
         ...(Object.keys(ws.slots).length ? { slots: ws.slots } : {}), ...(ws.pending.length ? { pending: ws.pending } : {}),
         ...(Object.keys(ws.arcs).length ? { arcs: ws.arcs } : {}),
         ...(Number.isInteger(ws.held) ? { held: ws.held } : {}),
