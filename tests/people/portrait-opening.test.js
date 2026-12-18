@@ -62,3 +62,12 @@ test('the earlier styles and their prompts are byte for byte what they were', ()
     assert.equal(hash(lines.tagged), '4b288c2ab507c1938501a7f4b3aa7b09701f8c11de25f77c251a23d3e9b8e383');
     assert.equal(hash(lines.natural), '8d44c82a877edb13069cdcb253ebb83f5b8b33a9564d4eba236aff4fa9fb1beb');
 });
+
+test('a dragon whose look opens as a woman is drawn as a woman; a dragon look stays a dragon', () => {
+    const shifter = { name: 'Az', species: 'dragon', gender: 'female', apparentAge: '~19', appearance: 'Slim-waisted young woman, icy azure braids; tall, pale draconic eyes' };
+    assert.match(natural(shifter), /^A portrait of a roughly 19-year-old slim-waisted young dragon woman, icy azure braids/);
+    assert.match(natural({ ...shifter, appearance: 'Twenty-four feet of azure-scaled wyrm, frost-rimmed wings' }), /^A portrait of a roughly 19-year-old female dragon with /);
+    for (const [species, gender, appearance] of [['wolf', 'female', 'Grey female, torn ear'], ['horse', 'male', 'Chestnut male, white blaze'], ['wolf', 'female', 'Grey girl, torn ear']]) {
+        assert.doesNotMatch(natural({ species, gender, age: '5', appearance }).split(/[.;]/)[0], /\b(?:woman|man|girl|boy)\b/, appearance);
+    }
+});
