@@ -11,6 +11,7 @@ import { itemText } from '../validate.js';
 import { notAway } from '../mount-reach.js';
 import { marked } from './shared-marked.js';
 import { giftTo, takeFromBag } from './item-gift.js';
+import { withYou } from './gift-kind.js';
 
 const locked = (ctx, person) => {
     if (person.locked) ctx.fail('REFUSED', `${person.name}'s keepsakes are locked by you.`);
@@ -35,8 +36,9 @@ export function giveLine(ctx, inv, line, name, qty) {
         if (routed) return { result: { summary: routed.said, data: { def: def.id, qty, to: person.name }, narrate: false } };
     }
     if (qty !== 1) {
-        // (giveMany: more than one leaves your Bag as the ordinary loss, as a gift to someone NPC State does not hold does)
-        if (marked(ctx, 'giveMany')) return { notUsed: `a keepsake is one item, so the ${qty} ${def.name} left your Bag and ${person.name} keeps none of them as a keepsake` };
+        // (giveMany: more than one to someone not travelling with you leaves your Bag as the ordinary loss, as a gift to someone NPC State does not
+        // hold does; a companion with you, whose gift would be theirs, is still refused, so nothing is lost on the way)
+        if (marked(ctx, 'giveMany') && !withYou(ctx, person)) return { notUsed: `a keepsake is one item, so the ${qty} ${def.name} left your Bag and ${person.name} keeps none of them as a keepsake` };
         ctx.fail('REFUSED', 'A keepsake is one item: give one at a time.');
     }
     const stack = unbound(ctx, inv, marked(ctx, 'cartLoad') ? notAway(ctx, inv, stacksOf(inv, def.id)) : stacksOf(inv, def.id))[0] ?? ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);

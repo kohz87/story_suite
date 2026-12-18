@@ -138,3 +138,12 @@ test('more than one given to someone NPC State holds who is not with you leaves 
     assert.deepEqual(notUsed(host), ['a keepsake is one item, so the 4 Sheep-shears left your Bag and Giles keeps none of them as a keepsake']);
     await same(t, host, 'given many');
 });
+
+test('several weapons given to a companion travelling with you are still refused, and stay yours (nothing is lost)', async t => {
+    const host = await fresh(t);
+    await host.send('Gear.', reply('Gear.', ['+ item Dagger | qty: 2']));
+    await writePeople(host, [{ ...SAI }]);
+    await host.send('Hand.', reply('You hand them over.', ['- item Dagger | qty: 2 | to: Sai']));
+    assert.deepEqual([stacksNamed(host, 'Dagger').every(stack => stack.owner === 'party'), stacksNamed(host, 'Dagger').reduce((sum, stack) => sum + stack.qty, 0)], [true, 2]);
+    assert.deepEqual(kept(host, 'Sai'), []);
+});

@@ -55,7 +55,8 @@ export function rereadReceipts(rows, index, sid = null) {
         const again = row => fresh.some(next => next.line === row.line && next.reason === row.reason && (next.module ?? null) === (row.module ?? null));
         for (const row of gone) {
             delete row.kind;
-            if (again(row)) rows.splice(rows.indexOf(row), 1);
+            const at = rows.indexOf(row);   // (-1 when the row has left the list already: trimmed, cleared, another chat)
+            if (at >= 0 && again(row)) rows.splice(at, 1);
         }
         return gone.length > 0;
     };

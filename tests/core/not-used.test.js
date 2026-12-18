@@ -72,3 +72,14 @@ test('a stored Re-read that writes the same line again with the same reason list
     }
     assert.deepEqual(rows.map(row => [row.line, row.kind ?? null]), [['other', null], ['~ tie Noll | with: You | tag: -mentor', 'notUsed']], 'one row for the line, the newest; a line this read did not write again stays as a retired row');
 });
+
+test('a stored Re-read whose earlier row has left the list (trimmed, cleared) removes nothing else', () => {
+    const old = { ...notUsedRow('people', 5, 'same', 'r'), sid: 'sw_one' };
+    const rows = [old];
+    const settle = rereadReceipts(rows, 5, 'sw_one');
+    rows.splice(0, 1);   // (the oldest row trimmed away before the Re-read settles)
+    const fresh = { ...notUsedRow('people', 5, 'same', 'r'), sid: 'sw_one' };
+    rows.push(fresh);
+    settle(true);
+    assert.deepEqual(rows, [fresh]);
+});
