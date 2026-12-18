@@ -80,6 +80,25 @@ test('the map opens centred on where you are, never wider than a fit of every pl
   }
 });
 
+test('one finger moves the map from the opening view, which shows only the places near you', () => {
+  installFakeDom();
+  const world = worldFor('default');
+  const hamlet = (id, x, y) => ({ ...world.places.find(p => !p.here), id, name: id, here: false, x, y });
+  const near = Array.from({ length: 12 }, (_, i) => hamlet(`near${i}`, 600 + 60 * Math.cos(i / 2), 440 + 60 * Math.sin(i / 2)));
+  world.places = [...world.places, ...near, hamlet('farport', 3000, 2000)];
+  const card = mapCard(world, { selected: null }, { openPlace() {} }, { width: 390 });
+  const box = card.querySelector('.mapbox');
+  const opened = viewBox(card);
+  assert.ok(opened[2] < fitView(world.places, { ratio: 0.7, px: 390, all: true }).box.w, 'the opening view is closer than the whole map');
+  assert.equal(box.style.touchAction, 'none', 'the map takes the finger');
+  box.dispatch('pointerdown', { pointerId: 1, clientX: 100, clientY: 100, pointerType: 'touch', target: box });
+  box.dispatch('pointermove', { pointerId: 1, clientX: 60, clientY: 100 });
+  box.dispatch('pointerup', { pointerId: 1, pointerType: 'touch' });
+  assert.notEqual(viewBox(card)[0], opened[0], 'a one-finger drag pans');
+  for (let i = 0; i < 60; i += 1) card.zoom(-1);
+  assert.equal(box.style.touchAction, 'pan-y', 'zoomed out to every place, a finger scrolls the page again');
+});
+
 test('empty world gives no map; no trip draws no line, and setTrip draws and takes away one', () => {
   installFakeDom();
   assert.equal(make('empty').card, null);

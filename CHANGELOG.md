@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: on a phone, one finger now moves the map from the start; before, it only did after zooming in, and the map opens zoomed in on where you are. Zoomed out to every place, a finger scrolls the page again.
 - Map: a new place the narrator gives no direction to now goes beside where you just were, not the middle of its region (a culvert near Ninebarge Crossing was drawn in Thousand Sails); a region is now one map layer, so its pack towns show with the story's places.
 - People: the narrator can now update a person's role when their place in the story changes (grew up, new job, promotion); a form a person shows and hides in the same reply is now recorded.
 - Bag: the Edit window now has an Outfit line, the words the Bag shows as worn, so you can correct or shorten how your clothes are described; the narrator is told the new words.
