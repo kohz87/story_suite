@@ -19,13 +19,15 @@ export function storedEvents(events) {
  * template with no cooldown. A key whose template is not in `templates` (a pack that changed) is kept.
  */
 export function storedCooldowns(cooldowns, templates, day) {
-    const byId = new Map((templates ?? []).map(def => [def.id, def]));
+    // (two packs may name one template alike, and they share its key: the longest cooldown of them holds; 0 when none has one)
+    const longest = new Map();
+    for (const def of templates ?? []) longest.set(def.id, Math.max(longest.get(def.id) ?? 0, def.cooldown?.days ?? 0));
     const keep = ([key, last]) => {
         const at = key.indexOf('@');
-        const def = byId.get(at < 0 ? key : key.slice(0, at));
-        if (!def) return true;
-        if (!def.cooldown || !Number.isInteger(last)) return false;
-        return !Number.isInteger(day) || day - last < scaleDays(def.cooldown.days, SLOWEST);
+        const days = longest.get(at < 0 ? key : key.slice(0, at));
+        if (days === undefined) return true;
+        if (!days || !Number.isInteger(last)) return false;
+        return !Number.isInteger(day) || day - last < scaleDays(days, SLOWEST);
     };
     const rows = Object.entries(cooldowns ?? {});
     return rows.every(keep) ? cooldowns : Object.fromEntries(rows.filter(keep));

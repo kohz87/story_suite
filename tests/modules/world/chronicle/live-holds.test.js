@@ -21,9 +21,10 @@ test('dead holds go: an entry held only by an ended event goes; a timer or an op
     assert.equal(live['calm@Highmark'], TABLE['calm@Highmark']);
 });
 
-test('nothing changes: every hold live, an id the step does not know, or no step state (the same table back)', () => {
+test('nothing changes: every hold live, or no step state (the same table back); an event with no row holds as a dormant one does, not at all', () => {
     assert.equal(liveTable(TABLE, { events: { levy: { state: 'active' }, omen: { state: 'active' } } }), TABLE);
-    assert.equal(liveTable(TABLE, { events: {} }), TABLE);
+    assert.deepEqual(liveTable(TABLE, { events: { omen: { state: 'active' } } }), liveTable(TABLE, { events: { levy: { state: 'dormant' }, omen: { state: 'active' } } }));
+    assert.notEqual(liveTable(TABLE, { events: {} }), TABLE);
     assert.equal(liveTable(TABLE, null), TABLE);
     assert.deepEqual(liveTable(undefined, null), {});
 });
