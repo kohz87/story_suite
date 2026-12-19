@@ -90,3 +90,14 @@ test('a card never downgrades: a member older than the installed copy is kept (a
     assert.deepEqual(selected(world), { world: 'ersveil', game: 'ersveil-rules' });
     assert.match(world.notices()[0].result, /^Kept Ersveil 2\.0\.0 \(the card has the older 1\.0\.0\)\. Installed Ersveil rules 1\.0\.0\./);
 });
+
+test('a world whose stored file cannot be read is offered again by the card, and Install puts it back', async t => {
+    const gone = { id: 'ersveil', version: '1.0.0', kind: 'world', enabled: true, source: 'file', origin: '', file: 'storysuite-pack-ersveil-0000000000000000.json', bytes: 10 };
+    const world = await cardWorld(t, { settings: { schema: 1, selected: { world: 'ersveil' }, packs: [gone] }, installed: [gamePack()], entries: [entry(worldPack(), 1), entry(gamePack(), 2)] });
+    assert.match(world.runtime.packs.packs.list().find(row => row.id === 'ersveil').problem, /^The pack's file could not be read/);
+    assert.equal(world.notices().length, 1, 'offered, not "already installed"');
+    await world.offer.install(world.notices()[0].id);
+    await settle();
+    assert.equal(world.runtime.packs.packs.list().find(row => row.id === 'ersveil').problem, '');
+    assert.deepEqual(selected(world), { world: 'ersveil', game: 'ersveil-rules' });
+});

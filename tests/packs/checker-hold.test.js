@@ -103,3 +103,32 @@ test('the interceptor with a checker that failed: stopped, Problem FAILED, nothi
     assert.ok(host.turn.problems().some(p => p.code === 'FAILED' && /could not be loaded/.test(p.message)));
     host.close();
 });
+
+test('a pack in use whose file cannot be read: stopped, the Problem says to install it again, nothing written', async () => {
+    const host = await createHost({ st: { chat: [] } });
+    host.ctx.chat.push(greeting());
+    host.packs.packs.unchecked = () => 'missing';
+    host.packs.packs.ready = () => Promise.resolve(true);
+    let aborted = 0;
+    await host.turn.interceptor([], 8192, () => { aborted += 1; }, 'normal');
+    assert.equal(aborted, 1);
+    assert.equal(host.head(), null);
+    assert.equal(host.ctx.chat[0].extra.storySuite, undefined);
+    assert.ok(host.turn.problems().some(p => p.code === 'FAILED' && /Settings › Packs says which; install that pack again there/.test(p.message)));
+    host.close();
+});
+
+test('a file still loading that then cannot be read: the Problem is said again with the new reason', async () => {
+    const state = { now: 'loading' };
+    const host = await createHost({ st: { chat: [] } });
+    host.ctx.chat.push(greeting());
+    host.packs.packs.unchecked = () => state.now;
+    host.packs.packs.ready = () => Promise.resolve(true);
+    const send = () => host.turn.interceptor([], 8192, () => {}, 'normal');
+    await send();
+    state.now = 'missing';
+    await send();
+    const said = host.turn.problems().filter(p => p.code === 'LOADING' || p.code === 'FAILED').map(p => p.code);
+    assert.deepEqual(said.slice(-2), ['LOADING', 'FAILED']);
+    host.close();
+});

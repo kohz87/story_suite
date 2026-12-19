@@ -58,7 +58,8 @@ export function createCardOffer({ readLorebook, packs, cardSettings, remember, s
         // (the pack checker is fetched the first time a card offers a pack; the offers are read once it is there)
         try { await packs.ready?.({ force: true }); } catch { /* the checker's own load reports itself by refusing below */ }
         if (mine !== token) return;
-        const installed = new Map(packs.list().map(entry => [entry.id, entry.version]));
+        // (a stored pack that cannot be read, its file gone, counts as not installed: the card's copy is offered to put it back)
+        const installed = new Map(packs.list().filter(entry => !entry.problem).map(entry => [entry.id, entry.version]));
         const offers = [];
         const cardIds = new Set();
         const v4 = [];   // the card's format 4 world and game: one offer for both (pair.js)

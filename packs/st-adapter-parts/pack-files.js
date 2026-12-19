@@ -1,4 +1,4 @@
-// The job: installed packs' text as SillyTavern user files (write, read back, delete), for pack-bodies.js.
+// The job: installed packs' text as SillyTavern user files (write, read back), for pack-bodies.js.
 
 import { context } from './shared-context.js';
 
@@ -11,7 +11,7 @@ function base64Of(text) {
 }
 
 /**
- * `{ ready, put, get, remove }` over SillyTavern's user files: written to `/api/files/upload`, read from `/user/files/<name>` (never from the
+ * `{ ready, put, get }` over SillyTavern's user files: written to `/api/files/upload`, read from `/user/files/<name>` (never from the
  * browser's cache). `ready()` is false where there is no SillyTavern to ask (Node), and the packs then stay inside the settings.
  */
 export function stPackFiles({ fetchImpl = (...args) => globalThis.fetch(...args) } = {}) {
@@ -33,10 +33,6 @@ export function stPackFiles({ fetchImpl = (...args) => globalThis.fetch(...args)
             if (response?.status === 404) return null;
             if (!response?.ok) throw fail(response);
             return response.text();
-        },
-        async remove(name) {
-            const response = await post('/api/files/delete', { path: `user/files/${name}` });
-            if (!response?.ok && response?.status !== 404) throw fail(response);
         },
     };
 }

@@ -14,10 +14,9 @@ const sample = () => JSON.parse(sampleText);
 // A file store in memory, counting what it was asked; `refuse` makes put fail, `garble` makes the read-back differ.
 const fakeFiles = ({ refuse = false, garble = false } = {}) => {
     const kept = new Map();
-    const files = { kept, puts: 0, gets: 0, removed: [], ready: () => true,
+    const files = { kept, puts: 0, gets: 0, ready: () => true,
         put: async (name, text) => { files.puts += 1; if (refuse) throw new Error('the server answered 500'); kept.set(name, garble ? text + ' ' : text); },
-        get: async name => { files.gets += 1; return kept.has(name) ? kept.get(name) : null; },
-        remove: async name => { files.removed.push(name); kept.delete(name); } };
+        get: async name => { files.gets += 1; return kept.has(name) ? kept.get(name) : null; } };
     return files;
 };
 const setup = (files, initial = {}) => {
@@ -65,7 +64,7 @@ test('a file that cannot be read holds the start as failed and says why; it is r
     files.kept.delete(name);
     const { installed } = setup(files, first.settings.root);
     await installed.ready();
-    assert.equal(installed.unchecked(), 'failed', 'not "no pack": nothing that depends on it is written');
+    assert.equal(installed.unchecked(), 'missing', 'not "no pack": nothing that depends on it is written');
     assert.deepEqual(installed.packs(), []);
     assert.match(installed.list()[0].problem, /^The pack's file could not be read: storysuite-pack-riverside-starter-.*missing from SillyTavern's user files; install the pack again\.$/);
     files.kept.set(name, text);
@@ -113,7 +112,7 @@ test('a server that will not keep the file leaves the pack inside the settings, 
     }
 });
 
-test('removing a pack deletes its file; an update writes a new one and keeps the old', async () => {
+test('an update writes a new file and a remove deletes none: a page still open on the old list reads them', async () => {
     const files = fakeFiles();
     const { settings, installed } = setup(files);
     await installed.install(sampleText);
@@ -121,16 +120,35 @@ test('removing a pack deletes its file; an update writes a new one and keeps the
     assert.equal((await installed.install({ ...sample(), version: '4.0.1' })).action, 'updated');
     const now = settings.root.packs[0].file;
     assert.notEqual(now, old);
-    assert.equal(files.kept.has(old), true, 'a page still open on the old list can read it');
     await installed.remove('riverside-starter');
-    assert.deepEqual(files.removed, [now]);
     assert.deepEqual(settings.root.packs, []);
+    assert.deepEqual([files.kept.has(old), files.kept.has(now)], [true, true]);
+    // Removed and installed again: the same file, read back whole.
+    await installed.install(sampleText);
+    assert.equal(settings.root.packs[0].file, old);
+    const { installed: next } = setup(files, settings.root);
+    await next.ready();
+    assert.equal(next.unchecked(), null);
 });
 
-test('without SillyTavern a pack kept as a file is failed, not loading forever', async () => {
-    const { installed } = setup(null, { packs: [{ id: 'riverside-starter', version: '4.0.0', kind: 'world', enabled: true, source: 'file', origin: '', file: 'storysuite-pack-riverside-starter-0000000000000000.json', bytes: 10 }] });
+test('a pack nobody uses that lost its file says so in its row and holds no chat', async () => {
+    const files = fakeFiles();
+    const first = setup(files);
+    await first.installed.install(sampleText);
+    files.kept.clear();
+    const unused = setup(files, { ...first.settings.root, selected: { world: null } });
+    await unused.installed.ready();
+    assert.equal(unused.installed.unchecked(), null);
+    assert.match(unused.installed.list()[0].problem, /missing from SillyTavern's user files/);
+    const used = setup(files, first.settings.root);
+    await used.installed.ready();
+    assert.equal(used.installed.unchecked(), 'missing', 'the selected world holds the start');
+});
+
+test('without SillyTavern a pack kept as a file is missing, not loading forever', async () => {
+    const { installed } = setup(null, { selected: { world: 'riverside-starter' }, packs: [{ id: 'riverside-starter', version: '4.0.0', kind: 'world', enabled: true, source: 'file', origin: '', file: 'storysuite-pack-riverside-starter-0000000000000000.json', bytes: 10 }] });
     await installed.ready();
-    assert.equal(installed.unchecked(), 'failed');
+    assert.equal(installed.unchecked(), 'missing');
     assert.match(installed.list()[0].problem, /pack files cannot be read on this page/);
 });
 
@@ -140,7 +158,6 @@ test('the SillyTavern file store: UTF-8 text up as base64, read back past the ca
     const fetchImpl = async (url, options = {}) => {
         calls.push({ url, cache: options.cache, method: options.method ?? 'GET' });
         if (url === '/api/files/upload') { const body = JSON.parse(options.body); saved.set(body.name, new TextDecoder().decode(Uint8Array.from(atob(body.data), ch => ch.charCodeAt(0)))); return { ok: true, status: 200 }; }
-        if (url === '/api/files/delete') return { ok: false, status: 404 };
         const name = url.slice('/user/files/'.length);
         return saved.has(name) ? { ok: true, status: 200, text: async () => saved.get(name) } : { ok: false, status: 404 };
     };
@@ -152,7 +169,6 @@ test('the SillyTavern file store: UTF-8 text up as base64, read back past the ca
         await files.put('storysuite-pack-a-1.json', '{"name":"Ærsveil — “quoted”"}');
         assert.equal(await files.get('storysuite-pack-a-1.json'), '{"name":"Ærsveil — “quoted”"}');
         assert.equal(await files.get('storysuite-pack-gone.json'), null);
-        await files.remove('storysuite-pack-gone.json');
         assert.equal(calls.find(call => call.url.startsWith('/user/files/')).cache, 'no-store');
     } finally {
         delete globalThis.SillyTavern;

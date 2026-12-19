@@ -12,8 +12,9 @@ const safe = id => String(id ?? '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').r
 const fileOf = entry => (typeof entry?.file === 'string' && entry.file ? entry.file : null);
 
 /**
- * `files`: `{ ready() → bool, put(name, text), get(name) → text | null (no such file), remove(name) }` (st-adapter-parts/pack-files.js), or null.
- * → `{ available, body, problem, waiting, failed, load, store, forget }` for installed.js.
+ * `files`: `{ ready() → bool, put(name, text), get(name) → text | null (no such file) }` (st-adapter-parts/pack-files.js), or null.
+ * → `{ available, body, problem, waiting, failed, load, store }` for installed.js. A file is never deleted here: one a pack no longer uses is left
+ * for SillyTavern's Data Maid, which lists it among the loose user files (so, while a pack uses it, it must not be deleted there).
  */
 export function createPackBodies({ files = null } = {}) {
     const held = new Map();     // file name → the pack as read: the same object every time, so the checker's answer for it is kept
@@ -58,14 +59,6 @@ export function createPackBodies({ files = null } = {}) {
             held.set(name, raw);
             failed.delete(name);
             return { file: name, bytes: byteLength(text) };
-        },
-        /** Deletes a pack's file (a pack removed); a failure leaves the file behind and nothing else. */
-        async forget(entry) {
-            const name = fileOf(entry);
-            if (!name) return;
-            held.delete(name);
-            failed.delete(name);
-            try { await files?.remove(name); } catch { /* left behind: it is only a file */ }
         },
     };
 }

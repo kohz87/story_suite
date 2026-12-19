@@ -94,8 +94,16 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         const checking = validator || (!force && !stored()) ? undefined
             : loadChecker().then(() => { failed = false; if (!announced) { announced = true; for (const fn of listeners) fn(); } return true; }, () => { failed = true; return false; });
         if (!reading && !checking) { moveOut(); return undefined; }
-        return Promise.all([checking, reading]).then(([ok]) => { if (reading) for (const fn of listeners) fn(); moveOut(); return ok ?? true; });
+        return Promise.all([checking, reading]).then(([ok]) => {
+            if (reading && told !== reading) { told = reading; for (const fn of listeners) fn(); }   // (once a read, however many asked for it)
+            moveOut();
+            return ok ?? true;
+        });
     };
+    let told = null;
+    // A pack a chat reads: the selected world, any game (the other games' trackers are read too), a format 3 pack switched on. Only these hold a
+    // chat's start while their file is read or cannot be (a pack nobody uses that lost its file only says so in its row).
+    const inUse = entry => (entry.kind === 'world' ? picks().world === entry.id : entry.kind === 'game' ? true : entry.enabled !== false);
     // A pack still inside the settings goes to a file, once a page (a failure leaves it where it is, so a server that refuses is asked once).
     let moving = false;
     const moveOut = () => {
@@ -217,11 +225,11 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         /** → a promise while the checker is being fetched (stored packs, or it was asked for), else undefined: the turn awaits it before a chat is read. */
         ready: (options = {}) => ensure(options),
 
-        /** → 'loading' | 'failed' while stored packs wait for the checker or their files, else null: nothing that depends on the packs' start is written meanwhile. */
+        /** → 'loading' | 'failed' while stored packs wait for the checker, 'loading' | 'missing' while a pack in use waits for its file or it cannot be read, else null: nothing that depends on the packs' start is written meanwhile. */
         unchecked: () => {
             if (!validator && stored()) return failed ? 'failed' : 'loading';
-            const list = listed();
-            return bodies.waiting(list) ? 'loading' : bodies.failed(list) ? 'failed' : null;
+            const list = listed().filter(inUse);
+            return bodies.waiting(list) ? 'loading' : bodies.failed(list) ? 'missing' : null;
         },
 
         /** The checked pack (as a chat reads it) of an installed id that checks, or null: a world's lorebook is made from it (lorebook-make/run.js). */
@@ -301,7 +309,7 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
             if (others + sizeOf(entry) > limits.installedBytes) return { ok: false, errors: [{ code: 'TOO_LARGE', path: '', message: `Installed packs may take ${Math.round(limits.installedBytes / 1024 / 1024)} MB together; remove one first.` }] };
             checked.set(raw, result);
             // Kept as a file where it can be (pack-bodies.js); a server that will not take it leaves it inside the settings. (An update keeps the old
-            // version's file: a page still open on the old list reads it.)
+            // version's file, as a remove does: a page still open on the old list reads it.)
             if (bodies.available()) {
                 try { Object.assign(entry, await bodies.store(pack.id, raw)); delete entry.pack; } catch { /* inside the settings */ }
                 index = list.findIndex(other => other?.id === pack.id);
@@ -346,11 +354,10 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
             const list = root().packs;
             const index = list.findIndex(entry => entry?.id === id);
             if (index < 0) return false;
-            const [gone] = list.splice(index, 1);
+            list.splice(index, 1);
             if (root().selected) for (const kind of KINDS) if (root().selected[kind] === id) delete root().selected[kind];
             await portraits?.forget(id);
-            await changed();
-            await bodies.forget(gone);
+            await changed();   // (its file stays: a page still open on the old list reads it, and SillyTavern's Data Maid lists it as a loose file)
             return true;
         },
 

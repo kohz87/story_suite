@@ -1,6 +1,6 @@
 {
   "packs/pack-bodies.js": "Installed packs' text kept as SillyTavern user files instead of inside the settings: written and read back, read before a chat uses it, a failure held as failed.",
-  "packs/st-adapter-parts/pack-files.js": "Installed packs' text as SillyTavern user files: upload, read back past the browser's cache, delete.",
+  "packs/st-adapter-parts/pack-files.js": "Installed packs' text as SillyTavern user files: upload, and read back past the browser's cache.",
   "tests/packs/pack-bodies.test.js": "Packs kept as user files: install, the wait on a new page, a missing file, the one-time move out of the settings, a refusing server, remove and update.",
   "core/capture/blocks-parts/comment-date.js": "The story date a reply's hidden comment carries in its header, so a tool that reads only the chat text (a memory book) knows the day of each reply; written, never read back.",
   "modules/arc/plan/auto-parts/moved.js": "When a beat of an arc last changed (story minute and reply count), which tells an arc that plays on from one that stands still.",
