@@ -101,3 +101,9 @@ test('a world whose stored file cannot be read is offered again by the card, and
     assert.equal(world.runtime.packs.packs.list().find(row => row.id === 'ersveil').problem, '');
     assert.deepEqual(selected(world), { world: 'ersveil', game: 'ersveil-rules' });
 });
+
+test('a lost world is not put back by a card with an older version', async t => {
+    const gone = { id: 'ersveil', version: '2.0.0', kind: 'world', enabled: true, source: 'file', origin: '', file: 'storysuite-pack-ersveil-0000000000000000.json', bytes: 10 };
+    const world = await cardWorld(t, { settings: { schema: 1, selected: { world: 'ersveil' }, packs: [gone] }, installed: [gamePack()], entries: [entry(worldPack(), 1), entry(gamePack(), 2)] });
+    assert.equal(world.notices().length, 0, 'the card has 1.0.0: no offer, never a downgrade');
+});

@@ -55,7 +55,7 @@ test('a page that opens on a pack kept as a file waits for it, then reads it who
     assert.equal(installed.ready(), undefined, 'nothing left to wait for');
 });
 
-test('a file that cannot be read holds the start as failed and says why; it is read again when asked again', async () => {
+test('a file that cannot be read holds the start as missing and says why; it is read again when asked again', async () => {
     const files = fakeFiles();
     const first = setup(files);
     await first.installed.install(sampleText);

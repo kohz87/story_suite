@@ -265,6 +265,8 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
                     tag: packTag(pack),
                     missing: pack && names ? pack.requires.capabilities.filter(name => !names.includes(name)) : [],
                     problem: result.ok ? '' : result.errors[0].message,
+                    // (its file cannot be read: a card's copy of the same version may put it back, card-offer-parts/controller.js)
+                    ...(result.errors?.[0]?.code === 'PACK_FILE' ? { fileLost: true } : {}),
                     warnings: result.warnings ?? [],
                 };
             });
