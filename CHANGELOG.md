@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Packs: an installed pack is now kept as a file in SillyTavern's user files instead of inside SillyTavern's settings, which it rewrites on every settings save (the Arsveil-Type0 pair took 0.7 MB of it). Installed packs move by themselves on the next load.
 - Problems: a note that comes nearly every reply ("Your look was cut to 120 characters") is now listed once, as the newest, and a Re-read no longer lists the same refused line again, so the kept list keeps the real problems (in your chat 85 of 100 rows were these).
 - People: a tie with you that the narrator ends (`~ tie Name | with: You | tag: -mentor`) is no longer listed as a problem; it changes nothing, as before.
 - Bag: giving several of a thing to someone NPC State knows who is not travelling with you (four sheep-shears to Giles) now takes them out of your Bag, with a note that no keepsake was made; before, the whole line was refused and they stayed.

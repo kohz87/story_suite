@@ -7,7 +7,9 @@
 // switching a pack off later never rewrites a story already told.
 //
 // Stored entry: `{ id, version, kind?, enabled, source: 'file' | 'lorebook', origin, pack }` (`kind`: 'world' | 'game', format 4 packs only) where
-// `pack` is the pack as given (validated). It is checked again on read, so a hand-edited
+// `pack` is the pack as given (validated). Where SillyTavern's user files can be reached the pack is kept there instead (pack-bodies.js): the entry
+// has `file` and `bytes` in place of `pack`, the file is read with the checker (a stored pack waits for both), and a pack still inside the
+// settings is moved out once, after the first load. It is checked again on read, so a hand-edited
 // settings file cannot slip anything past the validator; a stored pack that no longer
 // passes stays listed with its problem and gives no content.
 //
@@ -25,6 +27,7 @@ import { isAddOn, readPacks } from './selection.js';
 import { deepFreeze } from '../core/ops/freeze.js';
 import { createOwn } from './own.js';
 import { packPortraitNames } from './portrait-names.js';
+import { createPackBodies } from './pack-bodies.js';
 
 const SOURCES = ['file', 'lorebook'];
 
@@ -66,8 +69,9 @@ export function extrasOf(pack) {
  * `capabilities()`: the capability names this Story Block has, or null when unknown.
  * `hostVersion`: Story Block's version, or a function giving it (read at each install).
  * `portraits`: the pack portraits' store (portraits.js), or null: it takes the images picked with a pack and forgets them with it.
+ * `bodies`: where the packs' text is kept (pack-bodies.js); the default keeps it inside the settings.
  */
-export function createInstalled({ settings, hostVersion = HOST_VERSION, capabilities = () => null, limits = LIMITS, portraits = null } = {}) {
+export function createInstalled({ settings, hostVersion = HOST_VERSION, capabilities = () => null, limits = LIMITS, portraits = null, bodies = createPackBodies() } = {}) {
     if (!settings || typeof settings.read !== 'function') throw new Error('createInstalled needs settings.read().');
     const host = () => (typeof hostVersion === 'function' ? hostVersion() : hostVersion) || HOST_VERSION;
     // The capability names this Story Block has: the modules' (still null when unknown) and its own (limits.js HOST_CAPABILITIES).
@@ -83,11 +87,36 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
     // Never rejects: a load that failed leaves the packs unchecked (listed as loading) and asks again at the next call.
     let announced = false, failed = false;
     // stored packs the checker has not yet looked at → 'loading' | 'failed' | null (the turn writes no pack-dependent state while this is set)
-    const stored = () => { try { const list = settings.read()?.packs; return Array.isArray(list) && list.some(entry => entry && typeof entry === 'object'); } catch { return false; } };
+    const listed = () => { try { const list = settings.read()?.packs; return Array.isArray(list) ? list.filter(entry => entry && typeof entry === 'object') : []; } catch { return []; } };   // (reading creates nothing)
+    const stored = () => listed().length > 0;
     const ensure = ({ force = false } = {}) => {
-        if (validator) return undefined;
-        if (!force && !stored()) return undefined;
-        return loadChecker().then(() => { failed = false; if (!announced) { announced = true; for (const fn of listeners) fn(); } return true; }, () => { failed = true; return false; });
+        const reading = bodies.load(listed());
+        const checking = validator || (!force && !stored()) ? undefined
+            : loadChecker().then(() => { failed = false; if (!announced) { announced = true; for (const fn of listeners) fn(); } return true; }, () => { failed = true; return false; });
+        if (!reading && !checking) { moveOut(); return undefined; }
+        return Promise.all([checking, reading]).then(([ok]) => { if (reading) for (const fn of listeners) fn(); moveOut(); return ok ?? true; });
+    };
+    // A pack still inside the settings goes to a file, once a page (a failure leaves it where it is, so a server that refuses is asked once).
+    let moving = false;
+    const moveOut = () => {
+        if (moving || !validator || !bodies.available()) return;
+        const inside = listed().filter(entry => typeof entry.id === 'string' && entry.pack && typeof entry.pack === 'object');
+        if (!inside.length) return;
+        moving = true;
+        (async () => {
+            let moved = 0;
+            for (const entry of inside) {
+                try {
+                    const { file, bytes } = await bodies.store(entry.id, entry.pack);
+                    if (!listed().includes(entry) || !entry.pack) continue;   // removed or replaced meanwhile
+                    entry.file = file;
+                    entry.bytes = bytes;
+                    delete entry.pack;
+                    moved += 1;
+                } catch { /* it stays inside the settings */ }
+            }
+            if (moved) await changed();
+        })();
     };
 
     const root = () => {
@@ -111,27 +140,36 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         return true;
     };
     const check = entry => {
-        if (!entry.pack || typeof entry.pack !== 'object') return { ok: false, errors: [{ code: 'NOT_OBJECT', path: '', message: 'The stored pack is missing.' }] };
-        if (!validator) { ensure(); return STILL_LOADING; }
-        if (!checked.has(entry.pack)) {
-            const result = validator(entry.pack, { hostVersion: host(), limits, readableConditions: false });
-            if (result.ok) deepFreeze(result.pack);   // once here: packs.content hands its records out without copying
-            checked.set(entry.pack, result);
+        const body = bodies.body(entry);
+        if (body === undefined && typeof entry.file === 'string') {
+            const why = bodies.problem(entry);
+            if (!why) { ensure(); return STILL_LOADING; }
+            return { ok: false, errors: [{ code: 'PACK_FILE', path: '', message: `The pack's file could not be read: ${why}.` }] };
         }
-        return checked.get(entry.pack);
+        if (!body || typeof body !== 'object') return { ok: false, errors: [{ code: 'NOT_OBJECT', path: '', message: 'The stored pack is missing.' }] };
+        if (!validator) { ensure(); return STILL_LOADING; }
+        if (!checked.has(body)) {
+            const result = validator(body, { hostVersion: host(), limits, readableConditions: false });
+            if (result.ok) deepFreeze(result.pack);   // once here: packs.content hands its records out without copying
+            checked.set(body, result);
+        }
+        return checked.get(body);
     };
     const changed = async () => {
         await settings.save?.();
         for (const fn of listeners) fn();
     };
     const sizeOf = entry => {
-        if (!entry.pack || typeof entry.pack !== 'object') return byteLength(JSON.stringify(entry.pack ?? null));
-        if (!sizes.has(entry.pack)) sizes.set(entry.pack, byteLength(JSON.stringify(entry.pack)));
-        return sizes.get(entry.pack);
+        const body = bodies.body(entry);
+        if (body === undefined && Number.isInteger(entry.bytes)) return entry.bytes;   // (a file not read yet: its size as written)
+        if (!body || typeof body !== 'object') return byteLength(JSON.stringify(body ?? null));
+        if (!sizes.has(body)) sizes.set(body, byteLength(JSON.stringify(body)));
+        return sizes.get(body);
     };
     // An installed pack as its file writes it (parsed), or null: the checked pack keeps no greetings or card text.
     const written = id => {
-        const raw = entries().find(entry => entry.id === id)?.pack;
+        const found = entries().find(entry => entry.id === id);
+        const raw = found ? bodies.body(found) : undefined;
         if (typeof raw !== 'string') return raw ?? null;
         try { return JSON.parse(raw); } catch { return null; }
     };
@@ -179,8 +217,12 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
         /** → a promise while the checker is being fetched (stored packs, or it was asked for), else undefined: the turn awaits it before a chat is read. */
         ready: (options = {}) => ensure(options),
 
-        /** → 'loading' | 'failed' while stored packs wait for the checker, else null: nothing that depends on the packs' start is written meanwhile. */
-        unchecked: () => (validator || !stored() ? null : failed ? 'failed' : 'loading'),
+        /** → 'loading' | 'failed' while stored packs wait for the checker or their files, else null: nothing that depends on the packs' start is written meanwhile. */
+        unchecked: () => {
+            if (!validator && stored()) return failed ? 'failed' : 'loading';
+            const list = listed();
+            return bodies.waiting(list) ? 'loading' : bodies.failed(list) ? 'failed' : null;
+        },
 
         /** The checked pack (as a chat reads it) of an installed id that checks, or null: a world's lorebook is made from it (lorebook-make/run.js). */
         get: id => valid().find(({ pack }) => pack.id === id)?.pack ?? null,
@@ -251,13 +293,19 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
             if (!result.ok) return result;
             const { pack, raw } = result;
             const list = root().packs;
-            const index = list.findIndex(entry => entry?.id === pack.id);
+            let index = list.findIndex(entry => entry?.id === pack.id);
             const entry = { id: pack.id, version: pack.version, ...(pack.kind ? { kind: pack.kind } : {}), enabled: index >= 0 ? list[index].enabled !== false : true, source: SOURCES.includes(source) ? source : 'file', origin: String(origin ?? ''), pack: raw };
-            if (index >= 0 && JSON.stringify(list[index].pack) === JSON.stringify(raw)) return { ok: true, id: pack.id, name: pack.name, action: 'unchanged', ...(result.warnings ? { warnings: result.warnings } : {}), ...(await portraitsOf(pack, files)) };
+            if (index >= 0 && JSON.stringify(bodies.body(list[index])) === JSON.stringify(raw)) return { ok: true, id: pack.id, name: pack.name, action: 'unchanged', ...(result.warnings ? { warnings: result.warnings } : {}), ...(await portraitsOf(pack, files)) };
             if (index < 0 && list.length >= limits.installed) return { ok: false, errors: [{ code: 'TOO_MANY', path: '', message: `There are already ${limits.installed} packs installed; remove one first.` }] };
             const others = list.reduce((sum, other, at) => sum + (at === index ? 0 : sizeOf(other)), 0);
             if (others + sizeOf(entry) > limits.installedBytes) return { ok: false, errors: [{ code: 'TOO_LARGE', path: '', message: `Installed packs may take ${Math.round(limits.installedBytes / 1024 / 1024)} MB together; remove one first.` }] };
             checked.set(raw, result);
+            // Kept as a file where it can be (pack-bodies.js); a server that will not take it leaves it inside the settings. (An update keeps the old
+            // version's file: a page still open on the old list reads it.)
+            if (bodies.available()) {
+                try { Object.assign(entry, await bodies.store(pack.id, raw)); delete entry.pack; } catch { /* inside the settings */ }
+                index = list.findIndex(other => other?.id === pack.id);
+            }
             if (index >= 0) list[index] = entry;
             else list.push(entry);
             // A world or game that is the first of its kind to be installed, with nothing chosen on purpose yet, is selected (the old switch started on).
@@ -298,10 +346,11 @@ export function createInstalled({ settings, hostVersion = HOST_VERSION, capabili
             const list = root().packs;
             const index = list.findIndex(entry => entry?.id === id);
             if (index < 0) return false;
-            list.splice(index, 1);
+            const [gone] = list.splice(index, 1);
             if (root().selected) for (const kind of KINDS) if (root().selected[kind] === id) delete root().selected[kind];
             await portraits?.forget(id);
             await changed();
+            await bodies.forget(gone);
             return true;
         },
 

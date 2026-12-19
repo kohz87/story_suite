@@ -2,6 +2,7 @@
 
 import { createInstalled } from '../installed.js';
 import { createPortraits } from '../portraits.js';
+import { createPackBodies } from '../pack-bodies.js';
 import { calendarOf, contentOf, craftsOf, economyOf, itemDefsIn, mergeStart, resolveItemIn, weatherOf, ripplesOf, rippleChoice, youRankOf } from '../content.js';
 import { withOwnStart } from '../content-parts/own-start.js';
 import { pairingView, ownView } from './page-queries.js';
@@ -17,12 +18,13 @@ import { figuresOf } from './figures.js';
  *
  * `settings`: `{ read(), save() }` over the storySuite settings object; `readLorebook()`:
  * `→ { character, entries, problem }`; `capabilities()`: names or null; `hostVersion`: a version or a function giving it;
- * `portraitFiles`: the file store for portraits (portraits.js) and `portraitIo`: the decoder and encoder that makes a large one smaller.
+ * `portraitFiles`: the file store for portraits (portraits.js) and `portraitIo`: the decoder and encoder that makes a large one smaller; `packFiles`: the file
+ * store for the packs' own text (pack-bodies.js), null to keep them inside the settings.
  * Returns `{ part, packs, resolveItem, startState, economy }`.
  */
-export function createPacksPart({ settings, readLorebook = async () => ({ character: '', entries: [], problem: 'No lorebook reader.' }), capabilities = () => null, hostVersion = HOST_VERSION, portraitFiles = null, portraitIo = null } = {}) {
+export function createPacksPart({ settings, readLorebook = async () => ({ character: '', entries: [], problem: 'No lorebook reader.' }), capabilities = () => null, hostVersion = HOST_VERSION, portraitFiles = null, portraitIo = null, packFiles = null } = {}) {
     const portraits = createPortraits({ settings, files: portraitFiles, imageIo: portraitIo });
-    const packs = createInstalled({ settings, capabilities, hostVersion, portraits });
+    const packs = createInstalled({ settings, capabilities, hostVersion, portraits, bodies: createPackBodies({ files: packFiles }) });
 
     /** The pack item def a story name means, or null (see content.js resolveItemIn). */
     const resolveItem = name => resolveItemIn(packs.packs(), name);

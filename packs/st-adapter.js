@@ -14,5 +14,6 @@ export { stSettings, saveSettingsNow } from './st-adapter-parts/settings.js';
 export { readCharacterLorebook } from './st-adapter-parts/lorebook-read.js';
 export { stCapabilities, stHostVersion } from './st-adapter-parts/host-info.js';
 export { stPortraitFiles } from './st-adapter-parts/portrait-files.js';
+export { stPackFiles } from './st-adapter-parts/pack-files.js';
 export { stLorebooks } from './st-adapter-parts/lorebook-write.js';
 export { stCharacters } from './st-adapter-parts/character-import.js';
