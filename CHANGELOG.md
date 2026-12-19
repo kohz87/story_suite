@@ -2,7 +2,7 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
-## Unreleased
+## 0.1.12 — 19 Dec 2026
 
 - Packs: an installed pack is now kept as a file in SillyTavern's user files instead of inside SillyTavern's settings, which it rewrites on every settings save (the Arsveil-Type0 pair took 0.7 MB of it). Installed packs move by themselves on the next load.
 - Problems: a note that comes nearly every reply ("Your look was cut to 120 characters") is now listed once, as the newest, and a Re-read no longer lists the same refused line again, so the kept list keeps the real problems (in your chat 85 of 100 rows were these).
