@@ -58,7 +58,11 @@ export function createCardOffer({ readLorebook, packs, cardSettings, remember, s
         // (the pack checker is fetched the first time a card offers a pack; the offers are read once it is there)
         try { await packs.ready?.({ force: true }); } catch { /* the checker's own load reports itself by refusing below */ }
         if (mine !== token) return;
-        const installed = new Map(packs.list().map(entry => [entry.id, entry.version]));
+        const rows = packs.list();
+        const installed = new Map(rows.map(entry => [entry.id, entry.version]));
+        // A stored pack whose file cannot be read: the card's copy of the same version is offered to put it back (an older one never is).
+        const lost = new Set(rows.filter(entry => entry.fileLost).map(entry => entry.id));
+        const notNewer = (id, card, have) => { const order = compareVersions(card, have); return order < 0 || (order === 0 && !lost.has(id)); };
         const offers = [];
         const cardIds = new Set();
         const v4 = [];   // the card's format 4 world and game: one offer for both (pair.js)
@@ -73,10 +77,10 @@ export function createCardOffer({ readLorebook, packs, cardSettings, remember, s
             const haveVersion = have === undefined ? null : parseVersion(have);
             if (pack.kind) {
                 if (v4.some(member => member.pack.kind === pack.kind || member.pack.id === pack.id)) { line('CARD_REFUSED', `Card pack ${label} was not offered: a card offers one world pack and one game pack.`); continue; }
-                v4.push({ entry, pack, raw: checked.raw, installedVersion: have ?? null, newer: !(have !== undefined && cardVersion && haveVersion && compareVersions(cardVersion, haveVersion) <= 0) });
+                v4.push({ entry, pack, raw: checked.raw, installedVersion: have ?? null, newer: !(have !== undefined && cardVersion && haveVersion && notNewer(pack.id, cardVersion, haveVersion)) });
                 continue;
             }
-            if (have !== undefined && cardVersion && haveVersion && compareVersions(cardVersion, haveVersion) <= 0) continue;
+            if (have !== undefined && cardVersion && haveVersion && notNewer(pack.id, cardVersion, haveVersion)) continue;
             if (declined(pack.id, pack.version)) continue;
             if (offers.some(offer => offer.packId === pack.id)) { line('CARD_REFUSED', `Card pack ${label} was not offered: another entry of this card already offers ${pack.id}.`); continue; }
             offers.push(groupOffer([{ entry, pack, raw: checked.raw, installedVersion: have ?? null }]));

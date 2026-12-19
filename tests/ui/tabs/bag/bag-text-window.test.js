@@ -137,3 +137,25 @@ test('opened from a reply card the window floats in the suite\'s layer, and the 
   win.close();
   assert.equal(done, 1);
 });
+
+test('the Outfit field: filled with the worn words; Save sends the new words, or null when they are unchanged; no field without them', async () => {
+  installFakeDom();
+  const doc = globalThis.document;
+  const calls = [];
+  openBagText({ doc, sheetHost: doc.body }, mockModel(), { reader: 'Rav', outfit: 'Worn grey cloak hung by the door', onSave: (payload, mounts, outfit) => { calls.push([payload, mounts, outfit]); return { ok: true }; } });
+  const field = activeEditWindow().querySelector('.bt-outfit input');
+  assert.equal(field.value, 'Worn grey cloak hung by the door');
+  assert.equal(activeEditWindow().querySelector('.bt-outfit .ew-label').textContent, 'Outfit');
+  editWindowButton('save').click();
+  await tick();
+  assert.deepEqual(calls, [], 'nothing changed: nothing sent');
+  openBagText({ doc, sheetHost: doc.body }, mockModel(), { reader: 'Rav', outfit: 'Worn grey cloak hung by the door', onSave: (payload, mounts, outfit) => { calls.push([payload, mounts, outfit]); return { ok: true }; } });
+  const again = activeEditWindow().querySelector('.bt-outfit input');
+  again.value = '  Mended wool shirt, barge-trousers ';
+  again.dispatchEvent(new globalThis.Event('input'));
+  editWindowButton('save').click();
+  await tick();
+  assert.deepEqual(calls, [[null, [], 'Mended wool shirt, barge-trousers']]);
+  openBagText({ doc, sheetHost: doc.body }, mockModel(), { reader: 'Rav' });
+  assert.equal(activeEditWindow().querySelector('.bt-outfit'), null);
+});

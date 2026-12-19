@@ -167,9 +167,9 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
         emit();
         try {
             const mark = noteMark(settings.note);
-            // Used once (v1 0.8.7): an arc planned with this note is already the current one, unless the
-            // reader keeps the note for every plan.
-            const noteUsed = Boolean(mark) && (settings.keepNote || seen.current?.note !== mark);
+            // Used once by the plans that come by themselves (v1 0.8.7), unless the reader keeps the note for every plan. A plan the reader asks for
+            // always goes by the note in the box (owner, 14 Dec: a second one left it out and said nothing).
+            const noteUsed = Boolean(mark) && (reason === 'manual' || settings.keepNote || seen.current?.note !== mark);
             const previous = seen.current ?? null;
             const brief = worldBrief(api);
             const request = plannerRequest({
@@ -239,7 +239,10 @@ export function createArcController({ sdk = liveSdk, chat = stChat, chatId = stC
         const draft = fresh ? null : draftOf(id);
         const given = typeof text === 'string' ? text : draft?.text ?? '';
         const settings = settingsOf(api);
-        const result = await api.command(ACCEPT, { plan: given, reason: draft?.reason ?? 'manual', note: draft?.note ?? noteMark(settings.note), ...(Array.isArray(draft?.refused) && draft.refused.length ? { refused: draft.refused } : {}), ...(draft?.judge ? { judge: draft.judge } : {}), ...(draft?.world ? { world: draft.world } : {}) });
+        // (an arc written by hand was planned with no note: the note in the box still waits, unless an arc before this one used it)
+        const mark = noteMark(settings.note);
+        const note = draft?.note ?? (situation(api).current?.note === mark ? mark : '');
+        const result = await api.command(ACCEPT, { plan: given, reason: draft?.reason ?? 'manual', note, ...(Array.isArray(draft?.refused) && draft.refused.length ? { refused: draft.refused } : {}), ...(draft?.judge ? { judge: draft.judge } : {}), ...(draft?.world ? { world: draft.world } : {}) });
         if (!result?.ok) return fail(id, result?.message ?? 'The plan could not be accepted.');
         const { arc, pending = [] } = result.receipt?.data ?? {};
         const skipped = [];

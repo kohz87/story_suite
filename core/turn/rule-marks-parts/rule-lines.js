@@ -254,4 +254,21 @@ export const RULE_LINES = Object.freeze({
     lookRoom: () => false,
     // (owner, 14 Dec) NPC State keeps meters for up to 400 people, not 80 (people/meters/npc-meters-config-parts/people-room.js). Static: an older reply is refused the 81st as it was.
     npcRoom: () => false,
+    // (owner, 14 Dec) `~ skill Name | name: … | desc: …` renames or rewords a skill when the reader's message asks (skills/reword-line.js). Static: an older reply's line is read as it was.
+    skillReword: () => false,
+    // (owner, 14 Dec) one animal or cart is one entry: a `+ mount` or `~ mount` line takes over the item the Bag has of that name, with its load, and an item line that names
+    // the story's mount is read as that mount's (scene/mounts-parts/one-mount.js, inventory/story-parts/item-mount.js). Static: an older reply keeps both.
+    oneMount: () => false,
+    // (owner, 15 Dec) a `- item` or `~ item` line whose name is no item's, and near none, is the one item within its reach whose name ends on the same word
+    // ("Iron throwing-spikes" → "Balanced throwing-spikes"; inventory/story-parts/item-near.js). Static: an older reply's line stays refused.
+    itemHead: () => false,
+    // (owner, 15 Dec) a mount or cart with the party whose `where` names a companion as rider or leader ("led by Az") adds to that companion's limit, and what is
+    // loaded on it is their load, not the reader's (inventory/mount-owner.js, queries-parts/own-load.js). Static: an older reply's item lines count every mount with the party as the reader's.
+    mountOwners: () => false,
+    // (owner, 17 Dec) `~ npc Name | role: …` gives a listed person a new role when their place in the story changes (grew up, a new job, a promotion, who they
+    // are revealed; people/meters/npc-lines-parts/live-fields.js); a role the reader protected in Edit is kept. Static: an older reply's label stays unused, as an unknown one.
+    npcRole: () => false,
+    // (owner's chat, 18 Dec) `- item X | qty: 4 | to: Person` for someone NPC State holds who is not travelling with you: a keepsake is one item, so the line is the
+    // ordinary loss with a note, not refused whole (inventory story-parts/item-keepsake.js). Static: an older reply's line is refused as it was.
+    giveMany: () => false,
 });

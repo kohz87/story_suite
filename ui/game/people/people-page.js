@@ -8,6 +8,7 @@ import { groupPeople } from './people-sections.js';
 import { peopleSection } from './people-section-view.js';
 import { sortSelect } from './people-sort-select.js';
 import { portraitCard } from './portrait-card.js';
+import { deathAsksBlock } from './death-asks-view.js';
 
 // NPC State's records made by hand: someone here with no record yet (Manual only makes none by itself), and anyone else by name.
 function addLines(unrecorded, add) {
@@ -19,7 +20,7 @@ function addLines(unrecorded, add) {
   ];
 }
 
-/** Builds the People page from the People view-model; ctx = { openPerson(id), addPerson(name) (null: it cannot be done), memo (keeps the filter, sort, search and the Dead fold between redraws) }. */
+/** Builds the People page from the People view-model; ctx = { openPerson(id), addPerson(name) (null: it cannot be done), answerDeath(personId, dead) (the death questions' Mark dead / Not dead; null: none shown), memo (keeps the filter, sort, search and the Dead fold between redraws) }. */
 export function buildPeoplePage(vm = {}, ctx = {}) {
   const memo = ctx.memo ?? {};
   memo.filter ??= 'all';
@@ -52,6 +53,7 @@ export function buildPeoplePage(vm = {}, ctx = {}) {
   draw();
   return h('section', { class: 'gpage gpeople', dataset: { page: 'people' } },
     pageHead('People'),
+    deathAsksBlock(vm.deathAsks, ctx.answerDeath ?? null),
     h('div', { class: 'gfind' }, search, switcher, sorter), list,
     h('p', { class: 'ghint gwide' }, 'Tap anyone to open their dossier over this screen; ✕ on the dossier brings you back here.'),
     addLines(vm.unrecorded, ctx.addPerson ?? null));

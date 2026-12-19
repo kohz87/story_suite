@@ -155,6 +155,8 @@ test('the holding\'s facts come from the holding as it stands', () => {
 // The chat a card offer makes: the pack installed and its data modules turned on by the offer, which leaves the holding off.
 async function offered(game) {
     const host = await newHost(true);
+    // (a context bigger than the testkit's 8,192: since 16 Dec the whole suite's standing text leaves too little of that for the tail, which would cut the holding's line)
+    host.st.contextSize = 16384;
     assert.equal((await host.packs.packs.install(game, { origin: 'game.json' })).ok, true);
     const done = await enableDataModules({ sdk: host.sdk, packId: 'ersveil-game' });
     await host.send('Begin.', reply('A hill above the frozen lake.', ['~ time March 29, 1200, 08:00 am']));

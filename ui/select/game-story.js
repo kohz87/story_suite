@@ -2,6 +2,7 @@
 // Everything the Director plans is plan content: while the plan is hidden only counts leave this file, never words.
 import { readPlan } from '../../modules/arc/plan.js';
 import { gameRows } from './game-rows.js';
+import { noteHint } from './story-note.js';
 import { selectPlayTrackers } from './tracker-groups.js';
 import { trackersForStory } from './tracker-views.js';
 import { BLOCK_STARTERS } from '../../modules/data-modules/block-starters.js';
@@ -44,10 +45,19 @@ function draftOf(status, shown) {
   };
 }
 
-const arcOf = shown => row => ({
+// The steering rows, the note's saying where it stands.
+function steerRows(read, answers) {
+  const rows = gameRows(answers, STEER);
+  const keep = rows.find(row => row.key === 'director.keepNote')?.value === true;
+  return rows.map(row => (row.key === 'director.note' ? { ...row, hint: noteHint(row.value, keep, read('director.arc', {})?.current ?? null) } : row));
+}
+
+const arcOf = (shown, plan) => row => ({
   id: text(row.id), active: row.active === true, status: row.active === true ? 'Active' : 'Ended',
   done: row.beats?.done ?? 0, total: row.beats?.total ?? 0,
   title: shown ? text(row.key) : '', next: shown ? text(row.next) : '',
+  // (the plan text its Edit opens with: the running arc's, and only while the plan is shown)
+  text: shown && row.active === true && plan?.arc === row.id ? String(plan.text ?? '') : '',
 });
 
 // The open threads the planner counts (modules/arc/plan: hooks the reader has not been offered, and clocks).
@@ -84,10 +94,10 @@ export function selectGameStory(read, ctx = {}) {
     busy: ctx.arcStatus?.busy === true,
     error: text(ctx.arcStatus?.error),
     draft: draftOf(ctx.arcStatus, shown),
-    arcs: list(read('director.arcs', {})).map(arcOf(shown)),
+    arcs: list(read('director.arcs', {})).map(arcOf(shown, shown ? read('director.arc.text', {}) : null)),
     threads: threadsOf(read, shown),
     offscreen: offscreenOf(read, plan, shown),
-    settings: [...gameRows(ctx.answers, STEER), ...dailyRow(ctx.answers)],
+    settings: [...steerRows(read, ctx.answers), ...dailyRow(ctx.answers)],
     // Every tracker of the chat with its Show in You switch, and the templates "+ Add from a template" lists.
     trackers: trackersForStory(selectPlayTrackers(read, { inYou: ctx.inYou ?? {} })),
     trackerTemplates: BLOCK_STARTERS.map(({ id, name, about }) => ({ id, name, about })),

@@ -37,6 +37,17 @@ const WORLD = pack.content.lore.filter(entry => entry.portrait).map(({ title, te
     return { title, appearance, age };
 });
 
+test('a body they were born or hatched in counts only with no age of 18 or more given, or when it lasts', () => {
+    const hatched = 'Hatched on the fold in spring and took the form of a human newborn girl within the hour.';
+    is('adult', [{ age: '19', apparentAge: '~19', background: hatched }, { apparentAge: '20', background: 'Born a dragon, she came out in the body of an infant.' }, { age: '300', apparentAge: '~24', background: hatched }]);
+    is('minor', [{ background: hatched }, { age: 'ageless', background: hatched }, { age: '19', apparentAge: '~2', background: hatched }, { age: '611', background: 'Cursed to keep the body of a newborn.' },
+        { age: '30', background: 'Took the form of a newborn and has stayed in it ever since.' }, { age: '19', background: 'Took the form of a newborn girl; she is still a girl of nine.' }, { age: '19', background: hatched, appearance: 'a small girl' },
+        { age: '300', species: 'dragon', background: 'Took the form of a human baby girl, and the miller raises her as his own.' }, ...['She wears the body of a baby-faced girl of twelve.', 'Took the form of a girl of ten, small as a newborn.',
+            'Took the form of a newborn and has stayed in it.', 'Took the form of a human newborn girl and never grows older.', 'Took the form of a newborn girl; she is a girl of nine now.', 'Took the form of a newborn girl. She is twelve now.', 'Took the form of a human infant; she is one to this day.', 'Took the form of an infant girl, which she has never outgrown.', 'Took the form of a human infant and lives as one among the villagers.']
+            .map(background => ({ age: '19', apparentAge: '19', background })),
+        ...['She has kept that small body ever since.', 'Has not aged a day since.', 'A girl of nine at heart.'].map(personality => ({ apparentAge: '~19', personality, background: 'Took the form of a human newborn girl.' }))]);
+});
+
 test('the pack\'s cast and world people all count as adults', () => {
     assert.deepEqual([CAST.length, WORLD.length], [11, 52]);
     assert.deepEqual([...CAST, ...WORLD].filter(person => portraitAgeStanding(person) !== 'adult').map(person => person.name ?? person.title), []);

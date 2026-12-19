@@ -1,7 +1,7 @@
 // The feature list with each feature's default, and the map of those defaults.
 import { FEATURE_SOCIAL } from '../../social/social-check.js';
 import { FEATURE_STAGES, FEATURE_DRIFT, FEATURE_PRESETS, FEATURE_SCAN_EVERY_REPLY } from './feature-ids.js';
-import { FEATURE_GATE, FEATURE_MOOD_PULL, FEATURE_NOTES } from './feature-ids-more.js';
+import { FEATURE_DEATH_CHECK, FEATURE_GATE, FEATURE_MOOD_PULL, FEATURE_NOTES } from './feature-ids-more.js';
 
 // "How much to track" (Story Block): the Lean preset turns this feature off; Standard is its default.
 const LEAN_OFF = Object.freeze({ lean: false });
@@ -21,6 +21,8 @@ export const FEATURES = Object.freeze([
     Object.freeze({ id: FEATURE_MOOD_PULL, label: 'Mood and pull', describe: 'Each person has a mood (how a betrayal or a trust drop left them) and a pull (an instinct such as wanting closure or belonging); the narrator is told both for people present.', default: true, prompt: true, presets: LEAN_OFF }),
     // Dossier notes: four story kinds (lie, know, taste, tie), code-kept leaves on each record and optional tail lines. Their grammar is
     // only in the static prompt while this is on; a reply written before it existed never holds one of those lines.
+    // The death check (death-check/hook.js): no prompt text; a death it is sure of is stored as the reply's own line, the rest asked on the People page.
+    Object.freeze({ id: FEATURE_DEATH_CHECK, label: 'Death check after a reply', describe: 'One small extra model call, only on a reply that names someone beside words like killed, corpse or died but writes no death for them: the deaths it is sure of are recorded, and the People page asks you about the rest.', default: true }),
     Object.freeze({ id: FEATURE_NOTES, label: 'Dossier notes', describe: 'The story may note a lie a person told, what they know of others, their tastes and ties (ally, rival, owes); a lie the story catches costs trust. Hidden until revealed.', default: true, prompt: true, presets: LEAN_OFF }),
 ]);
 export const FEATURE_DEFAULTS = Object.freeze(Object.fromEntries(FEATURES.map(feature => [feature.id, feature.default])));

@@ -91,3 +91,16 @@ test('W1: readWorld takes the seasons from the chat\'s frame, else the selected 
     assert.deepEqual(readWorld(query(null, { pack: 'g', months, seasons: LATE_WINTER })).seasons, LATE_WINTER);
     assert.equal(readWorld(query({ set: true, game: 'built-in', calendar: null }, { pack: 'g', months, seasons: LATE_WINTER })).seasons, null);
 });
+
+test('only a chat\'s first step lapses an event the calendar lacks: one stepped since stays dormant when the calendar reads otherwise for a day (its row is not stored)', () => {
+    const month = makeCalendar(PRESETS.custom30).config.months[0].name;
+    const w = world({ events: [ev('fest', { requires: [`date:5-${month}-20`] }), ev('after', { requires: ['fired:fest'] })] });
+    const step = (state, today, calendar) => runDays({ state, table: {}, world: w, today, seed: 's', draw: drawWith(), calendar });
+    const first = step(null, 100, PRESETS.custom30);
+    assert.deepEqual([first.daily.events.fest, first.daily.events.after], [undefined, undefined], 'it fits the game\'s calendar: dormant, not stored');
+    const other = step(first.daily, 101, null);
+    assert.deepEqual([other.daily.events.fest, other.daily.events.after], [undefined, undefined], 'a day on the built-in calendar, which has no such month, lapses nothing');
+    assert.ok(!other.report.warnings.some(text => text.includes('"fest"')));
+    const back = step(other.daily, 102, PRESETS.custom30);
+    assert.deepEqual([back.daily.events.fest, back.daily.events.after], [undefined, undefined]);
+});

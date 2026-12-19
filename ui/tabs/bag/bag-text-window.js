@@ -5,6 +5,7 @@
 
 import { h } from '../../kit/dom.js';
 import { openEditWindow } from '../../kit/edit-window.js';
+import { editField, editInput } from '../../kit/edit-field.js';
 import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
 import { planBagText } from '../../../modules/inventory/bag-text-plan.js';
 import { bagTextEditor } from './bag-text-editor.js';
@@ -16,14 +17,18 @@ import { textLoads } from '../../../modules/inventory/bag-tree-loads.js';
 import { purseWords } from '../../../modules/inventory/bag-text-purse.js';
 
 const code = text => h('code', null, text);
+// (as many letters as the outfit keeps: YOU_SHORT_CHARS of modules/scene)
+const OUTFIT_MOST = 120;
+const OUTFIT_HINT = 'How your clothes look, besides the gear listed below. The narrator is told it every reply and may change it as the story goes; left empty, the narrator writes a new one.';
 
 /**
  * Opens the window for `model` (the `inventory.bagEdit` answer). ctx = the edit window's (`doc`, `backStack`, `sheetHost`, `lift`). `reader`
- * names your Equipment group; `onSave(payload, mounts)` sends the edit (`payload` null when only mounts moved; `mounts` planBagText's) and
+ * names your Equipment group; `outfit` (the worn row's words, or null: no field) fills the Outfit field; `onSave(payload, mounts, outfit)` sends the edit
+ * (`payload` null when only mounts moved; `mounts` planBagText's; `outfit` the new words, or null when unchanged) and
  * answers the engine's result (`{ ok: false, message }` keeps the window open with the message; with `stale` Save stays off: part of it was
  * saved). Returns the window handle with `text()` and `set(text)`.
  */
-export function openBagText(ctx, model, { reader = '', onSave = null, clipboard } = {}) {
+export function openBagText(ctx, model, { reader = '', outfit = null, onSave = null, clipboard } = {}) {
   const start = bagText(model, { reader });
   const people = { reader, people: model?.people ?? [] };
   let plan = planBagText(model, start, start.text, people);
@@ -32,6 +37,8 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
   const preview = bagTextPreview({ ...people, here: model?.here ?? '' });
   const editor = bagTextEditor({ text: start.text, onInput: () => update(), paint: raw => paintLine(raw, (model?.people ?? []).map(person => person.name)) });
   const set = text => { editor.box.value = text; update(); };
+  const dress = typeof outfit === 'string' ? editInput({ value: outfit, maxLength: OUTFIT_MOST, name: 'outfit' }) : null;
+  const dressed = () => (dress && dress.value.trim() !== outfit.trim() ? dress.value.trim() : null);
   const { chips, ask } = bagTextChips({ text: () => editor.box.value, set, start: start.text, clipboard });
   const root = h('div', { class: 'bt-root', dataset: { show: 'text' } });
   const tab = (label, show) => h('button', { type: 'button', class: show === 'text' ? 'on' : '', 'aria-pressed': String(show === 'text'), dataset: { show }, onClick: () => {
@@ -47,6 +54,7 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
       chips,
       h('div', { class: 'bt-seg', role: 'group', 'aria-label': 'Show' }, tab('Text', 'text'), tab('Preview', 'preview'))),
     ask,
+    dress ? h('div', { class: 'bt-outfit' }, editField('Outfit', dress, { hint: OUTFIT_HINT })) : null,
     h('div', { class: 'bt-split' }, editor.el, preview.el));
   const status = h('span', { class: 'bt-status' });
 
@@ -64,8 +72,9 @@ export function openBagText(ctx, model, { reader = '', onSave = null, clipboard 
 
   function save() {
     if (plan.errors.length || stale) return false;
-    if (!plan.payload && !plan.mounts.length) return true;
-    return Promise.resolve(onSave?.(plan.payload, plan.mounts)).then(answer => {
+    const words = dressed();
+    if (!plan.payload && !plan.mounts.length && words === null) return true;
+    return Promise.resolve(onSave?.(plan.payload, plan.mounts, words)).then(answer => {
       if (answer?.ok === false) {
         // (the shared window turns Save back on when a save ends: turned off again after it)
         if (answer.stale) { stale = true; win.setSaveEnabled(false); setTimeout(() => win.setSaveEnabled(false), 0); }

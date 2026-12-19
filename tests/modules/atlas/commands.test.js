@@ -170,7 +170,7 @@ test('beforeGenerate sends the scene\'s place when it is new, and nothing once i
     assert.equal(hook(view(makeState())), undefined);
     let state = makeState({ place: 'Bluewatch Village', kind: 'settlement', region: 'Lakeshore' });
     const out = hook(view(state));
-    assert.deepEqual(out, { commands: [{ type: 'atlas.visit', payload: { name: 'Bluewatch Village', kind: 'settlement', region: 'Lakeshore', parents: true } }] });
+    assert.deepEqual(out, { commands: [{ type: 'atlas.visit', payload: { name: 'Bluewatch Village', kind: 'settlement', region: 'Lakeshore', parents: true, near: true } }] });
     const runs = [];
     for (const { type, payload } of out.commands) {
         const run = command(state, type, payload);

@@ -44,10 +44,15 @@ function towardOfTags(text) {
 /**
  * `~ tie Name | with: <player> | tag: +kin`: `line` is the tie (under the person's full name, `key` their dossier) and `handler` the npc line handler. The tag
  * becomes their "Who you are to them" as a `toward:` would write it, only while they have none (a sentence already there is kept, and the line changes nothing).
+ * A line whose tags are all drops (`-mentor`) changes nothing either, without a refusal.
  */
 export function youTie(ctx, line, key, handler) {
     const tagLabel = Object.keys(line.labels ?? {}).find(label => labelKey(label) === 'tag');
-    const toward = towardOfTags(tagLabel ? line.labels[tagLabel] : '');
+    const tagText = tagLabel ? line.labels[tagLabel] : '';
+    const toward = towardOfTags(tagText);
+    // (only drops: the prompt teaches -tag for a tie that ends, and a tie with you keeps no tag to drop, so the line changes nothing and is no problem)
+    const tags = String(tagText ?? '').split(',').map(tag => tag.trim()).filter(Boolean);
+    if (tags.length && tags.every(tag => tag.startsWith('-'))) return { summary: `${clean(line.name, 40)}: who you are to them stays as it is.`, data: { key, kept: true }, narrate: false };
     if (!toward) ctx.fail('REFUSED', `~ tie ${clean(line.name, 40)}: a tie with you is who you are to them; only a +tag says it (or write ~ npc ${clean(line.name, 40)} | toward: …).`);
     const held = ctx.read('people')?.npcs?.[key];
     if (String(held?.relationshipSummary ?? '').trim()) return { summary: `${clean(line.name, 40)}: who you are to them stays as it is.`, data: { key, kept: true }, narrate: false };

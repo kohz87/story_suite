@@ -21,7 +21,9 @@ export function plannerRequest({ template = '', genre = '', now = '', place = ''
         if (!Object.hasOwn(values, key)) return whole;
         return String(values[key] ?? '').trim() || NONE;
     });
-    return { system, prompt: PLANNER_ASK };
+    // (a prompt the reader rewrote without {{note}} or {{genre}} still gets what they typed there)
+    const said = [['genre', 'Genre and tone'], ['note', 'Director\'s note']].filter(([name]) => String(values[name] ?? '').trim() && !new RegExp(`\\{\\{\\s*${name}\\s*\\}\\}`, 'i').test(source)).map(([name, label]) => `${label}: ${String(values[name]).trim()}`);
+    return { system, prompt: [PLANNER_ASK, ...said].join('\n') };
 }
 
 /** What the Director tracks, as the planner reads it: open threads by kind, then the last few closed. */

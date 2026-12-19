@@ -94,7 +94,7 @@ export const createInventoryQueries = env => ({
         return stack ? { stack: stack.id, cond: condOf(stack, inventory), events: condEvents(inventory, stack.id) } : null;
     },
     'inventory.legendEarned': (_state, _args, tools) => legendEarned(tools),
-    // The reader's own load against their limit: their base, their carriers and the scene's mounts and carts with them (queries-parts/own-load.js); a carry module's `items.carry` takes its place.
+    // The reader's own load against their limit: their base, their carriers and the scene's mounts and carts with them that no companion rides or leads (queries-parts/own-load.js); a carry module's `items.carry` takes its place.
     'items.carry': Object.assign((state, args, tools) => loadAnswer(state, args, tools, env), { fallback: true }),
     'inventory.encumbrance': Object.assign((state, args, tools) => encumbrance(state, tools), { feature: FEATURE.encumbrance }),
     // For the checks module: the piece a person has made for a try ({ owner, words }) with its rarity, and whether they wear armour or hold a shield ({ owner }).

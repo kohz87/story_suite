@@ -1,6 +1,6 @@
 // The story's mounts and carts in the Bag (made-up people and animals): written as carrier headers under whoever has them or the place they
 // are stabled, with the carry limit's own number; an unchanged Save does nothing; a moved header is the reader's `mounts.edit`; a header
-// left out keeps the mount; nothing may be written under one; a name the Bag has gets "(2)"; Mounts off shows none; replay equals live.
+// left out takes the mount away; nothing may be written under one; a name the Bag has gets "(2)"; Mounts off shows none; replay equals live.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
@@ -70,19 +70,22 @@ const moved = (name, root) => text => {
 test('the text writes each mount under whoever has it or where it is stabled, with the carry limit\'s number', async t => {
   const host = await story(t);
   const { model, start, plan } = planned(host);
-  const ox = model.mounts.find(row => row.name === 'Piebald ox').carry;
-  const pony = model.mounts.find(row => row.name === 'Nettle').carry;
+  const ox = model.storyMounts.find(row => row.name === 'Piebald ox').carry;
+  const pony = model.storyMounts.find(row => row.name === 'Nettle').carry;
+  assert.deepEqual(model.mounts.map(row => row.name), ['Piebald ox'], 'only yours add to your limit: Nettle is Wren\'s (owner 15 Dec)');
   assert.deepEqual(headers(start.text), ['[Inventory > Marlow]', '[Inventory > Marlow > Equipment]', `[Inventory > Marlow > Piebald ox | ${ox}]`,
     '[Inventory > Wren | 30]', '[Inventory > Wren > Equipment]', `[Inventory > Wren > Nettle | ${pony}]`, '[Place > Reed Barn > Peat handcart | 60]'].map(line => line.replace('Reed Barn', 'the Reed Barn')));
   assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []], 'unchanged text: no ops, no new item');
   const loads = textLoads(plan.parsed, model, 'Marlow');
   const real = host.sdk.query('inventory.loads');
   assert.deepEqual(loads.map(row => [row.name, row.load, row.limit]), [['Marlow', real[0].load, real[0].limit], ['Wren', real[1].load, real[1].limit]], 'the preview\'s loads are the Bag\'s');
+  assert.equal(real[1].limit, real[1].base + pony, 'Nettle, ridden by Wren, adds to Wren\'s limit');
+  assert.ok(!real[0].carriers.some(row => row.name === 'Nettle') && real[0].carriers.some(row => row.name === 'Piebald ox'), 'and not to yours');
   const tags = bagTree(plan.parsed, { reader: 'Marlow', people: model.people }).flatMap(top => top.subs.map(sub => [top.title, sub.title, sub.tags[0].text]));
   assert.deepEqual(tags, [['Marlow', 'Piebald ox', `mount +${ox}`], ['Wren', 'Nettle', `mount +${pony}`], ['Place › the Reed Barn', 'Peat handcart', 'mount +60, stabled']]);
 });
 
-test('moving a mount\'s header changes where through mounts.edit; a typed number is ignored; a header left out keeps the mount', async t => {
+test('moving a mount\'s header changes where through mounts.edit; a typed number is ignored; a header left out takes the mount away', async t => {
   const host = await story(t);
   const before = stacksNamed(host, 'Peat handcart').length;
   const toMe = await save(host, moved('Peat handcart', 'Inventory > Marlow'));
@@ -97,7 +100,7 @@ test('moving a mount\'s header changes where through mounts.edit; a typed number
   assert.deepEqual([number.errors, number.payload, number.mounts], [[], null, []]);
   assert.equal([...number.parsed.carriers.values()].find(row => row.story === 'Peat handcart').carry, 60);
   const gone = planned(host, text => text.split('\n').filter(line => !line.includes('Piebald ox')).join('\n')).plan;
-  assert.deepEqual([gone.errors, gone.payload, gone.mounts], [[], null, []]);
+  assert.deepEqual([gone.errors, gone.payload, gone.mounts], [[], null, [{ mount: 'Piebald ox', remove: true }]]);
   assert.equal(rows(host).length, 3);
   assert.equal(stacksNamed(host, 'Peat handcart').length, before, 'no carrier item was made');
   assert.equal(Object.keys(host.head().domains.inventory.stacks).length, 1, 'only the rope');
@@ -162,7 +165,7 @@ test('a refusal after part was saved says so', async () => {
   assert.deepEqual(await saveBagText(port, null, [{ mount: 'A', where: '' }]), { ok: false, message: 'No.' });
 });
 
-test('a story mount\'s header renamed in place renames that mount (two at once too): no Bag-made one, the carry limit stays; a header left out with a new carrier elsewhere keeps the mount', async t => {
+test('a story mount\'s header renamed in place renames that mount (two at once too): no Bag-made one, the carry limit stays; a header left out with a new bag elsewhere takes the mount away', async t => {
     const host = await story(t);
     const limit = () => host.sdk.query('inventory.loads').map(row => row.limit).join(',');
     const before = limit();
@@ -182,11 +185,11 @@ test('a story mount\'s header renamed in place renames that mount (two at once t
     assert.deepEqual(moved.mounts.map(row => [row.mount, row.name]), [['Ash handcart', 'Old handcart']]);
     assert.deepEqual(rows(host).map(([name]) => name).sort(), ['Nettle', 'Old handcart', 'Old ox']);
     await save(host, text => text.replace('Old ox |', 'Dun ox |'));
-    // (the ox's header left out and a new bag written elsewhere: the bag is new, the ox stays as it was)
+    // (the ox's header left out and a new bag written elsewhere: the bag is new, the ox is gone)
     const swapped = await save(host, text => text.split('\n').filter(line => !line.startsWith('[Inventory > Marlow > Dun ox')).join('\n') + '\n\n[Inventory > Marlow > Leather pack | 10]');
-    assert.deepEqual(swapped.mounts, []);
+    assert.deepEqual(swapped.mounts, [{ mount: 'Dun ox', remove: true }]);
     assert.ok(swapped.payload?.containers?.add?.some(row => row.name === 'Leather pack'), JSON.stringify(swapped.payload));
-    assert.ok(rows(host).some(([name]) => name === 'Dun ox'));
+    assert.ok(!rows(host).some(([name]) => name === 'Dun ox'));
     await same(t, host, 'renamed');
 });
 

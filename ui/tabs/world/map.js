@@ -165,7 +165,7 @@ export function mapCard(world, state, act, ctx = {}) {
   const bounds = landBox(places);
   gestures = attachMapGestures(box, {
     view: () => vb,
-    base: opening,
+    base: () => fitView(places, { ratio: ratio(), px: px(), min: limits.min, all: true }).box,   // a finger pans while some place is out of view
     limits,
     bounds: () => bounds,
     ratio,

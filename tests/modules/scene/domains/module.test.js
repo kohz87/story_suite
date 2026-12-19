@@ -1,7 +1,9 @@
 // The core module definition (§6): shape, queries, the static line and the tail view with its
 // budget split (§5).
 import { INVENTORY_PROMPT_BLOCKS } from '../../../../modules/inventory/prompt-blocks.js';
-const [DESC_TEACH, BAG_TEACH, GIVEN_TEACH, CAMP_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
+// (the fourth, mounts as items, is sent only with Transport off)
+const [DESC_TEACH, CARRY_TEACH, MOUNT_TEACH, , GIVEN_TEACH, CAMP_TEACH] = INVENTORY_PROMPT_BLOCKS.map(block => block.text);
+const BAG_TEACH = `${CARRY_TEACH} ${MOUNT_TEACH}`;
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blockText } from '../../../../core/prompt-blocks/block-text.js';
@@ -25,7 +27,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'assist.precheck', 'dm.act', 'dm.attach', 'dm.capture', 'dm.define', 'dm.migrate', 'dm.pin',
         'dm.redefine', 'dm.remove', 'dm.set', 'dm.settle', 'dm.tick', 'dm.vacate', 'events.fire',
         'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag', 'inventory.bagEdit', 'inventory.consume', 'inventory.drop', 'inventory.edit',
-        'inventory.equip', 'inventory.give', 'inventory.grant', 'inventory.merge', 'inventory.mountGone', 'inventory.release', 'inventory.repair', 'inventory.restore',
+        'inventory.equip', 'inventory.give', 'inventory.grant', 'inventory.merge', 'inventory.mountGone', 'inventory.mountJoined', 'inventory.release', 'inventory.repair', 'inventory.restore',
         'inventory.split', 'inventory.startPurse', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
         'mounts.add', 'mounts.edit', 'mounts.remove', 'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse',
         'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow', 'people.heal',

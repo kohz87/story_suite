@@ -61,7 +61,7 @@ async function open(width, height, theme, tab, clicks, extra = '') {
 const NOTE = 'does not age; wounds close by morning; a brand on the left wrist that aches whenever Averyverylongunbrokenwordthatgoesonandonandon is near';
 
 for (const [width, height, theme] of [[390, 800, 'dark'], [1280, 800, 'dark'], [390, 800, 'light']]) {
-  test(`the Always row reads well at ${width} px, ${theme}`, async t => {
+  test(`the Lasting note row reads well at ${width} px, ${theme}`, async t => {
     if (ctx.skip) return t.skip(ctx.skip);
     const page = await open(width, height, theme, 'bag', []);
     try {

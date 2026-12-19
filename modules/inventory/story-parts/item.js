@@ -33,6 +33,7 @@ import { carriedNow, storedFor } from './item-stored.js';
 import { isAmmunition, asAmmunition } from '../ammunition.js';
 import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
 import { loseKeepsake } from './item-keepsake-loss.js';
+import { asMountLine } from './item-mount.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -84,6 +85,8 @@ export function captureItem(ctx, line, env) {
     // wallet, as the coin lines read the same words (B-a1-7).
     const currency = currencyIn(ctx);
     if (isCurrencyName(name, currency) || countedMoney(name, currency)) return itemAsCoin(ctx, line, env, currency);
+    const mount = asMountLine(ctx, inv, line, name);
+    if (mount) return mount;
     // (owner, 12 Dec: a thing a companion keeps is lost from their keepsakes; only for a reply made with the rule)
     const lotsRule = marked(ctx, 'itemLots');
     if (lotsRule && line.op === '-') {

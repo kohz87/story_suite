@@ -1,13 +1,18 @@
 // The suite host the way the page has it: the testkit's host with Story Director and NPC State, but NPC State
 // gets a runtime (chat key, loaded state, install, save), as the page's Delta has. The package's own
 // suiteHost hands Delta an empty stub, so its timeline part sees "no open chat" and holds every Re-read and prompt back.
+// As the page: NPC State reads lines (its start-up passes linesMode true), the Checks and Skills modules sit beside Story Director, and
+// the runtime's people are the chat's own (`people.npcs` at the head, what the page's runtime mirrors), so a note or an alias found there
+// is found here too.
 import { suiteAt } from './suite-at.mjs';
 
-function deltaRuntime(chatKeyOf) {
+const headPeople = headOf => { try { return headOf()?.domains?.people?.npcs ?? {}; } catch { return {}; } };
+
+function deltaRuntime(chatKeyOf, headOf) {
   const live = { state: { npcs: [] } };
   return {
     isEnabled: () => true,
-    getNpc: () => null,
+    getNpc: id => { const npc = headPeople(headOf)[id]; return npc ? structuredClone(npc) : null; },
     chatKey: () => chatKeyOf(),
     dossierRevision: () => `${chatKeyOf()}|1`,
     dossiersReady: () => true,
@@ -25,14 +30,15 @@ function deltaRuntime(chatKeyOf) {
   };
 }
 
-export async function pageSuiteHost(loaded, { seed = 1, settings = null, nsdNpcs = [] } = {}) {
+export async function pageSuiteHost(loaded, { seed = 1, settings = null, nsdNpcs = null } = {}) {
   const restoreCrypto = (await suiteAt(loaded, 'tests/v2/qa/helpers/seeded.js')).seedCrypto(seed);
   let sdk = null;
   let host = null;
-  const runtime = deltaRuntime(() => String(host?.ctx?.chatId ?? ''));
+  const runtime = deltaRuntime(() => String(host?.ctx?.chatId ?? ''), () => host?.store?.head?.());
+  const npcs = () => nsdNpcs ?? Object.values(headPeople(() => host?.store?.head?.())).map(({ id, name, aliases, present }) => ({ id, name, aliases, present }));
   const sd = loaded.SD.createModule({ host: { settings: id => sdk?.settings(id) ?? null, substitute: text => sdk?.substitute(text) } });
   const adapter = loaded.NSD.createPeopleAdapter({
-    suiteApi: { npcs: () => nsdNpcs }, delta: () => runtime, host: () => globalThis.StoryBlock, doc: null, timers: {}, logger: { warn() {} },
+    suiteApi: { npcs }, delta: () => runtime, host: () => globalThis.StoryBlock, doc: null, timers: {}, logger: { warn() {} }, linesMode: () => true,
   });
   const probe = await loaded.createHost({ settings: settings ?? {} });
   // (the shipped Ersveil world and game, as the suite tests install them: tests/suite/break/helpers/suite.js)
@@ -42,7 +48,10 @@ export async function pageSuiteHost(loaded, { seed = 1, settings = null, nsdNpcs
   }
   const storySuite = structuredClone(probe.ctx.extensionSettings.storySuite);
   probe.close();
-  host = await loaded.createHost({ settings: storySuite, modules: [sd] });
+  // (a checkout from before the Checks and Skills modules has neither: they are left out there)
+  const optional = async (rel, name) => { try { return (await loaded.at(rel))[name] ?? null; } catch { return null; } };
+  const own = [await optional('modules/checks/module.js', 'checksModule'), await optional('modules/skills/module.js', 'skillsModule')].filter(Boolean);
+  host = await loaded.createHost({ settings: storySuite, modules: [sd, ...own] });
   sdk = host.sdk;
   const standIn = sdk;
   const savedSB = globalThis.StoryBlock;

@@ -61,6 +61,8 @@ function portraitSpeciesIsHumanoid(words) {
     return words.length > 1 && PORTRAIT_HUMANOID_FIRST.test(words[0]) && !PORTRAIT_NON_PERSON_TAIL.test(last);
 }
 
+const PERSON_OPENING = /^(?:(?:an?|the)\s+)?(?:[\p{L}][\p{L}'’-]*\s+){0,4}?(?:woman|man|lady|lass|lad|person)(?=\s*[,:]|\s*$)/iu;
+
 function portraitProseList(items) {
     const list = items.filter(Boolean);
     if (list.length <= 1) return list.join('');
@@ -104,7 +106,9 @@ export function buildNaturalPortraitProse({ name, gender, rawGender, species, vi
     // given a human form ("a male wolf", "a robot").
     // Only the head noun (the last word) decides: "giant spider" and "demon wolf" are animals, "half-elf" a people.
     const speciesWordsList = speciesText.replace(/\([^)]*\)/g, ' ').trim().split(/\s+/).filter(Boolean);
-    const humanoid = !speciesText || portraitSpeciesIsHumanoid(speciesWordsList);
+    // A look that opens as a woman, a man or a person ("Slim-waisted young woman, …" of a dragon in her human form) is drawn in that shape;
+    // "male", "female", "girl" or "boy" alone is how an animal is said ("Grey female, torn ear"), so it does not.
+    const humanoid = !speciesText || portraitSpeciesIsHumanoid(speciesWordsList) || (Boolean(opening?.noun) && PERSON_OPENING.test(String(appearance.core[0] ?? '').trim()));
     const formNoun = humanoid ? (speciesHasNoun ? '' : nounWord) : '';
     const animalSex = !humanoid && gender && !speciesHasNoun ? gender : '';
     const head = [numericAge ? (approximate ? 'roughly ' : '') + ageText.replace(/\s+/g, '') + '-year-old' : (teen ? 'teenage' : ''), ...adjectives, animalSex, opening?.kind, speciesText, formNoun].filter(Boolean).join(' ');

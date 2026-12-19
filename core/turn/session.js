@@ -50,6 +50,10 @@ export function createSession(s, deps) {
         }
         // The "planned again" note is one note: the newest replaces the ones before, so deletes do not pile up identical rows.
         if (item.code === 'REPLANNED') for (let at = s.problemLog.length - 1; at >= 0; at -= 1) if (s.problemLog[at].code === 'REPLANNED') s.problemLog.splice(at, 1);
+        // A limit note that is not a reply's receipt and says the same words as an earlier one ("Your look was cut to 120 characters.", nearly every reply) is listed
+        // once, as the newest: the same note again would push the other rows out of the kept list (problem-keep.js).
+        const repeats = old => old.code === 'LIMITED' && old.kind === undefined && old.module === item.module && old.message === item.message;
+        if (item.code === 'LIMITED' && item.kind === undefined) for (let at = s.problemLog.length - 1; at >= 0; at -= 1) if (repeats(s.problemLog[at])) s.problemLog.splice(at, 1);
         s.problemLog.push(item);
         if (s.problemLog.length > MAX_PROBLEMS) s.problemLog.splice(0, s.problemLog.length - MAX_PROBLEMS);
         keepLog();
@@ -74,17 +78,22 @@ export function createSession(s, deps) {
     }
 
     // The chat's state starts on its first carrier; a damaged record set up again goes to the Problems.
-    // While stored packs are not checked (the checker is late or failed to load) nothing is written: their start would be missing from the state.
+    // While stored packs are not checked (the checker is late or failed to load, or a pack in use is kept as a file not read yet or missing) nothing is
+    // written: their start would be missing from the state.
     // It is said once; when the checker lands the chat is read again as usual.
     function held() {
         const why = initial.hold?.();
-        if (!why) { s.heldStart = false; return ''; }
+        if (!why) { s.heldStart = false; s.heldWhy = ''; return ''; }
         const message = why === 'failed'
             ? 'The pack checker could not be loaded, so this chat\'s story state was not started. Reload the page to try again.'
-            : 'The pack checker is still loading, so this chat\'s story state is not started yet. It starts when the packs are checked.';
+            : why === 'missing'
+                ? 'A pack this chat uses could not be read from SillyTavern\'s user files, so this chat\'s story state was not started. Settings › Packs says which; install that pack again there.'
+                : 'The pack checker is still loading, so this chat\'s story state is not started yet. It starts when the packs are checked.';
+        // (said again when the reason changes: a file still loading that then cannot be read)
+        if (s.heldWhy !== why) problem({ code: why === 'loading' ? 'LOADING' : 'FAILED', message });
+        s.heldWhy = why;
         if (!s.heldStart) {
             s.heldStart = true;
-            problem({ code: why === 'failed' ? 'FAILED' : 'LOADING', message });
             Promise.resolve(initial.landed?.()).then(ok => { if (ok === true && s.heldStart && !initial.hold?.()) rebuild({ reason: 'packs' }); }, () => {});
         }
         return message;   // → '' when nothing is held, else the words (the interceptor stops the reply with them)

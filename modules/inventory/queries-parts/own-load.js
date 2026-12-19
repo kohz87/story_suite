@@ -10,6 +10,8 @@ import { loadLimitOf } from '../load-limit.js';
 import { animalsOf, animalsCarry } from '../load-animals.js';
 import { atLimit } from '../gear/carry-parts/load.js';
 import { standsOf, standOf } from '../mount-load.js';
+import { mountOwnerOf } from '../mount-owner.js';
+import { membersOf } from '../validate-parts/party.js';
 
 // The scene's mount rows, as the (feature-gated) `mounts.list` query gives them: none while Mounts is off.
 export const mountRowsOf = tools => { try { const rows = tools?.query?.('mounts.list'); return Array.isArray(rows) ? rows : []; } catch { return []; } };
@@ -20,6 +22,9 @@ export const mountRowsOf = tools => { try { const rows = tools?.query?.('mounts.
  * `animals` the scene's mounts and carts (load-animals.js), those with the party adding theirs. A mount whose `where` names a member of the
  * party travels with them; `how.stored` (a story line) leaves the live persona name out of those names, `how.riders: false` all of them.
  * `how.legacy` (a story line of a reply made before Bag v4) reads the limit as it was then: the load setting plus the travelling mounts.
+ * Each animal has `owner` (mount-owner.js, owner 15 Dec): 'party', a companion's ID when its `where` names them as rider or leader, null when
+ * stabled. Only the reader's add to `capacity`, and what is loaded on a companion's is not the reader's load: `heldBy` maps each such stack
+ * to that companion. `how.mountOwners: false` (a story line of a reply without the `mountOwners` mark) reads every mount with the party as the reader's.
  */
 export function readerLoad(state, tools, env, how = {}) {
     const query = (name, args) => tools?.query?.(name, args);
@@ -29,19 +34,29 @@ export function readerLoad(state, tools, env, how = {}) {
     const held = state?.domains?.scene?.mounts;
     const rows = held && typeof held === 'object' && Object.keys(held).length ? mountRowsOf(tools) : [];
     const crew = how.riders === false || !rows.length ? [] : partyNames(query, { persona: how.stored !== true });
-    const animals = animalsOf(rows, { place: state?.domains?.scene?.place?.name ?? '', crew });
+    const split = how.mountOwners !== false && how.legacy !== true && rows.length > 0;
+    // (the owner is read from the names held in the chat only, as the Bag reads it, so the live persona name never changes it)
+    const who = split ? { party: partyNames(query, { persona: false }), people: membersOf(query, { withAway: true }) } : null;
+    const ownerOf = where => (who ? mountOwnerOf(where, who) : 'party');
+    const animals = animalsOf(rows, { place: state?.domains?.scene?.place?.name ?? '', crew }).map(animal => ({ ...animal, owner: animal.withParty ? ownerOf(animal.where) : null }));
     // (a stabled mount's load is at its place: what is on it weighs nothing on the reader)
     const inv = state?.domains?.inventory;
     const stands = Object.values(inv?.stacks ?? {}).some(stack => typeof stack?.on === 'string') ? standsOf(state, query, how.stored === true) : null;
-    const away = stands ? stack => standOf(inv, stands, stack)?.withParty === false : null;
+    const heldBy = {};
+    for (const stack of stands && who ? Object.values(inv?.stacks ?? {}) : []) {
+        const at = standOf(inv, stands, stack);
+        const owner = at?.withParty === true ? ownerOf(held?.[at.key]?.where) : 'party';
+        if (owner !== 'party' && typeof stack?.id === 'string') heldBy[stack.id] = owner;
+    }
+    const away = stands ? stack => standOf(inv, stands, stack)?.withParty === false || heldBy[stack.id] !== undefined : null;
     const picture = personLoad(inv, 'party', { fixed: settings.loadLimit, away });
     if (how.legacy === true) {
         const fixed = loadLimitOf(settings.loadLimit);
         const capacity = fixed + animalsCarry(animals);
         return { on: true, load: picture.load, fixed, base: fixed, carriers: [], animals, capacity, encumbered: atLimit(picture.load, capacity) };
     }
-    const capacity = picture.limit + animalsCarry(animals);
-    return { on: true, load: picture.load, fixed: picture.base, base: picture.base, carriers: picture.carriers, animals, capacity, encumbered: atLimit(picture.load, capacity) };
+    const capacity = picture.limit + animalsCarry(animals.filter(animal => animal.owner === 'party'));
+    return { on: true, load: picture.load, fixed: picture.base, base: picture.base, carriers: picture.carriers, animals, heldBy, capacity, encumbered: atLimit(picture.load, capacity) };
 }
 
 /** Whether `weight` more fits the reader's picture: { ok: true } or { ok: false, message } (the Bag's refusal). Nothing weighs 0 and always fits. */

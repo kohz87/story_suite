@@ -23,6 +23,7 @@ export function diedLine(ctx, line) {
     const sid = typeof ctx.carrier?.sid === 'string' ? ctx.carrier.sid : null;
     ctx.call('people.died', { id: found.key, reason: how || DIED_FALLBACK, sid });
     // (static mark killPractice: what the player's own kill was made with, for the practice after the reply's lines, skills/kill-practice.js)
-    const byYou = ctx.carrier?.rules?.includes('killPractice') === true && how && namesYou(ctx, how) ? { byYou: how } : {};
+    // A line the death check wrote (`read: check`, death-check/hook.js) is never the reader's own kill.
+    const byYou = ctx.carrier?.rules?.includes('killPractice') === true && how && line?.labels?.read !== 'check' && namesYou(ctx, how) ? { byYou: how } : {};
     return { summary: `${name} died.`, data: { key: found.key, died: true, ...byYou }, narrate: false };
 }

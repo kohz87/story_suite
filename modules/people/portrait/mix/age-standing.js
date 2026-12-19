@@ -27,12 +27,34 @@ const SAID = [`\\b(?:(?:looks?|appears?|seems?)(?: to be| like)?|aged?:?|(?:woma
 const young = text => CHILD.test(text) || [...agesIn(text), ...SAID.flatMap(pattern => [...text.matchAll(pattern)]).map(found => numberOf(found[1]))].some(years => years < ADULT);
 // (a history may speak of their childhood; only the body it gives them counts: "cursed to keep the body of a child of ten")
 const BODY_OF = /\b(?:body|bodies|face|form|shape) of an? [^.;]*/gi;
+// A body they were born or hatched in ("took the form of a human newborn girl") is not the one they have once their apparent age is 18 or more,
+// unless what is written of them says it lasts ("cursed to keep the body of a newborn", "has stayed in it"). Only the birth words are set
+// aside: the rest of the phrase is read as before ("the body of a baby-faced girl of twelve", "a girl of ten, small as a newborn" still count).
+const BIRTH_FORM = /^((?:body|bodies|face|form|shape) of an? )((?:[\p{L}-]+ ){0,2}?)(?:new-?born|infant|baby|babe|hatchling)(?![\p{L}-])(?: (?:girl|boy|child|daughter|son))?/iu;
+const LASTING = /\b(?:keeps?|kept|keeping|still|forever|ever since|since then|always|trapped|stuck|stays?|stayed|remains?|remained|to this day|outgr\w*|never (?:grew|grows|grown|ages?|aged)|grows? no older|no older|grew no|(?:has|have|hasn't|has not|never|not) (?:grown|aged)|lives as|living as|as one\b|frozen|cursed|unchanged|permanent\w*)\b/i;
+const birthOnly = phrase => {
+    const form = BIRTH_FORM.exec(phrase);
+    return Boolean(form) && !young(form[2]) && !young(phrase.slice(form[0].length));
+};
+// (set aside only while nothing in the history says the form lasts, and the history says no child's word and no number under 18 once those
+// phrases are out: "She is twelve now")
+const bodyTold = (texts, grown) => {
+    const all = texts.map(text => String(text ?? '')).join('\n');
+    const phrases = all.match(BODY_OF) ?? [];
+    const births = grown && !LASTING.test(all) ? phrases.filter(birthOnly) : [];
+    const rest = births.reduce((left, phrase) => left.replace(phrase, ' '), all).normalize('NFKC');
+    const child = young(rest) || (rest.match(NUMBERS) ?? []).map(numberOf).some(years => years < ADULT);
+    return births.length && !child ? phrases.filter(phrase => !births.includes(phrase)) : phrases;
+};
 
 /** → 'adult' (the figure may be told) or 'minor' (a child's word or an age under 18 is there). */
 export function portraitAgeStanding(person = {}) {
     const form = person.currentFormUnknown ? '' : person.currentForm;
     const formLooks = (Array.isArray(person.appearanceForms) ? person.appearanceForms : []).filter(one => form && one?.name === form).map(one => one.appearance);
-    const told = [person.personality, person.background].flatMap(text => String(text ?? '').match(BODY_OF) ?? []);
+    const ageTexts = [person.age, person.apparentAge ?? person.apparent_age];
+    if (ageTexts.some(youngAge)) return 'minor';
+    const grown = (String(person.apparentAge ?? person.apparent_age ?? '').match(NUMBERS) ?? []).length > 0;   // (an age alone may be a dragon's years, not her looks)
+    const told = bodyTold([person.personality, person.background], grown);
     const texts = [person.name, person.appearance, person.overallAppearance, person.unclassifiedAppearance, person.role, person.gender ?? person.sex, person.species ?? person.race, person.portraitPromptPositive, form, ...formLooks, ...told];
-    return [person.age, person.apparentAge ?? person.apparent_age].some(youngAge) || texts.some(text => young(String(text ?? '').normalize('NFKC'))) ? 'minor' : 'adult';
+    return texts.some(text => young(String(text ?? '').normalize('NFKC'))) ? 'minor' : 'adult';
 }

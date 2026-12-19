@@ -45,6 +45,18 @@ function pairUp(start, edited, turned) {
   return { pairs, guesses };
 }
 
+/** The line error of a deleted header (`row`, a start carrier) when a line that was in it is still written, or []: it would fall into the nearest group above it that is still there. */
+export function leftIn(before, parsed, pairs, row) {
+  const at = before.groups.findIndex(group => group.line === row.line);
+  const now = new Set(parsed.groups.map(group => group.key));
+  // (a bag or mount above it that is gone too is passed over; any other group above it is where its lines would fall)
+  const above = before.groups.slice(0, Math.max(at, 0)).findLast(group => now.has(group.key) || !group.chain.length)?.key ?? null;
+  // (not the line of that group itself, whose higher count took what was in it: bag-text-piles.js)
+  const its = line => pairs.some(([was, other]) => other.line === line.line && was.carrier !== row.key);
+  const still = pairs.find(([was, line]) => was.carrier === row.key && above !== null && line.key === above && !its(line));
+  return still ? [{ line: still[1].line, message: `Line ${still[1].line}: ${row.name}'s header is gone but ${still[1].name} was in it: move what is in it first.` }] : [];
+}
+
 /**
  * `before` and `parsed` are parseBagText's answers for the start and the edited text; `refOf(carrier)` is the stack of a start carrier (its
  * header's ref) → `{ ids, startIds, turned, adds, sets, renames, moves, deletes, errors }`: `ids` Map edited key → stack (`new:c<n>` for a new one),
@@ -92,13 +104,7 @@ export function carrierOps(before, parsed, refOf, pairs = [], mounts = []) {
   }
   const kept = new Set([...matched.values()].map(row => row.key));
   for (const s of start.filter(row => !kept.has(row.key))) {
-    // (the group the lines fall into when only the header line is deleted: the one written just above it)
-    const at = before.groups.findIndex(group => group.line === s.line);
-    const above = at > 0 ? before.groups[at - 1].key : null;
-    // (not the line of that group itself, whose higher count took what was in it: bag-text-piles.js)
-    const its = now => pairs.some(([was, other]) => other.line === now.line && was.carrier !== s.key);
-    const still = pairs.find(([was, now]) => was.carrier === s.key && above !== null && now.key === above && !its(now));
-    if (still) out.errors.push({ line: still[1].line, message: `Line ${still[1].line}: ${s.name}'s header is gone but ${still[1].name} was in it: move what is in it first.` });
+    out.errors.push(...leftIn(before, parsed, pairs, s));
     out.deletes.push(s.stack);
   }
   return { ids, startIds, turned: new Set(turns.turned.values()), ...out };

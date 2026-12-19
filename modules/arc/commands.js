@@ -11,6 +11,7 @@
 //   the reply that made such a thread takes only that change away, never the whole plan (SPEC §2.2 blocks).
 // * `director.arc.update { arc, line }`: one plan item onto a tracked thread (`~`, or `+` to open a closed
 //   one again), for the current arc only, once per arc and thread (claim).
+// * `director.arc.edit { arc, from, plan }`: the running arc's plan text as the reader edited it; only what differs from `from` is written (commands-parts/edit.js).
 // * `director.arc.end { reason? }`: the current arc is over (End arc, or every beat played out). Its beats
 //   stay open threads; the next plan supersedes it.
 // The plan's lines are their own reply for the tracker's per-reply rules (one plan adds at most 16

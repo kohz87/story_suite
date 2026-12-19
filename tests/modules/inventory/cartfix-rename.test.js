@@ -33,6 +33,6 @@ test('a new bag written beside a mount header that is gone, with different lines
   const host = await story(t);
   const { plan } = planned(host, text => text.replace(/\[Inventory > Marlow > Piebald ox( > Sack of barley)? \| \d+\]\n[^[]*/g, '').concat('\n\n[Inventory > Marlow > Feed sack | 20]\nGrain | 1 |'));
   assert.deepEqual(plan.errors, []);
-  assert.deepEqual(plan.mounts, []);
+  assert.deepEqual(plan.mounts, [{ mount: 'Piebald ox', remove: true }]);
   assert.equal(plan.payload?.containers?.add?.[0]?.name, 'Feed sack');
 });

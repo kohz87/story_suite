@@ -7,6 +7,8 @@ import { MAX_NAME, MAX_KIND, MAX_CONDITION, MAX_WHERE } from './caps-text.js';
 import { MAX_COUNT, MAX_PACE } from './caps-count.js';
 import { textOf, whole, paceNumber } from './shared-parse.js';
 import { apply, remove } from './apply.js';
+import { itemMount } from './one-mount.js';
+import { nameKey } from './shared-keys.js';
 
 const M = STRINGS.mounts;
 
@@ -19,7 +21,13 @@ export function captureMount(ctx, line) {
     const name = cleanName(line?.name);
     if (!name) ctx.fail('INVALID', M.needName);
     if (Array.from(name).length > MAX_NAME) ctx.fail('INVALID', fill(M.longName, { max: MAX_NAME }));
-    if (line.op === '-') return remove(ctx, name);
+    const item = itemMount(ctx, name);
+    if (line.op === '-') {
+        const gone = remove(ctx, name);
+        if (!item) return gone;
+        ctx.call('inventory.mountJoined', { stack: item.stack, key: null });
+        return { ...gone, summary: fill(M.removed, { name }), data: { name, removed: true } };
+    }
     if (line.op !== '+' && line.op !== '~') ctx.fail('INVALID', fill(M.badOp, { op: line.op }));
     const notes = [];
     const kind = textOf(labelOf(line, 'kind', 'type'), MAX_KIND);
@@ -31,5 +39,9 @@ export function captureMount(ctx, line) {
         where: textOf(labelOf(line, 'where', 'at', 'with'), MAX_WHERE),
     };
     // `~` names a mount the party has; `+` makes it when it is new and updates it when it is not.
-    return apply(ctx, { ...fields, match: name }, { create: line.op === '+', notes });
+    // (the one your Bag holds as an item is that mount: one entry, with its load)
+    const known = Object.values(ctx.read('scene')?.mounts ?? {}).some(row => nameKey(row.name) === nameKey(name));
+    const out = apply(ctx, { ...fields, match: name, ...(item && !known ? { kind: kind ?? item.kind, carry: item.carry, where: fields.where ?? (item.place ? textOf(`stabled at ${item.place}`, MAX_WHERE) : null) } : {}) }, { create: line.op === '+' || item !== null, notes });
+    if (item) ctx.call('inventory.mountJoined', { stack: item.stack, key: out.data.key });
+    return out;
 }

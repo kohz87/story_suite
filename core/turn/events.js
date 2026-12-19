@@ -20,6 +20,7 @@ import { keptProblems } from './problem-keep.js';
 import { createProseEdits } from './edit-prose.js';
 import { castNames } from './edit-names.js';
 import { createEditReread } from './edit-reread.js';
+import { createLostEdits } from './lost-edits.js';
 import { HISTORY_STRINGS } from '../strings/history.js';
 import { fill } from '../strings-parts/text.js';
 export function createEvents(s, deps) {
@@ -32,6 +33,7 @@ export function createEvents(s, deps) {
     const proseEdits = createProseEdits({ ctx, isCarrier, changeHeads, names: () => castNames(view()) });
     // A change block edited by hand is read again at once (docs/dev/edit-reread.md).
     const editReread = createEditReread({ ctx, isCarrier, store, reread, notify });
+    const lostEdits = createLostEdits({ ctx, store });
     // What an edit of message `index` is, told from the text it had: `prose` (the reconcile can be skipped) and `reread` (the message to read again, or null).
     function editVerdict(index) {
         // (an edit told with no index is of no known message: Number(null) would name message 0)
@@ -101,7 +103,7 @@ export function createEvents(s, deps) {
             // Re-read leaves them too (B-a1-3, B-a1-10).
             let hidden = hideBlock(message.mes, 'Changes', { ...(at ?? {}), stopped, heads });
             if (result.off.length) hidden = markOff(hidden, result.off, at?.from ?? 0);
-            hidden = withCaps(hidden, at?.from ?? 0);
+            hidden = withCaps(hidden, at?.from ?? 0, false, id);
             if (hidden !== message.mes) {
                 message.mes = hidden;
                 if (Array.isArray(message.swipes) && Number.isInteger(message.swipe_id)) message.swipes[message.swipe_id] = hidden;
@@ -273,6 +275,8 @@ export function createEvents(s, deps) {
         }
         timeline?.settle();
         if (timeline?.needsRecovery()) await timeline.recover();
+        const lost = reason === 'delete' ? lostEdits.told() : '';
+        if (lost) notify(lost);
         // one head, after the steps that follow the change are planned again
         events?.emit('head', { index: store.headIndex(), ...(REBUILD_REASONS.has(reason) ? { reason } : {}) });
         // (after the full path, as the Re-read button pressed now would run; a refused one leaves the edit as it was before)
@@ -329,7 +333,7 @@ export function createEvents(s, deps) {
         // The text each message has after every change Story Suite or the reader makes (a prose-only edit is told against it).
         for (const off of s.offProse ?? []) off();
         s.offProse = [
-            ...['head', 'turn', 'committed'].map(name => events?.on?.(name, proseEdits.remember)),
+            ...['head', 'turn', 'committed'].flatMap(name => [events?.on?.(name, proseEdits.remember), events?.on?.(name, lostEdits.remember)]),
             events?.on?.('turn', info => { if (info?.type === 'reread') editReread.settle(info.index); }),
         ].filter(Boolean);
         proseEdits.remember();

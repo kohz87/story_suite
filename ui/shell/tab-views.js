@@ -55,7 +55,7 @@ export function createTabViews(ctx) {
     };
     if (tab === 'bag') {
       // (the Bag's one Edit: the whole Bag as Inventory Block text in a floating window, saved as one `inventory.bagEdit`)
-      const onBagEdit = vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', onSave: (payload, mounts) => saveBagText(port, payload, mounts, () => ctx.refresh?.()) }) : null;
+      const onBagEdit = vm.edit ? () => openBagText({ ...ctx, doc, backStack }, vm.edit, { reader: vm.reader ?? '', outfit: vm.outfit ?? null, onSave: (payload, mounts, outfit) => saveBagText(port, payload, mounts, () => ctx.refresh?.(), outfit) }) : null;
       // (owner, 3 Dec: a row opens nothing; the Bag's Edit is the one window)
       Object.assign(own, { onBagEdit });
     }

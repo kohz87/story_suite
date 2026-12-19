@@ -107,7 +107,9 @@ test('a keepsake moved out of Equipment is taken back (onto the mare too), delet
 });
 
 test('lines of one item must agree; a new line may not take a name already written; a keepsake is one item, a load is not', () => {
-  const twice = plan(text => `${text}\nCrock of salt and spices | 4`);
+  const other = plan(text => `${text}\nCrock of salt and spices | 4`);
+  assert.deepEqual([other.errors, other.payload.table.add[0].more], [[], true], 'in another group it is more of it (bag-again.test.js)');
+  const twice = plan(text => text.replace(/^(Crock of salt and spices \|.*)$/m, '$1\nCrock of salt and spices | 4'));
   assert.match(twice.errors[0].message, /Crock of salt and spices is already on line 2; one line per item/);
   const many = plan(text => text.replace('Herb satchel | 1 | her own', 'Herb satchel | 1 | her own\nRope | 3'));
   assert.match(many.errors[0].message, /^Line 21: a keepsake is one item/);

@@ -67,7 +67,7 @@ export function runner(w, { start = 1, draw = drawWith(), tempo = 1, met = [], s
     self.set = (name, ref, day, scope = 'realm') => { self.table[`${name}@${ref}`] = { name, scope, ref, since: day * DAY, fadesAt: null, why: '', by: 'narrator', rev: 0 }; return self; };
     // (the ledger's `cleared:` anchor, which the step takes into its own, goes with it)
     self.clear = (name, ref) => { delete self.table[`${name}@${ref}`]; if (self.state) self.state = { ...self.state, anchors: { ...self.state.anchors, [`cleared:${name}@${ref}`]: [self.state.day] } }; return self; };
-    self.row = id => self.state.events[id] ?? null;
+    self.row = id => self.state.events[id] ?? { state: 'dormant' };   // (a row that says only dormant is not stored: stored.js)
     self.log = (kind, key) => self.reports.flatMap(report => report.log).filter(entry => entry.kind === kind && (key === undefined || entry.key === key));
     self.journal = () => self.reports.flatMap(report => report.journal);
     return self;

@@ -5,6 +5,7 @@
 import { cleanName, resolveDef, slugify, aliasKey } from '../scene/names.js';
 import { clone } from '../scene/domains/common.js';
 import { MAX_NAME } from './state.js';
+import { goneDef } from './bag-again.js';
 import { defineByName, addStack, freeId, storeDef, take, refuseBound, stackIn } from './stacks.js';
 
 // A container's name: 1 to MAX_NAME characters.
@@ -19,6 +20,12 @@ function nameArg(ctx, written) {
 export function addContainer(ctx, inv, env, written) {
     const name = nameArg(ctx, written);
     const found = resolveDef(inv, name);
+    const gone = goneDef(inv, found, name);
+    // (a name nothing has any more: a bag is one thing, whatever the item was)
+    if (gone) {
+        Object.assign(gone, { stack: false, box: true });
+        return addStack(ctx, inv, gone.id, 1, 'party', '', false, false);
+    }
     if (found.status === 'found') {
         const had = inv.defs[found.id];
         const lots = Object.values(inv.stacks).filter(stack => stack.def === had.id);
@@ -38,6 +45,14 @@ export function renameContainer(ctx, inv, stackId, written) {
     if (name === original.name) return stackId;
     const found = resolveDef(inv, name);
     if (found.status === 'ambiguous') ctx.fail('INVALID', `More than one item is called ${name}.`);
+    const gone = found.status === 'found' && found.id !== original.id && !found.id.startsWith('pack.') ? goneDef(inv, found, name) : null;
+    if (gone) {
+        // (a name nothing has any more is free: the bag keeps all that is its own)
+        inv.defs[gone.id] = { ...clone(original), id: gone.id, name };
+        delete inv.defs[gone.id].soak;
+        stack.def = gone.id;
+        return stackId;
+    }
     if (found.status === 'found' && found.id !== original.id) ctx.fail('REFUSED', `You already have an item called ${name}.`);
     const shared = Object.values(inv.stacks).some(other => other.id !== stack.id && other.def === original.id);
     if (shared || original.id.startsWith('pack.')) {

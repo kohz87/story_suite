@@ -23,9 +23,24 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom'];
-// A record's own `mv` and `reply: true` are newer than that build too (gear is always on).
-const plain = value => JSON.parse(JSON.stringify(value, (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) ? undefined : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : item)));
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount', 'itemHead', 'mountOwners', 'npcRole', 'giveMany'];
+// A record's own `mv` and `reply: true` are newer than that build too (gear is always on), and the map's `atlas.here` of 18 Dec (where the story
+// went last; its op on a visit's record and the field in the state; checked: without these, only it differed).
+const HERE_OP = item => item?.path === '/domains/atlas/here';
+// (a record's spans count its ops: a span that held a `here` op counts one less without it)
+const noHereSpans = value => JSON.parse(JSON.stringify(value ?? null, (key, item) => {
+    if (!item || typeof item !== 'object' || !Array.isArray(item.ops) || !Array.isArray(item.spans)) return item;
+    let at = 0;
+    const spans = item.spans.map(span => {
+        const n = Number(span?.n) || 0;
+        const less = item.ops.slice(at, at + n).filter(HERE_OP).length;
+        at += n;
+        return less ? { ...span, n: n - less } : span;
+    });
+    return { ...item, spans };
+}));
+const plain = value => JSON.parse(JSON.stringify(noHereSpans(value), (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) || (key === 'here' && typeof item === 'string' && /^pl_/.test(item)) ? undefined
+    : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : Array.isArray(item) && item.some(HERE_OP) ? item.filter(entry => !HERE_OP(entry)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
 // An old chat's greeting that holds a start line: the earlier build sent it, this one hides it. Both builds' sends are compared without it.
 // (The items sentence the owner approved on 3 Dec, "When someone hands, lends or sells …", is new since that build: compared without it.)
@@ -34,6 +49,8 @@ const GIVEN = ' When someone hands, lends or sells something to you or your part
 const KIND_FIRST = ' (kind first: ! agenda Name)';
 // (and the camp sentence of 4 Dec, "When you make camp …")
 const CAMP = ' When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again.';
+// (and its two sentences of 16 Dec on moving out and leaving mounts or gear behind)
+const MOVE_OUT = text => text.replace(/ When moving out of a place and taking what was kept there,[^"]*? the line that stables it\./g, '');
 // (and the arrows sentence of 4 Dec)
 const AMMO = ' Arrows, bolts and the like are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.';
 // (and the item grammar's ", sold or given away" of 12 Dec)
@@ -44,7 +61,13 @@ const ABOUT = ['region: wider area | about: what it is and what can be done or f
 const LOOK_ROOM = text => text.replace(/(clothes look now|gone at the next move) \(at most 120 characters\)/g, '$1 (at most 60 characters)');
 // (and the Director's "Who knows what" line of 14 Dec)
 const WHO_KNOWS = text => text.replace(/Who knows what: people know only [^"]*? may guess wrong\.\\n/g, '');
-const unsent = value => JSON.parse(WHO_KNOWS(LOOK_ROOM(JSON.stringify(value))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
+// (and the `~ skill` words of the skill line, 14 Dec)
+const SKILL_REWORD = text => text.replace(/; ~ skill <name> \| name: <new name>[^"]*?from then on\)/g, '');
+// (and the mount sentence of 14 Dec: one + mount line, not an item)
+const MOUNT_LINE = text => text.replace(/ An animal you ride or lead, or a cart, is a mount: [^.]*\. Stabling it is [^;]*; what it carries stays on it\./g, '')
+    .replace(/(Yew bow \| from: Sai\\*" takes it back\.)/g, (_, said) => `${said} A new mount or cart is ${Q(said)}+ item Brown mare | mount${Q(said)}, and stabling it is ${Q(said)}- item Brown mare | left at: North-Mire stable${Q(said)}; what it carries stays on it.`);
+const Q = said => /\\*"/.exec(said)[0];
+const unsent = value => JSON.parse(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value)))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
@@ -53,8 +76,10 @@ async function host() {
     if (!installed.ok) throw new Error(JSON.stringify(installed.errors));
     return h;
 }
+// (and the story date in a hidden comment's header of 16 Dec, `date:June-3-1200`: written for readers of the chat text, never read back)
+const UNDATED = text => (typeof text === 'string' ? text.replace(/ date:\S+/g, '') : text);
 const output = h => ({
-    requests: digest(unsent(h.st.requests)), prompts: digest(unsent(h.st.promptLog)), state: digest(h.head().domains), texts: digest(h.ctx.chat.map(message => [message.mes, message.swipes ?? null])),
+    requests: digest(unsent(h.st.requests)), prompts: digest(unsent(h.st.promptLog)), state: digest(h.head().domains), texts: digest(h.ctx.chat.map(message => [UNDATED(message.mes), message.swipes?.map(UNDATED) ?? null])),
     records: digest(h.ctx.chat.map(message => [message.extra?.storySuite ?? null, (message.swipe_info ?? []).map(slot => slot.extra?.storySuite ?? null)])),
     problems: digest(h.turn.problems().map(item => [item.code, item.message])),
 });

@@ -2,6 +2,37 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## 0.1.12 — 19 Dec 2026
+
+- Packs: an installed pack is now kept as a file in SillyTavern's user files instead of inside SillyTavern's settings, which it rewrites on every settings save (the Arsveil-Type0 pair took 0.7 MB of it). Installed packs move by themselves on the next load.
+- Problems: a note that comes nearly every reply ("Your look was cut to 120 characters") is now listed once, as the newest, and a Re-read no longer lists the same refused line again, so the kept list keeps the real problems (in your chat 85 of 100 rows were these).
+- People: a tie with you that the narrator ends (`~ tie Name | with: You | tag: -mentor`) is no longer listed as a problem; it changes nothing, as before.
+- Bag: giving several of a thing to someone NPC State knows who is not travelling with you (four sheep-shears to Giles) now takes them out of your Bag, with a note that no keepsake was made; before, the whole line was refused and they stayed.
+- Saves: each new in-game day now stores about 14 KB less world-event bookkeeping (empty event rows and spent cooldowns), so a long chat's file grows more slowly. Nothing about the world changes.
+- Portraits: someone grown up whose history says they were born or hatched as a baby (a dragon that took a newborn's form) now gets their figure in the picture; a dragon whose look is a young woman is drawn as a woman, not a dragon.
+- Map: on a phone, one finger now moves the map from the start; before, it only did after zooming in, and the map opens zoomed in on where you are. Zoomed out to every place, a finger scrolls the page again.
+- Map: a new place the narrator gives no direction to now goes beside where you just were, not the middle of its region (a culvert near Ninebarge Crossing was drawn in Thousand Sails); a region is now one map layer, so its pack towns show with the story's places.
+- People: the narrator can now update a person's role when their place in the story changes (grew up, new job, promotion); a form a person shows and hides in the same reply is now recorded.
+- Bag: the Edit window now has an Outfit line, the words the Bag shows as worn, so you can correct or shorten how your clothes are described; the narrator is told the new words.
+- Memory books: each new reply's hidden Story Suite note now carries its story date, so a memory book that reads the chat knows the day even when the reply only names a clock time. The narrator never sees it.
+- Skills: ask in your message, "(OOC: rename Mori to Soul Grasp)", and the narrator can now rename a skill or change its description; rank and practice stay, and nothing changes unless you ask.
+- Skills: after a rename, also one under Edit, a roll or practice under the old name still counts for that skill; before, it could add a second skill at Novice.
+- Bag: a mule or cart the narrator wrote down twice is now one entry and counts once toward what you can carry; a Bag that has one twice is put right when the story next names it.
+- Bag: deleting a mount's or cart's line in Edit now removes it; before, one the story had added always came back.
+- Bag: an item, bag or cart you deleted can be written back in Edit; before, it said you already had it. You can also add one more of a thing a companion still has.
+- Bag: what you add or raise under Edit stays when you delete an older reply, also the one that first gave you that item; if a delete undoes an edit you saved, a notice now says so.
+- Story page: Edit on the running arc opens with what is still to come in it, to change, add or delete line by line; before, it opened empty. With the plan hidden it says how to show it.
+- Bag: when the narrator calls something you carry by another name, "Iron throwing-spikes" for your Balanced throwing-spikes, it is now that item when it is the only one of that kind and its description fits; before, nothing was taken away.
+- Bag: knives, daggers, darts and throwing spikes now weigh 1 each unless you set a weight under Edit; before, each counted as heavy as a sword (3), so a dozen throwing knives weighed 36.
+- Bag: a horse or cart the story says a companion rides or leads ("led by Az") now adds to their carrying limit, and what is loaded on it is theirs; before, every animal with you added to yours.
+- Arsveil-Type0 0.1.23: the last lore about "completing" the dead is gone (the law, the Church, armies, seasons, elf and clan burials), so the narrator no longer has unburied dead rise or fines short-salted graves.
+- People: the narrator is now told to write every death, also when several people die in one reply, in a time skip, or when a body is found, so they move to the dead instead of staying alive.
+- Bag: the narrator is now told to take things along when you move out of a place, and to leave horses and gear at your camp or home when you go on without them, so the Bag shows where they are.
+- People: a person's Edit window has the Alive / Unknown / Deceased choice again, at the top beside their state, so you can mark someone dead (or alive) yourself.
+- People: when a reply shows someone dying but records no death, a small follow-up check now marks it; when it can't tell, the People page asks you (Mark dead / Not dead). Off under Features: Death check after a reply.
+- Story page: Plan arc now always goes by the Director's note in the box; before, a second plan with the same note left it out. The line under the note says whether it was used or still waits.
+- You tab: the line that began "Always" is now called Lasting note, and says that the narrator is told it in every reply.
+
 ## 0.1.11 — 14 Dec 2026
 
 - Hunters, rumours and off-screen plans no longer know what only you and your companions saw: the narrator is told that people act on what they saw, heard or could work out.

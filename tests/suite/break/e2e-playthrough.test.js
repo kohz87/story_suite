@@ -86,8 +86,9 @@ test('E2E: a 30-reply Ersveil playthrough keeps live, rebuild, reload, Re-read, 
     const host = await suiteHost(loaded, { seed: 7, pair: true });
     // This test is about replay, not about small contexts (CONTEXT_SMALL has its own tests). At the testkit's default of 8,192 the whole suite's
     // standing text was 6 tokens under Story Suite's share before the Skills teaching (about 74 tokens), so it ran at 9,216; the NPC State companions
-    // sentence (9 Dec, about 40 tokens) took it over that share too, so it runs at 10,240.
-    host.st.contextSize = 10240;
+    // sentence (9 Dec, about 40 tokens) took it over that share too, so it ran at 10,240; the death rule and the moving-out item sentences
+    // (16 Dec, about 100 tokens together) took it over again, so it runs at 11,264.
+    host.st.contextSize = 11264;
     t.after(() => host.close());
     for (const id of ['story-director.names', 'story-director.pulse']) host.features.set(id, true);
     const seen = [], known = new Set(), meters = {}, track = {};

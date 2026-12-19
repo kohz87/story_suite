@@ -2,7 +2,7 @@
 // carriers made, then the table's new rows, the keepsakes taken back (H20) and the table's edits (H17), the carriers' numbers (H22), the moves,
 // then the containers removed and the table's deleted rows, then the limits and caps (H22), then the purse (H25: wallet.set's own handler,
 // run for the reader in this Save, with its words and what the narrator is told). Any refusal ends the Save with nothing changed. Replay is
-// guarded (bag-edit-guard.js).
+// guarded (bag-edit-guard.js), unless each line stands alone (bag-edit-lines.js).
 
 import { byReader } from '../edit-parts/carry.js';
 import { stackIn } from '../stacks.js';
@@ -18,6 +18,7 @@ import { deleteTableRow } from '../bag-table-row-delete.js';
 import { isPiece, morePieces } from '../bag-table-pieces.js';
 import { keepsakePeople } from '../keepsake-people.js';
 import { takeBackRow } from '../bag-take-back.js';
+import { bringDefs, linesStandAlone, markLines } from '../bag-edit-lines.js';
 import { TOLD, createWalletCommands } from './wallet.js';
 
 const NEW = 'new:';
@@ -37,19 +38,25 @@ export function createBagEditCommands(env) {
                 return refs.get(value) ?? ctx.fail('INVALID', `${what} is not made in this Save.`);
             };
             const people = keepsakePeople({ domains: { people: ctx.read('people') } });
-            recordBagEditGuard(ctx, inv, edit, people);
+            const before = ctx.read('inventory');
+            const alone = linesStandAlone(before, edit);
+            if (!alone) recordBagEditGuard(ctx, inv, edit, people);
             for (const row of edit.categories.add) refs.set(NEW + row.ref, addCategory(ctx, inv, row.name));
             for (const row of edit.categories.rename) renameCategory(ctx, inv, idOf(row.id, 'A category'), row.name);
             if (edit.categories.order.length) orderCategories(ctx, inv, edit.categories.order.map(id => idOf(id, 'A category')));
             for (const row of edit.containers.add) refs.set(NEW + row.ref, addCarrier(ctx, inv, env, row));
             const made = new Set();
-            for (const row of edit.table.add) refs.set(NEW + row.ref, addTableRow(ctx, inv, env, row, made));
+            // (the gear the Save wants more pieces of, by stack: made once it is where it goes)
+            const pieces = new Map();
+            for (const row of edit.table.add) {
+                const id = addTableRow(ctx, inv, env, row, made);
+                refs.set(NEW + row.ref, id);
+                if (row.qty > 1 && isPiece(inv, stackIn(ctx, inv, id))) pieces.set(id, row.qty);
+            }
             for (const row of edit.takeBack) {
                 const stack = takeBackRow(ctx, inv, env, row);
                 if (stack) refs.set(NEW + row.ref, stack);
             }
-            // (the gear the Save wants more pieces of, by stack: made once it is where it goes)
-            const pieces = new Map();
             for (const row of edit.table.edit) {
                 const id = editTableRow(ctx, inv, idOf(row.stack, 'An item'), row);
                 if (row.qty > 1 && isPiece(inv, stackIn(ctx, inv, id))) pieces.set(id, row.qty);
@@ -78,6 +85,8 @@ export function createBagEditCommands(env) {
             for (const id of edit.containers.remove) removeContainer(ctx, inv, idOf(id, 'A container'));
             for (const id of edit.table.delete) deleteTableRow(ctx, inv, idOf(id, 'An item'));
             for (const id of apart) joinAlike(ctx, inv, id);
+            if (alone) markLines(ctx, before, inv, edit);
+            else bringDefs(ctx, before, inv);
             for (const row of edit.limits) setLimit(ctx, inv, row.owner, row.value);
             for (const row of edit.caps) setCap(ctx, inv, row.place, row.value);
             const purse = edit.purse ? setPurse(ctx, { amount: edit.purse.amount, ...(edit.purse.starting ? { starting: true } : {}) }) : null;

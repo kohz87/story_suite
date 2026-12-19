@@ -2,7 +2,8 @@
 // and limit (base + carriers; a stabled mount adds to nobody; coins free; keepsakes one each), place caps, the state checks, and reach.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { headNoun, mountCarry, bagCarry, knownCarrier } from '../../../modules/inventory/carrier-names.js';
+import { mountCarry, bagCarry, knownCarrier } from '../../../modules/inventory/carrier-names.js';
+import { headNoun } from '../../../modules/inventory/mount-name.js';
 import { carrierOf } from '../../../modules/inventory/carrier-of.js';
 import { personLoad, baseOf, capOf, PERSON_BASE } from '../../../modules/inventory/load-people.js';
 import { samePlace } from '../../../modules/inventory/reach.js';

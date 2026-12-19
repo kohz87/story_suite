@@ -1,4 +1,4 @@
-// Attaches the map's gestures to its box: wheel and trackpad zoom about the pointer, a two-finger pinch, drag to pan (a finger only when zoomed in), and a two-finger touch never scrolls the page, and double click or double tap to zoom in one step.
+// Attaches the map's gestures to its box: wheel and trackpad zoom about the pointer, a two-finger pinch, drag to pan (a finger only while some place is out of view), and a two-finger touch never scrolls the page, and double click or double tap to zoom in one step.
 import { clampPan, dragView, isZoomed } from './map-pan.js';
 import { wheelFactor, zoomView } from './map-zoom.js';
 import { pinchReading, pinchView } from './map-pinch.js';
@@ -11,11 +11,12 @@ const DRAG_PX = 4;       // a press that moves less than this is a tap, not a dr
 const clamp01 = v => Math.min(1, Math.max(0, v));
 
 /**
- * api: view() → the current view box; base() → the opening view; limits → { min, max } view widths; bounds() → the map's area { x, y, w, h };
+ * api: view() → the current view box; base() → the view that shows every place; limits → { min, max } view widths; bounds() → the map's area { x, y, w, h };
  * ratio() → the box's height/width; apply(vb, settled) → show vb, redrawing the labels when settled (false while a gesture runs).
  * Returns { zoomBy(widthFactor, fx, fy), sync() }: zoomBy zooms about the given fraction of the box (default the centre), through the same
  * clamps as the gestures, for the zoom buttons; sync() sets the touch behaviour after the view changed some other way (reset, a redraw).
- * Touch: the box allows only vertical page scrolls while the map is at its opening zoom, and takes all touch while it is zoomed in.
+ * Touch: the box allows only vertical page scrolls while the whole map shows, and takes all touch while it is zoomed in past that
+ * (the opening view on where you are usually is, so one finger moves the map from the start).
  */
 export function attachMapGestures(box, api) {
   const rect = () => box.getBoundingClientRect?.() ?? { left: 0, top: 0, width: box.clientWidth, height: box.clientHeight };
@@ -72,7 +73,7 @@ export function attachMapGestures(box, api) {
     }
     if (!drag || drag.id !== e.pointerId) return;
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_PX) drag.moved = true;
-    if (drag.touch && !isZoomed(drag.start, api.base())) return;   // a finger at the opening zoom scrolls the page; a mouse has no page scroll to protect
+    if (drag.touch && !isZoomed(drag.start, api.base())) return;   // a finger on the whole map scrolls the page; a mouse has no page scroll to protect
     api.apply(dragView(drag.start, e.clientX - drag.x, e.clientY - drag.y, rect().width, api.bounds()), false);
     sync();
   });

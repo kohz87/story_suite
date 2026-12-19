@@ -2,7 +2,7 @@
 // that stack in one row, with no slot, even when another word of the name ("Crossbow bolts") would make them a weapon. Javelins are thrown one
 // at a time, like a spear, so they are not ammunition. Pure.
 
-import { headNoun } from './carrier-names.js';
+import { headNoun } from './mount-name.js';
 
 const AMMO = new Set(['arrow', 'arrows', 'bolts', 'quarrel', 'quarrels', 'darts', 'bullet', 'bullets', 'shot', 'pellets']);
 

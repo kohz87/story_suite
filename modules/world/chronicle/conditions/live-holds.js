@@ -10,7 +10,8 @@ const isRecord = value => value !== null && typeof value === 'object' && !Array.
 export function liveTable(table, daily) {
     const rows = isRecord(daily?.events) ? daily.events : null;
     if (!rows || !isRecord(table)) return table ?? {};
-    const dead = id => isRecord(rows[id]) && rows[id].state !== 'active';
+    // (an event with no row has not fired in this step state: a row that said only dormant is not stored, world/daily/stored.js; the step's own orphans, step.js, read it so too)
+    const dead = id => !isRecord(rows[id]) || rows[id].state !== 'active';
     let out = null;
     for (const [key, entry] of Object.entries(table)) {
         if (!Array.isArray(entry?.holds) || !entry.holds.some(dead)) continue;

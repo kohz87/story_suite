@@ -15,11 +15,12 @@ import { buildTrackersSection } from './trackers-section.js';
 
 const NEW_ARC = 'ARC: name — what it is about\nBEAT: name — what happens';
 
-// What each editor says and sends: the waiting plan's text, a new arc of the reader's own, or one more plan line for the running arc.
+// What each editor says and sends: the waiting plan's text, a new arc of the reader's own, or the running arc's plan (hidden: only End this arc).
 const EDITORS = {
   draft: { title: 'Edit the planned arc', hint: 'One line each: ARC, BEAT, AGENDA, HOOK, CLOCK, SECRET.', saveWords: 'Accept this edit', send: (command, text) => command('arc.accept', { text }) },
   new: { title: 'New arc', hint: 'One line each: ARC first, then BEAT, AGENDA, HOOK, CLOCK, SECRET.', saveWords: 'Start this arc', send: (command, text) => command('arc.accept', { text, fresh: true }) },
-  arc: { title: 'Edit this arc', hint: 'One plan line for a thread the arc already tracks, e.g. BEAT: name — what happens now.', saveWords: 'Save', send: (command, text, id) => command('director.arc.update', { arc: id, line: text }) },
+  arc: { title: 'Edit this arc', hint: 'What is still to come, one line each. Change, add or delete lines; a line you delete leaves the plan. What has already happened is not listed. Keep each line under 240 characters.', saveWords: 'Save', send: (command, text, arc) => command('director.arc.edit', { arc: arc.id, from: arc.text, plan: text }) },
+  hidden: { title: 'Edit this arc', hint: 'The plan is hidden. Switch on “Show the director’s plan” to see and change it; you can end the arc here without reading it.', saveWords: 'Close', box: false, send: () => ({ ok: true }) },
 };
 
 /** Builds the Story page. A story with the Story Director off shows one line saying so (nothing plans or rolls), then the trackers. */
@@ -32,15 +33,15 @@ export function buildStoryPage(story = {}, ctx = {}) {
   const shown = story.plan?.shown === true;
   const command = async (name, payload) => ctx.command?.(name, payload);
   // Each editor opens in the edit window; Save sends the plan, and a refusal stays in the window with its reason.
-  function open(kind, text, arcId = null) {
+  function open(kind, text, arc = null) {
     const spec = EDITORS[kind];
     let win = null;
-    const end = kind === 'arc' ? button({ label: 'End this arc', className: 'gbtn gdanger', dataset: { act: 'arc-end' }, onClick: async () => { const answer = await command('arc.end', {}); if (answer?.ok !== false) win.close(); } }) : null;
+    const end = arc ? button({ label: 'End this arc', className: 'gbtn gdanger', dataset: { act: 'arc-end' }, onClick: async () => { const answer = await command('arc.end', {}); if (answer?.ok !== false) win.close(); } }) : null;
     const editor = planEditor({ ...spec, text, extra: end });
     win = openEditWindow(ctx.window ?? {}, {
       id: 'plan-editor', title: spec.title, save: spec.saveWords, content: editor,
       onSave: async ({ setError }) => {
-        const answer = await spec.send(command, editor.text(), arcId);
+        const answer = await spec.send(command, editor.text(), arc);
         if (answer?.ok === false) { setError(answer.message || 'That was not saved.'); return false; }
         return true;
       },
@@ -60,7 +61,7 @@ export function buildStoryPage(story = {}, ctx = {}) {
     waiting,
     h('div', { class: 'gcols' },
       h('div', { class: 'gcol' },
-        sectionLabel('Arcs'), buildArcsList(story.arcs ?? [], { shown, onEdit: arc => open('arc', '', arc.id) }),
+        sectionLabel('Arcs'), buildArcsList(story.arcs ?? [], { shown, onEdit: arc => open(shown ? 'arc' : 'hidden', arc.text ?? '', arc) }),
         sectionLabel('Threads'), buildThreads(story.threads ?? {}, { shown })),
       h('div', { class: 'gcol' },
         sectionLabel('Steer the story'), buildSteer(story.settings ?? [], { setSetting: ctx.setSetting, command: ctx.command, busy: story.busy }),

@@ -41,7 +41,7 @@ export function notUsedOf(rows, index, sid = null) {
 
 /**
  * Called as the reply is about to be read again; → `settle(stored)`, told once (later calls do nothing). Stored: the earlier receipts
- * are receipts no more (their rows stay in the Problems list), so each line is listed once. Not stored: the ones this try added are
+ * are receipts no more (their rows stay in the Problems list, except one this read wrote again with the same reason, which goes), so each line is listed once. Not stored: the ones this try added are
  * retired instead, and the earlier ones stand. True when a row changed. `rows` is read again at settle time (the same array).
  */
 export function rereadReceipts(rows, index, sid = null) {
@@ -51,7 +51,13 @@ export function rereadReceipts(rows, index, sid = null) {
         if (done) return false;
         done = true;
         const gone = stored ? [...before] : rows.filter(row => !before.has(row) && receiptOf(row, index, sid));
-        for (const row of gone) delete row.kind;
+        const fresh = stored ? rows.filter(row => !before.has(row) && receiptOf(row, index, sid)) : [];
+        const again = row => fresh.some(next => next.line === row.line && next.reason === row.reason && (next.module ?? null) === (row.module ?? null));
+        for (const row of gone) {
+            delete row.kind;
+            const at = rows.indexOf(row);   // (-1 when the row has left the list already: trimmed, cleared, another chat)
+            if (at >= 0 && again(row)) rows.splice(at, 1);
+        }
         return gone.length > 0;
     };
 }

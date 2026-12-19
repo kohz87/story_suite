@@ -6,6 +6,7 @@ import {
 } from '../domain.js';
 import { settlePlace, tidyPlaces } from '../parent.js';
 import { packWorld, worldOf } from '../world.js';
+import { packRegions, regionReader } from '../region-key.js';
 import { MAX_PLACES } from './limits.js';
 import { ensurePlace } from './places.js';
 import { asText, queryOf } from './shared-helpers.js';
@@ -25,8 +26,13 @@ export function visit(ctx, payload = {}) {
         about: location.spot ? '' : cleanAbout(payload.about, STORY_ABOUT),   // (a spot's line, "Auvoth · Guild Hall", is not its town's)
     });
     // `parents`: the visit is from a reader that saves a place's parent and coordinates (beforeGenerate sends it); a visit recorded
-    // before that has none, so a Re-read keeps the atlas it made.
-    const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES });
+    // before that has none, so a Re-read keeps the atlas it made. `near` (18 Dec): a place with no parent goes beside the previous place
+    // before the middle of its region; a visit recorded without it keeps the old order.
+    // `atlas.here` is where it went last (a return to a place already on the map is sent for that alone), its place's point the one beside.
+    const near = payload.near === true ? regionReader(packRegions(queryOf(ctx))).key : null;
+    const from = near && atlas.here !== place.id ? atlas.here : undefined;
+    const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES, near, from });
+    if (near) atlas.here = place.id;
     return { summary: changed || settled ? `${place.name} is on the map.` : '', narrate: false, data: { place: place.id, created } };
 }
 

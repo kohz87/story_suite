@@ -64,6 +64,16 @@ test('the default is by slot for equipment (weapon 3, body 5, off-hand 4, head 2
     assert.deepEqual([packWeight('pack.a/b', 4), packWeight('pack.a/b', 100), packWeight('pack.a/b', -1)], [4, null, null]);
 });
 
+test('a small blade (knife, dagger, dart, spike, dirk, stiletto; plurals too) weighs 1 by default in any slot that would weigh more; its own weight still wins', () => {
+    const eq = (name, slot = 'weapon') => weightFor({ kind: 'equipment', slot, name });
+    assert.deepEqual(['Leaf-balanced throwing knives', 'Bone-handled carving knife', 'Iron throwing-spikes', 'Boot dagger', 'Bag of darts', 'Parrying dirk (left hand)', 'Stilettos'].map(name => eq(name)), [1, 1, 1, 1, 3, 1, 1], '"Bag of darts" is a bag');
+    assert.deepEqual(['Straight shear-steel blade', 'Short double-edged sleeve-blades', 'Knife-edged sabre', 'Spiked mace', 'Dagger sheath'].map(name => eq(name)), [3, 3, 3, 3, 3], 'only the head noun counts');
+    assert.equal(eq('Sleeve dagger', 'accessory'), 0, 'never heavier than its slot');
+    assert.equal(eq('Hunting knife', 'off-hand'), 1);
+    assert.equal(weightFor({ kind: 'equipment', slot: 'weapon', name: 'Throwing knives', weight: 2 }), 2, "the item's own weight is kept");
+    assert.equal(weightFor({ kind: 'goods', name: 'Kitchen knives' }), 1);
+});
+
 test('a pack item\'s weight is checked (0 to 99), kept on its def, and counted in load', async t => {
     const bad = [100, -1, 1.5, '3'].map(weight => validatePack(pack({ content: { items: [{ name: 'X', kind: 'goods', weight }] } })).ok);
     assert.deepEqual(bad, [false, false, false, false]);

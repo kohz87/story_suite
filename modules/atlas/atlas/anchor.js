@@ -12,15 +12,13 @@
 import { parseLocation } from '../places.js';
 import { keyOf, orderedPlaces } from './domain.js';
 import { parentOf } from './parent.js';
+import { packRegions, regionReader } from './region-key.js';
 import { packPlace } from './world.js';
 
 const STEPS = 4;
 
-/** The packs' regions an anchor reads (`packs.content` kind regions: `{ id, name, aliases? }`), [] when the packs cannot say. */
-export function packRegions(query) {
-    if (typeof query !== 'function') return [];
-    try { const out = query('packs.content', { kind: 'regions' }); return Array.isArray(out) ? out : []; } catch { return []; }
-}
+/** The packs' regions an anchor reads (region-key.js). */
+export { packRegions };
 
 // The first three rules: `{ place, via }` ('pack' | 'town' | 'parent') for the name `raw` (`own`: the atlas place it is, if any), or null.
 function direct(world, pack, raw, own) {
@@ -60,11 +58,7 @@ export function lastMapPlaceOf(world, atlas, pack) {
  */
 export function anchorOf(world, atlas, pack, name, { region = '', regions = [] } = {}) {
     // A region by its id, name or alias (`regions`: the packs' `{ id, name, aliases }`): a scene keeps a pack region's name, the pack's places its id (SFF4 #3).
-    const regionKey = text => {
-        const key = keyOf(String(text ?? ''));
-        const known = (Array.isArray(regions) ? regions : []).find(row => [row?.id, row?.name, ...(Array.isArray(row?.aliases) ? row.aliases : [])].some(word => typeof word === 'string' && keyOf(word) === key));
-        return known ? keyOf(known.id) : key;
-    };
+    const regionKey = regionReader(regions).key;
     const raw = String(name ?? '').trim();
     if (!keyOf(raw) || typeof world?.find !== 'function') return null;
     const out = (place, via) => ({ name: place.name, region: String(place.region ?? ''), via });

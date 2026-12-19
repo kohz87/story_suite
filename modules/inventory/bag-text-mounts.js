@@ -1,6 +1,6 @@
 // The story's mounts and carts in the Bag's text (story-mounts.js gives them): the name each header is written with, finding a header that
 // names one (that mount, never a new carrier), the lines that may not be written under one, and where a Save moves one (`mounts.edit`'s
-// `where`). Its carry number is the carry limit's own: a number typed over it is ignored, and a header left out changes nothing. Pure.
+// `where`) or takes it away (its header deleted: `mounts.remove`). Its carry number is the carry limit's own: a number typed over it is ignored. Pure.
 
 import { whereWith } from '../scene/mounts-parts/ride.js';
 import { ridersOf } from '../scene/mounts-parts/riders.js';

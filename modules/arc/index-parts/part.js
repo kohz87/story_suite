@@ -8,6 +8,7 @@ import { ARC_PLANNER_BLOCK } from '../plan/prompt-block.js';
 import { createLoreDigestPart, WORLD_EVENTS_FEATURE } from '../lore-digest/part.js';
 import { judgeAfterReceive, judgeBeforeGenerate, rollHook } from '../judge/world-hooks.js';
 import { arcsQuery } from '../domain-parts/list-query.js';
+import { arcTextQuery } from '../domain-parts/arc-text.js';
 
 const lore = createLoreDigestPart();
 
@@ -38,7 +39,7 @@ export const part = {
     commands,
     // The planner prompt is a prompt block (Settings: Prompts and card).
     promptBlocks: [ARC_PLANNER_BLOCK],
-    queries: { 'director.arc': Object.assign(state => arcQuery(state), { feature: FEATURE }), 'director.arcs': Object.assign(state => arcsQuery(state), { feature: FEATURE }), ...lore.queries },
+    queries: { 'director.arc': Object.assign(state => arcQuery(state), { feature: FEATURE }), 'director.arcs': Object.assign(state => arcsQuery(state), { feature: FEATURE }), 'director.arc.text': Object.assign(state => arcTextQuery(state), { feature: FEATURE }), ...lore.queries },
     kinds: {},
     context: { static: () => '', tail, budget: ARC_TAIL_BUDGET },
     hooks: { ...lore.hooks, beforeGenerate, afterReceive },

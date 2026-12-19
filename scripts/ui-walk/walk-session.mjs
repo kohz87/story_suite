@@ -81,10 +81,11 @@ export async function createSession({ browser, url, size, theme, character = nul
   }
 
   // A Settings category, by the left column (tablet and desktop) or through the phone's home list and category list.
+  // (Only the category buttons: the open page's own section carries data-category too, and a click on its middle lands on whatever row is there, a switch it then flips.)
   async function gotoSection(id) {
-    const side = page.locator(`.gframe .gnav [data-category="${id}"]`);
+    const side = page.locator(`.gframe .gnav button[data-category="${id}"]`);
     if (!(await side.isVisible())) {
-      const listed = page.locator(`${OPEN} [data-category="${id}"]`);
+      const listed = page.locator(`${OPEN} button[data-category="${id}"]`);
       for (let i = 0; i < 3 && !(await listed.isVisible()); i += 1) {
         const back = page.locator(`.gframe .sback:visible, .gframe .gback:visible, .gframe .ghome-row[data-page="settings"]:visible`);
         if (await back.count()) await back.first().click(CLICK);

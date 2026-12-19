@@ -1,5 +1,6 @@
 /* NPC State's NPC editor refinements: the life-state control (Alive / Unknown / Deceased, applied explicitly) and the grouped
-   section layout of the editor popup, added in place whenever an editor opens. No dossier panel is involved (it was removed at B4-5). */
+   section layout of the editor popup, added in place whenever an editor opens. No dossier panel is involved (it was removed at B4-5).
+   The edit window (.ppl-editor-host, since 2 Dec) gets the life-state control too, beside its state line; its layout is editor-sections.js's. */
 import { activeChatKey, api, flushDurably, plain } from './tools-core.js';
 import { lifeStateChoice } from './life-state.js';
 import { setNodeTextIfChanged, setNodeValueIfChanged } from './node-write-guards.js';
@@ -7,6 +8,8 @@ import { installStyles } from './editor-styles.js';
 
 const EDITOR_OBSERVER_GUARD = '__pplDossierExperienceEditorObserver';
 const DOCUMENT_GUARD = '__pplDossierExperienceDocumentEvents';
+// (owner, 16 Dec: the control was only added to the old popup, so the edit window had no way to mark someone dead)
+const EDITOR = '.ppl-editor-popup, .ppl-editor-host';
 
 function toast(kind, message) { globalThis.toastr?.[kind]?.(message); }
 
@@ -47,6 +50,8 @@ function syncEditorLifecycle(editor, npc, { preserveChoice = false } = {}) {
     if (!editor || !npc) return;
     if (!preserveChoice) setNodeValueIfChanged(editor.querySelector('[data-delta-life-state]'), lifeStateChoice(npc));
     setNodeTextIfChanged(editor.querySelector('.ppl-editor-lifecycle span'), lifecycleLabel(npc));
+    setNodeTextIfChanged(editor.querySelector('.pes-state .pes-pill'), lifecycleLabel(npc));
+    setNodeTextIfChanged(editor.querySelector('.pes-state .pes-why'), lifeStateChoice(npc) === 'deceased' ? plain(npc.lifeStateReason) : '');
     setNodeTextIfChanged(editor.querySelector('[data-delta-life-status]'), lifeStateChoice(npc) === 'deceased'
         ? 'Deceased is terminal for automatic writers until you explicitly correct it.'
         : 'Life state is separate from archive status and current presence.');
@@ -135,7 +140,10 @@ function ensureEditorLifeState(editor) {
     const existing = editor.querySelector('.delta-editor-life-control');
     if (existing?.dataset.npcId === npcId && existing.dataset.chatKey === activeChatKey()) return;
     const npc = currentNpc(npcId);
-    if (!lifecycle || !npcId || !npc) return;
+    const hosted = editor.matches?.('.ppl-editor-host') === true;
+    // (in the edit window the control goes on the state line at the top; the line is built when the window opens: editor-sections.js)
+    const stateLine = hosted ? editor.querySelector('.pes-state') : null;
+    if (!npcId || !npc || (hosted ? !stateLine : !lifecycle)) return;
 
     let control = editor.querySelector('.delta-editor-life-control');
     if (!control) {
@@ -146,14 +154,15 @@ function ensureEditorLifeState(editor) {
           </select></label>
           <button type="button" class="menu_button" data-delta-apply-life>Apply life state</button>
           <small data-delta-life-status></small>`;
-        lifecycle.insertAdjacentElement('afterend', control);
+        if (stateLine) stateLine.append(control);
+        else lifecycle.insertAdjacentElement('afterend', control);
     }
     const apply = control.querySelector('[data-delta-apply-life]');
     if (apply && apply.dataset.npcId !== npcId) apply.dataset.npcId = npcId;
     control.dataset.npcId = npcId;
     control.dataset.chatKey = activeChatKey();
     syncEditorLifecycle(editor, npc);
-    ensureEditorStructure(editor);
+    if (!hosted) ensureEditorStructure(editor);
 }
 
 function bindDocumentEvents() {
@@ -163,7 +172,7 @@ function bindDocumentEvents() {
         const apply = event.target.closest?.('[data-delta-apply-life]');
         if (!apply) return;
         event.preventDefault();
-        const editor = apply.closest('.ppl-editor-popup');
+        const editor = apply.closest(EDITOR);
         const npcId = plain(apply.dataset.npcId || editorNpcId(editor));
         const requested = plain(editor?.querySelector?.('[data-delta-life-state]')?.value || 'unknown');
         apply.disabled = true;
@@ -184,19 +193,24 @@ function installEditorObserver() {
     const observer = new MutationObserver(records => {
         const editors = new Set();
         for (const record of records) {
-            const targetEditor = record.target?.closest?.('.ppl-editor-popup');
+            const targetEditor = record.target?.closest?.(EDITOR);
             if (targetEditor) editors.add(targetEditor);
             for (const node of record.addedNodes || []) {
                 if (node?.nodeType !== 1) continue;
-                if (node.matches?.('.ppl-editor-popup')) editors.add(node);
-                node.querySelectorAll?.('.ppl-editor-popup').forEach(editor => editors.add(editor));
+                if (node.matches?.(EDITOR)) editors.add(node);
+                node.querySelectorAll?.(EDITOR).forEach(editor => editors.add(editor));
             }
         }
         for (const editor of editors) ensureEditorLifeState(editor);
     });
     observer.observe(document.body, { childList: true, subtree: true });
     document[EDITOR_OBSERVER_GUARD] = observer;
-    document.querySelectorAll('.ppl-editor-popup').forEach(ensureEditorLifeState);
+    document.querySelectorAll(EDITOR).forEach(ensureEditorLifeState);
+    // (the edit window's state line exists once its sections are built, on this event)
+    document.addEventListener('people:editor-mounted', event => setTimeout(() => {
+        const editor = event.target?.closest?.(EDITOR);
+        if (editor) ensureEditorLifeState(editor);
+    }, 0));
 }
 
 function start() {

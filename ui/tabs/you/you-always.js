@@ -1,4 +1,4 @@
-// The You tab's "Always" row: the lasting note on the reader's character (the greeting's start or the reader sets it, the story never does), with Edit and Clear.
+// The You tab's "Lasting note" row: the lasting note on the reader's character (the greeting's start or the reader sets it, the story never does), with Edit and Clear.
 // Both send the reader's own `scene.you`; there is no row without a note.
 import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
@@ -22,8 +22,8 @@ export function youAlways(note, ctx = {}) {
   const edit = () => {
     const input = editInput({ value: note, maxLength: MOST, name: 'always' });
     openEditWindow(ctx, {
-      id: 'you-always', title: 'Always true of you',
-      content: editField('Always', input, { hint: 'The narrator is told this in every reply, and the story cannot change it. Leave it empty to clear it.' }),
+      id: 'you-always', title: 'Lasting note',
+      content: editField('What is always true of you', input, { hint: 'The narrator is told this in every reply, and the story cannot change it. Leave it empty to clear it.' }),
       onSave: async ({ setError }) => {
         const answer = await send(input.value.trim());
         if (answer?.ok === false) { setError(answer.message || REFUSED); return false; }
@@ -35,9 +35,12 @@ export function youAlways(note, ctx = {}) {
     const answer = await send('');
     if (answer?.ok === false) said.textContent = answer.message || REFUSED;
   };
-  const act = (label, name, onClick) => button({ label, className: 'you-edit', ariaLabel: `${label} what is always true of you`, dataset: { act: name }, onClick });
+  const act = (label, name, onClick) => button({ label, className: 'you-edit', ariaLabel: `${label} the lasting note`, dataset: { act: name }, onClick });
   return h('div', { class: 'you-always', dataset: { part: 'always' } },
-    h('p', { class: 'you-al-text' }, h('b', null, 'Always'), ' ', h('span', null, note)),
+    h('div', { class: 'you-al-text' },
+      h('b', null, 'Lasting note'),
+      h('p', null, note),
+      h('small', null, 'The narrator is told this in every reply.')),
     can(ctx, 'scene.you') && ctx.command ? h('div', { class: 'you-al-acts' }, act('Edit', 'always-edit', edit), act('Clear', 'always-clear', clear)) : null,
     said);
 }

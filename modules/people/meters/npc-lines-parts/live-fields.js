@@ -1,4 +1,4 @@
-// Applies the dossier labels of a `~ npc` line to the person: goal, status, condition and where (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js, with you through ../../travel/travel-write.js)
+// Applies the dossier labels of a `~ npc` line to the person: goal, status, condition, where and role (rule mark npcRole) (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js, with you through ../../travel/travel-write.js)
 // as one `people.fields` write on the people domain, and mood (one word → the fixed list's V/A/D numbers) on the meter record. Each refusal is a problem;
 // the line's other labels still apply. On a reply marked `npcRename`, a person is here when the scene lists any of their names, and a rename takes the scene's entry along.
 import { NPC_DOMAIN, clean, isInt, isReplyId, readLeaf } from '../npc-meters-config.js';
@@ -28,16 +28,21 @@ const PLAIN_MOOD = /^[a-z][a-z'-]*(?: [a-z][a-z'-]*)?$/i;
 // A condition's words split at commas, trimmed, with empty and repeated ones dropped, joined with ", ".
 const tidyWords = text => { const seen = new Set(); return text.split(',').map(word => word.trim()).filter(word => word && !seen.has(word.toLowerCase()) && seen.add(word.toLowerCase())).join(', '); };
 
-const LIVE = Object.freeze({ goal: 300, status: 300, condition: 120, where: 120 });
+const LIVE = Object.freeze({ goal: 300, status: 300, condition: 120, where: 120, role: 60 });
 
 // Story Director's calendar, for a birthday in its month names; null without one.
 const storyCalendarOf = ctx => { try { return ctx.query?.('director.calendar', {}) ?? null; } catch { return null; } };
 
-// The goal / status / condition / where text as { value } (null = cleared), or a problem.
+// A role as the Refresh guard compares it: case, a leading article and end punctuation aside.
+const roleKey = text => String(text ?? '').trim().toLowerCase().replace(/^(?:the|a|an)\s+/, '').replace(/[.!,;:]+$/, '').replace(/\s+/g, ' ');
+const sameRole = (a, b) => roleKey(a) === roleKey(b);
+
+// The goal / status / condition / where / role text as { value } (null = cleared), or a problem. A role is never cleared.
 function liveOf(name, raw, { clearable, here }) {
     const text = clean(raw, LIVE[name]);
     if (!text || unknownWord(text)) return { problem: `${name}: "${clean(raw, 40)}" says nothing; not used.` };
     if (clearable && text.toLowerCase() === 'clear') return { value: null };
+    if (name === 'role' && text.toLowerCase() === 'clear') return { problem: 'role: a role is never cleared; write their new role.' };
     if (name === 'condition') return { value: tidyWords(text) };
     if (name === 'where' && here) return { problem: 'where: is for someone away from the scene; this person is here (presence follows + present and - present only).' };
     return { value: text };
@@ -45,7 +50,7 @@ function liveOf(name, raw, { clearable, here }) {
 
 // The receipt's words for a Level, an ability or a keepsake a line stored, with its value (SFF4 #9): "keepsake Guild licence added", "learns Snare craft", "Level 12".
 // Any other field is only named (F2, ./noted.js: "place, goal stored").
-const VALUED = new Set(['level', 'learns', 'learnsRank', 'keepsake', 'name', 'withYou', 'apparentAge', 'form', 'ownForm']);
+const VALUED = new Set(['level', 'learns', 'learnsRank', 'keepsake', 'name', 'withYou', 'apparentAge', 'form', 'ownForm', 'role']);
 // (a `form:` line's look and current form are told by its form words: "form Azure Dragon stored")
 const FORM_PARTS = new Set(['formLook', 'currentForm']);
 const pronounOf = dossier => ({ female: 'her', male: 'his' })[normalizeGender(dossier?.gender)] ?? 'their';
@@ -57,6 +62,7 @@ function valuedWords(set) {
         else if (field === 'learns') words.push(`learns ${nameOf(value)}${set.learnsRank ? ` (${set.learnsRank})` : ''}`);
         else if (field === 'name') words.push(`now called ${value}`);
         else if (field === 'apparentAge') words.push(`now looks ${value}`);
+        else if (field === 'role') words.push(`role now ${value}`);
         else if (field === 'form') words.push(set.formLook ? `form ${value} stored` : `in form ${value}`);
         else if (field === 'ownForm') words.push(`back in ${value} own form`);
         else if (field === 'withYou') words.push(`${value ? '' : 'no longer '}travelling with you`);
@@ -86,9 +92,9 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     const set = {};
     const otherNames = ctx.carrier?.rules?.includes('npcRename') ? [dossier?.name, ...(Array.isArray(dossier?.aliases) ? dossier.aliases : [])] : [];
     const isHere = [name, ...otherNames].some(label => world.present.has(labelKey(label)));
-    for (const field of ['goal', 'status', 'condition', 'where']) {
+    for (const field of ['goal', 'status', 'condition', 'where', 'role']) {
         if (fields[field] === undefined) continue;
-        const got = liveOf(field, fields[field], { clearable: field !== 'where', here: isHere });
+        const got = liveOf(field, fields[field], { clearable: field !== 'where' && field !== 'role', here: isHere });
         if (got.problem) { problems.push(got.problem); continue; }
         set[field === 'where' ? 'location' : field] = got.value;
     }
@@ -156,6 +162,8 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
         if (set.name) renameRecords(ctx, { key, name: set.name, dossier });
     }
     const told = dossier ? Object.fromEntries(Object.entries(set).filter(([field]) => !(field in kept))) : {};
+    // (the role they have already is written again, as a restated goal is, so it outlasts a delete of the reply that first gave it; the receipt does not call it new)
+    if (told.role !== undefined && sameRole(told.role, dossier?.role)) delete told.role;
     if (told.form === '') { delete told.form; if (dossier?.currentForm) told.ownForm = pronounOf(dossier); }
     if (fields.withYou !== undefined) {
         const travel = writeWithYou(ctx, { key, name, dossier, raw: fields.withYou });

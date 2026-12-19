@@ -31,6 +31,7 @@
 // And for the new rule mark `youngLooks` (state hashes only).
 // And for the new rule mark `prologueNews` (state hashes only).
 // And for the new rule marks `lookRoom` and `npcRoom` (state hashes only), and the `~ you` line's 120 characters for the outfit and the look (owner-approved 14 Dec).
+// Patched by script for the camp sentence's two moving-out sentences of 16 Dec only (owner-approved; prompts only, no state hash moved).
 // C1 patched the state hashes for the two removed v1 rule marks (`checks`, `diceInOrder`) only (with the marks put back, the old hashes matched).
 // B3 (bag drop 3) patched it by script for its intended changes only: the item line's gear words and the `~ you` line's outfit and look.
 // B1 (bag drop 1) patched the fixture by script (not re-recorded) for its intended changes only: the `? loot` grammar line is gone, the item grammar
@@ -40,6 +41,12 @@
 // H22 (Bag v4) rewrote it by script for its intended changes only: the item grammar line's carriers, places and keepsakes sentence, the tail's
 // `Carried (You, N of 30):` line before the wallet, and the state hashes the new rule mark `bagCarriers` moves (with the mark left out, every
 // old hash matched; every text matched).
+// And for the new rule mark `skillReword` (state hashes only; without the mark every old hash matched).
+// And for `oneMount` and the item line's mount sentence of 14 Dec (one + mount line, no item; without the mark every old hash matched, every other text too).
+// And for the new rule mark `itemHead` of 15 Dec (state hashes only, by script; every other field matched).
+// And for the new rule mark `mountOwners` of 15 Dec (state hashes only, by script; every other field matched).
+// And for the new rule mark `npcRole` of 17 Dec (state hashes only, by script; with the mark left out every old hash matched).
+// And for the new rule mark `giveMany` of 18 Dec (state hashes only, by script; every other field matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

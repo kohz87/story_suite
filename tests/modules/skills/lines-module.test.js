@@ -55,11 +55,11 @@ test('the capture dispatch refuses a line of another kind', () => {
 test('the kinds: their heads, grammars for skill and train (lesson is not taught), each under the Skills feature', () => {
     const kinds = part.kinds;
     assert.deepEqual(Object.keys(kinds).sort(), ['heal', 'hit', 'lesson', 'practice', 'rest', 'skill', 'train']);
-    assert.deepEqual(kinds.skill.heads, ['+ skill']);
+    assert.deepEqual(kinds.skill.heads, ['+ skill', '~ skill']);
     assert.deepEqual(kinds.train.heads, ['~ train']);
     assert.equal(kinds.lesson.grammar(), '');
     assert.equal(kinds.skill.grammar(), SKILL_GRAMMAR);
-    assert.ok(SKILL_GRAMMAR === '+ skill <name> | rank: <rank> | desc: <a few words>');
+    assert.ok(SKILL_GRAMMAR.startsWith('+ skill <name> | rank: <rank> | desc: <a few words>; ~ skill <name> | name: <new name> | desc: <new words> (only when {{user}} asks'));
     assert.equal(TRAIN_GRAMMAR, '~ train <skill> | sessions: <n> | who: Name');
     assert.ok(SKILL_TEACHING.includes('A new skill appears when the story teaches it, or the first time {{user}} uses a power of their own (one they find or name themselves).') && !SKILL_TEACHING.includes('straining'));
     for (const kind of Object.values(kinds)) assert.equal(kind.feature, 'skills.enabled');
@@ -72,7 +72,7 @@ test('the module: id skills, hidden, one capture handler, its domain, commands, 
     assert.deepEqual(Object.keys(skillsModule.capture.kinds).sort(), ['heal', 'hit', 'lesson', 'practice', 'rest', 'skill', 'train']);
     assert.equal(typeof skillsModule.capture.apply, 'function');
     assert.deepEqual(Object.keys(skillsModule.domains), ['skills']);
-    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.apply', 'skills.heal', 'skills.hit', 'skills.learn', 'skills.lesson', 'skills.named', 'skills.practice', 'skills.rest', 'skills.rolled', 'skills.strain', 'skills.timeHeal', 'skills.train', 'skills.unroll', 'skills.use']);
+    assert.deepEqual(Object.keys(skillsModule.commands).sort(), ['skills.apply', 'skills.heal', 'skills.hit', 'skills.learn', 'skills.lesson', 'skills.named', 'skills.practice', 'skills.rest', 'skills.reword', 'skills.rolled', 'skills.strain', 'skills.timeHeal', 'skills.train', 'skills.unroll', 'skills.use']);
     assert.deepEqual(Object.keys(skillsModule.queries).sort(), ['skills.condition', 'skills.list', 'skills.reader', 'skills.skill']);
     assert.equal(skillsModule.features[0].id, 'skills.enabled');
     assert.equal(skillsModule.features[0].default, true);

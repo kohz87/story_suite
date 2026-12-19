@@ -2,16 +2,17 @@
 
 import { keyOf } from '../domain.js';
 import { iconFor, label } from './icons.js';
+import { regionReader } from '../region-key.js';
 
 /** The map layer a place is on: its plane, else its region, else none (shown on every layer). */
 export const layerOf = place => place.layer || place.region || '';
 
-/** `{ nodes, edges, layers, current, discovered, kinds }` for `ss.map`. */
-export function mapProps(world, current = '') {
+/** `{ nodes, edges, layers, current, discovered, kinds }` for `ss.map`; `regions`: the packs' regions (a region's id and name are one layer). */
+export function mapProps(world, current = '', { regions = [] } = {}) {
+    const region = regionReader(regions);
     const layers = [];
     const layerIds = new Map();
-    const layerId = text => {
-        const key = keyOf(text);
+    const layerId = (text, key = keyOf(text)) => {
         if (!key) return '';
         if (!layerIds.has(key)) {
             layerIds.set(key, key);
@@ -23,7 +24,7 @@ export function mapProps(world, current = '') {
     const drawn = world.places.filter(place => !place.hidden);
     const shown = new Set(drawn.map(place => place.id));
     const nodes = drawn.map(place => {
-        const node = { id: place.id, name: place.name, icon: iconFor(place.kind), layer: layerId(layerOf(place)), kind: place.kind };
+        const node = { id: place.id, name: place.name, icon: iconFor(place.kind), layer: place.layer ? layerId(place.layer) : place.region ? layerId(region.name(place.region), region.key(place.region)) : '', kind: place.kind };
         if (place.x !== null && place.y !== null) Object.assign(node, { x: place.x, y: place.y });
         if (place.kind && !kinds[place.kind]) kinds[place.kind] = { label: label(place.kind), icon: node.icon };
         return node;

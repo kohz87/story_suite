@@ -5,7 +5,7 @@ import { MAX_NAME } from './ids.js';
 import { cleanText } from './shape.js';
 import { labelOf } from './line-labels.js';
 import { KINDS } from './threat.js';
-import { findSkill } from './state.js';
+import { skillCalled } from './former.js';
 
 /** Applies one `~ lesson` line. */
 export function applyLessonLine(ctx, line) {
@@ -13,7 +13,7 @@ export function applyLessonLine(ctx, line) {
     if (!name) ctx.fail('INVALID', 'A lesson line names the skill.');
     const from = (labelOf(line, 'from') ?? '').toLowerCase();
     if (!KINDS.includes(from)) ctx.fail('INVALID', `from is one of ${KINDS.join(', ')}.`);
-    const row = findSkill(ctx.read('skills'), { name });
+    const row = skillCalled(ctx.read('skills'), name);
     if (!row) ctx.fail('NOT_FOUND', `The reader has no skill called ${name.slice(0, 40)}.`);
     return { ...ctx.call('skills.lesson', { skill: row.id, from }), narrate: true };
 }

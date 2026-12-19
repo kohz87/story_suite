@@ -16,6 +16,7 @@ checkpoints, replay rules a–d, counters), §2.4 receipts, §3.3 saving; PERFOR
   adds its change. `ctx.absolute(domain, path)` stores a set without `was` (`~ time <date>`).
   `ctx.ifThere(domain, path)` stores writes `within` a thing, passed over when it is gone (rule d).
   `ctx.unique(domain, path)` stores appends to a list as `unique`, passed over when the list holds the item (rule e).
+  `ctx.bring(domain, path)` stores the thing the changes stand on as an `add` marked `ifGone`, put back only when it is gone (rule t).
 - Per-reply bookkeeping under `ctx.carrier.sid` with `add`; domains may name `scratch` fields. Never a
   positional append or a `replace` of a field another reply created.
 - A map of records many replies write leaves under (the people's `bonds/npcs`) may be named in the domain's `holders` with a

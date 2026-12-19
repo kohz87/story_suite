@@ -297,7 +297,7 @@ test('planning by itself: no arc, every beat played out (ended first), not while
     host.close();
 });
 
-test('the Director\'s note is used for one arc, unless kept or changed', async t => {
+test('the Director\'s note is used for one arc by the plans that come by themselves, unless kept or changed; a plan asked for always goes by it', async t => {
     t.mock.method(console, 'warn', () => {});
     t.mock.method(console, 'info', () => {});
     const { host, model, arc } = await setUp({ script: [PLAN, PLAN2, PLAN2, PLAN2], settings: { 'arc.note': 'Make the guild the villain' } });
@@ -306,14 +306,14 @@ test('the Director\'s note is used for one arc, unless kept or changed', async t
     assert.match(model.calls[0].system, /Director's note: Make the guild the villain/);
     assert.equal(arc.status().draft.noteUsed, true);
     await arc.accept();
-    await arc.plan();
+    await arc.plan({ reason: 'stalled' });
     assert.match(model.calls[1].system, /Director's note: \(none\)/, 'used once');
     await arc.accept();
-    await arc.plan();
+    await arc.plan({ reason: 'stalled' });
     assert.match(model.calls[2].system, /Director's note: \(none\)/, 'still the same note: still used');
     arc.discard();
     host.settings.set('story-director', 'arc.keepNote', true);
-    await arc.plan();
+    await arc.plan({ reason: 'stalled' });
     assert.match(model.calls[3].system, /Director's note: Make the guild the villain/, 'kept for every plan');
     host.close();
 });

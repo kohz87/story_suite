@@ -218,6 +218,9 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
   and no earlier op of the block wrote the list, the append is passed over, so deleting the reply in
   between does not list someone twice. Ops stored without the mark replay as written, except appends to the scene's present list, which are
   treated as marked (2.11.2: that list never holds a name twice, so the old outcome was a skipped block).
+  (t) A command whose writes stand on a thing an earlier reply made (a new stack naming an item's definition) calls `ctx.bring(domain, path)`
+  (its own domain; also for a thing whose count the reader raised): the thing as found is stored first in the block as an `add` marked `ifGone: true`. A replay puts it there only when it is
+  not there (the reply that made it was deleted) and the object that would hold it is; otherwise it is passed over.
   (f) The room for blocks (`DM_LIMITS` 20 blocks / 28 pins, the same for every reply).
   Every way a chat-scope Character comes in (a `+ party` join or return, Add to party, the wizard, a template, a pack's `dm.pin`) records, in its guard's selector
   (`party: true`), the party it relied on: `[module, left]` for each Character block, read from the data modules' own state. A replay whose party differs fails the guard and the block is skipped, so a deleted earlier leave never
@@ -372,12 +375,12 @@ commands: {
   `ctx.ifThere(domain, path)`: its writes inside the thing at `path` are passed over on replay when that
   thing is gone (§2.2 rule d); `ctx.unique(domain, path)`: its appends to the list at `path` are passed over
   on replay when the list holds the item already (§2.2 rule e). All three only for a domain the module owns (`NOT_OWNER`), `path` a pointer
-  inside it (`INVALID`).
+  inside it (`INVALID`). So is `ctx.bring(domain, path)`: the thing at `path` is stored with the changes, for a replay to put back when it is gone (§2.2 rule t).
 * `ctx.whileSame(domain, path)`: all of this command's changes are replayed only while the value at `path` is the one it found there
   (§2.2 rule k); any domain's, `path` a pointer inside it (`INVALID`). Nested calls share the block, so the condition covers them.
 * `ctx.whileListed(domain, path, item)`: this command takes `item` out of the list at `path` (any domain's): its changes are replayed only while that list holds
   `item` (§2.2 rule k, a condition `{ path, has }`), and its write of the list (`replace`, or `remove` when it empties) carries `drop`: on replay the list is
-  written as it is then, less `item`, so a deleted reply between a gift and its take-back neither lapses nor undoes the take-back (`INVALID` for a bad path).
+  written as it is then, less `item` (and with what the command also put in it, kept as `plus`), so a deleted reply between a gift and its take-back neither lapses nor undoes the take-back (`INVALID` for a bad path).
 * `ctx.anchored(domain, path, { period, roll, to? })`: this command's write of the number at `path` is a set that depends on the value before it (§2.2 rule h);
   `period` a whole number of 1 or more, `roll` `'same'`, `'after'` or `'day'`, `to` (optional) a whole number, the face before a `same` clamp; owner only (`NOT_OWNER`), `INVALID` for a bad path, period or roll, `CONFLICT` with `ctx.absolute` on the same path.
 * `ctx.query(name, args)` runs a registered query against the transaction's current state (drafts included).

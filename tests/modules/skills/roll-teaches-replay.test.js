@@ -32,9 +32,11 @@ test('a skill taken out or renamed in Edit and rolled again: deleting the Edit\'
         const at = host.ctx.chat.length - 1;
         const id = row(host, 'stealth').id;
         await ui(host, 'skills.apply', { write: 'wr_edit0001', ...(change.remove ? { remove: [id] } : { skills: [{ id, name: change.name }] }) });
-        assert.equal(row(host, 'stealth'), null);
+        const names = () => Object.values(host.head().domains.skills.skills).map(each => each.name).filter(name => name !== 'Archery');
+        assert.deepEqual(names(), change.remove ? [] : ['Sneaking']);
         await host.send('3.', reply('Go.', STEALTH));
-        assert.ok(row(host, 'stealth'));
+        // (renamed, it still answers to its old name: skills/former.js)
+        assert.deepEqual(names(), change.remove ? ['Stealth'] : ['Sneaking']);
         const rolls = checks(host).length;
         await host.st.deleteMessage(at);
         assert.equal(checks(host).length, rolls, 'the roll stands');

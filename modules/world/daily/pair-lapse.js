@@ -36,12 +36,14 @@ function unfit(ws, text) {
 
 /**
  * On a chat's first step: Lapse every event that does not fit the calendar and return the templates that do. `day` is the first day stepped.
- * A later step finds the lapsed events already finished and leaves them (the warning is not repeated); `first` says the chat has no stored state yet, when a left-out template is said too.
+ * A later step finds the lapsed events already finished and leaves them (the warning is not repeated), and lapses nothing new; `first` says the chat has no stored state yet, when a left-out template is said too.
  */
 export function lapseUnpaired(ws, defs, day, first) {
     for (const def of defs.events) {
         const why = problemOf(ws, def);
-        if (!why || ws.events[def.id]) continue;
+        // (first step only: a later step's missing row may be one that said only dormant and is not stored, stored.js, and a calendar that reads
+        // differently for a while, its query failing, would lapse it for good)
+        if (!why || ws.events[def.id] || !first) continue;
         ws.events[def.id] = { state: 'dormant' };
         closeEvent(ws, def, day, 'lapsed', 'its date or season is not on this calendar');
         unfit(ws, `The event "${def.id}" never fires with this calendar: ${why}.`);

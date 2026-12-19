@@ -85,16 +85,16 @@ export function gearView(state, args, { condOf, carryOf, penalty, picture, mount
     // The Mount and Bag slots of the Party paper-doll: what `owner` rides and carries, and every mount and bag the pickers list.
     const doll = slotCarriers({ owner, stacks, defs, mounts, place, names, carryOf, crew });
     // "Carries 30 · Leather pack +10 · Brown mare +120 · Grey +40 (with the party)" (H22): the reader's base, what each of their carriers adds
-    // (load-people.js), then the scene's mounts and carts with the party (load-animals.js, the picture's `animals`); those left behind are dim.
+    // (load-people.js), then the scene's mounts and carts with the party that are yours (load-animals.js, the picture's `animals`: a companion's adds to theirs); those left behind are dim.
     const carriers = Array.isArray(picture.carriers) ? picture.carriers : [];
     const mountRows = (Array.isArray(mounts) ? mounts : []).filter(row => row);
     const animals = (Array.isArray(picture.animals) ? picture.animals : []).map(animal => {
         const where = String(mountRows.find(row => row.name === animal.name)?.where ?? '').trim();
-        return { name: animal.name, carry: animal.carry, withParty: animal.withParty, riders: ridersOf(where, crew), where };
+        return { name: animal.name, carry: animal.carry, withParty: animal.withParty, yours: (animal.owner ?? 'party') === 'party', riders: ridersOf(where, crew), where };
     });
     const counted = [{ label: 'You', value: picture.fixed, text: `Carries ${picture.fixed}`, dim: false },
         ...carriers.map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry}`, dim: false })),
-        ...animals.filter(row => row.withParty).map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry} ${S.withParty}`, dim: false }))];
+        ...animals.filter(row => row.withParty && row.yours).map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry} ${S.withParty}`, dim: false }))];
     const awayRows = animals.filter(row => !row.withParty).map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry} · ${row.where}, not with you`, dim: true }));
     return {
         on: true, owner, owners: list, rows, slots, bag, wearers, soak: soakRecord(state, owner, condOf),

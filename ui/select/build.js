@@ -14,6 +14,7 @@ import { selectPlayTrackers } from './tracker-groups.js';
 import { trackersForYou } from './tracker-views.js';
 import { IN_YOU_KEY } from '../port/trackers.js';
 import { selectPeople } from './people.js';
+import { openDeathAsks } from './death-asks.js';
 import { selectWorld } from './world.js';
 import { withTravel } from './world-travel.js';
 import { selectHere } from './here.js';
@@ -152,9 +153,11 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const reader = String(ctx()?.name1 ?? '');
       // (H22: the tab's table folds carriers and categories inside their owner, as the Edit's preview does; each person's load on a chip)
       const tree = edit ? withWorn(bagTabTree(edit, { reader, newStacks }), wearing, { reader, people: company }) : null;
-      return { ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [] } : {}) };
+      // (`outfit`: the words the worn row shows, for the Edit window's Outfit field; null while the look is switched off)
+      return { ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [], outfit: you || own.outfit ? wearing : null } : {}) };
     },
-    people: read => selectPeople(peopleParts(read)),
+    // (the death check's open questions ride along: death-asks.js)
+    people: read => { const parts = peopleParts(read); return { ...selectPeople(parts), deathAsks: openDeathAsks(ctx, parts.list) }; },
     // One person's page by store id (`{ personId }`); the library's rows come from `dossierList`, with no per-person query.
     dossier: (read, args) => (args?.personId ? dossierOne(read, String(args.personId)) : null),
     dossierList: read => dossierList(read),

@@ -7,7 +7,7 @@ import { kindCarry, travelsWith } from './gear/carry.js';
 const whole = (value, fallback) => (Number.isSafeInteger(value) && value > 0 ? value : fallback);
 
 /**
- * The mounts and carts as load: [{ name, kind, carry, withParty }], one per row with a name. `carry` is what the row adds; `withParty` is whether it
+ * The mounts and carts as load: [{ name, kind, carry, withParty, where }], one per row with a name. `carry` is what the row adds; `withParty` is whether it
  * travels with the party (gear/carry-parts/mount-travel.js: its `where` is empty, names `place`, a member of `crew`, or says it is ridden or led).
  */
 export function animalsOf(rows, { place = '', crew = [] } = {}) {
@@ -18,6 +18,7 @@ export function animalsOf(rows, { place = '', crew = [] } = {}) {
             kind: String(row.kind ?? ''),
             carry: whole(row.carry, kindCarry(row.kind)) * whole(row.count, 1),
             withParty: travelsWith(row.where, place, crew),
+            where: String(row.where ?? ''),
         }));
 }
 

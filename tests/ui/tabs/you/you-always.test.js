@@ -1,4 +1,4 @@
-// The You tab's "Always" row: the lasting note shown with Edit and Clear, which send the reader's scene.you; no row without a note.
+// The You tab's "Lasting note" row: the lasting note shown with Edit and Clear, which send the reader's scene.you; no row without a note.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../../helpers/ui-fake-dom.js';
@@ -23,7 +23,7 @@ test('the note is a plain row over the skills; without one there is no row', () 
   assert.deepEqual(checkShape(vm, YOU_SHAPE), []);
   const row = draw(port(), NOTE).children[0];
   assert.equal(row.dataset.part, 'always');
-  assert.equal(row.querySelector('.you-al-text').textContent, `Always ${NOTE}`);
+  assert.deepEqual(row.querySelector('.you-al-text').children.map(node => node.textContent), ['Lasting note', NOTE, 'The narrator is told this in every reply.']);
   assert.deepEqual(row.querySelectorAll('button').map(node => node.textContent), ['Edit', 'Clear']);
   for (const none of ['', undefined]) assert.equal(draw(port(), none).querySelector('.you-always'), null);
   assert.equal(Object.hasOwn(selectYou({ you: null }), 'always'), false, 'the look is off');
