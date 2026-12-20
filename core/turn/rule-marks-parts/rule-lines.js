@@ -271,4 +271,7 @@ export const RULE_LINES = Object.freeze({
     // (owner's chat, 18 Dec) `- item X | qty: 4 | to: Person` for someone NPC State holds who is not travelling with you: a keepsake is one item, so the line is the
     // ordinary loss with a note, not refused whole (inventory story-parts/item-keepsake.js). Static: an older reply's line is refused as it was.
     giveMany: () => false,
+    // (owner, 21 Dec) `~ item X | equipped: none` takes a worn thing off, `| equipped: <word>` or a bare `| equipped` puts a held one on, yours before a companion's,
+    // before `in:` looks for a loose piece (inventory story-parts/item-worn.js). Static: an older reply's `equipped` word stays unused, as it was.
+    wornLine: () => false,
 });

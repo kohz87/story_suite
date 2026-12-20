@@ -18,7 +18,7 @@
     },
     {
      "role": "system",
-     "content": "Your look is not set yet: on this reply write ~ you outfit: … | condition: … for You, from the persona and what they carry.\nCarried (You, 0 of 30): nothing\nWallet (before this reply): 0 gold\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
+     "content": "Your look is not set yet: on this reply write ~ you outfit: … | condition: … for You, from the persona and what they carry.\nCarried (You, 0 of 30): nothing listed yet. Write + item for each thing the opening says You has, with | equipped for what is worn.\nWallet (before this reply): 0 gold\n\nEnd every reply with the <Changes> block, after the story and outside your thinking; when nothing changed, write <Changes></Changes>."
     }
    ],
    "dryRun": false
@@ -91,7 +91,7 @@
   },
   {
    "key": "story_suite_tail_1",
-   "value": "Your look is not set yet: on this reply write ~ you outfit: … | condition: … for You, from the persona and what they carry.\nCarried (You, 0 of 30): nothing\nWallet (before this reply): 0 gold",
+   "value": "Your look is not set yet: on this reply write ~ you outfit: … | condition: … for You, from the persona and what they carry.\nCarried (You, 0 of 30): nothing listed yet. Write + item for each thing the opening says You has, with | equipped for what is worn.\nWallet (before this reply): 0 gold",
    "position": 1,
    "depth": 0,
    "scan": false,
@@ -483,6 +483,7 @@
     "timeJoin",
     "twinBirthdays",
     "unreachedFrees",
+    "wornLine",
     "xpAimedFirst",
     "xpCountsDown",
     "xpKept",
@@ -599,6 +600,7 @@
     "timeJoin",
     "twinBirthdays",
     "unreachedFrees",
+    "wornLine",
     "xpAimedFirst",
     "xpCountsDown",
     "xpKept",

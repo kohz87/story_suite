@@ -34,6 +34,7 @@ import { isAmmunition, asAmmunition } from '../ammunition.js';
 import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
 import { loseKeepsake } from './item-keepsake-loss.js';
 import { asMountLine } from './item-mount.js';
+import { wornChange } from './item-worn.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -229,6 +230,9 @@ export function captureItem(ctx, line, env) {
             def.name = next;
             changes.push(`${old} is now called ${next}`);
         }
+        // (wornLine: "| equipped: none" takes a worn thing off, "| equipped: cloak" puts it on, before `in:` looks for a loose one)
+        const wornDone = marked(ctx, 'wornLine') ? wornChange(ctx, inv, def, line) : null;
+        if (wornDone) changes.push(wornDone);
         // (itemLots: with a note or a count, `in:` and `on:` name the lot that lies there already, and nothing moves)
         const noted = labelOf(line, 'note') !== null;
         const counted = labelOf(line, 'qty', 'quantity', 'count') !== null;
@@ -252,7 +256,7 @@ export function captureItem(ctx, line, env) {
             } else changes.push(`${def.name} stays where it is stored`);
         }
         // With a wear, container or place label the text says how it happened, not a new note.
-        const note = labelOf(line, 'note') ?? (worn === null && mended === null && box === null && onto === null && down === null ? said || null : null);
+        const note = labelOf(line, 'note') ?? (worn === null && mended === null && box === null && onto === null && down === null && !wornDone ? said || null : null);
         const qty = labelOf(line, 'qty', 'quantity', 'count') === null ? null : lineQty(ctx, line, null);
         let problem = null;
         let heavy = false;
