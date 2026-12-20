@@ -6,8 +6,9 @@ import { TRAIT_AXES } from './swap-axes.js';
 import { clean } from '../appearance-text.js';
 
 const traitWords = text => String(text || '').toLowerCase().split(/[^a-z]+/).filter(Boolean);
-// A piece that speaks of a wrap, sash or other garment on a body part ("tail in a grey linen wrap") is clothing, not the part's colour.
-const OUTFIT_WORDS = /\b(?:wrap|wrapped|wrapping|linen|sash|veil|bandages?|bandaged|binding|bound|ribbons?|silk|cloth|leather|lace|gauze|fabric|collar|band)\b/i;
+// A piece that speaks of a wrap, sash or other garment on a body part ("tail in a grey linen wrap") is clothing, not the part's colour. A veil only as a
+// likeness ("silver hair like a veil", "a veil of silver hair") is no garment.
+const OUTFIT_WORDS = /\b(?:wrap|wrapped|wrapping|linen|sash|(?<!like an? |as an? )veil(?!\s+of\b)|bandages?|bandaged|binding|bound|ribbons?|silk|cloth|leather|lace|gauze|fabric|collar|band)\b/i;
 // "Brown eyes with a pale ring" is one claim, but "Long black hair with violet eyes" holds two: split at "with" only when both halves name a trait.
 function withParts(text) {
     const parts = text.split(/\s+with\s+/i).map(part => clean(part, 400)).filter(Boolean);

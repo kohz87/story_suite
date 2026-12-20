@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: a person's goal is now what they are after over the coming days, not the errand at hand, which goes to their status. Hair that falls "like a veil" is no longer read as clothing.
 - Inventory: a big bag gets more room in the note (up to 1,000 more tokens at a large Notes per reply), and when something is left out a line says how many supplies and other things the party has in all.
 - Inventory: the narrator is now taught to add to an item already listed, keep one entry per food, mark what is stored at a place, write gone the key or paper of an ended lease, and take off replaced clothes.
 - Inventory: the story can now take a worn thing off (| equipped: none) or put a held one on (| equipped), yours before a companion's, so old clothes no longer pile up under new ones.
