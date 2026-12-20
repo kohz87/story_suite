@@ -31,3 +31,8 @@
 @container su-root (max-width: 719px) {
   .gedit .you-acts .btn2, .gedit .you-xrow .btn2 { flex: 1 1 auto; }
 }
+.gedit [hidden] { display: none; }
+.gedit .you-joins { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--g-boxline); border-left: 3px solid var(--g-accent); border-radius: 10px; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); color: var(--g-head); }
+.gedit .you-edit-row.you-joining .you-f { opacity: .55; pointer-events: none; }
+.gedit .you-join-pick select { color: var(--g-soft); }
+.gedit .you-joins .btn2 { min-height: 44px; padding: 0 16px; font: 800 13px var(--su-font, Nunito, system-ui, sans-serif); border: 1px solid var(--g-fieldline); border-radius: 10px; background: var(--g-btn); color: var(--g-text); }
