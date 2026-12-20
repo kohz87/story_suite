@@ -50,7 +50,7 @@ export function openBagText(ctx, model, { reader = '', outfit = null, onSave = n
   } }, label);
   root.append(
     h('div', { class: 'bt-bar' },
-      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · ', code('(rare)'), ' after a name sets its rarity · roots: Inventory > person (> Equipment: what they wear or wield), Place > place · ', code('| 10'), ' on a sub-group makes a bag or mount'),
+      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · ', code('(rare)'), ' after a name sets its rarity · roots: Inventory > person (> Equipment: what they wear or wield), Place > place · ', code('| 10'), ' on a sub-group makes a bag or mount · ', code('| base'), ' on a place marks it as your base'),
       chips,
       h('div', { class: 'bt-seg', role: 'group', 'aria-label': 'Show' }, tab('Text', 'text'), tab('Preview', 'preview'))),
     ask,

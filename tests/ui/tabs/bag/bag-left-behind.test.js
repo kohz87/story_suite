@@ -62,3 +62,9 @@ test('a refusal is said in the same line and the Remove can be tried again', asy
   assert.match(row.querySelector('.bag-ra-say').textContent, /cast member/);
   assert.equal(row.querySelector('.bag-ra-yes').disabled, false);
 });
+
+test('the tab\'s worn row (withWorn) keeps what Left behind needs: each place\'s name, whether it is a base, and its stacks', async () => {
+  const { withWorn } = await import('../../../../ui/select/bag-worn.js');
+  const tree = withWorn(treeOf(['North-Mire stable']), 'a patched cloak', { reader: 'Rav', people: [] });
+  assert.deepEqual(tree.filter(top => top.kind === 'asset').map(top => [top.place, top.base, top.stacks]), [['Bluewatch cottage', false, ['strings', 'cloak']], ['North-Mire stable', true, ['mule', 'net']]]);
+});
