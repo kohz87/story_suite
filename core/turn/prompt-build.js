@@ -153,7 +153,7 @@ export function createPromptBuild(s, deps) {
         const untold = store.untold();
         // (`state`: the state the reply's prelude rolls leave, when it has one; the tail's lines are made from it)
         const continued = type === 'continue' ? Object.freeze({ rules: Object.freeze(ruleMarksOf(readRecord(ctx?.chat?.at(-1))?.rules)) }) : null;
-        const current = state || continued ? makeView({ store, registry, settings, chat: ctx?.chat, active: viewReader, continued, ...(state ? { state, interactionStop } : {}) }) : view();
+        const current = state || continued || type === null ? makeView({ store, registry, settings, chat: ctx?.chat, active: viewReader, continued, preview: type === null, ...(state ? { state, interactionStop } : {}) }) : view();
         const own = sentByModules(current);
         const ownTokens = own.reduce((sum, part) => sum + part.tokens, 0);
         const result = assemble({ registry, view: current, untold, settings: hostSettings(), cues, substitute: text => substituteNames(text, ctx), context: contextNow(), ownTokens, rolled: state !== null, keptTokens, preview: type === null });
