@@ -1,0 +1,64 @@
+// The one secret to ask for next (modules/director/ready/pick.js): who may be asked, the waits, the rests and the order.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pickSecret } from '../../../modules/director/ready/pick.js';
+
+const who = (id, extra = {}) => ({ person: `npc_${id}`, name: id, note: `sec_${id}`, ready: true, present: true, seen: 9, ...extra });
+const row = (id, turn, out, extra = {}) => ({ id: `rd_${id}${turn}`, person: `npc_${id}`, note: `sec_${id}`, day: 1, turn, out, ...extra });
+const pick = ({ people, rows = [], turn = 100, day = 5, told = () => false }) => { const got = pickSecret({ people, rows, turn, day, told }); return got.person ?? got.why; };
+
+test('six replies present before an ask: the seventh may carry one', () => {
+    assert.equal(pick({ people: [who('a', { seen: 5 })] }), 'none');
+    assert.equal(pick({ people: [who('a', { seen: 6 })] }), 'npc_a');
+});
+
+test('not ready, not here, or nothing left: nobody', () => {
+    for (const extra of [{ ready: false }, { present: false }, { note: null }]) assert.equal(pick({ people: [who('a', extra)] }), 'none');
+    assert.equal(pick({ people: [] }), 'none');
+});
+
+test('three replies between two tellings, whoever told, asked for or not, or told by the scan after the reply', () => {
+    const people = [who('a')];
+    for (const told of [row('b', 97, 'told'), row('b', 97, 'told', { own: true })]) {
+        assert.equal(pick({ people, rows: [told], turn: 100 }), 'wait');
+        assert.equal(pick({ people, rows: [told], turn: 101 }), 'npc_a');
+    }
+    const missed = [row('b', 97, 'missed')];
+    assert.equal(pick({ people, rows: missed, turn: 100 }), 'npc_a', 'a miss is no telling');
+    assert.equal(pick({ people, rows: missed, turn: 100, told: (person, note) => note === 'sec_b' }), 'wait', 'but its secret is out now');
+});
+
+test('one telling a person a story day, across a skip; with no clock only replies count', () => {
+    const rows = [row('a', 90, 'told', { note: 'sec_first', day: 5 })];
+    assert.equal(pick({ people: [who('a')], rows, day: 5 }), 'wait');
+    assert.equal(pick({ people: [who('a'), who('b')], rows, day: 5 }), 'npc_b', 'someone else may');
+    assert.equal(pick({ people: [who('a')], rows, day: 6 }), 'npc_a', 'the next day');
+    assert.equal(pick({ people: [who('a')], rows: [{ ...rows[0], day: null }], day: null }), 'npc_a', 'no clock');
+});
+
+test('a rest: three misses or five holds within the last twelve turns, and it ends when they leave the window', () => {
+    const people = [who('a')];
+    const misses = [row('a', 89, 'missed'), row('a', 92, 'missed'), row('a', 95, 'missed')];
+    assert.equal(pick({ people, rows: misses, turn: 101 }), 'none');
+    assert.equal(pick({ people, rows: misses, turn: 102 }), 'npc_a');
+    const holds = [91, 92, 93, 94, 95].map(turn => row('a', turn, 'held:danger'));
+    assert.equal(pick({ people, rows: holds.slice(1), turn: 100 }), 'npc_a', 'four holds');
+    assert.equal(pick({ people, rows: holds, turn: 100 }), 'none');
+    assert.equal(pick({ people: [who('a', { note: 'sec_other' })], rows: misses, turn: 100 }), 'npc_a', 'another secret of theirs is not at rest');
+    assert.equal(pick({ people, rows: [row('a', 95, null), row('a', 96, null), row('a', 97, null)], turn: 100 }), 'npc_a', 'a stopped reply counts as nothing');
+});
+
+test('order: held the last time first, then the one waiting longest, then the id', () => {
+    const people = [who('c'), who('b'), who('a')];
+    assert.equal(pick({ people }), 'npc_a');
+    assert.equal(pick({ people, rows: [row('a', 98, 'missed')] }), 'npc_b', 'never asked waits longest');
+    assert.equal(pick({ people, rows: [row('a', 97, 'missed'), row('b', 96, 'missed'), row('c', 98, 'missed')] }), 'npc_b');
+    assert.equal(pick({ people, rows: [row('c', 99, 'held:danger')] }), 'npc_c', 'the held one again');
+    assert.equal(pick({ people, rows: [row('c', 98, 'held:danger'), row('c', 99, 'missed')] }), 'npc_a', 'held before, not the last time');
+});
+
+test('same state, same pick, whatever order the people come in', () => {
+    const rows = [row('b', 90, 'missed'), row('a', 91, 'held:aside')];
+    const people = [who('a'), who('b'), who('c')];
+    assert.deepEqual(pickSecret({ people, rows, turn: 100, day: 1, told: () => false }), pickSecret({ people: [...people].reverse(), rows: [...rows], turn: 100, day: 1, told: () => false }));
+});

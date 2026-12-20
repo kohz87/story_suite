@@ -3,7 +3,7 @@
 
 import { NUMBER_SCHEMA } from '../../modules/checks/numbers.js';
 
-const G = { checks: 'Checks', numbers: 'Check numbers', spoilers: 'Spoilers', pulse: 'World pulse', planner: 'Planner (arcs and the cast)', cast: 'The cast', names: 'Names and initiative' };
+const G = { checks: 'Checks', numbers: 'Check numbers', spoilers: 'Spoilers', secrets: 'Secrets', pulse: 'World pulse', planner: 'Planner (arcs and the cast)', cast: 'The cast', names: 'Names and initiative' };
 const D = 'story-director';
 const N = 'npc-state-delta';
 const C = 'checks';
@@ -16,6 +16,7 @@ export const DIRECTOR_ROWS = Object.freeze([
   row(G.checks, 'socialCap', N, 'socialCap', 'Feelings in social checks: most a check moves'),
   ...Object.entries(NUMBER_SCHEMA).filter(([field]) => field !== 'defaultDc').map(([field, def]) => row(G.numbers, `check.${field}`, C, field, def.label, def.hint ? { hint: def.hint } : undefined)),
   row(G.spoilers, 'hideBehind', D, 'screens.hideBehind', 'Plan spoilers hidden by default', { hint: 'Agendas, planned beats, clocks and secrets stay hidden on the game screen’s Story page until you show them', tags: ['merged:D12'] }),
+  row(G.secrets, 'tellSecrets', D, 'ready.on', 'Let people tell their secrets', { hint: 'When someone trusts you enough, the narrator is asked to let one of their pack secrets come out, one at a time', tags: ['cost:tokens'] }),
   row(G.pulse, 'pulse', D, 'pulse.mode', 'Pulse', { labels: { off: 'Off', quiet: 'Quiet', lively: 'Lively' } }),
   row(G.pulse, 'pulseInvents', D, 'pulse.invents', 'The pulse may invent events', { hint: 'The narrator invents them inside the reply; no extra call', tags: ['cost:tokens'] }),
   row(G.pulse, 'showUnderReply', D, 'pulse.showUnderReply', 'Show the roll under replies'),

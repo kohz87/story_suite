@@ -3,9 +3,9 @@
 
 import { NUMBER_SCHEMA } from '../../modules/checks/numbers.js';
 
-// The Story page: spoilers and the Director's planner (what the planner writes next, when it plans, and how).
+// The Story page: spoilers, the people's secrets and the Director's planner (what the planner writes next, when it plans, and how).
 export const STORY_KEYS = new Set([
-  'director.sceneSpoilers', 'director.hideBehind',
+  'director.sceneSpoilers', 'director.hideBehind', 'director.tellSecrets',
   'director.when', 'director.autoAccept', 'director.genre', 'director.recent', 'director.maxTokens',
   'director.stallDays', 'director.lowThreads', 'director.note', 'director.keepNote',
 ]);

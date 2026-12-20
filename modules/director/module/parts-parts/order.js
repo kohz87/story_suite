@@ -12,8 +12,9 @@ import { part as pulse } from '../../../world/pulse/effects.js';
 import { part as encounters } from '../../../world/encounters/index.js';
 import { part as arc } from '../../../arc/index.js';
 import { part as ripples } from '../../../world/ripples/index.js';
+import { part as ready } from '../../ready/index.js';
 import { part as screens } from '../../screens/index.js';
 
 
-/** The parts in their fixed order: [id, part]. The order is the static prompt's and the tail's order. */
-export const PARTS = Object.freeze([['tracker', tracker], ['time', time], ['atlas', atlas], ['chronicle', chronicle], ['world', world], ['away', away], ['cast', cast], ['names', names], ['pulse', pulse], ['encounters', encounters], ['arc', arc], ['ripples', ripples], ['screens', screens]]);
+/** The parts in their fixed order: [id, part]. The order is the static prompt's and the tail's order. `ready` is first: its one kept line must be within the module's four. */
+export const PARTS = Object.freeze([['ready', ready], ['tracker', tracker], ['time', time], ['atlas', atlas], ['chronicle', chronicle], ['world', world], ['away', away], ['cast', cast], ['names', names], ['pulse', pulse], ['encounters', encounters], ['arc', arc], ['ripples', ripples], ['screens', screens]]);
