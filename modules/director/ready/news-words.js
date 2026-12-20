@@ -6,6 +6,7 @@ import { secretEventsShown } from '../../people/core/core-prompts-capture.js';
 import { normalizeCalendar, PRESETS } from '../../time/calendar.js';
 
 const LETTERS = 5;
+const AROUND = 400;   // (characters either side of the quote: a telling is one or two lines)
 const COMMON = 'about above arrive arrives arrived across after again against ahead almost alone along already also although always among another anything around because become before began begin behind being below beneath beside besides better between beyond bring brought cannot close could doing during early either enough evening every everyone everything first found further given going great heard himself herself itself large later least leave little makes making matter might morning never night nothing number often once other others ourselves outside people place places quite rather really right seems seen several shall should since small someone something soon still taken takes taking than their theirs them themselves then there these thing things think third those though three through today together tomorrow toward towards under until upon usual wanted wants week weeks were what whatever when where whether which while whole whose winter summer spring autumn season without words world would years yesterday young yours ended tries tried village north northern south southern eastern western says said';
 
 // Words an event shares with any scene: one of them alone proves nothing, two different ones do.
@@ -41,12 +42,22 @@ export function proofWords(event, dull) {
     return enough(words) ? words : [];
 }
 
+// The text of `reply` close around `quote` (its longest part, when "..." joins several), letters and digits alone compared; '' when it does not stand there.
+function near(quote, reply) {
+    const letters = text => { const out = []; let at = 0; for (const sign of String(text ?? '')) { for (const letter of sign.toLowerCase().normalize('NFKC')) if (/[\p{L}\p{N}]/u.test(letter)) out.push([letter, at]); at += sign.length; } return out; };
+    const form = pairs => pairs.map(([letter]) => letter);
+    const part = String(quote ?? '').normalize('NFKC').split('...').map(text => form(letters(text))).sort((a, b) => b.length - a.length)[0];
+    const all = letters(reply);
+    const start = part.length ? all.findIndex((_, i) => part.every((letter, k) => all[i + k]?.[0] === letter)) : -1;
+    return start < 0 ? '' : String(reply).slice(Math.max(0, all[start][1] - AROUND), all[start + part.length - 1][1] + AROUND);
+}
+
 /**
  * Whether `quote` stands in `reply` (eight letters or more, case and punctuation aside, as NPC State checks one) and holds one of `words` that is
- * the event's own (a name, a thing) or two that any scene could have; or the reply around it holds two, so that a telling in other words counts too. */
+ * the event's own (a name, a thing) or two that any scene could have; or the lines close around it hold two, so that a telling in other words counts too. */
 export function quoteProves(quote, reply, words) {
     const held = text => [...new Set(stemsOf(text))].filter(word => words.includes(word));
-    const around = held(reply);
+    const around = held(near(quote, reply));
     if (!enough(held(quote)) && !(around.length > 1 && around.some(word => !LOOSE_STEMS.has(word)))) return false;
     return secretEventsShown({ secretEvents: ['news'], secretEventEvidence: { news: quote } }, reply).length > 0;
 }

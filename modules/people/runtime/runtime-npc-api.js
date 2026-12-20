@@ -19,9 +19,9 @@ export function createNpcApiPart(rt, deps) {
         const key = getChatKey();
         if (settings.enabled === false || key === 'no-chat' || chatHydrationStatus(key) !== 'ready') return { injection: '', rules: '', capture: '' };
         const state = getChatState(key);
-        const { rules, context } = nextCaptureParts(state, settings);
+        const { rules, context, shown } = nextCaptureParts(state, settings);
         const injection = settings.inject ? liveInjectionText(state, settings, { transcript: recentTranscript(4), saidBeside: context }) : '';
-        return { injection, rules, capture: context };
+        return { injection, rules, capture: shown ?? context };
     }
 
     const SUITE_API = Object.freeze({

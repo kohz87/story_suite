@@ -101,10 +101,10 @@ export function createInjectionPart(rt, deps) {
     const withNames = (text, ctx = getContext()) => (text && typeof ctx.substituteParams === 'function' ? ctx.substituteParams(text) : text);
     // The one-pass lines the next ordinary reply would carry (it is armed, so rules and context), as "What's sent" shows them.
     function nextCaptureParts(state, settings) {
-        if (!narrationCaptureEnabled(settings)) return { rules: '', context: '' };
+        if (!narrationCaptureEnabled(settings)) return { rules: '', context: '', shown: '' };
         const { rules, context } = captureParts(state, settings, { armed: true, rulesSent: true, namedNpcIds: namedByPlayerNpcIds(state) });
-        // (the rules name the reader with {{user}}: shown with the name filled in, as it is sent)
-        return { rules: withNames(rules), context };
+        // (both name the reader with {{user}}: shown with the name filled in, as it is sent; `context` is the raw one the injection is built beside)
+        return { rules: withNames(rules), context, shown: withNames(context) };
     }
 
     function updateInjection() {

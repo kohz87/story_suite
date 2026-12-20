@@ -89,4 +89,6 @@ test('hosted: the rules\' {{user}} is shown as the reader\'s name, as SillyTaver
     assert.equal(shown, named(sent.get(KEYS.CAPTURE_RULES_KEY)));
     assert.match(shown, /How they see Ari: when this reply changes what a person thinks of Ari /);
     assert.doesNotMatch(shown, /\{\{user\}\}/);
+    assert.ok(preview().parts.some(part => /changed how they feel about Ari, write/.test(part.text)), 'the reminder too');
+    assert.ok(!preview().parts.some(part => /\{\{user\}\}/.test(part.text)));
 });
