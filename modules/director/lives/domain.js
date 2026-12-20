@@ -1,0 +1,46 @@
+// The `lives` domain (Story Director's people going on with their lives while you are away): what the latest draws gave, which of it was told, and the slot
+// `now` (the last day drawn, the story's seed, and which reply began which day).
+//
+// lives = { rows: { [lv_id]: { person, day, goal, how } }, told: { [lv_id]: turn }, now: [{ day, seed, marks: [[turn, day]] }] | null }
+// `person` a dossier id; `goal` a hash of the goal it was about (never its text: a goal changed since tells nothing); `how` headway | setback | done;
+// `marks` NPC State's reply count at which each of the last days began, oldest first, so a person's last reply there can be read as a day.
+// A row is written once and never edited; a draw writes `now` whole. Deferred: a chat that never had the switch on stores nothing, and deleting the first
+// draw's reply leaves the later ones.
+
+import { slotValue } from '../../../core/slot.js';
+import { sha256 } from '../../world/hash.js';
+
+export const LIMITS = Object.freeze({ rows: 24, marks: 24, days: 60, id: 120 });
+const HOWS = Object.freeze(['headway', 'setback', 'done']);
+
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isInt = value => Number.isSafeInteger(value);
+const table = value => (isRecord(value) ? value : {});
+const ID = /^lv_[0-9a-f]{8}$/;
+
+/** A goal as a row keeps it: eight characters that change when its words do ('' for no goal). */
+export const goalKey = goal => { const words = String(goal ?? '').replace(/\s+/g, ' ').trim().toLowerCase(); return words ? sha256(words).slice(0, 8) : ''; };
+
+/** A stored slice: `now` (null: none), `rows` ([{ key, ...row }], oldest first) and `told` ({} for none). */
+export function readLives(slice) {
+    const rows = Object.entries(table(slice?.rows)).filter(([, row]) => isRecord(row)).map(([key, row]) => ({ ...row, key }));
+    return { now: slotValue(slice?.now), rows: rows.sort((a, b) => a.day - b.day || (a.key < b.key ? -1 : 1)), told: table(slice?.told) };
+}
+
+// [] or sentences.
+function validate(slice) {
+    if (!isRecord(slice) || !isRecord(slice.rows) || !isRecord(slice.told)) return ['lives is not { rows, told, now }.'];
+    const errors = Object.keys(slice).filter(key => !['rows', 'told', 'now'].includes(key)).map(key => `lives has an unknown field "${key}".`);
+    for (const [key, row] of Object.entries(slice.rows)) {
+        if (!ID.test(key) || !isRecord(row) || typeof row.person !== 'string' || !row.person || row.person.length > LIMITS.id || !isInt(row.day) || !/^[0-9a-f]{8}$/.test(row.goal) || !HOWS.includes(row.how)
+            || Object.keys(row).length !== 4) errors.push(`lives.rows.${key} is not { person, day, goal, how }.`);
+    }
+    for (const [key, turn] of Object.entries(slice.told)) if (!ID.test(key) || !isInt(turn)) errors.push(`lives.told.${key} is not a turn.`);
+    const now = slotValue(slice.now);
+    const marksOk = now !== null && Array.isArray(now.marks) && now.marks.length <= LIMITS.marks && now.marks.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(isInt));
+    if (now === null ? slice.now !== null : !isInt(now.day) || typeof now.seed !== 'string' || !marksOk) errors.push('lives.now is not { day, seed, marks }.');
+    return errors.slice(0, 10);
+}
+
+/** The domain as the part declares it. */
+export const livesDomain = Object.freeze({ initial: () => ({ rows: {}, told: {}, now: null }), deferred: true, snapshot: 'when-present', validate });

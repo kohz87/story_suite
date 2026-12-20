@@ -48,7 +48,7 @@ test('statics in part order, budgets summed, kinds dispatched to their part', ()
     assert.equal(hostStatic(def, id => plain(id) && id !== 'story-director.threads'), staticText({ threads: false }));
     assert.equal(hostStatic(def, () => true, {}), `${staticText()}\n${def.context.parts.find(part => part.feature === 'story-director.initiative').static()}\n${def.context.parts.find(part => part.feature === 'story-director.world-events').static()}\n${pulseStatic()}`);
     assert.equal(def.context.budget, 500 + RECAP_BUDGET + ATLAS_BUDGET + ABOUT_TAIL_BUDGET + MARKET_TAIL_BUDGET + PLACES_TAIL_BUDGET + TRIP_TAIL_BUDGET + CHRONICLE_BUDGET + DIGEST_TAIL_BUDGET + BACKLOG_BUDGET + awayPart.context.budget + CAST_BUDGET + ARC_TAIL_BUDGET);
-    assert.deepEqual(PARTS.map(([id]) => id), ['ready', 'tracker', 'time', 'atlas', 'chronicle', 'world', 'away', 'cast', 'names', 'pulse', 'encounters', 'arc', 'ripples', 'screens']);
+    assert.deepEqual(PARTS.map(([id]) => id), ['ready', 'tracker', 'time', 'atlas', 'chronicle', 'world', 'away', 'cast', 'names', 'pulse', 'encounters', 'arc', 'ripples', 'lives', 'screens']);
     assert.match(def.capture.kinds.hook.grammar(), /a quest is a job/);
     assert.equal(def.capture.kinds.quest.grammar(), '', 'the quest rides on the hook line');
     assert.equal(def.capture.kinds.time.apply, undefined, 'the kinds table holds only grammar');
