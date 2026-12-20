@@ -144,11 +144,12 @@ test('no supply, or no clock: nothing is asked', async t => {
 
 test('a supply on a mount stabled at the scene is named when the reply left it alone', () => {
     const state = inventoryOf([{ name: 'Hay', kind: 'supply' }, { name: 'Oats', kind: 'supply' }]);
-    const rows = listItems(state.domains.inventory).map(row => ({ ...row, place: 'North-Mire stable', mount: 'Grey mule' }));
-    assert.deepEqual(unchangedSupplyNames(rows, state, owner => owner), ['Hay (at North-Mire stable)', 'Oats (at North-Mire stable)']);
+    const inv = state.domains.inventory;
+    const rows = listItems(inv).map(row => ({ ...row, place: 'North-Mire stable', mount: 'Grey mule' }));
+    assert.deepEqual(unchangedSupplyNames(rows, inv, state, owner => owner), ['Hay (at North-Mire stable)', 'Oats (at North-Mire stable)']);
     const more = inventoryOf([{ name: 'Hay', kind: 'supply' }, { name: 'Oats', kind: 'supply' }]);
     more.domains.inventory.stacks.s0.qty = 3;
-    assert.deepEqual(unchangedSupplyNames(rows, more, owner => owner), ['Oats (at North-Mire stable)']);
+    assert.deepEqual(unchangedSupplyNames(rows, inv, more, owner => owner), ['Oats (at North-Mire stable)']);
 });
 
 test('a middle delete leaves the same new-day line', async t => {
@@ -178,4 +179,17 @@ test('food of someone who is not travelling with you stays on their own Carried 
     const { lines } = inventoryTail(now, { currency: CURRENCY, chars: 2000, optionalChars: 800, days: 2, before: now, loads });
     assert.ok(lines.includes('Supplies: Bread') && lines.includes('Carried (npc_gone): Smoked Eel'), lines.join('\n'));
     assert.ok(lines.includes(upkeepCue(2, ['Bread'])), 'only the party\'s food is asked about');
+});
+
+test('a supply told only in part is judged by all of it: hay on you and hay on a cart elsewhere, neither touched, is still named', () => {
+    const state = inventoryOf([{ name: 'Hay', kind: 'supply' }, { name: 'Hay', kind: 'supply' }]);
+    const inv = state.domains.inventory;
+    assert.deepEqual(unchangedSupplyNames(listItems(inv).slice(0, 1), inv, state, owner => owner), ['Hay']);
+});
+
+test('how much is left stays told when the guaranteed and the optional lines hold it together; brackets at the end of a name are no part of it; a paper about one is none', () => {
+    const noted = Array.from({ length: 6 }, (_, i) => ({ name: `Bread ${i} meat`, note: `about ${i + 2} days of it left in the sack` }));
+    const { lines, optional } = tailOf(noted, { chars: 260, optionalChars: 400 });
+    assert.ok(/ days of it left/.test(lines[0]) && optional.some(line => line.startsWith('Also supplies: ') && / days of it left/.test(line)), [...lines, ...optional].join('\n'));
+    assert.deepEqual(['Rations (3 days)', 'Book of Herbs', 'Recipe for stew'].map(name => isSupply({ name, kind: 'goods', note: '' })), [true, false, false]);
 });

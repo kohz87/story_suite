@@ -28,11 +28,11 @@ function totals(rows) {
 
 /**
  * The names of the supplies among `rows` (listItems rows told this reply) that the latest reply left as they were: the same total count and notes in
- * the inventory of the state `before` it. A supply it added is changed. A companion's is named with its holder (`nameOf(owner)`), one at a place with the place.
+ * `inventory` now (every stack, told or not) and in that of the state `before` it. A supply it added is changed. A companion's is named with its holder (`nameOf(owner)`), one at a place with the place.
  */
-export function unchangedSupplyNames(rows, before, nameOf) {
+export function unchangedSupplyNames(rows, inventory, before, nameOf) {
     const was = totals(listItems(before?.domains?.inventory, null, null, true));
-    const now = totals(rows);
+    const now = totals(listItems(inventory, null, null, true));
     const seen = new Set();
     const names = [];
     for (const row of rows.filter(isSupply)) {

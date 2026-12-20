@@ -14,7 +14,8 @@ const townOf = text => foldKey(String(text ?? '').split(' / ')[0]).replace(/^the
  */
 export function placeParts(inventory, left, here, asOneEach) {
     const town = townOf(here);
-    const atScene = row => samePlace(here, row.place) || (Boolean(row.mount) && namesPlace(row.place, here));
+    // (a mount's free words, "halted beside the gate of Oxbow Court", may name the scene; "Harrow / Stable" is a place of its own)
+    const atScene = row => samePlace(here, row.place) || (Boolean(row.mount) && !String(row.place).includes(' / ') && namesPlace(row.place, here));
     const out = [];
     for (const place of [...new Set(left.map(item => item.place))].sort()) {
         const rows = left.filter(item => item.place === place);
