@@ -282,6 +282,8 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         // (static mark youName: the player's name pinned on the reply: capture-each.js)
         // (read only when a line asks: `you` pins the name on the reply the first time a live capture reads it)
         if (typeof carrier.you === 'function') Object.defineProperty(out, 'you', { get: carrier.you });
+        // (the lines the capture runs, read only when a line asks: capture-each.js)
+        if (typeof carrier.lines === 'function') Object.defineProperty(out, 'lines', { value: carrier.lines });
         // (the reply's state as it began, by domain: capture-each.js)
         if (typeof carrier.atStart === 'function') Object.defineProperty(out, 'atStart', { value: carrier.atStart });
         Object.defineProperty(out, 'toString', { value: () => key });

@@ -271,4 +271,7 @@ export const RULE_LINES = Object.freeze({
     // (owner's chat, 18 Dec) `- item X | qty: 4 | to: Person` for someone NPC State holds who is not travelling with you: a keepsake is one item, so the line is the
     // ordinary loss with a note, not refused whole (inventory story-parts/item-keepsake.js). Static: an older reply's line is refused as it was.
     giveMany: () => false,
+    // (owner, 20 Dec) one time skip pays at most 60 training points in all per person: a `~ train` line pays at most floor(60 / n), at least 1, where n is how many different
+    // skills of that person the reply trains (skills/train-share.js, gain.js). Static: an older reply's lines pay each up to 60 as before.
+    sharedTraining: () => false,
 });

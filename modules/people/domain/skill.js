@@ -1,5 +1,6 @@
 // A companion's skills are their dossier's abilities (rank, practice and strain cost on the row: core-record-parts/built-in-fields.js).
-//   people.skill { id, name }: one person's ability as a skill row ({ name, rank, progress, cost }), or null (checks reads it for a roll).
+//   people.skill { id, name, former? }: one person's ability as a skill row ({ name, rank, progress, cost }), or null (checks reads it for a roll). `former: true` (rule mark abilityRenamed)
+//   also finds it by a name it had before the reader renamed or merged it, as a training or practice line does.
 //   people.practice { id, skill, check, band, dc }: the practice of one check's skill, as skills.practice does for the reader, made in the check's
 //   own transaction. Only the checks module may ask; one check teaches once; a person or an ability that is not there teaches nothing.
 //   people.use and people.train: practice from a line naming them (./skill-lines.js).
@@ -11,6 +12,7 @@ import { checkNumbers } from '../../skills/numbers.js';
 import { abilityAt, effective, growAbility, usedKey } from './skill-grow.js';
 import { mayGrow } from '../../skills/used-claim.js';
 import { peopleSkillLines } from './skill-lines.js';
+import { abilityMeant, oncePractised } from './ability-meant.js';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
@@ -47,7 +49,9 @@ export function peopleSkill(domain) {
         queries: {
             'people.skill': (state, args) => {
                 const record = state?.domains?.[domain]?.npcs?.[args?.id];
-                const row = record?.abilities?.[abilityAt(record, args?.name)];
+                let at = abilityAt(record, args?.name);
+                if (at < 0 && args?.former === true && record) at = abilityMeant(record.abilities, args.name, oncePractised(state?.domains?.[domain], args.id, args.name));
+                const row = record?.abilities?.[at];
                 return row ? { name: row.name, ...effective(state?.domains?.[domain], args.id, row), cost: row.cost ?? 'free' } : null;
             },
         },

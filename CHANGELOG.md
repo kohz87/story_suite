@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Skills: one long time skip now pays at most 60 training points in all per person, shared between the skills they trained, so a skip no longer lifts every skill at once (a short skip pays as before).
 - Skills: the narrator is now told the name of every skill you have (the top eight with ranks, the rest by name), so it stops teaching a skill you already hold under another name.
 - Skills: removing a skill in You › Edit now holds when you later delete the reply that practised or taught it (it used to bring the skill back and lose the skill added with it), and deleting the reply an Edit stands on tells you.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
