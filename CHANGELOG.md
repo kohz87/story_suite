@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Pack makers: a cast person's secret can now carry a sign, one small thing to notice before the secret comes out. The Pack Studio has a field for it, and AI-README.md says how to write one. Nothing shows signs in play yet.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
 
 ## 0.1.12 — 19 Dec 2026

@@ -41,6 +41,7 @@
 | Aliases, drawn-to phrases, fields, secrets per person | 8, 6, 6, 8 |
 | Secret title, text, event | 60, 300, 120 characters |
 | Secret rule | a meter and value, a story event, or both (opens at whichever comes first); at least one |
+| Secret sign (only with `id` and `gate`) | 12 to 120 characters |
 | One portrait, picked | WebP, PNG or JPEG, 10 MB at most |
 | One portrait, kept | 150 KB at most: a larger picture is made smaller on import (WebP, 1200 px on its long side at most); a picture already that small is kept as it is |
 | Portrait files in one pack | 64 |

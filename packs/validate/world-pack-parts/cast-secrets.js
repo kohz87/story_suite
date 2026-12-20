@@ -1,12 +1,12 @@
-// The job: checking a world-pack person's secrets: the spec form { id, gate, text, writes_fact? } or the old form { title, text, meter + at, when }, never both
-// (writes_fact only on the spec form).
+// The job: checking a world-pack person's secrets: the spec form { id, gate, text, writes_fact?, sign? } or the old form { title, text, meter + at, when }, never both
+// (writes_fact and sign only on the spec form). A `sign` is one line that may be shown before the secret comes out; it stays in the pack (packs.content).
 
 import { CAST_SECRET_FIELDS, SLUG, WORLD_CAST_LIMITS } from '../../limits.js';
 import { oneLine } from '../../../core/text.js';
 import { isObject } from '../core.js';
 import { plain } from './cast-fields.js';
 
-const SPEC = ['id', 'gate', 'text', 'writes_fact'];
+const SPEC = ['id', 'gate', 'text', 'writes_fact', 'sign'];
 const OLD = CAST_SECRET_FIELDS;
 
 /** Shape only (the gate text is read once every person is known: see cast-pass.js). Returns the kept secrets. */
@@ -28,6 +28,8 @@ export function secrets(value, say) {
         ids.add(secret.id);
         if (typeof secret.gate !== 'string' || !secret.gate.trim()) return say(`${at}.gate`, `${at}.gate is one string (no object form).`), [];
         if (secret.writes_fact !== undefined && (typeof secret.writes_fact !== 'string' || !SLUG.test(secret.writes_fact))) return say(`${at}.writes_fact`, `${at}.writes_fact is a fact id (lower-case-with-hyphens).`), [];
-        return [{ id: secret.id, gate: secret.gate.trim(), text: oneLine(secret.text), ...(secret.writes_fact ? { writes_fact: secret.writes_fact } : {}) }];
+        const { signMin, sign: signMax } = WORLD_CAST_LIMITS;
+        if (secret.sign !== undefined && (!plain(secret.sign, signMax) || [...oneLine(secret.sign)].length < signMin)) return say(`${at}.sign`, `${at}.sign must be plain text of ${signMin} to ${signMax} characters.`), [];
+        return [{ id: secret.id, gate: secret.gate.trim(), text: oneLine(secret.text), ...(secret.writes_fact ? { writes_fact: secret.writes_fact } : {}), ...(secret.sign ? { sign: oneLine(secret.sign) } : {}) }];
     });
 }

@@ -122,6 +122,8 @@ export function npcGroups(person, list, kit) {
                 field({ type: 'long', key: `secrets.${n}.text`, label: 'Text', hint: 'The secret itself, at most 600 characters', value: secret.text ?? '', rows: 3 }, value => setAt(['secrets', n, 'text'], value)),
                 field({ type: 'text', key: `secrets.${n}.writes_fact`, label: 'Fact it records', hint: 'Set when it is learned; events and gates test it as fact:<id>. Blank: none', value: secret.writes_fact ?? '' },
                     value => (String(value).trim() ? setAt(['secrets', n, 'writes_fact'], String(value).trim()) : Object.hasOwn(secret, 'writes_fact') && commit([{ op: 'remove', path: [...where, 'secrets', n, 'writes_fact'] }]))),
+                field({ type: 'long', key: `secrets.${n}.sign`, label: 'Sign', hint: `One small thing to notice before it comes out, ${WORLD_CAST_LIMITS.signMin} to ${WORLD_CAST_LIMITS.sign} characters; it gives nothing away. Blank: none`, value: secret.sign ?? '', rows: 2 },
+                    value => (String(value).trim() ? setAt(['secrets', n, 'sign'], String(value).trim()) : Object.hasOwn(secret, 'sign') && commit([{ op: 'remove', path: [...where, 'secrets', n, 'sign'] }]))),
             ]),
         }),
         ...[['abilities', 'Abilities', 'ability', 'What they can do'], ['keepsakes', 'Keepsakes', 'keepsake', 'What they carry and keep']].map(([key, title, noun, hint]) => listGroup(key, title, noun, person, kit, { mark, field, problemOf }, {

@@ -46,12 +46,13 @@ test('switch off or a host without the switch: nothing of the gated note, and th
 });
 
 test('seeding: spec secrets reach a dossier only with the switch on; the old fields are as before', () => {
-    const entry = normalizeEntry({ id: 'temiwa', name: 'Temiwa', kind: 'companion', secrets: [{ id: 'page', gate: 'meter trust >= 40', text: TEXT, writes_fact: 'proof' }, { title: 'Old', text: OLD, meter: 'trust', at: 30 }] });
+    const entry = normalizeEntry({ id: 'temiwa', name: 'Temiwa', kind: 'companion', secrets: [{ id: 'page', gate: 'meter trust >= 40', text: TEXT, writes_fact: 'proof', sign: 'Temiwa hums one low note.' }, { title: 'Old', text: OLD, meter: 'trust', at: 30 }] });
     const person = { key: 'p:temiwa', pack: 'p', id: 'temiwa', entry, met: {} };
     const base = { id: 'npc_t', name: 'Temiwa', relationship: {} };
     assert.deepEqual(applyCastEntry(base, person).secrets.map(note => note.text), [OLD], 'off: as before (the spec secret is dropped)');
     const on = applyCastEntry(base, person, { gated: true }).secrets;
     assert.deepEqual(on.map(note => [note.packId ?? null, note.gate ?? null, note.from]), [[null, null, 'pack'], ['page', 'meter trust >= 40', 'pack']]);
+    assert.equal(JSON.stringify(applyCastEntry(base, person, { gated: true })).includes('hums one low note'), false, 'the sign stays in the pack: never in the dossier');
 });
 
 test('learned: a gated note opened in NPC State is recorded by its pack id; the Director sees the unlearned ones only', () => {

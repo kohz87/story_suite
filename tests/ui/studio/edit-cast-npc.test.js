@@ -84,7 +84,7 @@ test('stages: add makes the list and opens the new stage; its form sets name, ne
 });
 
 test('secrets: Go to a gate opens that secret and marks the gate; the gate is checked as typed and set on change; an old-form secret points to the JSON', () => {
-    const secrets = [{ id: 'why-here', gate: 'meter trust >= 20', text: 'She ran.' }, { title: 'Old', text: 'Older.', meter: 'trust', at: 40 }];
+    const secrets = [{ id: 'why-here', gate: 'meter trust >= 20', text: 'She ran.', sign: 'Wren hums one low note.' }, { title: 'Old', text: 'Older.', meter: 'trust', at: 40 }];
     const { commits, draw } = open(0, { path: ['secrets', 0, 'gate'], edit: pack => { pack.content.cast[0].secrets = secrets; } });
     const page = draw();
     const rows = page.querySelectorAll('.st-secrets .subrow');
@@ -99,6 +99,11 @@ test('secrets: Go to a gate opens that secret and marks the gate; the gate is ch
     assert.deepEqual(commits.at(-1), [{ op: 'set', path: [...ROOT, 0, 'secrets', 0, 'gate'], value: 'meter trust >= 30' }]);
     change(row(page, 'secrets.0.writes_fact').querySelector('input'), 'wren-ran');
     assert.deepEqual(commits.at(-1), [{ op: 'set', path: [...ROOT, 0, 'secrets', 0, 'writes_fact'], value: 'wren-ran' }]);
+    assert.equal(row(page, 'secrets.0.sign').querySelector('textarea').value, 'Wren hums one low note.');
+    change(row(page, 'secrets.0.sign').querySelector('textarea'), ' Wren taps the rail twice. ');
+    assert.deepEqual(commits.at(-1), [{ op: 'set', path: [...ROOT, 0, 'secrets', 0, 'sign'], value: 'Wren taps the rail twice.' }]);
+    change(row(page, 'secrets.0.sign').querySelector('textarea'), ' ');
+    assert.deepEqual(commits.at(-1), [{ op: 'remove', path: [...ROOT, 0, 'secrets', 0, 'sign'] }], 'blank takes the sign away');
     page.querySelector('.st-secrets button[aria-label="Open Old"]').click();
     assert.match(draw().querySelector('[data-open="secrets.1"]').textContent, /old form/);
 });
