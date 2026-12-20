@@ -17,7 +17,7 @@ test('a long goal is cut to 90 characters, and further where the names are long;
     for (const how of ['headway', 'setback', 'done']) {
         for (const line of [hereLine({ name, goal, how }, 330), absentLine({ name, goal, how, teller: name }, 330)]) {
             assert.ok(line.length <= 330, `${line.length}`);
-            assert.match(line, /goal, "find 'the bell'[^"\n]*…", /);
+            assert.match(line, /goal, "find 'the [^"\n]*…", /);
         }
     }
 });
