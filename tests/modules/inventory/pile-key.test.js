@@ -45,7 +45,7 @@ test('alike things at a place are told as one, what holds something stays its ow
     const def = (id, name, kind) => ({ id, name, kind, stack: kind !== 'equipment' });
     const at = (id, d, extra = {}) => ({ id, def: d, owner: 'party', qty: 1, equipped: null, note: '', place: 'Old barn', ...extra });
     const inventory = { wallets: {}, defs: { k: def('k', 'Knife', 'equipment'), c: def('c', 'Chest', 'goods') }, stacks: { a: at('a', 'k'), b: at('b', 'c'), c: at('c', 'k'), d: at('d', 'k', { in: 'b' }), e: at('e', 'k', { in: 'b' }) } };
-    const { optional } = inventoryTail({ domains: { inventory } }, { currency: { name: 'gold', plural: 'gold', short: 'g' }, chars: 2000, optionalChars: 800 });
+    const { optional } = inventoryTail({ domains: { inventory, scene: { place: { name: 'Old barn' } } } }, { currency: { name: 'gold', plural: 'gold', short: 'g' }, chars: 2000, optionalChars: 800 });
     assert.equal(optional.length, 1);
     assert.match(optional[0], /Chest, holding Knife ×2/);
     assert.match(optional[0], /: Knife ×2|, Knife ×2/);
@@ -54,8 +54,8 @@ test('alike things at a place are told as one, what holds something stays its ow
 test('at a place, what a companion left is not added to yours', () => {
     const rope = (id, owner, qty) => ({ id, def: 'r', owner, qty, equipped: null, note: '', place: 'Old barn' });
     const inventory = { wallets: {}, defs: { r: { id: 'r', name: 'Rope', kind: 'goods', stack: true } }, stacks: { a: rope('a', 'party', 2), b: rope('b', 'npc_ys', 1), c: rope('c', 'party', 1) } };
-    const { optional } = inventoryTail({ domains: { inventory } }, { currency: { name: 'gold', plural: 'gold', short: 'g' }, chars: 2000, optionalChars: 800 });
-    assert.deepEqual(optional, ['At Old barn (not here): Rope ×3, Rope']);
+    const { optional } = inventoryTail({ domains: { inventory, scene: { place: { name: 'Old barn' } } } }, { currency: { name: 'gold', plural: 'gold', short: 'g' }, chars: 2000, optionalChars: 800 });
+    assert.deepEqual(optional, ['At Old barn (here): Rope ×3, Rope']);
 });
 
 test('gear that differs in anything is its own line; other things differ by kind, name, condition and key alone', () => {

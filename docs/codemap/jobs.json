@@ -215,6 +215,7 @@
   "modules/inventory/edit-parts/kind-edit.js": "Runs the reader's correction of a story item's kind, goods to equipment and back, and gives what its replay guard witnesses.",
   "modules/inventory/edit-parts/slot-edit.js": "Fits an item's definition to a slot the reader chose, refuses a definition edit while a cast member holds a piece, and runs the slot-only Edit of gear the story or a pack gave.",
   "modules/inventory/prompt-parts/supply.js": "Says which items are supplies (kind supply, or goods, material or quest whose name ends on a food, medicine, light or fuel word; never by note, equipment or paperwork) and how many story days the latest reply moved the clock on.",
+  "modules/inventory/prompt-parts/place-lines.js": "Decides what is told of the things left at each place: in full where the scene is, names only in the same town, nothing elsewhere, each mount judged by its own place.",
   "modules/inventory/prompt-parts/supply-line.js": "Builds the phrases of the one Supplies line: yours, then each bag, mount, companion and stored place with its holder named.",
   "modules/inventory/prompt-parts/upkeep.js": "Works out which supplies the latest reply left unchanged after story days passed, and words the required new-day line that names them.",
   "modules/inventory/edit-parts/supply-edit.js": "Applies the reader's Edit that makes an item a supply or takes that off: the kind alone, on any item but equipment and money.",

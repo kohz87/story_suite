@@ -55,7 +55,7 @@ test('stabled: the load is off the reader and out of reach of "- item"; the scen
   const host = await started(t);
   await host.send('Stable.', reply('You stable the cart.', ['~ mount Peat handcart | where: stabled at Reed Barn']));
   assert.equal(load(host), 0, 'what is on a stabled cart does not weigh on you');
-  assert.match(tail(host).optional.join('\n'), /At Reed Barn \(not here\): Peat handcart, carrying Dried plums ×3/);
+  assert.doesNotMatch(tail(host).optional.join('\n'), /Reed Barn|Dried plums/, 'a load stabled elsewhere is not told');
   assert.ok(!tail(host).lines.join('\n').includes('Dried plums'), 'not in what you carry');
   await host.send('Eat.', reply('You eat.', ['- item Dried plums | qty: 1']));
   assert.equal(plums(host).qty, 3);
@@ -63,6 +63,7 @@ test('stabled: the load is off the reader and out of reach of "- item"; the scen
   await host.send('Back.', reply('Back at the barn.', ['~ place Reed Barn | kind: house', '- item Dried plums | qty: 1']));
   assert.equal(plums(host).qty, 2);
   assert.equal(plums(host).on, 'm:peat handcart');
+  assert.match(tail(host).lines.join('\n'), /Supplies: at Reed Barn, on Peat handcart: Dried plums ×2|Supplies: .*Dried plums ×2/, 'the plums are supplies: told on the Supplies line once the scene is there');
   await same(t, host, 'stabled');
 });
 

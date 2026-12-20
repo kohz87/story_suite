@@ -54,7 +54,7 @@ test('the tail in the approved shape: Carried with the pack\'s part, Equipped, Y
   ]);
   assert.match(lines[4], /^Wallet \(before this reply\): /);
   assert.equal(lines.length, 5, 'nobody is overloaded');
-  assert.deepEqual(optional, ['At Bluewatch cottage (not here): Spare bowstrings ×3, Winter cloak', 'At North-Mire stable (here): Grey mule, carrying Fishing net']);
+  assert.deepEqual(optional, ['At North-Mire stable (here): Grey mule, carrying Fishing net'], 'a cottage elsewhere is not told');
   assert.equal(inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, loads: loadsOf(state) }).optionalBefore, lines[4], 'told before the wallet');
 });
 
@@ -64,12 +64,12 @@ test('the narrator sees them in the example\'s order: Carried, what is at each p
   t.after(() => host.close());
   const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
   await host.send('Kit.', reply('Packed.', ['~ place Mill Road', '+ item Winter cloak', '+ item Brick | qty: 40']));
-  await host.send('Drop.', reply('Dropped.', ['- item Winter cloak | left at: Bluewatch cottage']));
+  await host.send('Drop.', reply('Dropped.', ['- item Winter cloak | left at: Mill Road']));
   const { request } = await host.send('On.', reply('Walked.', ['+ coin 1']));
   const told = request.chat.map(message => String(message.content)).join('\n').split('\n');
   const at = label => told.findIndex(line => line.startsWith(label));
-  assert.ok(at('Carried') >= 0 && at('Carried') < at('At Bluewatch cottage (not here)'), told.join('\n'));
-  assert.ok(at('At Bluewatch cottage (not here)') < at('Wallet (before this reply)'), told.join('\n'));
+  assert.ok(at('Carried') >= 0 && at('Carried') < at('At Mill Road (here)'), told.join('\n'));
+  assert.ok(at('At Mill Road (here)') < at('Wallet (before this reply)'), told.join('\n'));
   assert.ok(at('Wallet (before this reply)') < at('Overloaded'), told.join('\n'));
 });
 
@@ -87,7 +87,7 @@ test('with little room the places go first from the optional lines, then what di
   const state = mockState();
   const { lines, optional } = inventoryTail(state, { currency: CURRENCY, chars: 330, optionalChars: 800, loads: loadsOf(state) });
   assert.ok(lines[0].startsWith('Supplies: ') && lines[1].startsWith('Carried (Rav, 32 of 40): '), lines.join('\n'));
-  assert.ok(optional[0].startsWith('At Bluewatch cottage'), optional.join('\n'));
+  assert.ok(optional[0].startsWith('At North-Mire stable (here)'), optional.join('\n'));
   assert.ok(optional.some(line => line.startsWith('Also carried: ')), optional.join('\n'));
 });
 

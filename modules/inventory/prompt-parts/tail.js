@@ -14,7 +14,7 @@ import { formatWallet } from '../money.js';
 import { itemText } from '../validate.js';
 import { listItems } from '../queries.js';
 import { keepsakePeople } from '../keepsake-people.js';
-import { samePlace, namesPlace } from '../reach.js';
+import { samePlace } from '../reach.js';
 import { BAG_PLACE } from '../state.js';
 import { carrierOf } from '../carrier-of.js';
 import { mountStands, standOf } from '../mount-load.js';
@@ -23,7 +23,8 @@ import { pack } from './packing.js';
 import { isSupply } from './supply.js';
 import { unchangedSupplyNames, upkeepCue } from './upkeep.js';
 import { supplyPhrases } from './supply-line.js';
-import { carriedPhrases, keepsakePhrases, placePhrases } from './tail-groups.js';
+import { carriedPhrases, keepsakePhrases } from './tail-groups.js';
+import { placeParts } from './place-lines.js';
 import { pileKey } from '../pile-key.js';
 
 // Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed: "Wolf-Meat ×4 (two lean haunches; two more)".
@@ -107,14 +108,9 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames(supplyRows, before, owner => ownerName(state, owner))) : null;
     let room = chars - [...(cue ? [cue] : []), ...equipped, ...companions, wallet, ...tail].reduce((sum, line) => sum + line.length + 1, 0);
     let spare = optionalChars;
-    // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net".
-    for (const place of [...new Set(left.map(item => item.place))].sort()) {
-        const here2 = left.filter(item => item.place === place && !supplyRows.includes(item));
-        if (!here2.length) continue;
-        // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
-        const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name), asOneEach).join(' and ')}`);
-        const isHere = samePlace(here, place) || (onMounts.length > 0 && namesPlace(place, here));
-        const at = pack(`At ${place} (${isHere ? 'here' : 'not here'})`, [...placePhrases(inventory, here2.filter(item => !item.mount), asOneEach), ...onMounts], Math.max(0, spare));
+    // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net"; names only in the same town; nothing elsewhere.
+    for (const { label, phrases } of placeParts(inventory, left.filter(item => !supplyRows.includes(item)), here, asOneEach)) {
+        const at = pack(label, phrases, Math.max(0, spare));
         optional.push(...at.lines);
         spare -= at.used;
     }

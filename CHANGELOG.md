@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Inventory: what you left at a place is told in full only while you are there, by name in the same town, and not at all elsewhere; a cart stabled across town no longer makes the whole place count as here.
 - Inventory: on a new chat's first reply with an empty bag the narrator is asked to list what the opening says you have and wear; a keepsake a companion also holds as an item is no longer told twice.
 - Inventory: the narrator now sees one Supplies line first, with food, fodder, light and medicine wherever they lie (bags, mounts, companions, stored here); a supply is told by its name, never by its note.
 - Inventory: after a day passes, the narrator is now told only which supplies were not already changed in that reply, so food is no longer taken down twice.
