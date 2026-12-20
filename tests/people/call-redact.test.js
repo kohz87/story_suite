@@ -33,15 +33,14 @@ test('the value of every "secrets" field is blanked, cut-off JSON too', () => {
     assert.equal(hideSecretsFields('{"secrets":null,"x":1}'), '{"secrets":null,"x":1}');
 });
 
-function redactor({ opened = [], cast = [], secrets = [{ id: 'sec_1', text: NOTE }, { id: 'sec_2', text: OTHER }] } = {}) {
-    return createCallRedactor({
-        npcList: () => [{ id: 'npc_a' }],
-        runtime: () => ({ getNpc: id => (id === 'npc_a' ? { id, name: 'Mira', secrets } : null) }),
-        sliceEntries: () => [],
-        ownersNow: () => ({}),
-        entryFor: () => ({ unlocked: opened }),
-        cast: () => cast,
-    });
+// A head state with one stored dossier (Mira) holding `secrets`, `opened` of them in her meters entry; the redactor reads it as the world brief does.
+const stateOf = ({ opened = [], secrets = [{ id: 'sec_1', text: NOTE }, { id: 'sec_2', text: OTHER }] } = {}) => ({
+    domains: { people: { npcs: { npc_a: { id: 'npc_a', name: 'Mira', secrets } }, bonds: { npcs: { mira: { name: 'Mira', unlocked: opened } } } } },
+});
+function redactor({ opened = [], cast = [], secrets } = {}) {
+    const state = stateOf({ opened, ...(secrets ? { secrets } : {}) });
+    const real = createCallRedactor({ cast: () => cast });
+    return { redact: (text, field) => real.redact(text, field, state), notTold: () => real.notTold(state) };
 }
 
 test('a dossier\'s note not opened is hidden, an opened one is shown', () => {
@@ -74,21 +73,20 @@ test('cost: a 60 KB prompt with 150 notes is hidden in a few milliseconds', () =
 
 test('the notes are read once for the texts of one call, and again for the next call', async () => {
     let reads = 0;
-    const one = createCallRedactor({ npcList: () => { reads += 1; return []; }, runtime: () => null, sliceEntries: () => [], ownersNow: () => ({}), entryFor: () => null, cast: () => [] });
-    one.redact('a', 'system');
-    one.redact('b', 'prompt');
-    one.redact('c', 'answer');
+    const one = createCallRedactor({ cast: () => { reads += 1; return []; } });
+    const state = stateOf();
+    one.redact('a', 'system', state);
+    one.redact('b', 'prompt', state);
+    one.redact('c', 'answer', state);
     assert.equal(reads, 1);
     await Promise.resolve();
-    one.redact('d', 'prompt');
+    one.redact('d', 'prompt', state);
     assert.equal(reads, 2);
 });
 
 test('an opened pack secret that the dossier keeps with other spacing is shown', () => {
     const spaced = 'Odile  poisoned the old magistrate  to take the seal';
-    const redact = createCallRedactor({
-        npcList: () => [{ id: 'npc_a' }], runtime: () => ({ getNpc: () => ({ secrets: [{ id: 'sec_9', text: PACK }] }) }), sliceEntries: () => [], ownersNow: () => ({}),
-        entryFor: () => ({ unlocked: ['sec_9'] }), cast: () => [{ secrets: [{ text: spaced }] }],
-    });
-    assert.equal(redact.redact(`${PACK}.`, 'prompt'), `${PACK}.`);
+    const state = stateOf({ opened: ['sec_9'], secrets: [{ id: 'sec_9', text: PACK }] });
+    const redact = createCallRedactor({ cast: () => [{ secrets: [{ text: spaced }] }] });
+    assert.equal(redact.redact(`${PACK}.`, 'prompt', state), `${PACK}.`);
 });

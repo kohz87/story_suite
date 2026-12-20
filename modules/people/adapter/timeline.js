@@ -32,7 +32,7 @@ export function createTimelinePart(session, deps) {
         deathCheck, enabled, linesMode, MODULE_ID, MODULE_NAME, mountSection, notifyChange, npcList, part, peopleSync, presetsBlock, queries, redrawCastViews, renderDossiers, runtime, settleMs, settlePollMs,
         storedSettings, suiteApi, syncDrawer, V2_HOST_EVENT, warn, sliceEntries, entryFor, ownersNow,
     } = deps;
-    const callRedact = createCallRedactor({ npcList, runtime, sliceEntries, entryFor, ownersNow, cast: () => { try { return session.sdkRef?.query?.('packs.content', { kind: 'cast' }); } catch { return null; } } });   // (Diagnostics › Model calls)
+    const callRedact = createCallRedactor({ cast: () => { try { return session.sdkRef?.query?.('packs.content', { kind: 'cast' }); } catch { return null; } } });   // (Diagnostics › Model calls)
 
     let listening = false;
 
@@ -240,7 +240,7 @@ export function createTimelinePart(session, deps) {
         // canGenerate: sending waits while the dossiers catch up after a fallback (history-replay.js).
         // afterCapture: a person the reply's `+ present` brought in gets a record in the reply's own step (meters/npc-lines-parts/present.js).
         // afterReply: the death check (death-check/hook.js), lines mode only (a died line is a lines-mode line); it never holds the reply up.
-        hooks: Object.freeze({ afterReply: reply => (enabled() && linesMode?.() === true ? deathCheck?.afterReply(reply) ?? null : null), diagnostics: () => diagnosticsLines(), ownPrompt: () => ownPrompt(), redactSent: text => part.redact(hideSecretWatch(text)), redactCalls: (text, field) => callRedact.redact(text, field), canGenerate: () => true, afterCapture: (view, info) => (enabled() ? part.afterCapture(view, info) : undefined) }),
+        hooks: Object.freeze({ afterReply: reply => (enabled() && linesMode?.() === true ? deathCheck?.afterReply(reply) ?? null : null), diagnostics: () => diagnosticsLines(), ownPrompt: () => ownPrompt(), redactSent: text => part.redact(hideSecretWatch(text)), redactCalls: (text, field, state) => callRedact.redact(text, field, state), canGenerate: () => true, afterCapture: (view, info) => (enabled() ? part.afterCapture(view, info) : undefined) }),
         screens: [metersCardScreen, castScreen],
         widgets: { [CAST_WIDGET]: castWidget },
         tabs: [{

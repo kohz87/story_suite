@@ -46,3 +46,14 @@ test('the host gives the log the registered modules\' redactCalls hooks, in turn
     logCall({ who: 'x', prompt: 'p' });
     assert.equal(callLog()[0].prompt, '(not shown)');
 });
+
+test('the host asks every registered module\'s redactCalls, a held one too, and gives it the head state', async t => {
+    const seen = [];
+    const h = await createHost({ modules: [mod({ redactCalls: (text, field, state) => { seen.push(state); return `${text}|${field}`; } })] });
+    t.after(() => h.close());
+    h.registry.setEnabled('zz-keeper', false);
+    assert.equal(h.registry.hooks('redactCalls').length, 0);
+    logCall({ who: 'x', prompt: 'p' });
+    assert.equal(callLog()[0].prompt, 'p|prompt');
+    assert.ok(seen[0] && typeof seen[0] === 'object' && 'domains' in seen[0]);
+});
