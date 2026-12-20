@@ -217,7 +217,8 @@ test('scanner context includes mentioned/recent NPC details but not the whole ro
     assert.match(prompt, /MARRIS_VISUAL/);
     assert.doesNotMatch(prompt, /UNIQUE_VISUAL_1_/);
     // (owner, 3 Dec: the pack-style form rules are about 320 characters longer; "registration form" turns the stage-4 rules on)
-    assert.ok(prompt.length < 11500 + 127 + 320, `scanner prompt should stay compact with the approved background rule (+127) and form rules (+320), got ${prompt.length} chars`);
+    // (owner, 20 Dec: the speech sample line asks for how they hold back and at most 12 words, 27 characters longer)
+    assert.ok(prompt.length < 11500 + 127 + 320 + 27, `scanner prompt should stay compact with the approved background rule (+127), form rules (+320) and speech sample line (+27), got ${prompt.length} chars`);
 });
 
 test('scanner treats status mood goal and location as actively reassessed live state and exposes stored values beyond profile tier', () => {
