@@ -595,6 +595,19 @@ What to avoid:
 - **Facts an event makes false.** The pack's `worldEvents` can kill a ruler or break a bridge, and the lorebook does not change with them.
   Write what was true before the story starts and will still be, and leave the rest to the event.
 
+### Writing signs
+
+A person in `content.cast` may have `secrets`, each `{ "id", "gate", "text" }`. A secret may also have a `sign`: one small thing about the
+person that can be noticed long before the secret comes out, and makes sense only afterwards. It is optional, plain text, 12 to 120
+characters (`packs/limits.js#WORLD_CAST_LIMITS`). Read the person's whole entry first, then write it by these rules:
+
+- One sentence in the present tense that starts with the person's name.
+- Something to hear, smell or feel, more often than something only seen: the reader's character may be blind.
+- It fits any place and season, so no weather, no furniture, and nothing that needs a certain event.
+- It has at least two harmless explanations.
+- It uses no fact, name, place or telling word of the secret, and says nothing of hiding, the past or feelings.
+- It fits who the person is and repeats none of their `mannerisms`. No two signs in a pack are alike.
+
 ### Handing the work back
 
 **As text to paste**, when the AI can't edit files. The Studio's Paste part (also the "Paste lore and places" button in Lore) reads this format,
@@ -800,6 +813,19 @@ Attached: AI-README.md (the rules) and my pack.json. Follow "Writing places, not
 5. Hand it back. If you can edit files: edit pack.json, change no ids, and run node authoring-kit/check.mjs path/to/pack.json until it says
    OK. If not: answer in the paste format and nothing else, and leave out Kind, Region, At and Near, as my places are there already. Put what
    else you have to say (a secret, a question, a new person) in a message of its own before it.
+```
+
+**Write a sign for each secret:**
+
+```text prompt-signs
+Attached: AI-README.md (the rules) and my pack.json. Follow "Writing signs" in AI-README.md.
+
+1. For each person in content.cast, read the whole entry: look, wears, voice, personality, mannerisms, history and every secret.
+2. Write a "sign" for each secret that has an "id" and a "gate" and no sign yet. Change nothing else.
+3. Check each one against its secret: no shared word of five or more letters, names aside, and no hint a reader could work the secret out from.
+   Then read them all together and rewrite any two that share a gesture.
+4. Hand it back. If you can edit files: edit pack.json and run node authoring-kit/check.mjs path/to/pack.json until it says OK.
+   If not: list them as person id / secret id: sign, and I put them in under Cast in the Studio.
 ```
 
 **Check my places and lore:**

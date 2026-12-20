@@ -5,7 +5,7 @@ import { RITE, VEIL } from './helpers/ready-suite.js';
 import { SIGNS, signsSuite } from './helpers/signs-suite.js';
 
 const NOTHING = { Oren: 0, 'Sister Temiwa': 0 };
-const END = 'Show this once, in passing, as something you could notice. Nobody explains it, asks about it or gives it weight.';
+const END = 'Show this once, in passing, in a way that fits the scene, as something you could notice. Nobody explains it, asks about it or gives it weight.';
 const shown = s => Object.values(SIGNS).find(sign => s.tail().includes(`World this reply: ${sign} ${END}`)) ?? null;
 const marks = s => s.ready()?.signs ?? {};
 

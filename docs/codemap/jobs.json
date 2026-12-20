@@ -284,6 +284,8 @@
   "tests/modules/world/news/news-off-map-host.test.js": "Tests that a place with no usable map position hears as the last map place did, on a pack with only major happenings.",
   "tests/packs/arsveil-type0-news-off-map.test.js": "Tests that a shipped Type0 chat off the map hears, shows on cards and tells the narrator the news of its last map place.",
   "tests/modules/world/judge/roll-judge-blocked.test.js": "Tests that the Director's daily pass never asks about an event a ×0 blocks that day, and still asks about others.",
+  "tests/packs/arsveil-type0-signs.test.js": "Tests that every gated secret of the shipped Arsveil-Type0 cast has a sign that shares no telling word with it.",
+  "tests/packs/cast-secret-sign.test.js": "Tests the sign field of a pack cast secret: its size, where it is allowed, and that it reaches the installed pack.",
   "tests/packs/arsveil-type0-zip.test.js": "Tests the shipped Arsveil-Type0 zip: a portrait for each of its cast, minified pack.json and game.json, and the same bytes the build script gives.",
   "tests/packs/arsveil-cast.test.js": "Tests the shipped Arsveil cast: all ten are kept, NPC State cuts no text or secret, and the portraits and arsveil.zip are in order.",
   "modules/world/daily/anchor-ref.js": "World events, the daily step: the keys a \"<condition>@<ref>\" string may be stored under (place-first name, scope name, as written), for anchors and cast move untils.",

@@ -32,7 +32,7 @@ function signOf(dossier, note, cast) {
 export const anySign = query => ask(query, 'packs.content', { kind: 'cast' }).some(person => person?.secrets?.some?.(secret => secret?.sign));
 
 /** The line of a sign, as the world pulse tells it. */
-export const signLine = sign => `${sign}${/[.!?…]["'”’]?$/.test(sign) ? '' : '.'} Show this once, in passing, as something you could notice. Nobody explains it, asks about it or gives it weight.`;
+export const signLine = sign => `${sign}${/[.!?…]["'”’]?$/.test(sign) ? '' : '.'} Show this once, in passing, in a way that fits the scene, as something you could notice. Nobody explains it, asks about it or gives it weight.`;
 
 /** The sign for this reply: `{ kind, line, mark() }` or null. `payload.signs`: 1 while the secrets are on; `at`: the reply's place. */
 export function smallSign({ ctx, query, payload, at, kind }) {

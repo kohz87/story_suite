@@ -61,6 +61,14 @@ test('a word stands in the roll\'s place: its line told whole, kept as a kind al
     }
 });
 
+test('news of someone and signs take turns: after the one, the other is looked for first', () => {
+    const clock = scene().domains.director.time.minutes;
+    const results = kind => [kind, 'CALM', 'CALM', 'CALM', 'CALM'].map((name, i) => ({ at: i, clock, kind: name, text: '' }));
+    const both = [source([]), () => ({ kind: 'SMALL_SIGN', line: 'Ann hums.', mark: () => {} })];
+    for (const [last, next] of [['PERSON_NEWS', 'SMALL_SIGN'], ['SMALL_SIGN', 'PERSON_NEWS'], ['CALM', 'PERSON_NEWS']]) assert.equal(newest(run(withPulse(scene(), results(last)), { word: 1 }, { sources: both })).kind, next, last);
+    assert.equal(newest(run(withPulse(scene(), results('PERSON_NEWS')), { word: 1 }, { sources: [source([]), () => null] })).kind, 'PERSON_NEWS', 'no sign to show: the news again');
+});
+
 test('fight, rest, jump, quiet: no word', () => {
     const base = scene();
     const clock = base.domains.director.time.minutes;

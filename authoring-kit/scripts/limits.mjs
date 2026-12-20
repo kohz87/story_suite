@@ -1,7 +1,7 @@
 // Prints the host's limits for packs and data modules.
 import { SB_V2 } from './sb-root.mjs';
 
-const { LIMITS, RECORD_LIMITS, CAST_LIMITS, PORTRAIT_LIMITS, ZIP_LIMITS, NAMES_LIMITS, RIPPLES_LIMITS } = await import(new URL('packs/limits.js', SB_V2));
+const { LIMITS, RECORD_LIMITS, CAST_LIMITS, WORLD_CAST_LIMITS, PORTRAIT_LIMITS, ZIP_LIMITS, NAMES_LIMITS, RIPPLES_LIMITS } = await import(new URL('packs/limits.js', SB_V2));
 const { LIMITS: CONDITION_LIMITS } = await import(new URL('modules/world/events/condition-errors.js', SB_V2));
 const { MAX_REGIONS } = await import(new URL('modules/world/events/calls.js', SB_V2));
 const { DM_LIMITS } = await import(new URL('modules/data-modules/schema.js', SB_V2));
@@ -38,6 +38,7 @@ say('## The cast and its portraits', table(['What', 'Limit'], [
     ['Aliases, drawn-to phrases, fields, secrets per person', `${CAST_LIMITS.aliases}, ${CAST_LIMITS.drawnTo}, ${CAST_LIMITS.fields}, ${CAST_LIMITS.secrets}`],
     ['Secret title, text, event', `${CAST_LIMITS.secretTitle}, ${CAST_LIMITS.secretText}, ${CAST_LIMITS.secretWhen} characters`],
     ['Secret rule', 'a meter and value, a story event, or both (opens at whichever comes first); at least one'],
+    ['Secret sign (only with `id` and `gate`)', `${WORLD_CAST_LIMITS.signMin} to ${WORLD_CAST_LIMITS.sign} characters`],
     ['One portrait, picked', `WebP, PNG or JPEG, ${PORTRAIT_LIMITS.source / 1048576} MB at most`],
     ['One portrait, kept', `${PORTRAIT_LIMITS.bytes / 1024} KB at most: a larger picture is made smaller on import (WebP, ${PORTRAIT_LIMITS.side} px on its long side at most); a picture already that small is kept as it is`],
     ['Portrait files in one pack', PORTRAIT_LIMITS.perPack],

@@ -24,7 +24,9 @@ export function askedFor(ready, { at, sid }) {
 /** The word for this reply, marked as told: `{ kind, text: '', told: the line's text }`, or null. `before`: the pulse's earlier results; `tools`: what the sources read. */
 export function wordEntry(before, tools, sources = SOURCES) {
     if (before.slice(-APART).some(isWord)) return null;
-    for (const source of sources) {
+    // (after news of someone, a sign is looked for first, so the news never crowds the signs out)
+    const order = before.findLast(isWord)?.kind === 'PERSON_NEWS' ? [...sources].reverse() : sources;
+    for (const source of order) {
         const word = source(tools);
         if (!word) continue;
         word.mark();

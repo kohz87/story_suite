@@ -27,6 +27,8 @@ What changed in each release, in short. The full record of every change is in [t
 - World pulse: a reply in which the Director asks for a secret or for world news has no pulse event of its own, so two things never push in at once.
 - People: the dossier editor has a new tick under More, Leave out of background life: nothing happens to that person while you are away.
 - Diagnostics: while they are on, world news and background lives have a line of counts each, and the first line counts the signs shown.
+- Pack makers: a cast person's secret can now carry a sign, one small thing to notice before the secret comes out. The Pack Studio has a field for it, and the authoring guide says how to write one.
+- Arsveil-Type0 0.1.24: every gated secret of the cast now carries a sign. It needs a Story Suite newer than 0.1.12: an older one leaves out all eleven people.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
 
 ## 0.1.12 — 19 Dec 2026
