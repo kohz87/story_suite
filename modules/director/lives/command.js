@@ -9,6 +9,7 @@ import { ask, namesPerson } from '../../time/tracker/scene.js';
 import { lineKey } from '../../world/changes.js';
 import { sha256 } from '../../world/hash.js';
 import { movedOn, rowsToDrop } from './choose.js';
+import { dropBeats } from './beats-marks.js';
 import { LIMITS, goalKey, readLives } from './domain.js';
 
 export const DRAW = 'director.lives.draw';
@@ -46,6 +47,7 @@ export function drawCommand(ctx, payload = {}) {
     const gone = rowsToDrop({ lives, added, day, goalOf: person => goalKey(npcs[person]?.goal) });
     const draft = ctx.draft('lives');
     for (const name of ['rows', 'told']) draft[name] ??= {};   // (the first write of a deferred domain)
+    dropBeats(ctx, draft, lives, day);
     const kept = new Set(lives.rows.map(row => row.key).filter(key => !gone.includes(key)));
     const remove = (name, key) => { ctx.ifThere('lives', `/${name}/${key}`); delete draft[name][key]; };
     for (const key of gone) remove('rows', key);
@@ -53,7 +55,9 @@ export function drawCommand(ctx, payload = {}) {
     // (the key is the row's own words, so a reply read again finds its told mark where a later reply put it)
     for (const row of added) draft.rows[`lv_${sha256(`${day}|${row.person}|${row.goal}|${row.how}`).slice(0, 8)}`] = { person: row.person, day, goal: row.goal, how: row.how };
     // This reply is the first of its day: NPC State counts it once the reply is done, so the count it has now is the reply before.
-    const marks = [...(lives.now?.marks ?? []).map(([from, of]) => [from, Math.min(of, day)]), [(isInt(turn) ? turn : 0) + 1, day]].slice(-LIMITS.marks);
+    // (with the reply's place in the chat, so the day of a memory's reply can be read: ages.js)
+    const at = isInt(ctx.reply?.index) ? [ctx.reply.index] : [];
+    const marks = [...(lives.now?.marks ?? []).map(([from, of, ...rest]) => [from, Math.min(of, day), ...rest]), [(isInt(turn) ? turn : 0) + 1, day, ...at]].slice(-LIMITS.marks);
     draft.now = toSlot({ day, seed: lives.now?.seed ?? sha256(`${ctx.rng()}`).slice(0, 12), marks });
     return { summary: '', narrate: false, data: { moved: added.length } };
 }
