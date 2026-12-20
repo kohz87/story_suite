@@ -1516,6 +1516,7 @@
   "modules/checks/skill-undo.js": "Measures what one roll did beyond its row (practice points, Strain and wound steps), so a pre-roll not reached can take it back.",
   "tests/modules/skills/host.test.js": "Tests skills with checks on a real host: bonus, practice for the reader and a companion, Skills off, replay equals live.",
   "tests/modules/skills/companion.test.js": "Tests ranked ability rows, the dossier editor's [Rank] lines and who: on a check line.",
+  "tests/modules/skills/remove-safe.test.js": "Tests that a removed skill and the one added with it stay as the Edit left them when the reply that practised or taught it is deleted.",
   "tests/modules/skills/delete.test.js": "Tests middle deletes: practice taken back exactly, a later check after its teaching reply goes, a companion's list.",
   "tests/modules/skills/preroll.test.js": "Tests that a pre-rolled check practises its skill once through a swipe, a Re-read and a rebuild.",
   "tests/modules/skills/host-setup.js": "The real host the skills tests run on: checks, skills, one reader skill and one companion.",
