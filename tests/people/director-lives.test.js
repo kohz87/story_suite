@@ -31,9 +31,9 @@ test('one draw across 1000 days', async () => {
     assert.deepEqual(s.problems(), []);
 });
 
-test('present, with an open agenda, away: never drawn; the others in turn', async () => {
-    const s = await livesSuite({ records: folk([person('Oren', 'copy the old rite'), person('Temiwa', 'find her sister', { withYou: true }), person('Kest', 'buy back the mill'), person('Ilse', 'cure the fever', { lifeState: 'deceased', lifeStateCertainty: 'explicit' }), person('Nobody', '')]) });
-    await s.reply([], ['Oren', 'Temiwa', 'Kest', 'Ilse', 'Nobody']);
+test('present, left out, with an open agenda, away: never drawn; the others in turn', async () => {
+    const s = await livesSuite({ records: folk([person('Oren', 'copy the old rite'), person('Temiwa', 'find her sister', { withYou: true }), person('Kest', 'buy back the mill'), person('Ilse', 'cure the fever', { lifeState: 'deceased', lifeStateCertainty: 'explicit' }), person('Dace', 'win the race', { leaveOut: true }), person('Nobody', '')]) });
+    await s.reply([], ['Oren', 'Temiwa', 'Kest', 'Ilse', 'Dace', 'Nobody']);
     await s.reply(['~ agenda kest-mill: Kest buys the mill back | status: active | people: Kest'], ['Oren']);
     await s.pass(1);
     for (let i = 0; i < 3; i += 1) await s.pass(1);

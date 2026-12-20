@@ -49,7 +49,7 @@ const TODAY = {
         'relationshipEventHistory', 'lastRelationshipChange', 'relationshipSummary',
         'seenCount', 'lastSeenTurn', 'lastWorldActiveTurn', 'condition'],
     ALIAS_MERGE_TEXT_FIELDS: ['role', 'species', 'age', 'apparentAge', 'personality', 'speech', 'appearance', 'background', 'relationshipSummary', 'mood', 'location', 'goal', 'status', 'lifeStateReason', 'condition'],
-    BRANCH_USER_METADATA_FIELDS: ['portraitPromptPositive', 'portraitPromptNegative', 'portraitPromptReplace', 'portraitSeed', 'minor', 'manualMemories'],
+    BRANCH_USER_METADATA_FIELDS: ['portraitPromptPositive', 'portraitPromptNegative', 'portraitPromptReplace', 'portraitSeed', 'minor', 'manualMemories', 'leaveOut'],
     REFRESH_CHANGED_FIELDS: ['name', 'role', 'species', 'gender', 'homeBase', 'age', 'apparentAge', 'appearance', 'personality', 'speech', 'behaviorProfile', 'background', 'keyRelationships', 'relationshipSummary', 'mood', 'location', 'goal', 'status', 'lifeState', 'mannerisms', 'memories', 'condition'],
     DOSSIER_FIELDS: [
         'id', 'name', 'aliases', 'role', 'species', 'gender', 'age', 'apparentAge', 'birthDate', 'homeBase',

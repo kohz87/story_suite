@@ -188,6 +188,9 @@ export function createEditorSave(rt, deps, helpers) {
         const withYou = document.getElementById('people_edit_with_you')?.checked;
         if (withYou === true) next.withYou = true;
         else if (withYou === false) delete next.withYou;
+        const leaveOut = document.getElementById('people_edit_leave_out')?.checked;
+        if (leaveOut === true) next.leaveOut = true;
+        else if (leaveOut === false) delete next.leaveOut;
         next.updatedAt = Date.now();
         // A new age typed by the reader moves a derived birth year with it (counted from today).
         state.npcs[index] = normalizeNpcRecord(next.age !== current.age && next.birthDateYearSource === 'derived' ? reanchorDerivedBirthYearFromAge(next) : next);

@@ -194,6 +194,7 @@ function mergeAliasLinkedNpcPair(a, b) {
     merged.manualProfileFields = [...new Set([...(a?.manualProfileFields || []), ...(b?.manualProfileFields || [])])];
     merged.minor = Boolean(a?.minor && b?.minor);
     merged.withYou = a?.withYou === true || b?.withYou === true;   // (either record travelling: the one person is)
+    merged.leaveOut = a?.leaveOut === true || b?.leaveOut === true;   // (the reader left out either: the one person stays out)
     return normalizeNpcRecord(merged);
 }
 
