@@ -47,3 +47,12 @@ test('the coin line with coins worth more than one fills from the worth sentence
     const copper = { name: 'copper', plural: 'copper', coins: [{ name: 'copper', plural: 'coppers', value: 1 }, { name: 'silver', plural: 'silvers', value: 10 }] };
     assert.equal(moneyLine(copper), fill('inventory.money.coins-worth', { base: 'coppers', worth: '1 silver = 10 coppers', coin: 'silvers' }));
 });
+
+test('the tidy teaching is a block of its own (a reader who edited the older item blocks still gets it), with each line form it names', () => {
+    const { text, id } = byId('inventory.teach.tidy');
+    assert.equal(id, 'inventory.teach.tidy');
+    for (const form of ['- item Name | qty: how many', '- item Name | from: the place', '"~ item Frieze cloak | equipped: none"', '"~ item Frieze cloak | equipped: cloak"', '"| left at: that place"']) assert.ok(text.includes(form), form);
+    assert.match(text, /^Add to an item already listed rather than naming it anew; keep one entry for each kind of food or fodder, and change its note when it is restocked\. /);
+    assert.match(text, /take the old ones off or write them gone in the same reply\.$/);
+    assert.ok(INVENTORY_PROMPT_BLOCKS.slice(0, -1).every(block => block.id !== 'inventory.teach.tidy'), 'new, last, not folded into an older block');
+});
