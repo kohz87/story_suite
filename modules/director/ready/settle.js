@@ -1,7 +1,7 @@
-// What became of the secret a reply was asked for: the only writer of a row's `out`. Worked out afresh from the reply's own receipts each time its lines
+// What became of the secret or the news a reply was asked for: the only writer of a row's `out`. Worked out afresh from the reply's own receipts each time its lines
 // are read (live, a Continue, a Re-read), so a miss becomes told when the telling comes later in the same reply.
 //
-// told: a line of the story opened that secret (also when a `~ held` line stands beside it); held:<reason>: the `~ held` line; missed: neither, and only when
+// told: a line of the story opened that secret, or told that news (also when a `~ held` line stands beside it); held:<reason>: the `~ held` line; missed: neither, and only when
 // the reply has a receipt of a story line (a reply cut off before its change lines is no miss). Any other pack secret the story opened gets a row of its own.
 
 import { normalizeSecrets } from '../../people/meters/npc-meters-secrets-parts/notes.js';
@@ -31,8 +31,9 @@ export function settled(receipts, slice, people) {
     const tellings = opened(story, people);
     const row = rows.find(item => item.id === now.row) ?? null;
     const same = item => row !== null && item.person === row.person && item.note === row.note;
+    const done = row?.event ? story.some(receipt => receipt.data?.row === row.id && receipt.data?.news === row.event) : tellings.some(same);
     const held = story.findLast(receipt => row !== null && receipt.data?.row === row.id && typeof receipt.data?.held === 'string')?.data.held;
-    const out = row === null ? null : tellings.some(same) ? 'told' : held ? `held:${held}` : story.length ? 'missed' : null;
+    const out = row === null ? null : done ? 'told' : held ? `held:${held}` : story.length ? 'missed' : null;
     const told = tellings.filter(item => !same(item) && !rows.some(old => old.turn === now.turn && old.person === item.person && old.note === item.note));
     return out === (row?.out ?? null) && !told.length ? null : { out, told };
 }

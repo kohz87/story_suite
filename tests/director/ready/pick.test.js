@@ -1,7 +1,7 @@
 // The one secret to ask for next (modules/director/ready/pick.js): who may be asked, the waits, the rests and the order.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickSecret } from '../../../modules/director/ready/pick.js';
+import { givenUp, pickAsk, pickSecret } from '../../../modules/director/ready/pick.js';
 
 const who = (id, extra = {}) => ({ person: `npc_${id}`, name: id, note: `sec_${id}`, ready: true, present: true, seen: 9, ...extra });
 const row = (id, turn, out, extra = {}) => ({ id: `rd_${id}${turn}`, person: `npc_${id}`, note: `sec_${id}`, day: 1, turn, out, ...extra });
@@ -61,4 +61,34 @@ test('same state, same pick, whatever order the people come in', () => {
     const rows = [row('b', 90, 'missed'), row('a', 91, 'held:aside')];
     const people = [who('a'), who('b'), who('c')];
     assert.deepEqual(pickSecret({ people, rows, turn: 100, day: 1, told: () => false }), pickSecret({ people: [...people].reverse(), rows: [...rows], turn: 100, day: 1, told: () => false }));
+});
+
+test('news: what happened here today, else a secret, else other news; never asked for while a telling is too near', () => {
+    const asked = [];
+    const ask = ({ news, people = [], rows = [], turn = 100 }) => {
+        asked.length = 0;
+        const got = pickAsk({ people, rows, turn, day: 5, told: () => false, news: () => { asked.push(turn); return news; } });
+        return got.event?.id ?? got.person ?? got.why;
+    };
+    const [today, other] = [{ id: 'ev_here', today: true }, { id: 'ev_far', today: false }];
+    assert.equal(ask({ news: [today, other], people: [who('a')] }), 'ev_here');
+    assert.equal(ask({ news: [other], people: [who('a')] }), 'npc_a');
+    assert.equal(ask({ news: [other] }), 'ev_far');
+    assert.equal(ask({ news: [] }), 'none');
+    const told = (turn, what) => ({ id: `rd_${turn}`, ...what, day: 5, turn, out: 'told' });
+    assert.deepEqual([ask({ news: [today], rows: [told(97, { person: 'npc_b', note: 'sec_b' })] }), asked.length], ['wait', 0], 'the costly question is not asked');
+    assert.equal(ask({ news: [today], rows: [told(96, { person: 'npc_b', note: 'sec_b' })] }), 'ev_here');
+    assert.deepEqual([ask({ news: [today], people: [who('a')], rows: [told(94, { event: 'ev_x' })] }), asked.length], ['npc_a', 0], 'six replies between two tellings of news');
+    assert.equal(ask({ news: [today], rows: [told(93, { event: 'ev_x' })] }), 'ev_here');
+    const held = turn => ({ id: `rd_${turn}`, event: 'ev_here', day: 5, turn, out: 'held:danger' });
+    assert.equal(ask({ news: [today, other], rows: [95, 96, 97, 98, 99].map(held) }), 'ev_far', 'five holds rest it');
+});
+
+test('news: given up after two misses in the last twelve turns, once', () => {
+    const miss = (turn, out = 'missed') => ({ id: `rd_${turn}`, event: 'ev_a', day: 5, turn, out });
+    assert.deepEqual(givenUp({ rows: [miss(98)], turn: 100 }), []);
+    assert.deepEqual(givenUp({ rows: [miss(90), miss(98)], turn: 100 }), ['ev_a']);
+    assert.deepEqual(givenUp({ rows: [miss(87), miss(98)], turn: 100 }), []);
+    assert.deepEqual(givenUp({ rows: [miss(90), miss(98)], marks: { ev_a: { s: 'dropped', turn: 99 } }, turn: 100 }), []);
+    assert.deepEqual(givenUp({ rows: [miss(90, 'told'), miss(98)], turn: 100 }), []);
 });
