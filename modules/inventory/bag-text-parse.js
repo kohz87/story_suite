@@ -10,6 +10,7 @@ import { levelsOf, pathError, kindOfNew } from './bag-text-levels.js';
 import { pathKey } from './bag-path-ops.js';
 import { knownCarrier } from './carrier-names.js';
 import { MAX_NEST } from './container-nest.js';
+import { BASES_MAX } from './state-parts/limits-check.js';
 import { mountFinder, markMounts } from './bag-text-mounts.js';
 
 const low = text => String(text ?? '').toLowerCase();
@@ -38,7 +39,7 @@ function declared(lines, ctx, known, isMount, fail) {
 }
 
 /**
- * `text` → `{ groups, items, errors, carriers, limits, caps, purse }`. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
+ * `text` → `{ groups, items, errors, carriers, limits, caps, bases, purse }`. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
  * null when none is written; a second one is an error. A group: `{ line, root, owner, chain, carrier, path, key, number, items }`
  * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, root, owner,
  * carrier, path, key }` (rarity: the one its name ends with, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
@@ -61,6 +62,7 @@ export function parseBagText(text, ctx = {}) {
   const carriers = new Map();
   const limits = new Map();
   const caps = new Map();
+  const bases = new Map();
   const once = (map, key, value, index, what) => {
     const had = map.get(key);
     if (had && had.value !== value) fail(index, `${what} already has ${had.value} on line ${had.line}: give it one number.`);
@@ -92,6 +94,11 @@ export function parseBagText(text, ctx = {}) {
       if (!message && line.number === 0 && !read.below.length && read.root.kind !== 'asset') message = 'a person\'s limit is a whole number from 1, like 30.';
       if (message) { fail(index, message); group = null; broken = true; return; }
       broken = false;
+      if (line.base) {
+        if (read.root.kind !== 'asset' || read.root.person || read.below.length) { fail(index, 'only a place can be your base, like [Place > Cottage | base].'); group = null; broken = true; return; }
+        if (!bases.has(low(read.root.place)) && bases.size >= BASES_MAX) { fail(index, `at most ${BASES_MAX} places can be your base.`); group = null; broken = true; return; }
+        if (!bases.has(low(read.root.place))) bases.set(low(read.root.place), { place: read.root.place, line: index + 1 });
+      }
       if (line.number !== null && !read.below.length) {
         if (read.root.kind === 'asset') once(caps, low(read.root.place), line.number, index, read.root.place).place ??= read.root.place;
         else once(limits, owner, line.number, index, read.root.kind === 'keep' ? read.root.person.name : 'Your limit');
@@ -124,5 +131,5 @@ export function parseBagText(text, ctx = {}) {
     items.push(item);
   });
   markMounts({ carriers, groups }, find, fail);
-  return { groups, items, errors: errors.sort((a, b) => a.line - b.line), carriers, limits, caps, purse };
+  return { groups, items, errors: errors.sort((a, b) => a.line - b.line), carriers, limits, caps, bases, purse };
 }

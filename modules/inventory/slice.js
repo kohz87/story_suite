@@ -14,7 +14,7 @@ export function validateInventory(slice) {
     const { defs, stacks, wallets, aliases } = slice;
     const errors = [];
     for (const [key, def] of Object.entries(defs)) errors.push(...defErrors(key, def));
-    errors.push(...groupsErrors(slice.groups), ...limitsErrors(slice.limits, slice.caps));
+    errors.push(...groupsErrors(slice.groups), ...limitsErrors(slice.limits, slice.caps, slice.bases));
     const worn = new Set();
     for (const [key, stack] of Object.entries(stacks)) {
         if (!isPlainObject(stack)) {

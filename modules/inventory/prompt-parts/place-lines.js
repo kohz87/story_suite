@@ -1,8 +1,9 @@
 // What is left at each place, as the tail tells it: in full where the scene is, names only in the same town (the same text before " / "),
 // nothing elsewhere. A mount stabled somewhere is judged by its own place, so one stabled across town never makes the whole place "here".
+// A base the reader marked ("My base"), while you are away from it and not in its town, is told by one short line (baseLines).
 // What an item line can reach is reach.js's and is not changed here.
 
-import { foldKey } from '../../../core/text.js';
+import { foldKey, oneLine } from '../../../core/text.js';
 import { samePlace, namesPlace } from '../reach.js';
 import { placePhrases } from './tail-groups.js';
 
@@ -28,6 +29,28 @@ export function placeParts(inventory, left, here, asOneEach) {
             out.push({ label: `At ${place} (here)`, phrases: [...placePhrases(inventory, full.filter(item => !item.mount), asOneEach), ...onMounts] });
         }
         if (near.length) out.push({ label: `At ${place} (same town, out of reach from here)`, phrases: [...new Set(near.map(row => row.name))] });
+    }
+    return out;
+}
+
+/** The most names a base's line tells; the count says the rest. */
+export const BASE_NAMES = 4;
+
+/**
+ * One line for each base (`bases`, place names) that has things left at it, is not where the scene is and is not in its town (those are told by
+ * placeParts): "Your base at Hollin Mill: 7 things kept there (Spare bowstrings, Winter cloak, Oil lamp, Rope, ...)." `left` are the rows left at places
+ * (each with its `place`; a stabled mount's load also `mount`); things that lie together and are alike count as one.
+ */
+export function baseLines(left, here, bases, asOneEach) {
+    const town = townOf(here);
+    const out = [];
+    for (const base of Array.isArray(bases) ? bases : []) {
+        if (samePlace(here, base) || (town && townOf(base) === town)) continue;
+        const rows = left.filter(row => samePlace(base, row.place) && !(row.mount && namesPlace(row.place, here)));
+        const names = [...new Set(asOneEach(rows).map(row => oneLine(String(row.name ?? '')).slice(0, 80)))];
+        if (!names.length) continue;
+        const shown = names.slice(0, BASE_NAMES).join(', ') + (names.length > BASE_NAMES ? ', ...' : '');
+        out.push(`Your base at ${oneLine(String(base)).slice(0, 80)}: ${names.length} ${names.length === 1 ? 'thing' : 'things'} kept there (${shown}).`);
     }
     return out;
 }

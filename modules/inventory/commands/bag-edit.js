@@ -1,6 +1,6 @@
 // The Bag Edit window's Save (H10): `inventory.bagEdit` applies one whole Save as one reader edit: the categories, then the containers and
 // carriers made, then the table's new rows, the keepsakes taken back (H20) and the table's edits (H17), the carriers' numbers (H22), the moves,
-// then the containers removed and the table's deleted rows, then the limits and caps (H22), then the purse (H25: wallet.set's own handler,
+// then the containers removed and the table's deleted rows, then the limits and caps (H22) and the bases ("My base"), then the purse (H25: wallet.set's own handler,
 // run for the reader in this Save, with its words and what the narrator is told). Any refusal ends the Save with nothing changed. Replay is
 // guarded (bag-edit-guard.js), unless each line stands alone (bag-edit-lines.js).
 
@@ -11,6 +11,7 @@ import { recordBagEditGuard } from '../bag-edit-guard.js';
 import { addCategory, renameCategory, orderCategories, setCategory } from '../bag-categories-edit.js';
 import { renameContainer, removeContainer } from '../bag-containers-edit.js';
 import { addCarrier, setCarry, setLimit, setCap } from '../bag-carriers-edit.js';
+import { setBase } from '../bag-bases-edit.js';
 import { joinAlike, moveItem } from '../bag-moves.js';
 import { addTableRow } from '../bag-table-add.js';
 import { editTableRow } from '../bag-table-row-edit.js';
@@ -89,11 +90,12 @@ export function createBagEditCommands(env) {
             else bringDefs(ctx, before, inv);
             for (const row of edit.limits) setLimit(ctx, inv, row.owner, row.value);
             for (const row of edit.caps) setCap(ctx, inv, row.place, row.value);
+            for (const row of edit.bases) setBase(ctx, inv, row.place, row.on);
             const purse = edit.purse ? setPurse(ctx, { amount: edit.purse.amount, ...(edit.purse.starting ? { starting: true } : {}) }) : null;
             const changed = edit.categories.add.length + edit.categories.rename.length + edit.categories.set.length
                 + edit.containers.add.length + edit.containers.rename.length + edit.containers.remove.length + edit.moves.length
                 + edit.table.add.length + edit.table.edit.length + edit.table.delete.length + edit.takeBack.length
-                + edit.carriers.set.length + edit.limits.length + edit.caps.length;
+                + edit.carriers.set.length + edit.limits.length + edit.caps.length + edit.bases.length;
             if (purse && !changed) return purse;
             return {
                 summary: [changed ? 'You reorganise the Bag.' : 'Nothing in the Bag changes.', purse?.summary].filter(Boolean).join(' '),

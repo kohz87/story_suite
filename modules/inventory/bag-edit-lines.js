@@ -23,7 +23,7 @@ function plainMove(inv, move) {
 export function linesStandAlone(inv, edit) {
     const { categories, containers, carriers, table } = edit;
     if (categories.add.length || categories.rename.length || categories.order.length || categories.set.length) return false;
-    if (containers.rename.length || containers.remove.length || carriers.set.length || edit.takeBack.length) return false;
+    if (containers.rename.length || containers.remove.length || carriers.set.length || edit.takeBack.length || edit.bases.length) return false;
     if (table.edit.some(row => made(row.stack) || (row.name !== undefined && row.name !== inv.defs[inv.stacks[row.stack]?.def]?.name))) return false;
     if (table.delete.some(id => !inv.stacks[id] || carrier(inv, inv.stacks[id]))) return false;
     return edit.moves.every(move => plainMove(inv, move));

@@ -21,11 +21,13 @@ function rootHeaders(parsed) {
 
 /**
  * `model` (with `limits` and `caps` as the chat holds them), `before` and `parsed` (parseBagText's answers for the start and the edited text)
- * → `{ limits: [{ owner, value }], caps: [{ place, value }] }`, `value` null to go back to the default.
+ * → `{ limits: [{ owner, value }], caps: [{ place, value }], bases: [{ place, on }] }`, `value` null to go back to the default; `on` marks a place as
+ * your base or, when its header lost the "| base" it had, takes the mark off.
  */
 export function limitOps(model, before, parsed) {
   const limits = [];
   const caps = [];
+  const bases = [];
   const stored = model?.limits ?? {};
   const { owners, places } = rootHeaders(parsed);
   for (const owner of owners) {
@@ -42,5 +44,12 @@ export function limitOps(model, before, parsed) {
     if (now !== null && now !== was?.value) caps.push({ place, value: now });
     else if (now === null && was && before.caps.has(key)) caps.push({ place, value: null });
   }
-  return { limits, caps };
+  const marked = new Set((model?.bases ?? []).map(low));
+  const known = new Map([...(model?.items ?? []).map(item => item.place), ...Object.keys(model?.caps ?? {}), ...(model?.bases ?? [])].filter(Boolean).map(place => [low(place), place]));
+  for (const [key, written] of places) {
+    const now = parsed.bases.has(key);
+    if (now && !marked.has(key)) bases.push({ place: known.get(key) ?? written, on: true });
+    else if (!now && marked.has(key) && before.bases.has(key)) bases.push({ place: known.get(key) ?? written, on: false });
+  }
+  return { limits, caps, bases };
 }

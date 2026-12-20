@@ -54,12 +54,14 @@ export function bagEditWitness(inv, payload, people = []) {
     const owners = [...(payload?.moves ?? []).filter(move => typeof move?.owner === 'string').map(move => move.owner), ...(Array.isArray(payload?.limits) ? payload.limits : []).map(row => String(row?.owner))].filter(id => id !== 'party');
     const limits = Array.isArray(payload?.limits) && payload.limits.length ? { limits: inv.limits ?? null } : {};
     const caps = Array.isArray(payload?.caps) && payload.caps.length ? { caps: inv.caps ?? null } : {};
+    // ("My base": a Save that marks places reads the marks as they are; any other Save keeps the witness it always had)
+    const bases = Array.isArray(payload?.bases) && payload.bases.length ? { bases: inv.bases ?? null } : {};
     // (H20: the people a keepsake is taken back from, and the items a rename lands on, are read by the Save too)
     const backFrom = (Array.isArray(payload?.takeBack) ? payload.takeBack : []).map(row => String(row?.person));
     const givenTo = [...new Set([...given, ...backFrom, ...owners])].sort();
     const targets = renameTargets(inv, payload?.table);
     return {
-        stacks, defs, groups: inv.groups ?? null, ...(targets.length ? { targets } : {}), ...limits, ...caps,
+        stacks, defs, groups: inv.groups ?? null, ...(targets.length ? { targets } : {}), ...limits, ...caps, ...bases,
         people: givenTo.map(id => {
             const person = people.find(row => row.id === id);
             return [id, person ? [...person.keepsakes].sort() : null];
