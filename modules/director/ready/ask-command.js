@@ -16,7 +16,6 @@ export const dayOf = clock => (isInt(clock) ? Math.floor(clock / DAY) : null);
 /** Adds a row to a draft's rows, the oldest going first over the room. Returns its id. */
 export function addRow(ctx, draft, row) {
     const id = ctx.id('rd');
-    draft.rows ??= {};   // (the first write of a deferred domain)
     for (const old of readReady(draft).rows.slice(0, Math.max(0, Object.keys(draft.rows).length + 1 - LIMITS.rows))) delete draft.rows[old.id];
     draft.rows[id] = row;
     return id;
@@ -30,10 +29,11 @@ export function askCommand(ctx, payload = {}) {
     const read = name => { try { return ctx.read(name) ?? undefined; } catch { return undefined; } };
     const state = { domains: { director: read('director'), dataModules: read('dataModules') } };
     const draft = ctx.draft('ready');
+    draft.rows ??= {};   // (the first write of a deferred domain)
     const before = slotValue(draft.now);
     const turn = (before?.turn ?? 0) + 1;
     const clock = clockNow(state);
     const row = asked ? addRow(ctx, draft, { person: payload.person, note: payload.note, day: dayOf(clock), turn, out: null }) : null;
     draft.now = toSlot({ at: payload.at, sid: ctx.reply?.sid ?? null, turn, clock, row, ...(!asked && typeof payload.why === 'string' && payload.why ? { why: payload.why.slice(0, 12) } : {}), ...foesKept(state, before) });
-    return { summary: '', narrate: false, data: { chain: true, ...(row ? { asked: row } : {}) } };
+    return { summary: '', narrate: false, data: { chain: true, turn, ...(row ? { asked: row } : {}) } };
 }
