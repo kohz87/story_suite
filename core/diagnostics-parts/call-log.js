@@ -6,8 +6,22 @@ const MAX_CALLS = 100;
 const MAX_TEXT = 120_000;
 const calls = [];
 let seq = 0;
+// What hides hidden notes in a text: (text, field) → text, given by the host from the modules' `hooks.redactCalls` (setCallRedactor). A text is
+// hidden before it is cut to MAX_TEXT, and one the hider cannot read is shown as NOT_SHOWN, never as it came.
+let redactor = null;
+const NOT_SHOWN = '(not shown)';
+
+/** The function that hides hidden notes in a logged text, `(text, field) → text` (field: system, prompt, answer, message or note); null for none. */
+export function setCallRedactor(fn) { redactor = typeof fn === 'function' ? fn : null; }
 
 const cut = value => (typeof value === 'string' ? value.slice(0, MAX_TEXT) : '');
+function shown(value, field) {
+    if (typeof value !== 'string' || !value || !redactor) return value;
+    try {
+        const out = redactor(value, field);
+        return typeof out === 'string' ? out : NOT_SHOWN;
+    } catch { return NOT_SHOWN; }
+}
 const num = value => (Number.isFinite(value) ? Math.round(value) : null);
 
 // The model a connection uses, as SillyTavern says it now (a profile by its name or id, else the chat's own connection); '' when it cannot tell.
@@ -32,8 +46,8 @@ export function logCall(entry = {}) {
         const profile = typeof entry.profile === 'string' ? entry.profile : '';
         calls.push({
             id: ++seq, at: Date.now(), who: String(entry.who ?? '') || 'A model call', feature: String(entry.feature ?? ''), profile, model: String(entry.model ?? '') || modelOf(profile),
-            maxTokens: num(entry.maxTokens), timeoutMs: num(entry.timeoutMs), ms: num(entry.ms), outcome: String(entry.outcome ?? 'ok'), message: cut(entry.message),
-            system: cut(entry.system), prompt: cut(entry.prompt), answer: cut(entry.answer), note: String(entry.note ?? ''),
+            maxTokens: num(entry.maxTokens), timeoutMs: num(entry.timeoutMs), ms: num(entry.ms), outcome: String(entry.outcome ?? 'ok'), message: cut(shown(entry.message, 'message')),
+            system: cut(shown(entry.system, 'system')), prompt: cut(shown(entry.prompt, 'prompt')), answer: cut(shown(entry.answer, 'answer')), note: String(shown(String(entry.note ?? ''), 'note')),
         });
         if (calls.length > MAX_CALLS) calls.splice(0, calls.length - MAX_CALLS);
     } catch { /* a log that fails changes nothing */ }

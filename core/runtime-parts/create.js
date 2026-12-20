@@ -10,6 +10,7 @@ import { currencyOffer } from '../../modules/inventory/money.js';
 import { connectionFor } from '../model-call/connection-for.js';
 import { MODEL_CALL_ERRORS, createCallQueue, createModelCalls, createOwnCalls, profileName, stModelCall } from '../model-call.js';
 import { readRecord } from '../persist.js';
+import { setCallRedactor } from '../diagnostics-parts/call-log.js';
 import { createRegistry } from '../registry.js';
 import { MAX_CHANGE_LINES, announceModules, createEvents, createSdk, createSettings, makeView, runQuery } from '../sdk.js';
 import { stateLinesOf } from './state-lines.js';
@@ -55,6 +56,12 @@ export function createRuntime({
     let events = null;
     let guardRefresh = null;   // the UI's redraw for a listener that fails late (setGuardRefresh)
     const registry = createRegistry({ hostVersion: SUITE_VERSION, oldHostVersion: HOST_VERSION, featureValue: id => features?.stored(id) });
+    // Diagnostics › Model calls shows no hidden note: each module's `hooks.redactCalls(text, field)` hides its own, in turn (a hook that throws, or answers no text, hides the whole text: call-log.js).
+    setCallRedactor((text, field) => registry.hooks('redactCalls').reduce((out, hook) => {
+        const next = hook(out, field);
+        if (typeof next !== 'string') throw new TypeError('redactCalls gave no text');
+        return next;
+    }, text));
     features = createFeatureStore({
         root: () => ctx.extensionSettings,
         registry,
