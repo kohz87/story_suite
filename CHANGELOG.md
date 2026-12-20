@@ -2,6 +2,10 @@
 
 What changed in each release, in short. The full record of every change is in [the detailed changelog](docs/history/CHANGELOG-detail.md); the three old extensions' history is in [docs/history/](docs/history/).
 
+## Unreleased
+
+- People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
+
 ## 0.1.12 — 19 Dec 2026
 
 - Packs: an installed pack is now kept as a file in SillyTavern's user files instead of inside SillyTavern's settings, which it rewrites on every settings save (the Arsveil-Type0 pair took 0.7 MB of it). Installed packs move by themselves on the next load.

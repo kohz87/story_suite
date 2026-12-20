@@ -4,7 +4,7 @@ import { narratorTies, tieRoster, tiesTracked } from '../core-keyrel.js';
 import { DEFAULT_BEHAVIOR_CRITERIA } from '../core-prompts.js';
 import { APPROX_CHARS_PER_TOKEN, INJECTION_CAP_BASE_TOKENS, DEFAULT_INJECTION_BUDGET_TOKENS, normalizeInjectionBudgetTokens, selectRelevantNpcs } from '../core-injection-selection.js';
 import { namesakes, sayWhich } from '../../meters/npc-meters-parts/namesakes.js';
-import { clauseBoundedInjection, compactInjectionBehaviorRubric, injectionEssentialBlock, injectionOptionalFields, lowPlayerStanding, referenceBlock, truncateInjectionText } from '../core-injection-parts.js';
+import { alsoPresentBlock, clauseBoundedInjection, compactInjectionBehaviorRubric, injectionEssentialBlock, injectionOptionalFields, lowPlayerStanding, referenceBlock, truncateInjectionText } from '../core-injection-parts.js';
 
 export function buildInjection(npcs, text, turn = 0, limit = 3, behaviorCriteria = DEFAULT_BEHAVIOR_CRITERIA, budgetTokens = DEFAULT_INJECTION_BUDGET_TOKENS, socialGraph = null, { includeAppearance = false, namedNpcIds = [], customFieldNames = [], sceneDeferred = false, awayNotes = null, gearLines = null, storyDay = null, levelOn = false, saidBeside = '' } = {}) {
     // Namesakes are shown as Name "Nickname"; this text says the line about each shared name it shows, unless `saidBeside` (the text sent with it) has it.
@@ -96,6 +96,17 @@ export function buildInjection(npcs, text, turn = 0, limit = 3, behaviorCriteria
         }
     }
 
+    // With looks on (includeAppearance), present people the limit or the budget left out get their look in one short line each (their hair and eyes are what a narrator
+    // otherwise guesses); before the references, after the cast's essentials and the rubric.
+    const alsoText = (() => {
+        const listed = new Set();
+        const block = includeAppearance ? alsoPresentBlock(present, new Set(relevant.map(npc => npc.id)), budgetChars - currentLength - 1, shownName, listed) : '';
+        if (!block) return '';
+        const which = whichFor(listed).filter(line => !header.includes(line));
+        return [...which, block].join('\n');
+    })();
+    if (alsoText) currentLength += alsoText.length + 1;
+
     // Mentioned and deceased references outrank optional enrichment but never the injected cast's
     // essentials; NPCs dropped from the cast for budget may still get their one line.
     const referenceText = (() => {
@@ -103,7 +114,7 @@ export function buildInjection(npcs, text, turn = 0, limit = 3, behaviorCriteria
         const block = referenceBlock(npcs || [], text, new Set(relevant.map(npc => npc.id)), customFieldNames, levelOn, shownName, listed);
         const room = budgetChars - currentLength - 1;
         // (a namesake only listed down here brings the line along, unless the header already says it)
-        const which = whichFor(listed).filter(line => !header.includes(line));
+        const which = whichFor(listed).filter(line => !header.includes(line) && !alsoText.includes(line));
         return block && room >= 80 ? truncateInjectionText([...which, block].join('\n'), room) : '';
     })();
     if (referenceText) currentLength += referenceText.length + 1;
@@ -146,6 +157,6 @@ export function buildInjection(npcs, text, turn = 0, limit = 3, behaviorCriteria
 
     // Rebuild with enriched NPC lines while preserving rubric placement.
     const rubricLine = lines.find(line => line.startsWith('RELATIONSHIP-TO-BEHAVIOR RUBRIC:')) || '';
-    const finalLines = [header, ...enriched, referenceText, rubricLine].filter(Boolean);
+    const finalLines = [header, ...enriched, alsoText, referenceText, rubricLine].filter(Boolean);
     return truncateInjectionText(finalLines.join('\n'), budgetChars);
 }

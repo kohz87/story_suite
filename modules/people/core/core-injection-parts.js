@@ -7,3 +7,4 @@ export { lowPlayerStanding, injectionEssentialBlock } from './core-injection-par
 export { injectionOptionalFields } from './core-injection-parts-parts/optional-fields.js';
 export { compactInjectionBehaviorRubric } from './core-injection-parts-parts/behavior-rubric.js';
 export { referenceBlock } from './core-injection-parts-parts/reference-block.js';
+export { alsoPresentBlock } from './core-injection-parts-parts/also-present.js';
