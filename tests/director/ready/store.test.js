@@ -86,3 +86,12 @@ test('rest, jump and fight are known from `now` alone, with the pulse off; no cl
     for (let i = 0; i < 4; i += 1) { seen.push(skipFor(at(900, foes), before)); before = { clock: 900, ...foesKept(at(900, foes), before) }; }
     assert.deepEqual(seen, ['fight', 'fight', '', ''], 'the same foes two replies running are a leftover, as the pulse reads them');
 });
+
+test('switched on with no NPC State beside it: nothing is asked, nothing stored, no problem', async () => {
+    let live = null;
+    const host = await createHost({ modules: [createModule({ host: { settings: id => live?.settings(id) ?? null } })], settings: { modules: { 'story-director': { 'ready.on': true } } } });
+    live = host.sdk;
+    await host.send('One.', 'Reply.');
+    assert.equal(host.head().domains.ready, undefined);
+    assert.deepEqual(host.problems?.() ?? [], []);
+});

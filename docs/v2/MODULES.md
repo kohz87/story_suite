@@ -71,7 +71,7 @@ Kinds: `agenda`, `event`, `hook`, `quest`, `clock`, `beat`, `secret` (v1 grammar
 `src/tracker.js` behaviour ported to these records), `time` (`~ time Goldwane 12, 12:45 pm` or
 `! time +2h`). Context: static = the Director's change-line rules; tail = the Director note (v1 `note.js`
 rules: due, relevant, checks), budget ~500. Queries: `director.time`, `director.replyClock({ sid })` (`{ minutes }`: the clock as that reply began, as replayed), `director.timeCards({ clock, receipts })` (each time receipt's line for `reply.changes`, SPEC §2.4), `director.threads({ kind, status })`,
-`director.thread({ key })`. Tab: **Director** (threads, problems).
+`director.thread({ key })`, `director.ready.now({ at?, preview? })` (null while "Let people tell their secrets" is off, else `{ on, asked: { person, note } | null }`: the pack secret the reply is asked for, ids only; NPC State leaves it to the Director). Tab: **Director** (threads, problems).
 
 ### C2. Story-told quests
 

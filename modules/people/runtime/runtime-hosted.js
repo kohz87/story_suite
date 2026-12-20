@@ -254,7 +254,7 @@ export function createHostedPart(rt, deps) {
     function hostedEventWatch(state, messageId) {
         const adapter = adapterMeters();
         if (!adapter || (Number.isInteger(messageId) && messageId !== latestMessageId(true))) return [];
-        try { return adapter.eventWatch?.(scenePresenceView(state?.npcs || [])) || []; } catch { return []; }
+        try { return adapter.eventWatch?.(scenePresenceView(state?.npcs || []), { after: Number.isInteger(messageId) }) || []; } catch { return []; }
     }
 
     // (v2 hidden notes) What a scanner or one-pass prompt is asked about hidden notes while hosted: the layered notes for a new

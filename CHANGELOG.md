@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Story: a new switch, Let people tell their secrets (Story settings, off by default). On: people who trust you enough let a pack secret slip, one at a time, instead of holding it back forever.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
 
 ## 0.1.12 — 19 Dec 2026

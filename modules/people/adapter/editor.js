@@ -296,15 +296,18 @@ export function createEditorPart(session, deps) {
     /**
      * The story events to watch for in this scan: for each present dossier (of `npcs`, Delta's records), its notes that open
      * on an event and are still locked and not shut by hand. Short on purpose (6 people, 3 events each):
-     * [{ key: 's1', id: dossier id, name, note: noteId, event }]. [] without a host or without such notes.
+     * [{ key: 's1', id: dossier id, name, note: noteId, event }]. [] without a host or without such notes. `after`: the scan after a reply
+     * (else the prompt before one). While the Director asks for secrets, no pack secret is listed before a reply, and after it only the asked one.
      */
-    function eventWatch(npcs) {
+    function eventWatch(npcs, { after = false } = {}) {
         if (!session.hosted || !Array.isArray(npcs)) return [];
         const entries = sliceEntries() ?? [];
         const out = [];
         let people = 0;
         const owners = ownersNow();
-        const open = worldSecretsOn?.() ? offeredSecrets(npcs, entries, owners) : null;
+        const directed = worldSecretsOn?.() ? directorAsks() : null;
+        const open = worldSecretsOn?.() && !directed ? offeredSecrets(npcs, entries, owners) : null;
+        const asked = (after && directed?.asked) || null;
         for (const npc of npcs) {
             if (people >= EVENT_WATCH_NPCS) break;
             if (!npc?.id || !npc.present || npc.archived) continue;
@@ -314,13 +317,18 @@ export function createEditorPart(session, deps) {
             const events = notes.filter(note => note.when).slice(0, EVENT_WATCH_EACH).map(note => ({ note, event: note.when }));
             // A pack secret whose gate is open (world-events switch) may come out: the same watch, so the model can write its `~ reveal` line.
             // Only the one the tail offers ("(may come out)": the first open one a person, two in all), so the watch never lists the others (final review M2).
-            const offered = open?.get(npc.id);
+            const offered = asked?.person === npc.id ? notes.find(note => note.id === asked.note) : open?.get(npc.id);
             if (offered && events.length < EVENT_WATCH_EACH) events.push({ note: offered, event: secretWatchEvent(offered.text) });
             if (!events.length) continue;
             people += 1;
             for (const { note, event } of events) out.push({ key: `s${out.length + 1}`, id: npc.id, name: npc.name, note: note.id, event });
         }
         return out;
+    }
+
+    // What the Director asks the head reply for (director.ready.now), null while it asks for nothing (its switch is off, or there is no Director).
+    function directorAsks() {
+        try { return session.sdkRef?.query?.('director.ready.now', {}) ?? null; } catch { return null; }
     }
 
     // The open pack secret of each present person the narrator is offered: the first open one in the pack's order, people by id, two in all → Map(id → note).
