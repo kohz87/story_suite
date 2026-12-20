@@ -18,10 +18,10 @@ const isInt = value => Number.isSafeInteger(value);
 // Everyone the people store keeps, as choose.js asks about them.
 function peopleOf(query, { npcs, director, persona }) {
     const agendas = orderedThreads(director).filter(thread => thread.kind === 'agenda' && thread.status === 'active').map(thread => ({ key: thread.key, fields: thread.fields ?? {} }));
-    const away = new Set((ask(query, 'director.away', {}, []) ?? []).filter(row => row.away).flatMap(row => [row.name, ...row.aliases]).map(lineKey));
+    const away = new Set((ask(query, 'director.away', {}, []) ?? []).filter(row => row.away).flatMap(row => [row.name, ...(row.aliases ?? [])]).map(lineKey));
     return (ask(query, 'people.list', {}, []) ?? []).map(row => {
         const record = npcs[row.id] ?? {};
-        const names = [row.name, ...row.aliases];
+        const names = [row.name, ...(row.aliases ?? [])];
         return {
             person: row.id, goal: record.goal, seenTurn: record.lastSeenTurn, present: row.present, withYou: row.withYou, leaveOut: record.leaveOut === true,
             away: names.some(name => away.has(lineKey(name))), dead: row.lifeState === 'deceased' || isTerminalNpcDeath(record),
