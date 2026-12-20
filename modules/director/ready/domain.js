@@ -8,7 +8,7 @@
 
 import { slotValue } from '../../../core/slot.js';
 
-export const LIMITS = Object.freeze({ rows: 60, id: 120, foes: 600 });
+export const LIMITS = Object.freeze({ rows: 60, most: 600, id: 120, foes: 600 });
 export const HOLDS = Object.freeze(['danger', 'asleep', 'skipped', 'aside']);
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -28,7 +28,8 @@ function validate(slice) {
     if (!isRecord(slice) || !isRecord(slice.rows)) return ['ready is not { rows, now }.'];
     const errors = Object.keys(slice).filter(key => key !== 'rows' && key !== 'now').map(key => `ready has an unknown field "${key}".`);
     const ids = Object.keys(slice.rows);
-    if (ids.length > LIMITS.rows) errors.push(`ready.rows holds more than ${LIMITS.rows} rows.`);
+    // (a new row trims to `rows`; a deleted reply or a Re-read can bring an older one back over it, until the next row trims again)
+    if (ids.length > LIMITS.most) errors.push(`ready.rows holds more than ${LIMITS.most} rows.`);
     for (const id of ids) {
         const row = slice.rows[id];
         if (!/^rd_[0-9a-z]{8}$/.test(id) || !isRecord(row) || !idOk(row.person) || !idOk(row.note) || !isInt(row.turn) || !orNull(row.day, isInt) || !orNull(row.out, outOk)

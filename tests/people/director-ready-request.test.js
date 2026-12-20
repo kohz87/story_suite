@@ -4,6 +4,8 @@ import { readySuite, RITE, VEIL, people } from './helpers/ready-suite.js';
 import { redactRequest, requestText } from '../../modules/director/ready/wording.js';
 import { buildSelectors } from '../../ui/select/build.js';
 import { createSbPort } from '../../ui/port/sb-port.js';
+import { askHook } from '../../modules/director/ready/ask-hook.js';
+import { queries, READY_NOW } from '../../modules/director/ready/queries.js';
 import { redactSentOf } from '../../core/sent/sent.js';
 
 // The request and NPC State's side of it, as the narrator gets them.
@@ -143,4 +145,21 @@ test('nobody to ask: no pack secrets met stores nothing; World events off asks n
     const early = await readySuite({ records: people({ oren: { seenCount: 2 }, temiwa: { present: false } }) });
     await early.say([]);
     assert.deepEqual([early.now().why, early.rows()], ['none', []]);
+});
+
+test('a Continue after the asked person is gone, dead or archived: no request, no "Keep them back", no throw', async () => {
+    const s = await readySuite();
+    await s.say([]);
+    const id = s.rows()[0].person;
+    const asked = change => {
+        const state = structuredClone(s.host.head());
+        change(state.domains.people.npcs, id);
+        const tools = { settings: () => ({ on: true }), reply: { sid: s.now().sid } };
+        const query = (name, args) => (name === READY_NOW ? queries[READY_NOW](state, args, tools) : []);
+        return [query(READY_NOW, {}).asked, askHook({ settings: tools.settings, state, query, chat: [] }, { type: 'continue' })];
+    };
+    assert.equal(asked(() => {})[1].lines.length, 1, 'still there, out of the scene: asked by their stored name');
+    assert.deepEqual(asked((npcs, key) => { delete npcs[key]; }), [null, undefined]);
+    assert.deepEqual(asked((npcs, key) => { npcs[key].archived = true; }), [null, undefined]);
+    assert.deepEqual(asked((npcs, key) => { Object.assign(npcs[key], { lifeState: 'deceased', lifeStateCertainty: 'explicit' }); }), [null, undefined]);
 });

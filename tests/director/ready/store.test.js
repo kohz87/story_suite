@@ -77,6 +77,21 @@ test('at most 60 rows: the oldest go', async () => {
     }
 });
 
+test('a reply asked more than 60 asks back is deleted: every later ask stands, with no problem, equal live', async () => {
+    const s = await open();
+    for (let i = 0; i < 70; i += 1) s.asks.push(i % 2 ? A : B);
+    for (let i = 0; i < 70; i += 1) await s.host.send('On.', 'On.');
+    const last = s.now().row;
+    await s.host.st.deleteMessage(6);
+    assert.ok(s.ready().rows[last]);
+    assert.equal(s.now().row, last);
+    assert.deepEqual((s.host.store.problems?.() ?? []).map(item => item.message), []);
+    s.same('deleted far back');
+    s.asks.push(A);
+    await s.host.send('On.', 'On.');
+    assert.equal(s.rows().length, 60, 'the next ask trims again');
+});
+
 test('rest, jump and fight are known from `now` alone, with the pulse off; no clock is no reason', () => {
     const at = (minutes, more = {}) => ({ domains: { director: { time: { minutes } }, ...more } });
     const rested = minutes => ({ dataModules: { instances: { x: { chat: { fields: { 'rested-at': minutes } } } } } });

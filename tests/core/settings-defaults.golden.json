@@ -188,6 +188,7 @@
       "pulse.invents": true,
       "pulse.mode": "lively",
       "pulse.showUnderReply": false,
+      "ready.on": false,
       "screens.hideBehind": true,
       "time.lapses": true,
       "time.recapHours": 6,

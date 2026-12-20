@@ -21,7 +21,7 @@ export function askHook(view, info) {
     const open = () => { try { return view.query('npc.secrets.open', {}) ?? []; } catch { return []; } };   // (no NPC State: nobody)
     if (info?.type === 'continue') {
         const asked = view.query(READY_NOW, {})?.asked;
-        return asked ? { lines: request(state, asked, open().find(row => row.person === asked.person)?.name ?? state.domains.people.npcs[asked.person].name, true) } : undefined;
+        return asked ? { lines: request(state, asked, open().find(row => row.person === asked.person)?.name ?? state.domains.people.npcs[asked.person].name ?? '', true) } : undefined;
     }
     if (info?.commit === false) return undefined;
     const people = open();

@@ -2,7 +2,7 @@
 
 import { readReady } from './domain.js';
 import { readyPeople } from './pick.js';
-import { toldIn } from './read.js';
+import { canTell, toldIn } from './read.js';
 
 export const READY_NOW = 'director.ready.now';
 
@@ -16,7 +16,7 @@ function readyNow(state, args = {}, tools = null) {
     const { now, rows } = readReady(state?.domains?.ready);
     const row = rows.find(item => item.id === now?.row);
     const mine = row && args?.preview !== true && (Number.isInteger(args?.at) ? now.at === args.at || now.at === args.at - 1 : Boolean(now.sid) && now.sid === tools?.reply?.sid);
-    const open = mine && (row.out === null || row.out === 'missed') && !toldIn(state)(row.person, row.note);
+    const open = mine && (row.out === null || row.out === 'missed') && canTell(state, row.person) && !toldIn(state)(row.person, row.note);
     return { on: true, asked: open ? { person: row.person, note: row.note } : null };
 }
 
