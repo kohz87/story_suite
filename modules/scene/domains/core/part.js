@@ -121,7 +121,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
                 let loads = null;
                 try { loads = view.query('inventory.loads'); } catch { loads = null; }
                 const days = storyDaysPassed(view);
-                const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, days, before: days > 0 ? view.beforeLatestReply?.() ?? null : null, loads: Array.isArray(loads) ? loads : null });
+                const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, first: firstReader(view), days, before: days > 0 ? view.beforeLatestReply?.() ?? null : null, loads: Array.isArray(loads) ? loads : null });
                 return { lines: [...scene, ...inventory.lines, ...heavy], optional: inventory.optional, optionalBefore: inventory.optionalBefore };
             },
             budget: CORE_BUDGET,

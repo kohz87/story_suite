@@ -49,6 +49,9 @@ const asOneEach = list => owners(list).flatMap(owner => asOne(list.filter(item =
 // (The ask for a coin line is the coin kind's grammar line alone, once.)
 export const WALLET_NOTE = 'before this reply';
 
+// The first reply's ask for what the opening says the reader has (the story's macro stays for the host's substitute).
+export const FIRST_BAG = 'nothing listed yet. Write + item for each thing the opening says {{user}} has, with | equipped for what is worn.';
+
 const of = load => (load ? ` (${oneLine(String(load.name ?? '')).slice(0, 80)}, ${load.load} of ${load.limit})` : '');
 
 /**
@@ -58,7 +61,7 @@ const of = load => (load ? ` (${oneLine(String(load.name ?? '')).slice(0, 80)}, 
  * line (the supplies the reply did not change, against the state `before` it) is a required line after your carried things. `loads` is the `inventory.loads` answer (each person's load and
  * limit; without it the lines carry no numbers and companions' things are told as "Carried (name)").
  */
-export function inventoryTail(state, { currency, chars, optionalChars, days = 0, before = null, loads = null }) {
+export function inventoryTail(state, { currency, chars, optionalChars, days = 0, before = null, first = false, loads = null }) {
     const inventory = state?.domains?.inventory;
     // What is on a story mount (a stack's `on`): with the party it is told "on <mount>", stabled it is told at the mount's place, not carried.
     const stands = mountStands(state?.domains?.scene, (Array.isArray(loads) ? loads : []).map(row => row.name));
@@ -88,7 +91,10 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const people = keepsakePeople(state);
     const companions = (Array.isArray(loads) ? loads : []).filter(row => row.owner !== 'party').flatMap(row => {
         const theirs = items.filter(item => item.owner === row.owner && !worn(item) && !isSupply(item));
-        const phrases = [...keepsakePhrases(people.find(person => person.id === row.owner)?.keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne, mountOf })];
+        // (a keepsake the same companion also holds as an item is told once, as the item)
+        const held = new Set(items.filter(item => item.owner === row.owner).map(item => item.name.trim().toLowerCase()));
+        const keepsakes = (people.find(person => person.id === row.owner)?.keepsakes ?? []).filter(entry => !held.has(String(entry.name).trim().toLowerCase()));
+        const phrases = [...keepsakePhrases(keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne, mountOf })];
         return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1250).lines : [];
     });
     const withYou = new Set((Array.isArray(loads) ? loads : []).map(row => row.owner));
@@ -134,7 +140,8 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
         const label = owner === 'party' ? `Carried${of(loadOf('party'))}` : `Carried (${ownerName(state, owner)})`;
         told(carriedPhrases(inventory, carried.filter(item => item.owner === owner), { asOne, noteChars: 40, mountOf }), label, { also: 'carried' });
     }
-    if (!carried.length && !supplyRows.length) lines.push(`Carried${of(loadOf('party'))}: nothing`);
+    // (the chat's first reply, with nothing in the bag: the opening's things are asked for once, not "nothing")
+    if (!carried.length && !supplyRows.length) lines.push(`Carried${of(loadOf('party'))}: ${first && !items.length ? FIRST_BAG : 'nothing'}`);
     if (more) optional.push(`…and ${more} more item${more === 1 ? '' : 's'}.`);
     return { lines: [...lines, ...(cue ? [cue] : []), ...equipped, ...companions, wallet, ...tail], optional, optionalBefore: wallet };
 }

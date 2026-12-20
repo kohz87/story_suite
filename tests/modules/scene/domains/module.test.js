@@ -224,10 +224,12 @@ test('tail: place, present, equipped, wallet and carried items with notes trimme
 test('tail: an empty start says so', () => {
     const module = core();
     // A new chat has no look yet, so the tail also asks the narrator to set it (the note comes before the inventory lines).
-    assert.deepEqual(module.context.tail(view(initialState([module]))), { lines: [youNote(undefined), 'Carried: nothing', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [], optionalBefore: `Wallet (${WALLET_NOTE}): 0 gold` });
+    assert.deepEqual(module.context.tail(view(initialState([module]))), { lines: [youNote(undefined), 'Carried: nothing listed yet. Write + item for each thing the opening says {{user}} has, with | equipped for what is worn.', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [], optionalBefore: `Wallet (${WALLET_NOTE}): 0 gold` });
     const set = initialState([module]);
     set.domains.scene.you = { rank: '', wearing: 'a coat', condition: 'tired' };
-    assert.deepEqual(module.context.tail(view(set)), { lines: ['{{user}}: wears a coat; condition tired', 'Carried: nothing', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [], optionalBefore: `Wallet (${WALLET_NOTE}): 0 gold` });
+    assert.deepEqual(module.context.tail(view(set)), { lines: ['{{user}}: wears a coat; condition tired', 'Carried: nothing listed yet. Write + item for each thing the opening says {{user}} has, with | equipped for what is worn.', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [], optionalBefore: `Wallet (${WALLET_NOTE}): 0 gold` });
+    // (a view with no chat count is the first reader; after the first reply the bag says only "nothing")
+    assert.equal(module.context.tail({ ...view(set), chat: { readers: 2 } }).lines[1], 'Carried: nothing');
 });
 
 test('tail: a long inventory overflows into optional, then into a count, within the budget', () => {
