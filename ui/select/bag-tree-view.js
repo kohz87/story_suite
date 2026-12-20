@@ -7,6 +7,7 @@ import { bagText } from '../../modules/inventory/bag-text-serialize.js';
 import { parseBagText } from '../../modules/inventory/bag-text-parse.js';
 import { bagTree } from '../../modules/inventory/bag-tree.js';
 import { rarityOfKeepsake } from '../../modules/inventory/try-keepsake.js';
+import { stacksLeftAt } from './bag-left-stacks.js';
 
 // `rows` with the alike ones joined into the first of them; a row with no pile (worn, a keepsake) stays its own.
 function joined(rows, pileOf) {
@@ -25,7 +26,7 @@ function joined(rows, pileOf) {
 
 /**
  * `edit` (the inventory.bagEdit answer), `reader` (your name), `newStacks` (the stacks the head reply changed) → `[top]` as bagTree gives
- * them, each row with `stack` (or `keep: { person, name }`), `desc`, `isNew`, its `rarity` (null when common), `role` and `where`; null
+ * them (a place's top, when a base is marked, with `place`, `base` and `stacks`), each row with `stack` (or `keep: { person, name }`), `desc`, `isNew`, its `rarity` (null when common), `role` and `where`; null
  * without a model.
  */
 export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
@@ -52,5 +53,6 @@ export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
     if (node.carrier) node.stack = refs[(parsed.carriers.get(node.key)?.line ?? 0) - 1]?.carrier ?? null;
     return node;
   };
-  return bagTree(parsed, { reader, people: edit.people ?? [], here: edit.here ?? '' }).map(shape);
+  // (with a base marked, each place's top also carries the stacks Remove all takes: `stacks`)
+  return bagTree(parsed, { reader, people: edit.people ?? [], here: edit.here ?? '' }).map(shape).map(top => (top.place === undefined ? top : { ...top, stacks: stacksLeftAt(edit, top) }));
 }

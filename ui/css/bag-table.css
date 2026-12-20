@@ -63,6 +63,7 @@
 .bag-tag.car{background:#2b2350;color:#cfc2ff}
 .bag-table details.bag-sub>summary .bag-tag.car{background:none;padding:0;font-weight:700}
 .bag-tag.base{background:#1f2a1f;color:#9fe3b8}
+.bag-tag.mark{background:#2b2350;color:#fff;border:1px solid #6b5ccf}
 .bag-tag.away{background:#262836;color:#b9bccf}
 .bag-tag.here{background:#123326;color:#7fe0b0}
 /* H26: the rarity tag (green) and the armour or shield tag (blue) after a name, in the Bag, the Edit's preview and the details */
@@ -71,3 +72,7 @@
 .bag-gtag.gt-role{background:#12304a;color:#9cc8ff}
 /* (an owner's fold is the mock's group box) */
 .bag-table details.bag-tree{background:#1a1b21;border-color:#24252e}
+.bag-removeall{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 12px;color:#b9bccf;font:600 13px var(--su-font)}
+.bag-removeall button{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid #3a3d52;background:#1d1f2b;color:#e6e8f5;font:700 13px var(--su-font)}
+.bag-removeall .bag-ra-yes{border-color:#a8484f;background:#4a1d22}
+.bag-removeall .bag-ra-say{flex-basis:100%;color:#f0a0a6}

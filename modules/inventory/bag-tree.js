@@ -11,9 +11,9 @@ import { gearRoleOf } from './gear-role.js';
 
 const low = text => String(text ?? '').toLowerCase();
 
-// The tag of a group: a person's base, a place's cap, whether you are there.
-function topTag(group, { here }) {
-  if (group.root.kind === 'asset') return [{ text: samePlace(here, group.root.place) ? 'here' : 'not here', tone: samePlace(here, group.root.place) ? 'here' : 'away' }];
+// The tag of a group: a person's base, a place's cap, whether you are there, and "Base" for a place the reader marked as theirs.
+function topTag(group, { here }, isBase) {
+  if (group.root.kind === 'asset') return [...(isBase ? [{ text: 'Base', tone: 'mark' }] : []), { text: samePlace(here, group.root.place) ? 'here' : 'not here', tone: samePlace(here, group.root.place) ? 'here' : 'away' }];
   return [];
 }
 
@@ -23,7 +23,7 @@ const carrierTag = (carrier, asset) => ({ text: `${carrier.kind} +${carrier.carr
 /**
  * `parsed` (parseBagText's) → `[{ key, kind, title, tags, count, fresh, rows, subs }]`, a sub `{ key, title, level, carrier, tags, count,
  * fresh, rows, subs }` (`carrier`: `{ kind, carry }` or null for a category), a row `{ name, qty, note, line, level, rarity, role, where }`
- * (`rarity` null when common or not written; `role` 'armour', 'shield' or null; `where` the titles above it, "Rav › Equipment"). `ctx` = `{ reader,
+ * (a place's top also has `place` and `base` when the reader has marked a base; `rarity` null when common or not written; `role` 'armour', 'shield' or null; `where` the titles above it, "Rav › Equipment"). `ctx` = `{ reader,
  * people, here (the scene's place), fresh (Set of group keys new in this text) }`. A top group with nothing in it is kept (its count 0).
  */
 export function bagTree(parsed, { reader = '', people = [], here = '', fresh = new Set() } = {}) {
@@ -34,7 +34,9 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
     const placeRoot = asset ? { kind: 'asset', place: group.root.place } : group.root;
     const key = asset ? rootKey(placeRoot) : ownerKey(group.root);
     const levels = rootLevels(placeRoot, reader, people);
-    if (!tops.has(key)) tops.set(key, { key, kind: asset ? 'asset' : group.root.kind === 'keep' ? 'keep' : 'carried', title: asset ? levels.join(' › ') : levels[1], tags: topTag(group, { here }), count: 0, fresh: false, rows: [], subs: [], number: null });
+    if (!tops.has(key)) tops.set(key, { key, kind: asset ? 'asset' : group.root.kind === 'keep' ? 'keep' : 'carried', title: asset ? levels.join(' › ') : levels[1], tags: topTag(group, { here }, parsed.bases?.has(low(group.root.place))), count: 0, fresh: false, rows: [], subs: [], number: null,
+      // (with a base marked, a place's top says its name and whether it is one: the Bag's "Left behind" group and its Remove all)
+      ...(asset && parsed.bases?.size ? { place: group.root.place, base: parsed.bases.has(low(group.root.place)) } : {}) });
     return tops.get(key);
   };
   const subIn = (node, key, make) => {

@@ -2081,5 +2081,13 @@
   "tests/people/death-check.test.js": "Tests the death check's parts: the flags, the prompt and answer reader, the questions store and the after-reply hook with a scripted model.",
   "tests/suite/integration/death-check.test.js": "Suite test of the death check with a scripted model: a died line kept on the reply through swipe, delete, Re-read and rebuild; alive, unsure, a failed call and the switch off; no practice from a check line.",
   "tests/ui/game/death-asks.test.js": "Tests the People page's death questions: which stay open, and Mark dead / Not dead at the top of the page.",
-  "modules/world/daily/stored.js": "World events, the daily step: leaves out of the stored step state the event rows that say only dormant and the cooldowns no later day reads, since that state is written whole on every stepped day."
+  "modules/world/daily/stored.js": "World events, the daily step: leaves out of the stored step state the event rows that say only dormant and the cooldowns no later day reads, since that state is written whole on every stepped day.",
+  "modules/inventory/bag-bases-edit.js": "Applies a Bag Edit's \"My base\" marks: a place marked or unmarked as the reader's base, at most eight, each once.",
+  "ui/select/bag-left-stacks.js": "Works out the stacks \"Remove all\" takes from one place of the Bag tab: what is left there and what lies on a mount stabled there.",
+  "ui/tabs/bag/bag-left-behind.js": "Draws the Bag tab's \"Left behind\" fold (the places that are not a base, shut by default) and each place's Remove all that asks once.",
+  "tests/modules/inventory/bases-edit.test.js": "Tests \"My base\": the header mark, the Save's payload and command, the limit of eight, the guard's witness, and the text read and written back.",
+  "tests/modules/inventory/bases-flow.test.js": "Tests \"My base\" through the real pipeline: the Save, Remove all, and swipe, Re-read, middle delete, rewind, rebuild and reload agreeing.",
+  "tests/modules/inventory/bases-tail.test.js": "Tests the narrator's base line: away from the base and its town, in the same town, at the base, none, cut first, and what three bases cost.",
+  "tests/ui/tabs/bag/bag-left-behind.test.js": "Tests the Bag tab with a base marked: people, bases, then Left behind, shut, with Remove all asking once and sending one delete.",
+  "tests/ui/rendered/bag-base-left-behind.test.js": "Rendered check of the Bag with a base at 1280 and 390 px, dark and light, by touch: Base tag, Left behind, 44 px Remove all and its answers."
 }

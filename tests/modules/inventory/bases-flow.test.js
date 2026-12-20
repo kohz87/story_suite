@@ -72,3 +72,22 @@ test('a Re-read that changes what the Save marked leaves the whole Save off', as
     assert.equal((await host.turn.reread(indexOf(host, 'Packed.'))).ok, true);
     await agree(t, host, 're-read after a later Save');
 });
+
+test('Remove all: what lies at a place goes by one table delete, and swipe, Re-read and a reload agree with it', async t => {
+    const host = await fresh(t);
+    await host.send('Kit.', reply('Packed.', ['+ item Rope x3', '+ item Lamp', '- item Rope | qty: 2 | left at: Hollin Mill', '- item Lamp | left at: Hollin Mill', '+ item Tarp', '- item Tarp | left at: Gull Steps']));
+    assert.equal((await host.sdk.command('inventory.bagEdit', { bases: [{ place: 'Gull Steps', on: true }] })).ok, true);
+    const model = host.sdk.query('inventory.bagEdit', {});
+    const stacks = model.items.filter(item => item.place === 'Hollin Mill').map(item => item.stack);
+    assert.equal(stacks.length, 2);
+    const result = await host.sdk.command('inventory.bagEdit', { table: { delete: stacks } });
+    assert.equal(result.ok, true, result.message);
+    const left = () => host.sdk.query('inventory.bagEdit', {}).items.filter(item => item.place !== null).map(item => `${item.place}: ${item.name}`);
+    assert.deepEqual(left(), ['Gull Steps: Tarp'], 'the base keeps its things, the other place is empty');
+    assert.deepEqual(basesOf(host), ['Gull Steps']);
+    const done = await agree(t, host, 'removed');
+    await host.send('On.', reply('On.', ['+ coin 1']));
+    assert.equal(await agree(t, host, 'a later message'), done);
+    assert.equal((await host.turn.reread(indexOf(host, 'Packed.'))).ok, true);
+    await agree(t, host, 're-read');
+});
