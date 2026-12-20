@@ -108,7 +108,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     // (someone who left keeps a "Carried (name)" line with their food: only the party's and the travellers' are told as supplies, and asked about after a day)
     const inParty = owner => owner === 'party' || !Array.isArray(loads) || withYou.has(owner);
     const supplyRows = [...items.filter(item => !worn(item) && isSupply(item) && inParty(item.owner)), ...hereLeft.filter(isSupply)];
-    const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames(supplyRows, before, owner => ownerName(state, owner))) : null;
+    const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames(supplyRows, inventory, before, owner => ownerName(state, owner))) : null;
     let spare = optionalChars;
     // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net"; names only in the same town; nothing elsewhere.
     for (const { label, phrases } of placeParts(inventory, left.filter(item => !supplyRows.includes(item)), here, asOneEach)) {
@@ -139,7 +139,9 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
             if (main.taken < phrases.length) out.spilled = true;
             if (main.taken + rest.taken < phrases.length) out.cut = true;
         };
-        if (full.length) told(pack('Supplies', full, Math.max(0, room)).taken < full.length ? short : full, 'Supplies', 'supplies');
+        // (their notes, how much is left, go only when the whole does not fit in the two together, or none of it in the guaranteed lines)
+        const taken = pack('Supplies', full, Math.max(0, room)).taken;
+        if (full.length) told(taken && taken + pack('Also supplies', full, Math.max(0, left2), taken).taken === full.length ? full : short, 'Supplies', 'supplies');
         for (const owner of owners(carried)) {
             told(carriedPhrases(inventory, carried.filter(item => item.owner === owner), { asOne, noteChars: 40, mountOf }), owner === 'party' ? `Carried${of(loadOf('party'))}` : `Carried (${ownerName(state, owner)})`, 'carried');
         }
@@ -163,7 +165,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     let total = null;
     if (run.cut) {
         total = totalLine(supplyPhrases(inventory, supplyRows.filter(row => row.place === undefined), supplyIn).length, countOthers());
-        run = bag(chars - size([...others, ...equippedLines, total]));
+        if (total) run = bag(chars - size([...others, ...equippedLines, total]));
     }
     optional.push(...run.optional);
     const lines = [...run.lines];

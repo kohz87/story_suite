@@ -20,12 +20,16 @@ const paper = item => defaultWeight({ name: item.name, kind: 'goods' }) === 0;
 // The last word of a name, hyphens and punctuation apart: "Tin water-flask" ends on "flask".
 const lastWord = name => String(name ?? '').split(/[^\p{L}\p{N}]+/u).filter(Boolean).at(-1) ?? '';
 
+// "Book of Herbs", "Recipe for stew": a paper about one, by its first words; "Rations (3 days)": what stands in brackets at the end is no part of the name.
+const ABOUT = /^(?:(?:an?|the|old|small)\s+)?(?:book|recipe|list|note|notes|map|guide|study)\s+(?:of|for|on|to|about)\b/iu;
+const plain = name => String(name ?? '').replace(/\s*\([^()]*\)\s*$/u, '');
+
 /** Whether a listed item is a supply: of kind supply; else goods, material or quest whose NAME ends on a supply word ("Lamp Oil", "Smoked eel"). Never by
  * its note, never equipment or a consumable, never a paper or a healing thing (lead 26 Nov). */
 export function isSupply(item) {
     if (item.kind === 'supply') return true;
     if (!['goods', 'material', 'quest'].includes(item.kind)) return false;
-    return !paper(item) && !HEALING.test(String(item.name ?? '')) && SUPPLY.test(lastWord(item.name));
+    return !paper(item) && !HEALING.test(String(item.name ?? '')) && !ABOUT.test(String(item.name ?? '')) && SUPPLY.test(lastWord(plain(item.name)));
 }
 
 const dayOf = state => {

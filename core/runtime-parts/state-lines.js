@@ -6,6 +6,8 @@ import { openThreadLines } from './open-threads.js';
 const DOMAINS = Object.freeze(['scene', 'inventory']);
 // Only the lines that state facts (the scene's other tail lines are instructions to the narrator, not state).
 const FACT = /^(Place|Present|Equipped|Wallet|Supplies|Also supplies|Carried|Also carried)\b/;
+// (an empty bag on the first reply asks for the opening's things: an ask, not a fact)
+const ASK = /^Carried[^:]*: nothing listed yet/;
 
 /** The tail lines of the modules that own the scene or the inventory, in tail order; a module whose tail throws gives none. `viewOf()` → the view the tails read. */
 export function stateLinesOf(registry, viewOf) {
@@ -17,7 +19,7 @@ export function stateLinesOf(registry, viewOf) {
         try { tail = context.tail(view); } catch { tail = null; }
         for (const line of Array.isArray(tail?.lines) ? tail.lines : []) {
             const text = typeof line === 'string' ? line : line?.text;
-            if (typeof text === 'string' && FACT.test(text.trim())) out.push(text.trim());
+            if (typeof text === 'string' && FACT.test(text.trim()) && !ASK.test(text.trim())) out.push(text.trim());
         }
     }
     // The open hooks and quests by name, so the repair never adds a lead the story already holds under other words; before Carried (the longest line, the one a limit cuts).

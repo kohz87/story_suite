@@ -38,3 +38,9 @@ test('each thing is judged by its own place: a cart whose words name the scene i
     assert.deepEqual(parts.map(part => part.label), [`At ${where} (here)`]);
     assert.ok(parts[0].phrases.every(phrase => !/Spare axle/.test(phrase)), JSON.stringify(parts));
 });
+
+test('a cart stabled at another place of the same town is not here, told once and by name', () => {
+    const defs = { m: def('m', 'Peat handcart', 'goods'), p: def('p', 'Plums') };
+    const rows = [{ stack: 'm', name: 'Peat handcart', qty: 1, owner: 'party', place: 'Harrow / Stable', note: '', mount: 'Peat handcart' }];
+    assert.deepEqual(placeParts({ stacks: {}, defs }, rows, 'Harrow / Inn', list => list).map(part => part.label), ['At Harrow / Stable (same town, out of reach from here)']);
+});
