@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.23",
+	"version": "0.1.24",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -7840,32 +7840,38 @@
 					{
 						"id": "the-cut-copper",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "The day they cast her out, the cub-master paid her for her season with a copper cut clean in half and said it was all she was worth; that is where \"Half-Coin\" comes from, and she still carries the half."
+						"text": "The day they cast her out, the cub-master paid her for her season with a copper cut clean in half and said it was all she was worth; that is where \"Half-Coin\" comes from, and she still carries the half.",
+						"sign": "Nasai tosses up a button and catches it with a slap, guessing its weight out loud."
 					},
 					{
 						"id": "the-cub-masters-son",
 						"gate": "meter trust >= 25 or meter affection >= 25 or meter tension >= 40",
-						"text": "She was not thrown out only for being small: in her first rage she broke the cub-master's son's arm, and his blade gave her the cheek scar. The branch remembers it as an attack; she remembers none of it."
+						"text": "She was not thrown out only for being small: in her first rage she broke the cub-master's son's arm, and his blade gave her the cheek scar. The branch remembers it as an attack; she remembers none of it.",
+						"sign": "Nasai flexes her right hand until the knuckles crack, one after another, and shakes it loose."
 					},
 					{
 						"id": "the-one-who-took-her-place",
 						"gate": "meter trust >= 35 or meter affection >= 35 or fact:famous-company-arrived",
-						"text": "One of the branch's young bloods, the kind it sends riding into Bluewatch for the Thinning, is her own littermate, who took her place in the line and never said a word for her."
+						"text": "One of the branch's young bloods, the kind it sends riding into Bluewatch for the Thinning, is her own littermate, who took her place in the line and never said a word for her.",
+						"sign": "Nasai stops mid-step and sniffs the air, two sharp breaths and one long one."
 					},
 					{
 						"id": "red-eyed-mother",
 						"gate": "meter trust >= 45 or meter affection >= 45",
-						"text": "Her mother was a red-eyed berserker of a famous Bloodbound company who died in a rage that killed her own squad. The branch cast Nasai out because they feared she would become her mother; she fears it too."
+						"text": "Her mother was a red-eyed berserker of a famous Bloodbound company who died in a rage that killed her own squad. The branch cast Nasai out because they feared she would become her mother; she fears it too.",
+						"sign": "Nasai fogs a broad buckle with her breath, rubs it with a squeaking thumb and peers into it."
 					},
 					{
 						"id": "the-blunt-hatchet",
 						"gate": "meter affection >= 50",
-						"text": "She keeps the edge of her left hatchet dull on purpose: if the rage takes her near someone she loves, she wants it to be the one that hits."
+						"text": "She keeps the edge of her left hatchet dull on purpose: if the rage takes her near someone she loves, she wants it to be the one that hits.",
+						"sign": "Nasai trades sides with the person next to her, wrapped feet scuffing a tight circle round them."
 					},
 					{
 						"id": "what-she-wants-to-be-called",
 						"gate": "meter trust >= 60 and meter affection >= 45",
-						"text": "She has already chosen the deed-name she wants and never said it aloud, in case she is never allowed to earn it."
+						"text": "She has already chosen the deed-name she wants and never said it aloud, in case she is never allowed to earn it.",
+						"sign": "Nasai chews on the end of a loose strap, leather creaking between her back teeth."
 					}
 				],
 				"abilities": [
@@ -8067,33 +8073,39 @@
 					{
 						"id": "the-names",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "In the back of her instrument case she keeps a list of every name the practice rooms took, and she reads one aloud each night before she sleeps."
+						"text": "In the back of her instrument case she keeps a list of every name the practice rooms took, and she reads one aloud each night before she sleeps.",
+						"sign": "Kel's first word comes out hoarse, and she swallows twice to clear her throat."
 					},
 					{
 						"id": "the-tables",
 						"gate": "meter trust >= 30",
-						"text": "The people on the practice tables were condemned prisoners the Tower bought from Highmark; she kept count. She is living proof of the rumour the Tower denies."
+						"text": "The people on the practice tables were condemned prisoners the Tower bought from Highmark; she kept count. She is living proof of the rumour the Tower denies.",
+						"sign": "Kel taps four fingers in turn against her thumb, a soft patter that goes on and on."
 					},
 					{
 						"id": "why-she-ran",
 						"gate": "meter trust >= 35 or meter affection >= 35 or meter tension >= 40",
-						"text": "She did not leave quietly. She ran the night a master's expedition papers came back from the north without the master, and she took them with her."
+						"text": "She did not leave quietly. She ran the night a master's expedition papers came back from the north without the master, and she took them with her.",
+						"sign": "Kel tugs both bootlaces tighter, two brisk jerks and a small grunt, though neither has slipped."
 					},
 					{
 						"id": "the-old-man",
 						"gate": "meter affection >= 40",
-						"text": "The old man who taught her the instruments was one of the condemned sent north with that expedition, brought back alone and dying; the instruments in her apron are the ones he named for her."
+						"text": "The old man who taught her the instruments was one of the condemned sent north with that expedition, brought back alone and dying; the instruments in her apron are the ones he named for her.",
+						"sign": "Kel slips an arm under the elbow of whoever walks slowest, her grip warm and sure."
 					},
 					{
 						"id": "the-satchel",
 						"gate": "meter trust >= 50",
 						"text": "Her satchel holds Master Ulrich Fenwald's survey and journal of the northern tap: proof that the Tower's tap feeds the Wildzone's out-of-season boom, and that the masters fear a Third Tide.",
-						"writes_fact": "kel-journal-shown"
+						"writes_fact": "kel-journal-shown",
+						"sign": "Kel stands with a slight list, one heel scraping down harder than the other."
 					},
 					{
 						"id": "what-the-rooms-taught",
 						"gate": "meter trust >= 70 or meter desire >= 55",
-						"text": "The last thing the practice rooms taught her was how to take a dying person's release and spend it healing someone else; she has done it once, in Bluewatch, to save a child, and she is afraid of what that makes her."
+						"text": "The last thing the practice rooms taught her was how to take a dying person's release and spend it healing someone else; she has done it once, in Bluewatch, to save a child, and she is afraid of what that makes her.",
+						"sign": "Kel's fingertips leave a faint prickle on the skin, like a limb waking up, as she hands something over."
 					}
 				],
 				"abilities": [
@@ -8285,33 +8297,39 @@
 					{
 						"id": "the-dead-shaft-stash",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "On a disused gate-stair only she uses she hides her savings: three silver and a ribbon. She has never spent them, not even on the hungriest week."
+						"text": "On a disused gate-stair only she uses she hides her savings: three silver and a ribbon. She has never spent them, not even on the hungriest week.",
+						"sign": "Annet turns out a pocket with a soft slap of cloth and shrugs at the lint."
 					},
 					{
 						"id": "what-she-heard",
 						"gate": "meter trust >= 20 or meter affection >= 20 or meter tension >= 35",
-						"text": "The pressing at the seals is not one thing: it breathes. Something big, beyond the sixth seal; the wardens took her off that crossing for \"making things up\"."
+						"text": "The pressing at the seals is not one thing: it breathes. Something big, beyond the sixth seal; the wardens took her off that crossing for \"making things up\".",
+						"sign": "Annet thumps two knuckles on her own ribs, slow and hollow, like someone sounding a barrel."
 					},
 					{
 						"id": "her-sister",
 						"gate": "meter affection >= 35",
-						"text": "Her older sister took the other way to eat. They have not spoken in four years, and Annet sends her half her pay each month through a third hand: the pay she \"spends\" by nightfall."
+						"text": "Her older sister took the other way to eat. They have not spoken in four years, and Annet sends her half her pay each month through a third hand: the pay she \"spends\" by nightfall.",
+						"sign": "Annet tears a heel of bread in two with a crackle of crust and wraps up the bigger piece."
 					},
 					{
 						"id": "the-sealed-door",
 						"gate": "meter trust >= 45",
 						"text": "Behind an upper seal, on what the runners call the old fourth stair of the gate-works, which she has lamped for years, there is a door with Veyr the Unbound's mark, and through a crack she has seen shelves of records. She has told no one.",
-						"writes_fact": "veyr-records-located"
+						"writes_fact": "veyr-records-located",
+						"sign": "Annet drags a thumbnail along the nearest seam with a thin scratch and sniffs the dust it raises."
 					},
 					{
 						"id": "the-day-she-sat-down",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "In the winter before the autumn of CY 611 she sat down on a gate-stair whose air was going bad and waited for it to take her; she only got up when she heard a lamp she had lit start to gutter, and she still doesn't know why she got up."
+						"text": "In the winter before the autumn of CY 611 she sat down on a gate-stair whose air was going bad and waited for it to take her; she only got up when she heard a lamp she had lit start to gutter, and she still doesn't know why she got up.",
+						"sign": "Annet rocks from heel to toe without a pause, the flasks on her bandolier clinking."
 					},
 					{
 						"id": "the-unlit-wick",
 						"gate": "meter trust >= 65 and meter affection >= 50",
-						"text": "Braided into her hair is one wick she has never lit: she means to light it the day she decides she wants to live."
+						"text": "Braided into her hair is one wick she has never lit: she means to light it the day she decides she wants to live.",
+						"sign": "Annet strikes a single spark with a sharp snap, wrinkles her nose at the tang of it and puts the flint away."
 					}
 				],
 				"abilities": [
@@ -8498,33 +8516,39 @@
 					{
 						"id": "heavy-with-calf",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "Hush was heavy with a calf that autumn; he never told anyone at Hornwake."
+						"text": "Hush was heavy with a calf that autumn; he never told anyone at Hornwake.",
+						"sign": "Arn moves over with a low grunt, so the smallest person present gets the sheltered side of him."
 					},
 					{
 						"id": "how-hush-died",
 						"gate": "meter trust >= 25 or meter affection >= 25 or meter tension >= 40",
-						"text": "Not a storm: an out-of-season swarm caught the riders on the open tundra, and Hush turned and held the line so the sleds with the children could get away. He could not save her."
+						"text": "Not a storm: an out-of-season swarm caught the riders on the open tundra, and Hush turned and held the line so the sleds with the children could get away. He could not save her.",
+						"sign": "Arn grinds one heel down until it bites and leans his whole weight on it, leather groaning."
 					},
 					{
 						"id": "the-white-hide",
 						"gate": "meter affection >= 35",
-						"text": "The white hide on his shield is Hush's. He skinned her where she fell so the swarm would not have all of her, and he carries her into every fight."
+						"text": "The white hide on his shield is Hush's. He skinned her where she fell so the swarm would not have all of her, and he carries her into every fight.",
+						"sign": "Arn's palms smell of tallow and beeswax and leave a greasy smear on what he lifts."
 					},
 					{
 						"id": "long-thunder-that-night",
 						"gate": "meter trust >= 45 or meter affection >= 45",
 						"text": "That night he saw Long Thunder on the ridge. After Hush fell the apex turned the swarm aside, and Arn believes it was mourning, or choosing; the clans would call him mad.",
-						"writes_fact": "apex-seen-by-companion"
+						"writes_fact": "apex-seen-by-companion",
+						"sign": "Arn faces the highest point in view, lifts two fingers to it and murmurs a word in his own tongue."
 					},
 					{
 						"id": "why-he-left",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "Herd-Mother Ingvild offered him the next calf born at Hornwake. He refused because he did not believe he deserved another, and left before she could ask again."
+						"text": "Herd-Mother Ingvild offered him the next calf born at Hornwake. He refused because he did not believe he deserved another, and left before she could ask again.",
+						"sign": "Arn waves off the softest seat and lowers himself onto bare ground with a clink of buckles."
 					},
 					{
 						"id": "the-calf-in-the-snow",
 						"gate": "meter trust >= 70 and meter affection >= 55",
-						"text": "He believes Hush's calf was born before she died and walked off into the snow; he has looked at every young mammoth in every herd since."
+						"text": "He believes Hush's calf was born before she died and walked off into the snow; he has looked at every young mammoth in every herd since.",
+						"sign": "Arn clucks his tongue twice, low and coaxing, toward nobody in particular, and listens."
 					}
 				],
 				"abilities": [
@@ -8728,45 +8752,53 @@
 					{
 						"id": "the-cold",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "Mending costs her: every hour she gives leaves her a little colder. Her fingertips were warm when she was fifteen."
+						"text": "Mending costs her: every hour she gives leaves her a little colder. Her fingertips were warm when she was fifteen.",
+						"sign": "Odile's teeth click together, one light tap in the middle of a sentence."
 					},
 					{
 						"id": "the-same-words",
 						"gate": "meter trust >= 20 or meter affection >= 20 or meter tension >= 35",
-						"text": "The Veil's oldest mending rite and the Church's healing prayer are the same words in an older tongue. She noticed at fourteen and was told never to say so."
+						"text": "The Veil's oldest mending rite and the Church's healing prayer are the same words in an older tongue. She noticed at fourteen and was told never to say so.",
+						"sign": "Odile laps one palm over the other, then swaps them, skin whispering, and snorts."
 					},
 					{
 						"id": "the-priest",
 						"gate": "meter affection >= 35",
-						"text": "She sat with the priest who called her a corpse when he died. He begged her forgiveness; she gave him his hour, and still does not know if she forgave him."
+						"text": "She sat with the priest who called her a corpse when he died. He begged her forgiveness; she gave him his hour, and still does not know if she forgave him.",
+						"sign": "Odile starts a nod, stops it halfway and lets out a soft huff through her nose."
 					},
 					{
 						"id": "the-cloisters",
 						"gate": "meter trust >= 45",
 						"text": "As girls, she and the Flame Saintess were both taken to the Silent Cloisters to be tested. The other girl was chosen; Odile was thrown out. The night before, they held hands in the dark and promised to find each other.",
-						"writes_fact": "saintesses-knew-each-other"
+						"writes_fact": "saintesses-knew-each-other",
+						"sign": "Odile raps twice on wood as she passes it, lightly, and lingers a breath."
 					},
 					{
 						"id": "counted-hours",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "She believes she was given back only so many hours, and that every mending spends one of hers. She has stopped counting because the number frightened her."
+						"text": "She believes she was given back only so many hours, and that every mending spends one of hers. She has stopped counting because the number frightened her.",
+						"sign": "Odile tilts her clay lamp by her ear, listens to the oil slosh and rights it."
 					},
 					{
 						"id": "two-flames",
 						"gate": "meter trust >= 65 and meter affection >= 50",
 						"text": "She believes that if the Flame Saintess's fire ever goes cold, she could relight it, but only with her, the two rites spoken together, as they were before the Church and the Veil split.",
-						"writes_fact": "saintess-rite-known"
+						"writes_fact": "saintess-rite-known",
+						"sign": "Odile nudges two pebbles side by side with her thumb until they click, and leaves them there."
 					},
 					{
 						"id": "the-other-half",
 						"gate": "meter trust >= 60 or meter affection >= 60",
 						"text": "Dying, her mother told her she was a twin, born second: her sister came first, crying at the eleventh bell, and the priest carried her off to Aurelion that night as a sign; Odile came an hour later, at midnight, not breathing, and nobody wanted the silent one. The day she keeps as her birthday was chosen by the Veil's keepers when they took her in; it is not the night she was born.",
-						"writes_fact": "saintesses-are-twins"
+						"writes_fact": "saintesses-are-twins",
+						"sign": "Odile settles herself with a swish of skirts, well to the left, and pats the bare spot beside her."
 					},
 					{
 						"id": "the-half-ribbon",
 						"gate": "meter trust >= 60 or meter affection >= 60",
-						"text": "Her mother gave her half a ribbon and said the other half went with her sister."
+						"text": "Her mother gave her half a ribbon and said the other half went with her sister.",
+						"sign": "Odile's laces are tied with one loop long and one stubby, and the loose end ticks as she walks."
 					}
 				],
 				"abilities": [
@@ -8979,33 +9011,39 @@
 					{
 						"id": "staged-healings",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "If her flame ever goes cold, every healing after that will be staged: the priests will choose the sick who are already mending, and she will smile."
+						"text": "If her flame ever goes cold, every healing after that will be staged: the priests will choose the sick who are already mending, and she will smile.",
+						"sign": "Solenne gives the same four words of greeting to each person, pitch for pitch and pause for pause."
 					},
 					{
 						"id": "half-a-ribbon",
 						"gate": "meter trust >= 20 or meter affection >= 20 or meter tension >= 35",
-						"text": "The faded ribbon she was carried away with was cut in half. Someone, somewhere, had the other half."
+						"text": "The faded ribbon she was carried away with was cut in half. Someone, somewhere, had the other half.",
+						"sign": "Solenne runs the hem of her sleeve between two fingers to its end, the cloth hissing, and starts over."
 					},
 					{
 						"id": "the-hand-in-the-dark",
 						"gate": "meter affection >= 35",
-						"text": "She remembers the other girl's hand in the dark at the Cloisters, cold as stone, and has prayed for her every night for seventeen years without knowing her name."
+						"text": "She remembers the other girl's hand in the dark at the Cloisters, cold as stone, and has prayed for her every night for seventeen years without knowing her name.",
+						"sign": "Solenne lays a palm flat against cool metal, a small slap of skin, and leaves it there for a slow count of three."
 					},
 					{
 						"id": "the-register",
 						"gate": "meter trust >= 45",
 						"text": "The parish register in the Cathedral archive records the night of her birth: \"Two daughters. The first at the eleventh bell, a sign of the Flame, taken to Aurelion. The second at midnight, stillborn, left with the mother.\" She found it at sixteen and was told it was a clerk's error. The day the Church keeps as her birthday is one of its own choosing, not the register's.",
-						"writes_fact": "saintesses-are-twins"
+						"writes_fact": "saintesses-are-twins",
+						"sign": "Solenne trips over a number in a fluent sentence and says it over, slower."
 					},
 					{
 						"id": "bound-like-the-bells",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "She is afraid the Flame was never in her: that her fire was something put there, the way something was put into the bells, and that whatever takes it from them will take it from her the same night."
+						"text": "She is afraid the Flame was never in her: that her fire was something put there, the way something was put into the bells, and that whatever takes it from them will take it from her the same night.",
+						"sign": "Solenne presses two fingers to her breastbone and hums one steady note against them."
 					},
 					{
 						"id": "to-choose",
 						"gate": "meter trust >= 65 and meter affection >= 50",
-						"text": "She has never chosen anything: not a meal, not a dress, not a road. The first thing she wants to choose is to walk out of Aurelion on her own feet."
+						"text": "She has never chosen anything: not a meal, not a dress, not a road. The first thing she wants to choose is to walk out of Aurelion on her own feet.",
+						"sign": "Solenne picks up a cup, then the one beside it, and sets both down with a soft clack."
 					}
 				],
 				"abilities": [
@@ -9194,34 +9232,40 @@
 					{
 						"id": "the-false-bottom",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "Under the false bottom of her satchel she keeps every small thing she has ever stolen for herself: buttons, a thimble, a child's marble. The only things in the world that are hers."
+						"text": "Under the false bottom of her satchel she keeps every small thing she has ever stolen for herself: buttons, a thimble, a child's marble. The only things in the world that are hers.",
+						"sign": "Wisp sits down with a faint click, like two pebbles meeting."
 					},
 					{
 						"id": "whose-breath",
 						"gate": "meter trust >= 20 or meter affection >= 20 or meter tension >= 35",
-						"text": "The breath she formed from was a child's: the binder's little daughter, breathing on the workshop window to draw in the fog. The girl watched her father catch her."
+						"text": "The breath she formed from was a child's: the binder's little daughter, breathing on the workshop window to draw in the fog. The girl watched her father catch her.",
+						"sign": "Wisp traces one curved line along a smooth surface, fingertip squeaking, and lifts off."
 					},
 					{
 						"id": "the-broken-lamp",
 						"gate": "meter affection >= 35",
-						"text": "Once, in Highmark, she smashed a bound-spirit lamp on a job and watched the spirit flee into the night. Her handler turned the key on her for it until she could not hold her shape for a week. She would do it again."
+						"text": "Once, in Highmark, she smashed a bound-spirit lamp on a job and watched the spirit flee into the night. Her handler turned the key on her for it until she could not hold her shape for a week. She would do it again.",
+						"sign": "Wisp flicks something brittle with a gloved finger, hears it ring and gives one nod."
 					},
 					{
 						"id": "the-ledger-attic",
 						"gate": "meter trust >= 45",
 						"text": "She carried the Nightingale's copies of the Grey Ledger's debt books herself, and knows the Vargate attic where they are hidden.",
-						"writes_fact": "ledger-copies-located"
+						"writes_fact": "ledger-copies-located",
+						"sign": "Wisp rolls one shoulder under her cloak, then the other, with a slow creak of strap."
 					},
 					{
 						"id": "the-chain-kills",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "A binder's chain is made so that breaking it unmakes the spirit inside. Only the clasp's own key, turned by the hand that holds it, can open it and let her go."
+						"text": "A binder's chain is made so that breaking it unmakes the spirit inside. Only the clasp's own key, turned by the hand that holds it, can open it and let her go.",
+						"sign": "Wisp picks a knot apart strand by strand, the cord rasping softly, with a knife in easy reach."
 					},
 					{
 						"id": "the-key-holder",
 						"gate": "meter trust >= 65 and meter affection >= 50",
 						"text": "Her handler now is the binder's daughter, grown and a Nightingale in her own right, who holds the key and wears it on a ribbon; the girl whose breath made her. Wisp does not know whether she hates her.",
-						"writes_fact": "wisp-key-holder-known"
+						"writes_fact": "wisp-key-holder-known",
+						"sign": "Wisp winds a stray thread round her finger until it squeaks, then lets it spring loose."
 					}
 				],
 				"abilities": [
@@ -9408,34 +9452,40 @@
 					{
 						"id": "the-binding",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "Since she ran she has had to bind her own chest, and she does it badly; it hurts, and bound she cannot take a full breath."
+						"text": "Since she ran she has had to bind her own chest, and she does it badly; it hurts, and bound she cannot take a full breath.",
+						"sign": "Elwyn bends at the knees to pick anything up, back straight as a board, doublet creaking."
 					},
 					{
 						"id": "a-daughter",
 						"gate": "meter trust >= 25 or meter affection >= 25 or meter tension >= 40",
 						"text": "Prince Elwin is a woman. Her father declared her a son so she could inherit; if it comes out, her claim falls.",
-						"writes_fact": "elwin-is-a-daughter"
+						"writes_fact": "elwin-is-a-daughter",
+						"sign": "Elwyn sets both boots wide apart, two firm thumps, and hooks a thumb in the sword belt."
 					},
 					{
 						"id": "unsent-letters",
 						"gate": "meter affection >= 35",
-						"text": "Every year on her birthday she wrote to her elven mother and never sent the letter. She carries the last one, and doesn't know where she would send it."
+						"text": "Every year on her birthday she wrote to her elven mother and never sent the letter. She carries the last one, and doesn't know where she would send it.",
+						"sign": "Elwyn rubs thumb and forefinger together with a dry whisper of skin."
 					},
 					{
 						"id": "the-last-visitor",
 						"gate": "meter trust >= 45",
 						"text": "She went to her father's chamber the night he vanished. The thing in the furs wore his face and called her \"Elwin\" in a voice that was not his. She ran from it before she ran from the court.",
-						"writes_fact": "emperor-last-visitor"
+						"writes_fact": "emperor-last-visitor",
+						"sign": "Elwyn prods both cheeks with two fingertips and works the jaw until it clicks."
 					},
 					{
 						"id": "the-clerk",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "That night she passed Ottilde's law clerk on the stair, with grey ash on his sleeves; she has told herself ever since that it meant nothing."
+						"text": "That night she passed Ottilde's law clerk on the stair, with grey ash on his sleeves; she has told herself ever since that it meant nothing.",
+						"sign": "Elwyn blows across an open palm, one sharp puff, and wipes it on the travelling cloak."
 					},
 					{
 						"id": "the-price-of-freedom",
 						"gate": "meter trust >= 65 and meter affection >= 50",
-						"text": "She doesn't want the throne; she wants to be Elwyn. But if she gives up the claim, Leopric's war party or Stahl's marchers take Highmark, and the bounty provinces burn. She knows what her freedom would cost other people."
+						"text": "She doesn't want the throne; she wants to be Elwyn. But if she gives up the claim, Leopric's war party or Stahl's marchers take Highmark, and the bounty provinces burn. She knows what her freedom would cost other people.",
+						"sign": "Elwyn lifts the heaviest bag within reach, grunts and carries it without a word."
 					}
 				],
 				"abilities": [
@@ -9617,33 +9667,39 @@
 					{
 						"id": "the-limp",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "Every step on her borrowed legs hurts. Half of the famous sway is there to hide a limp."
+						"text": "Every step on her borrowed legs hurts. Half of the famous sway is there to hide a limp.",
+						"sign": "Merisande leans on the nearest arm, warm and damp and smelling of kelp, and drags out her last word."
 					},
 					{
 						"id": "the-second-toll",
 						"gate": "meter trust >= 20 or meter affection >= 20 or meter tension >= 35",
-						"text": "She has heard the Bell toll twice, and the second toll was much closer than she reported. She softened her report so Atlantis would not call her home."
+						"text": "She has heard the Bell toll twice, and the second toll was much closer than she reported. She softened her report so Atlantis would not call her home.",
+						"sign": "Merisande skips a beat in the middle of a tune and comes back in early."
 					},
 					{
 						"id": "the-match",
 						"gate": "meter affection >= 35",
-						"text": "Under the dome she was promised to a warden she did not love, of the right blood. She volunteered for the shore to get away from the match, and has not answered his letters."
+						"text": "Under the dome she was promised to a warden she did not love, of the right blood. She volunteered for the shore to get away from the match, and has not answered his letters.",
+						"sign": "Merisande blows a loud, wet kiss at the empty air and snaps her fingers after it."
 					},
 					{
 						"id": "the-ledger-under-the-dome",
 						"gate": "meter trust >= 45",
 						"text": "She knows where the deep keeps what it takes: if the Grey Ledger's master books ever go down in Covenant waters, they will lie in Atlantis's own vaults by the dome, kept as a hostage of the deep.",
-						"writes_fact": "drowned-ledger-located"
+						"writes_fact": "drowned-ledger-located",
+						"sign": "Merisande lets go of small things a moment late and leaves them wet with the smell of salt."
 					},
 					{
 						"id": "the-song-in-the-tolls",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "There is a song under the Bell's tolls, from the Throat itself, and lately she has started to understand words in it. She has told no one, because wardens who hear the Throat are taken off the walls."
+						"text": "There is a song under the Bell's tolls, from the Throat itself, and lately she has started to understand words in it. She has told no one, because wardens who hear the Throat are taken off the walls.",
+						"sign": "Merisande rolls one odd, bubbling syllable round her mouth like a sweet and smacks her lips."
 					},
 					{
 						"id": "in-love-with-the-shore",
 						"gate": "meter trust >= 65 and meter affection >= 50",
-						"text": "She has fallen in love with the dry world, and maybe with someone in it. Atlantis casts out anyone who marries the Sheathless, and she is deciding whether it would be worth it."
+						"text": "She has fallen in love with the dry world, and maybe with someone in it. Atlantis casts out anyone who marries the Sheathless, and she is deciding whether it would be worth it.",
+						"sign": "Merisande runs a wet palm down rough wood or brick with a low, long purr."
 					}
 				],
 				"abilities": [
@@ -9835,39 +9891,46 @@
 					{
 						"id": "the-open-sky",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "The first time she flew out under the open sky she was so frightened she fell out of the air. She still flies low outdoors, and never looks up for long."
+						"text": "The first time she flew out under the open sky she was so frightened she fell out of the air. She still flies low outdoors, and never looks up for long.",
+						"sign": "Moonlily's wings buzz in brief bursts, and between them she perches on the nearest collar."
 					},
 					{
 						"id": "the-singing-below",
 						"gate": "meter trust >= 20 or meter affection >= 20 or meter tension >= 35",
-						"text": "Behind the passages the Map Council sealed, something sings, and it calls her by a name that isn't hers. The Deepwalkers swear never to speak of what they hear down there; she hears it more than any of them."
+						"text": "Behind the passages the Map Council sealed, something sings, and it calls her by a name that isn't hers. The Deepwalkers swear never to speak of what they hear down there; she hears it more than any of them.",
+						"sign": "Moonlily rubs one ear with the heel of her hand, and her wings give a thin, glassy chirr."
 					},
 					{
 						"id": "only-the-moon-one",
 						"gate": "meter affection >= 35",
-						"text": "She has never let anyone she cares about see her at the moon, so she hides where no one can. She is afraid that anyone who did would only ever want that her, and not the small one."
+						"text": "She has never let anyone she cares about see her at the moon, so she hides where no one can. She is afraid that anyone who did would only ever want that her, and not the small one.",
+						"sign": "Moonlily pats her hair flat with both hands and snaps her harness buckles straight, click, click."
 					},
 					{
 						"id": "the-collector",
 						"gate": "meter trust >= 45",
 						"text": "A collector's agent has been asking at Deepwalker Hall about \"the lamp-fairy\", and she knows which Council member took his coin to let him into the chart room.",
-						"writes_fact": "collector-hunts-moonlily"
+						"writes_fact": "collector-hunts-moonlily",
+						"sign": "Moonlily sniffs at the nearest sleeve, sneezes out a puff of pollen and pats the cloth clean."
 					},
 					{
 						"id": "the-late-moon",
 						"gate": "meter trust >= 50",
-						"text": "Once, years ago, she did not get down the shaft in time. A young Deepwalker found her in the dark, and she held the kiss too long. The crew think he died in a pocket of bad air; she let them."
+						"text": "Once, years ago, she did not get down the shaft in time. A young Deepwalker found her in the dark, and she held the kiss too long. The crew think he died in a pocket of bad air; she let them.",
+						"sign": "Moonlily scrubs her palms on her harness, front and back, until the webbing squeaks."
 					},
 					{
 						"id": "the-root-mother",
 						"gate": "meter trust >= 55 or meter affection >= 55",
-						"text": "Her lantern-pot holds only a cutting. The root-mother, the first lily, still grows in the dark below the Dragonfang, and the tremors of any shaft the Holds drive through the sealed passages would crack its cave. If it dies, she does not know what happens to her."
+						"text": "Her lantern-pot holds only a cutting. The root-mother, the first lily, still grows in the dark below the Dragonfang, and the tremors of any shaft the Holds drive through the sealed passages would crack its cave. If it dies, she does not know what happens to her.",
+						"sign": "Moonlily stamps a tiny foot, tap, tap, tap, and wriggles her toes on the spot."
 					},
 					{
 						"id": "born-of-the-deep",
 						"gate": "meter trust >= 65 and meter affection >= 50",
 						"text": "The seed did not fall from any fairy's hand: it came up out of the sealed leyline hall. She was born of the deep's own mana, something the Court would call a mote that learned to dream, and she wants to know whether that makes her less real.",
-						"writes_fact": "moonlily-born-of-the-deep"
+						"writes_fact": "moonlily-born-of-the-deep",
+						"sign": "Moonlily pinches the back of her own arm, lets out a bright yip and nods."
 					}
 				],
 				"abilities": [
@@ -10065,32 +10128,38 @@
 					{
 						"id": "the-seventh",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "She was the seventh of nine children, the one nobody counted at supper. She learned to be useful so that someone would notice her, and nobody ever did, until you."
+						"text": "She was the seventh of nine children, the one nobody counted at supper. She learned to be useful so that someone would notice her, and nobody ever did, until you.",
+						"sign": "Clover gives a bright double cough and steps into the middle of the group."
 					},
 					{
 						"id": "the-small-ledger",
 						"gate": "meter affection >= 25 or meter tension >= 30",
-						"text": "The small ledger at her hip is about you: what you eat, where you sleep, who spoke to you and how. The back pages list everyone who has ever been unkind to you."
+						"text": "The small ledger at her hip is about you: what you eat, where you sleep, who spoke to you and how. The back pages list everyone who has ever been unkind to you.",
+						"sign": "Clover says what each person nearby smells of, bread or horse or soap, with a tinkling laugh."
 					},
 					{
 						"id": "the-reach-contracts",
 						"gate": "meter trust >= 40",
-						"text": "The hunters who never came back from the Reach took contracts she gave them, knowing the brood was there. She doesn't call it murder; she calls it filing."
+						"text": "The hunters who never came back from the Reach took contracts she gave them, knowing the brood was there. She doesn't call it murder; she calls it filing.",
+						"sign": "Clover lines up whatever lies loose in front of her, edge to edge, with neat little pats."
 					},
 					{
 						"id": "the-tea-tin",
 						"gate": "meter trust >= 50",
-						"text": "The tea she brings is not always only tea. A tin under the counter holds sleep, sickness and worse, brewed from Confederacy kitchen lore, and she has used all three."
+						"text": "The tea she brings is not always only tea. A tin under the counter holds sleep, sickness and worse, brewed from Confederacy kitchen lore, and she has used all three.",
+						"sign": "Clover smells of dried mint with a bitter note beneath it, strongest at her cuffs."
 					},
 					{
 						"id": "being-forgotten",
 						"gate": "meter affection >= 50",
-						"text": "She is terrified of being overlooked again. If you ever looked past her the way everyone else does, she doesn't know what she would do, and that frightens her more than anything she has done."
+						"text": "She is terrified of being overlooked again. If you ever looked past her the way everyone else does, she doesn't know what she would do, and that frightens her more than anything she has done.",
+						"sign": "Clover climbs onto the handiest step, stone or crate, heels drumming on it, to talk face to face."
 					},
 					{
 						"id": "the-blank-page",
 						"gate": "meter affection >= 60 or meter tension >= 45",
-						"text": "There is a page in the small ledger with your name on it, for the day you leave her. It is blank. She hopes it stays blank."
+						"text": "There is a page in the small ledger with your name on it, for the day you leave her. It is blank. She hopes it stays blank.",
+						"sign": "Clover clicks a pencil against her teeth, twice, and tucks it behind the other ear."
 					}
 				],
 				"abilities": [

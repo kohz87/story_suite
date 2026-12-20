@@ -1,6 +1,6 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.23). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.24). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven cast portraits, one of Moonlily in her moon form, the 52 portraits of the named lore figures and the game pack. Importing `pack.json` alone brings no pictures.
 
@@ -19,6 +19,8 @@ All 36 capitals and cities have lore of their own (pack 0.1.16), and 135 towns, 
 Thousand Sails (pack 0.1.15) is a capital: the River Council's seat, with eight districts, lore for the city and for Hulkrow, and four events of its own. After importing a new pack version, press **Update the lorebook** in Settings › Packs, or the narrator keeps the old lore.
 
 The cast come looking for you (pack 0.1.21). Each of the eleven has a few things that draw them: a region (all but Solenne, who has never walked a road), a power or a person, a kind of trouble. Someone you have not met yet may set out when you are in that region, or when one of your open threads names it, and arrives after a real journey; before 1 October CY 611 nobody does. Each also has likes and dislikes, which go into the dossier when you first meet them; the reason is kept with each but not shown (someone you already know keeps what the story gave them).
+
+Signs (pack 0.1.24): each gated secret of the cast carries a `sign`, one small thing about the person that can be noticed before the secret comes out and that has harmless explanations too. Most can be heard, felt or smelled, not only seen. Nothing shows them in play yet. The pack needs a Story Suite that knows the field: 0.1.12 and earlier leave out all eleven people when they read it.
 
 ## How it differs from Arsveil
 
