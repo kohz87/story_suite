@@ -1,0 +1,31 @@
+// What may stand in the pulse's place: a word of the people you know, when one is due (never on a skipped reply, and never two within four replies). The
+// choice is made from the state alone, never from the roll's draws, so a swipe shows the same one. Also whether the Director asks this reply for something.
+
+import { slotValue } from '../../../../core/slot.js';
+
+/** The kinds a word is kept under in the pulse's results, with the words the pulse's history and the receipts show for them. */
+export const WORD_KINDS = Object.freeze({ PERSON_NEWS: 'News of someone you know', SMALL_SIGN: 'A small sign' });
+const APART = 4;
+
+// Who may have a word, in their order: `(tools) => { kind, line, mark() } | null`. `mark` writes that it was told.
+const SOURCES = Object.freeze([]);
+
+export const isWord = entry => Object.hasOwn(WORD_KINDS, entry?.kind);
+
+/** Whether the Director asks the reply `{ at, sid }` for a secret or for news: the slot this very reply's ask wrote (`sid` null in the preview before it). */
+export function askedFor(ready, { at, sid }) {
+    const now = slotValue(ready?.now);
+    return now !== null && now.at === at && (now.sid ?? null) === sid && typeof now.row === 'string';
+}
+
+/** The word for this reply, marked as told: `{ kind, text: '', told: the line's text }`, or null. `before`: the pulse's earlier results; `tools`: what the sources read. */
+export function wordEntry(before, tools, sources = SOURCES) {
+    if (before.slice(-APART).some(isWord)) return null;
+    for (const source of sources) {
+        const word = source(tools);
+        if (!word) continue;
+        word.mark();
+        return { kind: word.kind, text: '', told: word.line };   // (its words are told in the receipt alone)
+    }
+    return null;
+}
