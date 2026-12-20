@@ -11,6 +11,11 @@ What changed in each release, in short. The full record of every change is in [t
 - Inventory: on a new chat's first reply with an empty bag the narrator is asked to list what the opening says you have and wear; a keepsake a companion also holds as an item is no longer told twice.
 - Inventory: the narrator now sees one Supplies line first, with food, fodder, light and medicine wherever they lie (bags, mounts, companions, stored here); a supply is told by its name, never by its note.
 - Inventory: after a day passes, the narrator is now told only which supplies were not already changed in that reply, so food is no longer taken down twice.
+- Rolls: the pre-roll helper now names the widest plain skill (athletics, animal handling, survival) so it makes fewer near-duplicates, may use a listed skill or a power for you, and sees up to 40 of your skills.
+- Skills: you can say two of your skills are one (Edit skills › "Same skill as…"): the practice adds up to the rank's limit, the higher rank is kept, and the old name still finds the skill, so the story no longer teaches it again.
+- Skills: one long time skip now pays at most 60 training points in all per person, shared between the skills they trained, so a skip no longer lifts every skill at once (a short skip pays as before).
+- Skills: the narrator is now told the name of every skill you have (the top eight with ranks, the rest by name), so it stops teaching a skill you already hold under another name.
+- Skills: removing a skill in You › Edit now holds when you later delete the reply that practised or taught it (it used to bring the skill back and lose the skill added with it), and deleting the reply an Edit stands on tells you.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
 
 ## 0.1.12 — 19 Dec 2026

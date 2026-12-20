@@ -11,7 +11,7 @@ const DC_LINE = 'Pick dc from the task and its conditions (dark, weather, ground
 const APPROVED = `No roll (answer: none): talk, questions, plans; moving, looking around, everyday work; a routine use of a skill someone has; anything with little at stake or time to do it right; time the message skips or sums up.
 Roll only tries that could fail, where failing matters: the reader's own, and those of the companions named below. One line per try, in the order the message tells them, at most 5 (at most 3 by the reader). A try whose ending the message already wrote is still rolled:
 ? check <skill> — <what is attempted> | dc: fair|normal|hard|very hard|near impossible | who: <companion's name; leave out for the reader>`;
-const CLOSE = `For a companion, name their skill the try uses, never a general word such as magic or combat in its place.
+const CLOSE = `Never a general word such as magic or combat: for a companion name their skill the try uses; for the reader a listed skill, the power in the message's own words, or the weapon's kind (blades, archery).
 Answer with those lines only, or none.`;
 
 test('the head holds the approved lines verbatim and stays first; the reader\'s skills, then the companions, then the message', () => {

@@ -274,4 +274,10 @@ export const RULE_LINES = Object.freeze({
     // (owner, 21 Dec) `~ item X | equipped: none` takes a worn thing off, `| equipped: <word>` or a bare `| equipped` puts a held one on, yours before a companion's,
     // before `in:` looks for a loose piece (inventory story-parts/item-worn.js). Static: an older reply's `equipped` word stays unused, as it was.
     wornLine: () => false,
+    // (owner, 20 Dec) one time skip pays at most 60 training points in all per person: a `~ train` line pays at most floor(60 / n), at least 1, where n is how many different
+    // skills of that person the reply trains (skills/train-share.js, gain.js). Static: an older reply's lines pay each up to 60 as before.
+    sharedTraining: () => false,
+    // (owner, 20 Dec) one skill, one name: a `+ skill` line by a name a held skill had before the reader renamed or merged it is refused like one by its present name, and
+    // `+ skill X | who: Someone` for anyone but the reader teaches the reader nothing (skills/learn-command.js, skill-line.js). Static: an older reply's line is read as it was.
+    oneSkill: () => false,
 });

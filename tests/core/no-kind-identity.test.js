@@ -21,6 +21,8 @@
 // And for the rule mark `npcRole` of 17 Dec only (two lines of the mark list), checked in the diff.
 // And for the rule mark `giveMany` of 18 Dec only (two lines of the mark list), checked in the diff.
 // And for the rule mark `wornLine` of 21 Dec (two lines of the mark list) and the first reply's "Carried: nothing listed yet. Write + item …" (two lines), checked in the diff.
+// And for the rule mark `sharedTraining` of 20 Dec only (two lines of the mark list), checked in the diff.
+// And for the rule mark `oneSkill` of 20 Dec only (two lines of the mark list), checked in the diff.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

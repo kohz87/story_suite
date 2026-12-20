@@ -9,6 +9,8 @@ export const PROMPT_BUDGET = 950;
 export const MESSAGE_LIMIT = 800;
 const COMPANIONS_CHARS = 440;
 const COMPANION_SKILLS = 8;
+// The reader's own skills (up to 40 names) are cut to whole names within this many characters, so the prompt stays within PROMPT_BUDGET.
+const SKILLS_CHARS = 420;
 
 // (owner, 5 Dec: the roll is for a try that could fail where failing matters, and each difficulty word says what it means)
 // The same text for every message of every chat, first in the prompt, so a provider's prompt cache
@@ -19,14 +21,14 @@ export const CLASSIFIER_HEAD = [
     'No roll (answer: none): talk, questions, plans; moving, looking around, everyday work; a routine use of a skill someone has; anything with little at stake or time to do it right; time the message skips or sums up.',
     'Roll only tries that could fail, where failing matters: the reader\'s own, and those of the companions named below. One line per try, in the order the message tells them, at most 5 (at most 3 by the reader). A try whose ending the message already wrote is still rolled:',
     '? check <skill> — <what is attempted> | dc: fair|normal|hard|very hard|near impossible | who: <companion\'s name; leave out for the reader>',
-    '<skill> is one or two plain words, such as stealth, persuasion, athletics, perception, lore.',
+    '<skill> is one or two plain words, the widest that fits: athletics (climbing, swimming), animal handling (riding), survival (tracking), stealth, perception, persuasion, deception, crafting, lore.',
     'Pick dc from the task and its conditions (dark, weather, ground, how many and how skilled the foes are), as the story just before the message shows them, not from who tries it (their skill is added later):',
     'fair: a small risk (slip past a dozing guard)',
     'normal: an ordinary risky try (pick a plain lock, sneak past an alert guard, strike a trained fighter)',
     'hard: real danger, a skilled opponent or bad conditions (a shot in a gale, lie to a suspicious captain)',
     'very hard: a feat few could do (leap a rooftop gap under fire)',
     'near impossible: almost never works (talk a dragon out of its hoard)',
-    'For a companion, name their skill the try uses, never a general word such as magic or combat in its place.',
+    'Never a general word such as magic or combat: for a companion name their skill the try uses; for the reader a listed skill, the power in the message\'s own words, or the weapon\'s kind (blades, archery).',
     'Answer with those lines only, or none.',
     '',
     'The message:',
@@ -56,7 +58,11 @@ function companionsLine(companions) {
  * the story just before the message (`scene`: { place, time, weather, reply }, what is known of it), then the message.
  */
 export function classifierPrompt(message, skills = [], companions = [], scene = null) {
-    const own = (Array.isArray(skills) ? skills : []).map(name => clip(String(name), 40)).filter(Boolean);
+    const own = [];
+    for (const name of (Array.isArray(skills) ? skills : []).map(each => clip(String(each), 40)).filter(Boolean)) {
+        if ([...own, name].join(', ').length > SKILLS_CHARS) break;
+        own.push(name);
+    }
     const mine = own.length ? `The reader's own skills (name one of these as <skill> when it is what the action uses; when none fits, name the plain skill the try uses, such as persuasion or deception): ${own.join(', ')}\n` : '';
     const body = clip(message, MESSAGE_LIMIT);
     const before = `${CLASSIFIER_HEAD}\n${mine}${companionsLine(companions)}`;

@@ -1,10 +1,10 @@
 // The `~ train` change line: `~ train Skill | sessions: N` (N from 1, default 1), downtime practice for a skill the reader has. The name is
 // found in the reader's skills (any case); `skills.train` counts the sessions up to the days the clock moved. With `| who: Name` (rule mark
-// skillsPass, ./who-line.js) it is a companion's ability: `people.train`.
+// skillsPass, ./who-line.js) it is a companion's ability: `people.train`. Under the rule mark sharedTraining a skip's 60 points are shared between the skills of one person (./train-share.js).
 
 import { MAX_NAME } from './ids.js';
 import { cleanText } from './shape.js';
-import { labelOf } from './line-labels.js';
+import { sessionsOf, trainShare } from './train-share.js';
 import { skillCalled } from './former.js';
 import { companionOf } from './who-line.js';
 import { BUILT_IN_LIMITS } from '../people/core/core-record-parts/built-in-fields.js';
@@ -13,12 +13,14 @@ import { BUILT_IN_LIMITS } from '../people/core/core-record-parts/built-in-field
 export function applyTrainLine(ctx, line) {
     const name = cleanText(line?.name, MAX_NAME + 1);
     if (!name) ctx.fail('INVALID', 'A training line names the skill.');
-    const text = labelOf(line, 'sessions');
-    const sessions = text === undefined || text === '' ? 1 : /^\d+$/u.test(text) ? Number(text) : NaN;
-    if (!Number.isSafeInteger(sessions) || sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
+    const sessions = sessionsOf(line);
+    if (Number.isNaN(sessions)) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
+    // (rule mark sharedTraining: one skip pays 60 points in all per person; a reply without the mark pays every line as it did)
+    const share = trainShare(ctx, line);
+    const shared = share === undefined ? {} : { share };
     const id = companionOf(ctx, line);
-    if (id) return { ...ctx.call('people.train', { id, skill: cleanText(line.name, BUILT_IN_LIMITS.name), sessions }), narrate: false };
+    if (id) return { ...ctx.call('people.train', { id, skill: cleanText(line.name, BUILT_IN_LIMITS.name), sessions, ...shared }), narrate: false };
     const row = skillCalled(ctx.read('skills'), name);
     if (!row) ctx.fail('NOT_FOUND', `The reader has no skill called ${name.slice(0, 40)}.`);
-    return { ...ctx.call('skills.train', { skill: row.id, sessions }), narrate: false };
+    return { ...ctx.call('skills.train', { skill: row.id, sessions, ...shared }), narrate: false };
 }

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { part } from '../../../modules/skills/index.js';
 import { skillRow } from '../../../modules/skills/row.js';
 
+const RULE = 'In a check, use one of these names when it covers the try; write + skill only for what none of them covers.';
+
 const state = {
     domains: {
         skills: {
@@ -37,7 +39,7 @@ test('the initial state is empty and validates', () => {
 });
 
 test("the reader's skills are told to the narrator highest rank first, at most eight, each with its rank", () => {
-    assert.deepEqual(part.context.tail({ state }), { lines: ['Your skills: Archery (Adept), Lockpicking (Novice).'], optional: [] });
+    assert.deepEqual(part.context.tail({ state }), { lines: [`Your skills: Archery (Adept), Lockpicking (Novice). ${RULE}`], optional: [] });
     assert.deepEqual(part.context.tail({ state: { domains: {} } }).lines, []);
     const many = Object.fromEntries(Array.from({ length: 12 }, (_, n) => [`sk_000001${String(n).padStart(2, '0')}`, skillRow({ id: `sk_000001${String(n).padStart(2, '0')}`, name: `Skill ${n}`, rank: n % 7 })]));
     assert.equal(part.context.tail({ state: { domains: { skills: { skills: many } } } }).lines[0].split('), ').length, 8);

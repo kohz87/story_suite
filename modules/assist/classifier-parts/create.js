@@ -76,7 +76,7 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
         const prepared = lines => ({ lines: [CHAIN_LINE], commands: [{ type: PRECHECK, payload: { key, lines, rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true, rollTeaches: true } }] });
         // The reader's own skills, so a check names one when it fits (its rank, gear and practice then count).
         let skills = [];
-        try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 20); } catch { skills = []; }
+        try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 40); } catch { skills = []; }
         const { companions, readerNames } = partyOf(view);
         const memo = `${base}|${hashText(JSON.stringify([skills, companions]))}`;
         if (asked.has(memo)) return asked.get(memo) ? prepared(asked.get(memo)) : null;

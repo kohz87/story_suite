@@ -1,7 +1,7 @@
 // A companion's practice from a line with `| who: Name` (rule mark skillsPass), as the reader's skills.use and skills.train are:
 //   people.use { id, skill, gain }: `~ practice`, gain 1, 2 or 3 (practice from use, a lesson, a breakthrough); once per person and ability in a
 //   reply, and not for one a check of this reply already practised.
-//   people.train { id, skill, sessions }: `~ train`, one point a session up to the days the clock moved and at most 60; once per person and ability.
+//   people.train { id, skill, sessions, share? }: `~ train`, one point a session up to the days the clock moved and at most 60 (60 / share when the reply trains that many of the person's abilities: rule mark sharedTraining); once per person and ability.
 // Only the skills lines may ask. `id` is the dossier's own id (npc_…); the ability must be one of the person's, by its name or (rule mark abilityRenamed)
 // by one it had before the reader renamed or merged it (./ability-meant.js).
 
@@ -58,10 +58,11 @@ export function peopleSkillLines(domain) {
             handler(ctx, payload) {
                 const { record, row } = found(ctx, domain, payload, 'people.train');
                 if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
+                if (payload.share !== undefined && (!Number.isSafeInteger(payload.share) || payload.share < 1)) ctx.fail('INVALID', 'share is a whole number of at least 1.');
                 const sid = replyOf(ctx);
                 if (!ctx.claim(`people:train:${usedKey(sid, payload.id, row)}`)) ctx.fail('LIMITED', `${record.name}: ${row.name} was already trained in this reply.`);
                 const numbers = checkNumbers(ctx);
-                const step = growAbility(ctx, domain, payload.id, row, trainPoints(payload.sessions, daysMoved(ctx)), numbers);
+                const step = growAbility(ctx, domain, payload.id, row, trainPoints(payload.sessions, daysMoved(ctx), payload.share), numbers);
                 return done('people.train', payload.id, `${record.name}: ${row.name}`, 'trained', 'training', step);
             },
         },

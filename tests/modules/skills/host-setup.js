@@ -18,8 +18,8 @@ export const sai = host => host.sdk.query('people.skill', { id: 'npc_sai', name:
 export const checks = host => host.sdk.query('checks.recent', {}).slice().reverse();
 export const added = row => row.parts.map(part => [part.reason, part.amount]);
 
-export async function begin(t) {
-    const host = await createHost({ modules: [identity, checksModule, skillsModule] });
+export async function begin(t, extra = []) {
+    const host = await createHost({ modules: [identity, checksModule, skillsModule, ...extra] });
     t.after(() => host.close());
     await host.send('Hello.', 'The road is quiet.');
     const made = await host.sdk.command('skills.apply', { write: 'wr_create01', skills: [{ name: 'Archery', rank: 'Adept', cost: 'straining' }] }, { cause: 'ui' });

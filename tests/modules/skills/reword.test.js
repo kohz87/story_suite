@@ -95,8 +95,9 @@ test('the old name still means the skill: in the renaming reply, in later ones, 
     assert.ok(list(host)[0][2] > before, 'renamed under Edit');
     await host.send('I learn the bow anew.', reply('You learn.', '+ skill Archery | rank: Novice'));
     await host.send('Again.', reply('You loose.', '~ practice Archery — held it | gain: 1'));
-    assert.deepEqual(list(host).map(row => [row[0], row[2] > 0]), [['Quiet Hand', true], ['Archery', true]]);
-    live('a new one of the old name');
+    // (rule mark oneSkill: a + skill line by a name the skill had is refused, as one by its present name; the practice goes to the skill it was)
+    assert.deepEqual(list(host).map(row => [row[0], row[2] > 0]), [['Quiet Hand', true]]);
+    live('a + skill of the old name');
 });
 
 test('deleting the renaming reply leaves one skill, under its old name', async t => {

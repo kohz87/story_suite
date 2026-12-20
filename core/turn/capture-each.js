@@ -91,6 +91,8 @@ export function createCaptureEach(s, deps) {
         // (static mark kindGlued: "! beatDawn Gate Tally" with no kind "beatdawn" is read as "! beat Dawn Gate Tally")
         if (marks.includes('kindGlued')) lines = lines.map(line => (kindOf(line.kind, marks) ? line : ungluedLine(line, word => kindOf(word, marks)) ?? line));
         lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);
+        // (the lines this capture runs, in order, for a line that depends on its sisters: skills/train-share.js)
+        { const run = lines; carrier.lines = () => run; }
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
         const own = carrier.assist ? readBlock(index, extractBlock(String(message?.mes ?? ''), 'Changes', null, { heads: changeHeads() }) ?? '').lines : [];

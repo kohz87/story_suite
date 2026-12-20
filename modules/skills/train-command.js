@@ -1,5 +1,5 @@
 // The `skills.train` command: downtime practice for the reader's skill, from a `~ train` line. Each session is one point, counted up to the
-// days the story clock moved in this reply (at least one day) and at most 60 (more sessions count as 60, never refused); the rank's weight applies. Once per skill per reply. The story
+// days the story clock moved in this reply (at least one day) and at most 60 (more sessions count as 60, never refused), or at most 60 / `share` when the reply trains `share` different skills of the same person (rule mark sharedTraining, train-share.js); the rank's weight applies. Once per skill per reply. The story
 // clock is read from the Director (`director.replyClock` for the reply's start, `ctx.time()` now). Not a reader's own action.
 
 import { SKILL_ID } from './ids.js';
@@ -11,7 +11,7 @@ import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { daysMoved } from './condition-days.js';
 
-const FIELDS = ['skill', 'sessions'];
+const FIELDS = ['skill', 'sessions', 'share'];
 
 /** `skills.train` as a command handler: → { summary, narrate, data }. */
 export function trainSkill(ctx, payload) {
@@ -21,13 +21,14 @@ export function trainSkill(ctx, payload) {
     if (ctx.cause === 'ui') ctx.fail('REFUSED', 'Training is written by the story.');
     if (!SKILL_ID.test(payload.skill ?? '')) ctx.fail('INVALID', 'A skill id looks like sk_k3f9a2qz.');
     if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
+    if (payload.share !== undefined && (!Number.isSafeInteger(payload.share) || payload.share < 1)) ctx.fail('INVALID', 'share is a whole number of at least 1.');
     const slice = draftSkills(ctx);
     const row = slice.skills[payload.skill];
     if (!row) ctx.fail('NOT_FOUND', 'That skill is not there.');
     const sid = ctx.reply?.sid ?? null;
     if (!sid || !ctx.claim(`skills:train:${sid}:${row.id}`)) ctx.fail('LIMITED', `${row.name} was already trained in this reply.`);
     const numbers = checkNumbers(ctx);
-    const step = progressStep(standingOf(row), trainPoints(payload.sessions, daysMoved(ctx)), numbers);
+    const step = progressStep(standingOf(row), trainPoints(payload.sessions, daysMoved(ctx), payload.share), numbers);
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
     ctx.ifThere('skills', `/skills/${row.id}`);
     slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };

@@ -48,6 +48,8 @@
 // And for the new rule mark `npcRole` of 17 Dec (state hashes only, by script; with the mark left out every old hash matched).
 // And for the new rule mark `giveMany` of 18 Dec (state hashes only, by script; every other field matched).
 // And for the rule mark `wornLine` of 21 Dec (state hashes only) and the first reply's "Carried: nothing listed yet. Write + item …" (the one prompt line that has it), by script.
+// And for the new rule mark `sharedTraining` of 20 Dec (state hashes only, by script; every other field matched).
+// And for the new rule mark `oneSkill` of 20 Dec (state hashes only, by script; every other field matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
