@@ -3,6 +3,7 @@
 
 import { slotValue } from '../../../../core/slot.js';
 import { personNews } from '../../../director/lives/word.js';
+import { smallSign } from '../../../director/ready/signs.js';
 import { BRIEF_CHARS } from './lines.js';
 
 /** The kinds a word is kept under in the pulse's results, with the words the pulse's history and the receipts show for them. */
@@ -10,7 +11,7 @@ export const WORD_KINDS = Object.freeze({ PERSON_NEWS: 'News of someone you know
 const APART = 4;
 
 // Who may have a word, in their order: `(tools) => { kind, line, mark() } | null`. `mark` writes that it was told.
-const SOURCES = Object.freeze([tools => personNews({ ...tools, kind: 'PERSON_NEWS', max: BRIEF_CHARS })]);
+const SOURCES = Object.freeze([tools => personNews({ ...tools, kind: 'PERSON_NEWS', max: BRIEF_CHARS }), tools => smallSign({ ...tools, kind: 'SMALL_SIGN' })]);
 
 export const isWord = entry => Object.hasOwn(WORD_KINDS, entry?.kind);
 

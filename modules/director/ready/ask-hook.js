@@ -41,7 +41,7 @@ export function askHook(view, info) {
     if (info?.commit === false) return undefined;
     const people = open();
     const slice = state?.domains?.ready;
-    const { rows, news: marks } = readReady(slice);
+    const { rows, news: marks, signs } = readReady(slice);
     const before = slotValue(slice?.now);
     const at = view.chat.length - (info?.type === 'swipe' ? 1 : 0);
     const turn = (before?.turn ?? 0) + 1;
@@ -49,7 +49,7 @@ export function askHook(view, info) {
     const gone = goneMarks(marks, state?.domains?.chronicle?.events);
     const offers = () => (switches.news ? newsOffers(view, { ...marks, ...Object.fromEntries(drop.map(id => [id, true])) }) : []);
     const skip = skipFor(state, before);
-    const pick = skip ? { why: skip } : pickAsk({ people, rows, turn, day: dayOf(clockNow(state)), told: toldIn(state), news: offers });
+    const pick = skip ? { why: skip } : pickAsk({ people, rows, turn, day: dayOf(clockNow(state)), told: toldIn(state), news: offers, signs });
     if (!slice && !people.length && !pick.event) return undefined;   // (a story with nothing to tell yet stores nothing)
     const lines = pick.event ? kept(newsText(pick.event)) : pick.person ? secretLines(state, pick, pick.name) : [];
     const asked = pick.event ? { event: pick.event.id } : lines.length ? { person: pick.person, note: pick.note } : { why: pick.why ?? 'none' };
