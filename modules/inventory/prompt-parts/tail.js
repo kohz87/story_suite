@@ -20,7 +20,8 @@ import { carrierOf } from '../carrier-of.js';
 import { mountStands, standOf } from '../mount-load.js';
 import { condText, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
-import { isSupply, upkeepCue } from './supply.js';
+import { isSupply } from './supply.js';
+import { unchangedSupplyNames, upkeepCue } from './upkeep.js';
 import { carriedPhrases, keepsakePhrases, placePhrases } from './tail-groups.js';
 import { pileKey } from '../pile-key.js';
 
@@ -52,11 +53,11 @@ const of = load => (load ? ` (${oneLine(String(load.name ?? '')).slice(0, 80)}, 
 /**
  * The inventory's tail: `{ lines, optional, optionalBefore }` (`optionalBefore`: the wallet line, which the optional lines are told before). Worn things, each companion's line, the wallet and who is overloaded always; your carried
  * things while they fit in `chars` characters (supplies first, with more of their note), the rest in `optional` (dropped first by the host)
- * up to `optionalChars`, after what is at each place; then a count of what is left out. When `days` story days have just passed and the
- * inventory holds a supply, the upkeep line is the first optional one. `loads` is the `inventory.loads` answer (each person's load and
+ * up to `optionalChars`, after what is at each place; then a count of what is left out. When `days` story days have just passed, the new-day
+ * line (the supplies the reply did not change, against the state `before` it) is a required line after your carried things. `loads` is the `inventory.loads` answer (each person's load and
  * limit; without it the lines carry no numbers and companions' things are told as "Carried (name)").
  */
-export function inventoryTail(state, { currency, chars, optionalChars, days = 0, loads = null }) {
+export function inventoryTail(state, { currency, chars, optionalChars, days = 0, before = null, loads = null }) {
     const inventory = state?.domains?.inventory;
     // What is on a story mount (a stack's `on`): with the party it is told "on <mount>", stabled it is told at the mount's place, not carried.
     const stands = mountStands(state?.domains?.scene, (Array.isArray(loads) ? loads : []).map(row => row.name));
@@ -66,8 +67,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const loaded = new Map(everything.map(row => [row, standOfRow(row)]).filter(([, stand]) => stand?.withParty === true).map(([row, stand]) => [row.stack, stand.name]));
     const items = listItems(inventory).filter(row => !away.has(row.stack));
     const loadOf = owner => (Array.isArray(loads) ? loads.find(row => row.owner === owner) ?? null : null);
-    const cue = days > 0 && items.some(item => isSupply(item)) ? upkeepCue(days) : null;
-    const optional = cue ? [cue] : [];
+    const optional = [];
     // (a carrier worn as your bag is told with what is in it, not as worn)
     const worn = item => item.equipped !== null && !(item.equipped === BAG_PLACE && carrierOf(inventory, inventory.stacks[item.stack]));
     const equipped = owners(items.filter(worn)).map(owner => `Equipped${owner === 'party' ? '' : ` (${ownerName(state, owner)})`}: ${items.filter(item => item.owner === owner && worn(item))
@@ -91,11 +91,13 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
         return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1250).lines : [];
     });
     const withYou = new Set((Array.isArray(loads) ? loads : []).map(row => row.owner));
-    let room = chars - [...equipped, ...companions, wallet, ...tail].reduce((sum, line) => sum + line.length + 1, 0);
-    let spare = optionalChars - (cue ? cue.length + 1 : 0);
-    // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net".
+    // The new-day line (required): the supplies told this reply, here, that the latest reply did not already change.
     const here = state?.domains?.scene?.place?.name ?? '';
     const left = everything.map(row => (away.has(row.stack) ? { ...row, place: away.get(row.stack).place, mount: away.get(row.stack).name } : row)).filter(item => item.place !== undefined);
+    const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames([...items, ...left.filter(item => samePlace(here, item.place))], before, owner => ownerName(state, owner))) : null;
+    let room = chars - [...(cue ? [cue] : []), ...equipped, ...companions, wallet, ...tail].reduce((sum, line) => sum + line.length + 1, 0);
+    let spare = optionalChars;
+    // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net".
     for (const place of [...new Set(left.map(item => item.place))].sort()) {
         const here2 = left.filter(item => item.place === place);
         // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
@@ -129,5 +131,5 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     }
     if (!carried.length) lines.push(`Carried${of(loadOf('party'))}: nothing`);
     if (more) optional.push(`…and ${more} more item${more === 1 ? '' : 's'}.`);
-    return { lines: [...lines, ...equipped, ...companions, wallet, ...tail], optional, optionalBefore: wallet };
+    return { lines: [...lines, ...(cue ? [cue] : []), ...equipped, ...companions, wallet, ...tail], optional, optionalBefore: wallet };
 }

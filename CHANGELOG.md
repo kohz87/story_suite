@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Inventory: after a day passes, the narrator is now told only which supplies were not already changed in that reply, so food is no longer taken down twice.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
 
 ## 0.1.12 — 19 Dec 2026

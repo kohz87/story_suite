@@ -5,7 +5,9 @@ import { createHost } from '../../../testkit/index.js';
 import { createModule } from '../../../modules/director/module.js';
 import { TAIL_KEY } from '../../../core/turn.js';
 import { inventoryTail } from '../../../modules/inventory/index.js';
-import { isSupply, upkeepCue } from '../../../modules/inventory/prompt-parts/supply.js';
+import { isSupply } from '../../../modules/inventory/prompt-parts/supply.js';
+import { listItems } from '../../../modules/inventory/queries.js';
+import { unchangedSupplyNames, upkeepCue } from '../../../modules/inventory/prompt-parts/upkeep.js';
 
 const goods = (name, note = '') => ({ name, note, kind: 'goods' });
 const CURRENCY = { name: 'gold', plural: 'gold', short: '' };
@@ -58,16 +60,32 @@ test('supplies take the required room first; with only supplies there is no Carr
     assert.deepEqual(tailOf([{ name: 'Bread' }]).lines.slice(0, -1), ['Supplies: Bread']);
 });
 
-test('the upkeep line is the first optional one, counts equipped supplies, and its room comes out of the optional lines', () => {
+test('the new-day line is a required line that names the supplies the reply did not change', () => {
     const many = Array.from({ length: 30 }, (_, i) => ({ name: `Trinket number ${i}` }));
-    const tail = tailOf([{ name: 'Bread' }, ...many], { chars: 120, optionalChars: 400, days: 2 });
-    assert.equal(tail.optional[0], upkeepCue(2));
+    const now = inventoryOf([{ name: 'Bread' }, ...many]);
+    const tail = inventoryTail(now, { currency: CURRENCY, chars: 120, optionalChars: 400, days: 2, before: now });
+    const cue = upkeepCue(2, ['Bread']);
+    assert.ok(tail.lines.includes(cue) && !tail.optional.includes(cue), 'required, not optional');
     assert.ok(tail.optional.slice(0, -1).join('\n').length <= 400, 'within the optional room');
-    assert.deepEqual(tailOf([{ name: 'Oil Lamp', equipped: 'off-hand' }], { days: 1 }).optional, [upkeepCue(1)], 'only an equipped supply, nothing carried');
-    assert.deepEqual(tailOf([{ name: 'Bread' }]).optional, [], 'no day passed');
-    assert.deepEqual(tailOf([{ name: 'Rope' }], { days: 3 }).optional, [], 'no supply');
-    assert.equal(upkeepCue(1), '1 day has passed: the party ate and used supplies (the Supplies line, and any food in a bag or on a mount). Write their change lines (- item Name | qty: n, or ~ item Name | note: what is left, e.g. "3 days of food left").');
-    assert.match(upkeepCue(2), /^2 days have passed: /);
+    const lamp = inventoryOf([{ name: 'Oil Lamp', equipped: 'off-hand' }]);
+    assert.ok(inventoryTail(lamp, { currency: CURRENCY, chars: 2000, optionalChars: 800, days: 1, before: lamp }).lines.includes(upkeepCue(1, ['Oil Lamp'])), 'an equipped supply');
+    assert.equal(tailOf([{ name: 'Bread' }]).lines.some(line => /have passed|has passed/.test(line)), false, 'no day passed');
+    assert.equal(tailOf([{ name: 'Rope' }], { days: 3, before: inventoryOf([{ name: 'Rope' }]) }).lines.some(line => /passed/.test(line)), false, 'no supply');
+    assert.equal(upkeepCue(1, ['Bread']), '1 day has passed and these supplies were not changed for it: Bread. If the party used any, write ~ item Name | note: what is left, or ~ item Name | qty: 0 when it is gone; if not, write nothing.');
+    assert.match(upkeepCue(2, ['Bread']), /^2 days have passed and /);
+    assert.equal(upkeepCue(2, []), null);
+});
+
+test('only the supplies the reply left alone are named, each with its holder or place; a new one counts as changed; the line stays near 320 characters', () => {
+    const was = inventoryOf([{ name: 'Bread' }, { name: 'Dried Eel', note: '3 days' }, { name: 'Oats', owner: 'ys', kind: 'supply' }, { name: 'Salt Pork', kind: 'supply' }]);
+    const now = inventoryOf([{ name: 'Bread' }, { name: 'Dried Eel', note: '2 days' }, { name: 'Oats', owner: 'ys', kind: 'supply' }, { name: 'Salt Pork', kind: 'supply' }, { name: 'Cheese' }]);
+    now.domains.inventory.stacks.s1.qty = 1;
+    was.domains.inventory.stacks.s3.qty = 2;
+    const { lines } = inventoryTail(now, { currency: CURRENCY, chars: 2000, optionalChars: 800, days: 2, before: was });
+    assert.ok(lines.includes(upkeepCue(2, ['Bread', 'Oats (ys)'])) || lines.includes(upkeepCue(2, ['Oats (ys)', 'Bread'])), lines.join('\n'));
+    const crowd = inventoryOf(Array.from({ length: 40 }, (_, i) => ({ name: `Barrel of Provisions ${i}` })));
+    const long = inventoryTail(crowd, { currency: CURRENCY, chars: 9000, optionalChars: 800, days: 2, before: crowd }).lines.find(line => /passed/.test(line));
+    assert.ok(long.length <= 340 && / and \d+ more\./.test(long), long);
 });
 
 const reply = (text, lines) => `${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`;
@@ -79,7 +97,7 @@ async function start(t, first = ['~ time March 3, 1200, 06:00 pm', '+ item Smoke
     return host;
 }
 const sentTail = host => host.st.promptLog.filter(entry => entry.key === TAIL_KEY && entry.value).at(-1)?.value ?? '';
-const cueIn = text => text.split('\n').find(line => /passed: the party ate/.test(line)) ?? null;
+const cueIn = text => text.split('\n').find(line => / passed and these supplies/.test(line)) ?? null;
 // What the next send is told: the reader's message with a plain reply.
 async function told(host, answer = 'On.') { await host.send('Go on.', answer); return cueIn(sentTail(host)); }
 
@@ -87,7 +105,7 @@ test('the reply after the day turns is asked once; the same day and the replies 
     const host = await start(t);
     assert.equal(await told(host, reply('Dusk.', ['~ time March 3, 1200, 11:00 pm'])), null, 'the first clock: no day before it');
     assert.equal(await told(host, reply('Morning.', ['~ time March 4, 1200, 07:00 am'])), null, 'the same day');
-    assert.equal(await told(host), upkeepCue(1), 'next morning');
+    assert.equal(await told(host), upkeepCue(1, ['Smoked Eel']), 'next morning');
     assert.equal(await told(host), null, 'a reply with no clock sends nothing');
 });
 
@@ -96,7 +114,7 @@ test('a two-day skip says 2 days, and swipe, regenerate, Re-read and reload send
     await host.send('We ride.', reply('Two days on.', ['! time +2d']));
     await host.send('Camp.', 'Camp.');
     const first = sentTail(host);
-    assert.equal(cueIn(first), upkeepCue(2));
+    assert.equal(cueIn(first), upkeepCue(2, ['Smoked Eel']));
     await host.swipe('Camp, retold.');
     assert.equal(sentTail(host), first, 'swipe');
     await host.regenerate('Camp again.');
@@ -117,4 +135,34 @@ test('no supply, or no clock: nothing is asked', async t => {
     const clockless = await start(t, ['+ item Bread']);
     assert.equal(await told(clockless, reply('Days go by.', ['~ item Bread | note: stale'])), null);
     assert.equal(await told(clockless), null, 'no clock');
+});
+
+test('a supply on a mount stabled at the scene is named when the reply left it alone', () => {
+    const state = inventoryOf([{ name: 'Hay', kind: 'supply' }, { name: 'Oats', kind: 'supply' }]);
+    const rows = listItems(state.domains.inventory).map(row => ({ ...row, place: 'North-Mire stable', mount: 'Grey mule' }));
+    assert.deepEqual(unchangedSupplyNames(rows, state, owner => owner), ['Hay (at North-Mire stable)', 'Oats (at North-Mire stable)']);
+    const more = inventoryOf([{ name: 'Hay', kind: 'supply' }, { name: 'Oats', kind: 'supply' }]);
+    more.domains.inventory.stacks.s0.qty = 3;
+    assert.deepEqual(unchangedSupplyNames(rows, more, owner => owner), ['Oats (at North-Mire stable)']);
+});
+
+test('a middle delete leaves the same new-day line', async t => {
+    const host = await start(t);
+    await host.send('Rest.', reply('A pause.', ['~ item Smoked Eel | note: dry']));
+    await host.send('We ride.', reply('Two days on.', ['! time +2d']));
+    await host.send('Camp.', 'Camp.');
+    assert.equal(cueIn(sentTail(host)), upkeepCue(2, ['Smoked Eel']));
+    await host.st.deleteMessage(host.ctx.chat.findIndex(message => /A pause\./.test(message.mes)));
+    await host.turn.onChatChanged();
+    await host.regenerate('Camp again.');
+    assert.equal(cueIn(sentTail(host)), upkeepCue(2, ['Smoked Eel']), 'the eel keeps its first note: the later reply left it alone');
+});
+
+test('a reply that already wrote the food down leaves it out: nothing is asked twice', async t => {
+    const host = await start(t);
+    await host.send('We ride.', reply('Two days on.', ['! time +2d', '~ item Smoked Eel | qty: 2']));
+    assert.equal(await told(host), null, 'the reply changed the eel');
+    const again = await start(t);
+    await again.send('We ride.', reply('Two days on.', ['! time +2d', '+ item Hard Cheese']));
+    assert.equal(await told(again), upkeepCue(2, ['Smoked Eel']), 'a supply it added counts as changed');
 });

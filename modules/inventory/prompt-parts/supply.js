@@ -1,4 +1,4 @@
-// Supplies (food, bandages and herbs, light, fuel) in the tail: which items are supplies, and the line that asks to use them up when days pass.
+// Supplies (food, bandages and herbs, light, fuel) in the tail: which items are supplies, and how many story days the latest reply moved the clock on.
 
 import { defaultWeight } from '../gear.js';
 import { promptNote } from './phrases.js';
@@ -38,6 +38,3 @@ export function storyDaysPassed(view) {
     const then = dayOf(view.beforeLatestReply?.());
     return then === null ? 0 : Math.max(0, now - then);
 }
-
-/** The upkeep line for `days` story days gone by. */
-export const upkeepCue = days => `${days === 1 ? '1 day has' : `${days} days have`} passed: the party ate and used supplies (the Supplies line, and any food in a bag or on a mount). Write their change lines (- item Name | qty: n, or ~ item Name | note: what is left, e.g. "3 days of food left").`;
