@@ -1482,6 +1482,7 @@
   "modules/skills/feature.js": "The Skills feature's id and whether it is on for a source; off means checks without skills; an unanswerable host counts as on.",
   "modules/skills/draft.js": "The skills draft a command writer changes (the host's copy of the skills domain).",
   "modules/skills/ask.js": "Asks another module's query from inside a command, giving ok false (not a failure) when it is missing or throws.",
+  "modules/skills/merge-rows.js": "Merges the reader's skills named in a skills.apply merge: same rank adds the practice up to 99 as a clamped step, different ranks keep the higher, the old name is kept.",
   "modules/skills/numbers.js": "Reads the check numbers for a command's context, with the defaults of the reply's rules, and whether the reply carries the skillsPass mark.",
   "modules/skills/learn-command.js": "The skills.learn command: a new skill for the reader, from a story's + skill line (with evidence) or the reader's own Edit (with a write id); refused at the cap or a repeated name.",
   "modules/skills/practice-command.js": "The skills.practice command: a check's practice for its skill, weighted by rank, claimed once per check and allowed only from the checks module.",

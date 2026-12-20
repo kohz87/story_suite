@@ -1,6 +1,6 @@
 // The `skills.apply` command: the reader's whole skills change in one write, all or none. It is what the Edit window's Save and Import send:
 // `skills` are rows to set (with an id: that skill, which may be renamed; without one: the skill of that name, or a new one when there is none)
-// (`fresh: true` is an add that is refused when the name is taken) and `remove` are ids to take away. `reader` is the reader's own name (the persona's), which a
+// (`fresh: true` is an add that is refused when the name is taken), `remove` are ids to take away, and `merge` are `{ from, into }` pairs of skills that are one (./merge-rows.js). `reader` is the reader's own name (the persona's), which a
 // wounds, strain or check line may name; it is stored here so replay does not depend on the live persona.
 //  Only the fields given change (a rank or practice that is not given is left, so a middle delete still takes
 // its gain). Only the reader; a write id makes a retry the same write.
@@ -12,9 +12,10 @@ import { findSkill, skillsOf } from './state.js';
 import { formerNames } from './former.js';
 import { skillRow, standingOf } from './row.js';
 import { draftSkills } from './draft.js';
+import { mergeRows } from './merge-rows.js';
 import { WRITE_ID, fingerprintOf, idFrom, remember, retryOf } from '../world/writes.js';
 
-const FIELDS = ['write', 'skills', 'remove', 'reader'];
+const FIELDS = ['write', 'skills', 'remove', 'merge', 'reader'];
 const ENTRY = ['id', 'name', 'cost', 'rank', 'progress', 'description', 'fresh'];
 
 /** `skills.apply` as a command handler: → { summary, narrate, data }. */
@@ -34,7 +35,10 @@ export function applySkills(ctx, payload) {
     if (retry?.conflict) ctx.fail('CONFLICT', 'That write was already made with another meaning.');
     if (retry?.result) return { summary: '', narrate: false, data: { edit: true, v2: { key: `skills.apply:${payload.write}`, result: retry.result } } };
     if (payload.reader !== undefined && (typeof payload.reader !== 'string')) ctx.fail('INVALID', 'reader is a name.');
-    const result = { added: [], changed: [], removed: [] };
+    const merges = payload.merge ?? [];
+    if (!Array.isArray(merges)) ctx.fail('INVALID', 'merge is a list.');
+    const result = { added: [], changed: [], removed: [], merged: [] };
+    const held = new Set();
     if (typeof payload.reader === 'string' && payload.reader.trim()) slice.name = payload.reader.trim().slice(0, 40);
     for (const id of gone) {
         if (!findSkill(slice, { id })) ctx.fail('NOT_FOUND', 'A skill to remove is not there.');
@@ -43,14 +47,16 @@ export function applySkills(ctx, payload) {
         ctx.absolute('skills', `/skills/${id}/points`);
         result.removed.push(id);
     }
-    for (const entry of entries) setOne(ctx, slice, entry, result);
+    for (const entry of entries) setOne(ctx, slice, entry, result, held);
+    if (merges.length) mergeRows(ctx, slice, merges, held, result);
+    if (!result.merged.length) delete result.merged;
     if (skillsOf(slice).length > MAX_SKILLS) ctx.fail('LIMITED', `The reader can keep at most ${MAX_SKILLS} skills.`);
     remember(slice.writes, payload.write, fingerprint, result);
-    const count = result.added.length + result.changed.length + result.removed.length;
-    return { summary: count ? `Skills: ${result.added.length} added, ${result.changed.length} changed, ${result.removed.length} removed.` : '', narrate: false, data: { edit: true, v2: { key: `skills.apply:${payload.write}`, result } } };
+    const count = result.added.length + result.changed.length + result.removed.length + (result.merged?.length ?? 0);
+    return { summary: count ? `Skills: ${result.added.length} added, ${result.changed.length} changed, ${result.removed.length} removed${result.merged ? `, ${result.merged.length} merged` : ''}.` : '', narrate: false, data: { edit: true, v2: { key: `skills.apply:${payload.write}`, result } } };
 }
 
-function setOne(ctx, slice, entry, result) {
+function setOne(ctx, slice, entry, result, held) {
     if (!isRecord(entry)) ctx.fail('INVALID', 'Each skill is an object.');
     const extra = Object.keys(entry).find(key => !ENTRY.includes(key));
     if (extra) ctx.fail('INVALID', `A skill does not take "${extra}".`);
@@ -72,6 +78,6 @@ function setOne(ctx, slice, entry, result) {
     if (entry.id === undefined) delete fields.name;
     slice.skills[row.id] = skillRow({ ...row, ...standingOf(row), ...fields, was: formerNames(row, fields.name ?? row.name) });
     // (a rank or practice the reader sets is what it says, whatever replies before it are deleted)
-    if (fields.rank !== undefined || fields.progress !== undefined) ctx.absolute('skills', `/skills/${row.id}/points`);
+    if (fields.rank !== undefined || fields.progress !== undefined) { ctx.absolute('skills', `/skills/${row.id}/points`); held.add(row.id); }
     result.changed.push(row.id);
 }

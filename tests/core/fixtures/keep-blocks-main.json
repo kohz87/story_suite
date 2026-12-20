@@ -12,7 +12,7 @@
    "I wake.",
    "You wake at the gate.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Rope\n</Changes>\n-->"
   ],
-  "stateHash": "4f150bc8d0dbe40678f57f2ae377b6d9b89e6d2d561ffef0251f7aabee99720a"
+  "stateHash": "20969c7fdddac0eb8b9a7a1445b8b1a6c572b656cb37c040661c395f8a94b002"
  },
  {
   "name": "two",
@@ -31,7 +31,7 @@
    "I buy bread.",
    "You buy bread.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Bread\n</Changes>\n-->"
   ],
-  "stateHash": "64eb580394e487043d1ffa1c3e0a1ceab78a8121646d6f1b4e9a6b78421f5ff9"
+  "stateHash": "4b18600b448e66a8699208f5310b412bd13017e19f8cc1b52a311b3a74ca9513"
  },
  {
   "name": "miss",
@@ -54,7 +54,7 @@
    "I walk.",
    "You walk on."
   ],
-  "stateHash": "2a38676d515fcbb3f49c820d47b6b8c35c72161526e84a1692714562ae90b9ec"
+  "stateHash": "fbd15bc1aaba01f75adc8fc86d4a62937c30ecd325141b49c48e5088ef640904"
  },
  {
   "name": "three",
@@ -81,7 +81,7 @@
    "I look.",
    "A lamp lies here.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Lamp\n</Changes>\n-->"
   ],
-  "stateHash": "9b01272ff940c8729f0b489b076dd5a5c85c301b4e3496086717de111df1f6f5"
+  "stateHash": "1cf40fa2fb144f3dedc1d1ecd24b539d864cce33d0672a11c57876c17e7dab4c"
  },
  {
   "name": "swipe",
@@ -108,7 +108,7 @@
    "I look.",
    "A map lies here.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Map\n</Changes>\n-->"
   ],
-  "stateHash": "ae5a7329c6784b5500989685cea7445e12646b9ad68418af55e5504052b7be5a"
+  "stateHash": "3f90065dcc069595c1379ded9469007d08c2c70aa84d66d4f0e0e33bbb639b43"
  },
  {
   "name": "swipe back",
@@ -124,7 +124,7 @@
    "I look.",
    "A lamp lies here.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Lamp\n</Changes>\n-->"
   ],
-  "stateHash": "9b01272ff940c8729f0b489b076dd5a5c85c301b4e3496086717de111df1f6f5"
+  "stateHash": "1cf40fa2fb144f3dedc1d1ecd24b539d864cce33d0672a11c57876c17e7dab4c"
  },
  {
   "name": "four",
@@ -155,7 +155,7 @@
    "I take it.",
    "You take it.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Coin\n</Changes>\n-->"
   ],
-  "stateHash": "454736323e92075eb4215be0b41b62e3189d002c130d51a947a309f48df610a0"
+  "stateHash": "d178fc65310a11582ae7e69198eb8e00ba62b8bc5273ea2132623dee6e52037e"
  },
  {
   "name": "grown",
@@ -190,7 +190,7 @@
    "I go on.",
    "You go on.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Stick\n</Changes>\n-->"
   ],
-  "stateHash": "01776b1fa3ae9363ccfeb64f6b4c965a93973d778d9a735b020b8974a9899178"
+  "stateHash": "d1bad849d350f3de29f43ac3dc6115c7734ceb74ad32ed955452f21cf8cd5ba1"
  },
  {
   "name": "shrunk",
@@ -229,7 +229,7 @@
    "I stop.",
    "You stop.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Stone\n</Changes>\n-->"
   ],
-  "stateHash": "941fc3eb9f4d62ecdbe60ff83ec0ffcf2d5c6b610ff3918e1058061afcb9e312"
+  "stateHash": "17466fcf8fe2348d7c211a5d3a2a5eb6520224bb53aad3a57d1dd7a0d57de94b"
  },
  {
   "name": "middle delete",
@@ -270,7 +270,7 @@
    "I rest.",
    "You rest.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Blanket\n</Changes>\n-->"
   ],
-  "stateHash": "88f264eb4d65240bf60dc6c53bb042dab581736491dd616d5a72c318e80e2899"
+  "stateHash": "fa83cb34916df338bc045ab2d22d155d38f6979299f16fd64c355a24ba6c2942"
  },
  {
   "name": "rewind",
@@ -293,7 +293,7 @@
    "I rest.",
    "You rest.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Blanket\n</Changes>\n-->"
   ],
-  "stateHash": "857d4d517f6f85a56c87857ede531845993abfd14012e756acfc9fbe99e5a335"
+  "stateHash": "ee42b92cf6c475c29612fd313f428415feac1301fea9d7f513783d7e32b4511e"
  },
  {
   "name": "reload",
@@ -338,7 +338,7 @@
    "I wake again.",
    "Morning.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Dew\n</Changes>\n-->"
   ],
-  "stateHash": "a11e68127a81c501e0ba51fd8da9cd62a40105167eef7caf6fe4f66435676014"
+  "stateHash": "73cf458a63b842c4a6a759c5bde6a8c40613f71221d293b1868bf67141b96e6b"
  },
  {
   "name": "other chat",
@@ -353,7 +353,7 @@
    "Hello.",
    "A new tale.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Hat\n</Changes>\n-->"
   ],
-  "stateHash": "94033bef22e86f10369531320972ec46778be735d1cf0fa12579f87f73bc2a5e"
+  "stateHash": "c3573899ea5f9d5454e45a57566d92049de0144ddcb93abd82a3418c56463869"
  },
  {
   "name": "chat back",
@@ -402,6 +402,6 @@
    "I return.",
    "Back again.\n\n<!-- STORY_SUITE_V2\n<Changes>\n+ item Key\n</Changes>\n-->"
   ],
-  "stateHash": "7ef81d1a6318e6e7e022b35568e26c2eb2d950ec175dff2c7f9a5cbd644ba16c"
+  "stateHash": "fcaff2f446b7f99a77f4adbe7f127cc3fcdd2e6fce656918de883dad8e22633c"
  }
 ]

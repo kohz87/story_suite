@@ -8,6 +8,7 @@ import { isRecord } from './shape.js';
 import { skillRow } from './row.js';
 import { skillFields } from './fields.js';
 import { findSkill, skillsOf } from './state.js';
+import { skillCalled } from './former.js';
 import { draftSkills } from './draft.js';
 import { WRITE_ID, fingerprintOf, idFrom, remember, retryOf } from '../world/writes.js';
 
@@ -33,7 +34,9 @@ export function learnSkill(ctx, payload) {
         if (!EVIDENCE.test(payload.evidence ?? '')) ctx.fail('INVALID', 'skills.learn needs the evidence it stands on.');
         if (!ctx.claim(`skills:learn:${payload.evidence}:${fields.name.toLowerCase()}`)) ctx.fail('REFUSED', 'That skill was already taught by this reply.');
     }
-    if (findSkill(slice, { name: fields.name })) ctx.fail('REFUSED', `The reader already has ${fields.name}.`);
+    // (rule mark oneSkill, a story's line only: a name a held skill had before is that skill, as a check reads it)
+    const held = !isReader && ctx.carrier?.rules?.includes('oneSkill') === true ? skillCalled(slice, fields.name) : findSkill(slice, { name: fields.name });
+    if (held) ctx.fail('REFUSED', `The reader already has ${held.name.toLowerCase() === fields.name.toLowerCase() ? fields.name : `${held.name} (once ${fields.name})`}.`);
     if (skillsOf(slice).length >= MAX_SKILLS) ctx.fail('LIMITED', `The reader can keep at most ${MAX_SKILLS} skills.`);
     const id = idFrom(ctx, 'sk', slice.skills);
     if (!SKILL_ID.test(id)) ctx.fail('FAILED', 'No skill id.');
