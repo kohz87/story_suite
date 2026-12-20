@@ -22,6 +22,20 @@ test('a hidden stretch ends with its line or its note, and two overlapping notes
     assert.equal(hideNotes(`Plain text with no note. ${NOTE}`, [NOTE, 'short']), 'Plain text with no note. (hidden note)');
 });
 
+test('a note written with JSON escapes, with curly quotes or other capitals is hidden', () => {
+    const quoted = 'He said "never tell the duke" and she\'s sworn to it';
+    assert.equal(hideNotes(`x ${JSON.stringify(quoted)} y`, [quoted]), 'x "(hidden note)" y');
+    assert.equal(hideNotes(`Mira: ${quoted.replace(/'/g, '\u2019').replace(/"/g, '\u201c')}`, [quoted]), 'Mira: (hidden note)');
+    assert.equal(hideNotes(`MIRA: ${NOTE.toUpperCase()}`, [NOTE]), 'MIRA: (hidden note)');
+    assert.equal(hideNotes(JSON.stringify({ note: NOTE.replace('duke\'s', 'duke\u2019s') }), [NOTE]), '{"note":"(hidden note)"}');
+});
+
+test('each line of a note of several lines is hidden (a line of under 8 letters is left), and the escaped note too', () => {
+    const note = `First the harbour bells ring\nok\nThen the old magistrate falls silent`;
+    assert.equal(hideNotes(`A: ${note}\nB.`, [note]), 'A: (hidden note)\nok\n(hidden note)\nB.');
+    assert.equal(hideNotes(JSON.stringify({ note }), [note]), '{"note":"(hidden note)"}');
+});
+
 test('no notes, or a text with none of them, comes back as it was', () => {
     assert.equal(hideNotes('nothing here', []), 'nothing here');
     assert.equal(hideNotes('nothing here', [NOTE]), 'nothing here');
@@ -60,15 +74,15 @@ test('in an answer, "secrets" values go too; elsewhere they are left', () => {
     assert.equal(redactor().redact(answer, 'prompt'), answer);
 });
 
-test('cost: a 60 KB prompt with 150 notes is hidden in a few milliseconds', () => {
+test('cost: a 63 KB prompt with 150 notes is hidden in under 8 milliseconds', () => {
     const notes = Array.from({ length: 150 }, (_, i) => `note ${i} ${'the quiet harbour keeps its old debts '.repeat(2)}and sealed letter ${i}`);
-    const prompt = Array.from({ length: 800 }, (_, i) => (i % 5 === 0 ? `Mira (hidden): ${notes[i % 150]}` : `Narration line ${i} about the quiet harbour and the mill.`)).join('\n');
+    const prompt = Array.from({ length: 920 }, (_, i) => (i % 5 === 0 ? `Mira (hidden): ${notes[i % 150]}` : `Narration line ${i} about the quiet harbour and the mill.`)).join('\n');
     hideNotes(prompt, notes);
     const start = performance.now();
     for (let i = 0; i < 20; i += 1) hideNotes(prompt, notes);
     const each = (performance.now() - start) / 20;
-    assert.ok(prompt.length > 50_000);
-    assert.ok(each < 25, `${each} ms`);
+    assert.ok(prompt.length > 63_000);
+    assert.ok(each < 8, `${each} ms`);
 });
 
 test('the notes are read once for the texts of one call, and again for the next call', async () => {

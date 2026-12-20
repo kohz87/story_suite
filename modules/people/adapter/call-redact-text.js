@@ -5,31 +5,48 @@ const PREFIX = 24;   // a note is found by its first 24 letters (spaces not coun
 const SHORTEST = 8;  // a note with fewer letters than this is not looked for (it would hide ordinary words)
 
 const space = code => code === 32 || (code >= 9 && code <= 13) || code === 0xa0 || code === 0x1680 || (code >= 0x2000 && code <= 0x200a) || code === 0x2028 || code === 0x2029 || code === 0x202f || code === 0x205f || code === 0x3000 || code === 0xfeff;
+// Every kind of quote or apostrophe, curly or straight, is one letter; a backslash (a JSON escape) is not a letter.
+const quote = code => code === 34 || code === 39 || code === 96 || code === 0xab || code === 0xbb || code === 0x2bc || (code >= 0x2018 && code <= 0x201f) || code === 0x2032 || code === 0x2033;
+
+/** `source` as it is compared: no spaces, no backslashes, one kind of quote, lower case. With `track`, also `at` (where each letter stood) and `breaks` (where its lines end, in the result). */
+function fold(source, track) {
+    const lower = source.toLowerCase();
+    const same = lower.length === source.length;
+    const at = track ? new Int32Array(source.length * 3) : null;
+    const breaks = [];
+    let flat = '';
+    let n = 0;
+    for (let i = 0; i < source.length; i += 1) {
+        const code = source.charCodeAt(i);
+        if (space(code)) { if (track && (code === 10 || code === 13)) breaks.push(n); continue; }
+        if (code === 92) continue;
+        const letter = quote(code) ? '\'' : same ? lower[i] : source[i].toLowerCase();
+        if (track) for (let k = 0; k < letter.length; k += 1) at[n + k] = i;
+        n += letter.length;
+        flat += letter;
+    }
+    return { flat, at, breaks };
+}
 
 /**
  * `text` with every hidden note hidden: from where a note's first 24 letters stand to the end of that note or of its line, whichever comes
- * first, each such stretch (overlaps joined) replaced by "(hidden note)". Spaces and line breaks are not compared, so a joined or
- * re-wrapped note is found; a note cut short is hidden as far as it goes. `notes`: texts. One pass over the text, one search per note.
+ * first, each such stretch (overlaps joined) replaced by "(hidden note)". Spaces, line breaks, backslashes (JSON escapes), the kind of quote and
+ * capitals are not compared, so a joined, re-wrapped, escaped or re-cased note is found; each line of a note of several lines is looked for on its own;
+ * a note cut short is hidden as far as it goes. `notes`: texts. One pass over the text, one search per note line.
  */
 export function hideNotes(text, notes) {
     const source = String(text ?? '');
-    const needles = new Map();
+    const needles = new Set();
     for (const note of Array.isArray(notes) ? notes : []) {
-        const flat = typeof note === 'string' ? note.replace(/\s+/gu, '') : '';
-        if (flat.length >= SHORTEST && !needles.has(flat)) needles.set(flat, flat.length);
+        if (typeof note !== 'string') continue;
+        for (const line of [note, ...note.split(/\r\n|[\r\n\u2028\u2029]/u)]) {
+            const { flat } = fold(line, false);
+            if (flat.length >= SHORTEST) needles.add(flat);
+        }
     }
     if (!needles.size || !source) return source;
-    // The text without its spaces (`flat`), where each of its letters stood (`at`), and where its lines end (`breaks`, in `flat`).
-    const at = new Int32Array(source.length);
-    const chars = [];
-    const breaks = [];
-    for (let i = 0; i < source.length; i += 1) {
-        const code = source.charCodeAt(i);
-        if (space(code)) { if (code === 10 || code === 13) breaks.push(chars.length); continue; }
-        at[chars.length] = i;
-        chars.push(source[i]);
-    }
-    const flat = chars.join('');
+    // The text as compared (`flat`), where each of its letters stood (`at`), and where its lines end (`breaks`, in `flat`).
+    const { flat, at, breaks } = fold(source, true);
     const lineEnd = from => {
         let lo = 0;
         let hi = breaks.length;
@@ -37,7 +54,8 @@ export function hideNotes(text, notes) {
         return lo < breaks.length ? breaks[lo] : flat.length;
     };
     const spans = [];
-    for (const [note, length] of needles) {
+    for (const note of needles) {
+        const length = note.length;
         const head = note.slice(0, PREFIX);
         for (let from = flat.indexOf(head); from >= 0; from = flat.indexOf(head, from + 1)) {
             const end = Math.min(from + length, lineEnd(from));
