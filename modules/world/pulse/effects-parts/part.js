@@ -18,9 +18,9 @@ export function pulseHook(view, info = {}) {
     const length = view?.chat?.length;
     if (info?.commit === false || !['normal', 'swipe', 'regenerate'].includes(type) || !isInt(length)) return undefined;
     // The chat holds the reply being swiped, so the reply's place is one below its length. `unseen: 1` (new replies): a schedule shift out of sight tells the narrator nothing.
-    // `word: 1`, only while one of the Director's own switches is on (read from its part): the pulse gives way to its request.
-    const { secrets, news } = settingsOf(view.settings);
-    const word = secrets === true || news === true ? { word: 1 } : {};
+    // `word: 1`, only while one of the Director's own switches is on (read from its parts): the pulse gives way to its request, and with `lives: 1` to news of someone you know.
+    const { secrets, news, lives } = settingsOf(view.settings);
+    const word = secrets === true || news === true || lives === true ? { word: 1, ...(lives === true ? { lives: 1 } : {}) } : {};
     return { commands: [{ type: PULSE, payload: { at: Math.max(0, length - (type === 'swipe' ? 1 : 0)), age: 1, reach: 3, pulse: 2, unseen: 1, persona: personaName(), ...word } }] };
 }
 
@@ -39,7 +39,7 @@ export const part = {
     hooks: { beforeGenerate: pulseHook },
     settings: {
         defaults: { mode: 'lively', showUnderReply: false, invents: true },
-        reads: { secrets: 'ready.on', news: 'ready.news' },
+        reads: { secrets: 'ready.on', news: 'ready.news', lives: 'lives.on' },
         schema: {
             mode: {
                 type: 'choice', form: 'segmented', label: 'World pulse', feature: FEATURE,

@@ -83,6 +83,7 @@ test('the before-reply step carries the flag only while a switch of the Director
     const view = settings => ({ state: scene(), chat: { length: 4 }, feature: () => true, settings: () => ({ mode: 'lively', ...settings }) });
     const payload = settings => pulseHook(view(settings), { type: 'normal' }).commands[0].payload;
     assert.equal('word' in payload({}), false);
-    assert.equal('word' in payload({ secrets: false, news: false }), false);
-    for (const on of [{ secrets: true }, { news: true }]) assert.equal(payload(on).word, 1);
+    assert.equal('word' in payload({ secrets: false, news: false, lives: false }), false);
+    for (const on of [{ secrets: true }, { news: true }]) assert.deepEqual([payload(on).word, 'lives' in payload(on)], [1, false]);
+    assert.deepEqual([payload({ lives: true }).word, payload({ lives: true }).lives], [1, 1]);
 });
