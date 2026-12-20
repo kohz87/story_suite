@@ -33,9 +33,9 @@ export function mergeRows(ctx, slice, merges, held, result) {
         const top = b.rank * NEXT + NEXT - 1;
         const mark = moved.get(into.id) ?? { by: 0, top, absolute: held.has(into.id), points: into.points };
         let points = into.points;
-        if (a.rank === b.rank) points = Math.min(top, into.points + a.progress);
+        // (the step is stored as asked, `from`'s whole practice: the replay clamps it where it lands, so an earlier delete never loses part of it)
+        if (a.rank === b.rank) { points = Math.min(top, into.points + a.progress); mark.by += a.progress; }
         else if (a.rank > b.rank) { points = from.points; mark.absolute = true; }
-        mark.by += points - into.points;
         mark.points = points;
         moved.set(into.id, mark);
         slice.skills[into.id] = { ...into, points, was: namesAfter(from, into) };

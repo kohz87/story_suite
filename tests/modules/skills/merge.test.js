@@ -73,7 +73,7 @@ test('deleting an earlier reply never lets a merged skill pass its rank, a retry
     assert.equal(total(host, 'Animal handling'), 99);
     live('merged');
     await host.st.deleteMessage(practised);
-    assert.ok(total(host, 'Animal handling') <= 99, `${total(host, 'Animal handling')} stays within the rank`);
+    assert.equal(total(host, 'Animal handling'), 99, 'the whole 90 of Riding still lands on the lower base, within the rank');
     assert.deepEqual(names(host), ['Animal handling', 'Archery'], 'the merged skill stays gone');
     live('delete the practice before the merge');
     const lost = host.st.notices.length;
@@ -81,4 +81,18 @@ test('deleting an earlier reply never lets a merged skill pass its rank, a retry
     assert.match(JSON.stringify(host.st.notices.slice(lost)), /Deleting that also undid/);
     assert.deepEqual(names(host), ['Animal handling', 'Archery', 'Riding'], 'deleting the reply the merge stands on takes the merge back, and says so');
     live('delete the merge');
+});
+
+test('a write that sets the practice of the skill it merges into, and a roll by the old name afterwards, go to the one skill', async t => {
+    const { host, live } = await begin(t);
+    await make(host, [{ name: 'Animal handling', progress: 20 }, { name: 'Riding', rank: 'Apprentice', progress: 40 }]);
+    const done = await apply(host, { skills: [{ id: row(host, 'Animal handling').id, rank: 'Apprentice', progress: 50 }], merge: [join(host, 'Riding', 'Animal handling')] });
+    assert.equal(done.ok, true, done.message);
+    assert.equal(total(host, 'Animal handling'), 190, 'the practice the write set (an Apprentice at 50) is the base, and Riding\'s 40 of the same rank is added to it');
+    live('set and merged');
+    const before = total(host, 'Animal handling');
+    await host.send('Ride.', reply('You ride.', '? check Riding — the trail | dc: fair'));
+    assert.deepEqual(names(host), ['Animal handling', 'Archery'], 'no new Riding');
+    assert.ok(total(host, 'Animal handling') > before, 'the roll practised Animal handling');
+    live('roll by the old name');
 });
