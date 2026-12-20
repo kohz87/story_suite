@@ -22,6 +22,8 @@ function shown(value, field) {
         return typeof out === 'string' ? out : NOT_SHOWN;
     } catch { return NOT_SHOWN; }
 }
+/** `text` as the reader may read it elsewhere (Problems, the Inspector, "Not used"): through the same hider, each time it is shown; the stored text is not changed. A hider that fails shows "(not shown)". */
+export function hideForView(text) { return typeof text === 'string' && text ? shown(text, 'note') : text; }
 const num = value => (Number.isFinite(value) ? Math.round(value) : null);
 
 // The model a connection uses, as SillyTavern says it now (a profile by its name or id, else the chat's own connection); '' when it cannot tell.

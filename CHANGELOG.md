@@ -6,6 +6,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 - People: a new person's Speech now says how they sound and hold back, plus one line in their own words of at most 12 words, instead of a long quote.
 - Diagnostics: Model calls no longer shows the text of a hidden note that is not told yet, in any prompt or answer it lists; each such note reads "(hidden note)".
+- Diagnostics: a hidden note stays hidden when NPC State is off, when it was written with quotes, capitals or line breaks changed, and in the Problems card, the Inspector and "Not used" lines.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
 
 ## 0.1.12 — 19 Dec 2026
