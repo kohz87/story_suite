@@ -209,7 +209,7 @@ export function createTimelinePart(session, deps) {
             ...part.commands,
             'npc.milestone': Object.freeze({ handler: part.commands['npc.milestone'], feature: FEATURE_STAGES }),
         }),
-        queries: Object.freeze({ ...queries, ...timeline.queries }),
+        queries: Object.freeze({ ...queries, ...timeline.queries, 'npc.secrets.open': (state, args, tools) => (enabled() ? part.queries['npc.secrets.open'](state, args ?? {}, tools) : []) }),
         capture: {
             kinds: {
                 [NPC_KIND]: { grammar: part.kinds[NPC_KIND].grammar, heads: part.kinds[NPC_KIND].heads, after: part.kinds[NPC_KIND].after },
