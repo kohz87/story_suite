@@ -49,6 +49,16 @@ test('a rest: three misses or five holds within the last twelve turns, and it en
     assert.equal(pick({ people, rows: [row('a', 96, null), row('a', 97, null)], turn: 100 }), 'npc_a', 'one or two stopped replies do not rest it');
 });
 
+test('two asks in a row passed over start the wait of three replies; a held or told one between them does not', () => {
+    const people = [who('a'), who('b'), who('c')];
+    const ask = (rows, turn) => { const got = pickAsk({ people, rows, turn, day: 5, told: () => false }); return got.person ?? got.why; };
+    for (const out of ['missed', null]) {
+        assert.equal(ask([row('a', 97, out)], 98), 'npc_b', 'one: the next at once');
+        assert.deepEqual([98, 100, 101, 102].map(turn => ask([row('a', 97, out), row('b', 98, out)], turn)), ['wait', 'wait', 'wait', 'npc_c']);
+    }
+    assert.equal(ask([row('a', 97, 'missed'), row('b', 98, 'held:danger')], 99), 'npc_b');
+});
+
 test('order: held the last time first, then the one waiting longest, then the id', () => {
     const people = [who('c'), who('b'), who('a')];
     assert.equal(pick({ people }), 'npc_a');

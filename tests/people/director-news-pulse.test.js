@@ -12,12 +12,11 @@ test('a reply asked for news or a secret has no pulse line; the next ones roll a
     for (let i = 0; i < 8; i += 1) {
         await s.say(['~ npc Oren | trust: +1']);
         const own = Boolean(s.now().row);
-        asked += own;
-        assert.equal(/\[Director\]/.test(s.tail()), own);
+        asked += own;        assert.equal(/\[Director\]/.test(s.tail()), own);
         assert.equal(pulse(s).at(-1).skipped === 'asked', own, `reply ${i}`);
         if (own) assert.doesNotMatch(s.tail(), /World this reply:/);
     }
-    assert.ok(asked > 2);
+    assert.equal(asked, 2, 'the second of two in a row (the suite\'s first reply had the other), then the wait of three replies, then one');
     assert.ok(s.same());
     await s.swipe([]);
     assert.equal(pulse(s).at(-1).skipped === 'asked', Boolean(s.now().row));

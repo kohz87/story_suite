@@ -54,10 +54,11 @@ function near(quote, reply) {
 
 /**
  * Whether `quote` stands in `reply` (eight letters or more, case and punctuation aside, as NPC State checks one) and holds one of `words` that is
- * the event's own (a name, a thing) or two that any scene could have; or the lines close around it hold two, so that a telling in other words counts too. */
+ * the event's own (a name, a thing) or two that any scene could have; or the lines close around it hold two, so that a telling in other words counts too.
+ * With `words` null (the news was asked for before and passed over) a quote that stands is enough: the narrator may have told it then, and quotes one new detail now. */
 export function quoteProves(quote, reply, words) {
     const held = text => [...new Set(stemsOf(text))].filter(word => words.includes(word));
-    const around = held(near(quote, reply));
-    if (!enough(held(quote)) && !(around.length > 1 && around.some(word => !LOOSE_STEMS.has(word)))) return false;
+    const around = words ? held(near(quote, reply)) : [];
+    if (words && !enough(held(quote)) && !(around.length > 1 && around.some(word => !LOOSE_STEMS.has(word)))) return false;
     return secretEventsShown({ secretEvents: ['news'], secretEventEvidence: { news: quote } }, reply).length > 0;
 }

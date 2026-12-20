@@ -4,6 +4,7 @@
 // * One a person: their first secret not yet told, once its gate is open (npc.secrets.open), they are here, and this would be at least the seventh reply they are in.
 // * Waits: three replies between two tellings, one telling a person a story day. Any telling of a pack secret counts, asked for or not; with no clock only replies count.
 //   A small sign counts as a telling here (signs.js: `signs`, the turns they were shown at). Six replies between two tellings of news; a world event missed twice within the last twelve turns is given up (givenUp: its mark is written with the next ask).
+//   Two asks in a row passed over start the same wait of three replies.
 // * Rest: a secret with three misses or five holds within the last twelve turns is left alone until they are further back. A reply with no change line at all counts as a miss here.
 // * Order: one held the last time first, then the one not asked for the longest, then the person's id.
 
@@ -14,6 +15,7 @@ const NEWS_MISSES = 2;
 const SEEN_BEFORE = 6;
 const WINDOW = 12;
 const MISSES = 3;
+const UNANSWERED = 2;
 const HOLDS = 5;
 
 const recent = (rows, turn) => rows.filter(row => !row.own && row.turn >= turn - WINDOW);
@@ -49,6 +51,9 @@ export function pickAsk({ news = () => [], signs = {}, ...secrets }) {
     const { rows, turn, told } = secrets;
     const out = rows.filter(row => toldRow(row, told));
     if (out.some(row => turn - row.turn <= BETWEEN)) return { why: 'wait' };
+    // (two asks in a row passed over: the next waits as after a telling, so the story and the world pulse have their turn)
+    const asks = rows.filter(row => !row.own).slice(-UNANSWERED);
+    if (asks.length === UNANSWERED && asks.every(passedOver) && turn - asks.at(-1).turn <= BETWEEN) return { why: 'wait' };
     if (Object.values(signs).some(shown => turn - shown <= BETWEEN)) return { why: 'wait' };
     const rested = item => recent(rows, turn).filter(row => row.event === item.id && heldOut(row)).length < HOLDS;
     const event = out.some(row => row.event && turn - row.turn <= NEWS_BETWEEN) ? undefined : news().find(rested);

@@ -82,6 +82,7 @@ test('news: the date in a name proves nothing, nor do the calendar, the scene\'s
     const long = `${sledge}\n\n${'The evening goes on and nobody minds. '.repeat(20)}\n\nThe miller sends you off with a loaf. ${'Rain. '.repeat(90)}\n\n${sledge}`;
     assert.equal(quoteProves('The miller sends you off with a loaf', long, windfall), false, 'its words elsewhere in the reply prove nothing');
     assert.equal(quoteProves('Horn and hide ... off the north bank', long, windfall), true, 'a joined quote');
+    assert.deepEqual(['The miller sends you off with a loaf', 'The miller keeps the loaf'].map(quote => quoteProves(quote, long, null)), [true, false], 'asked before: any quote that stands');
     assert.equal(quoteProves('Hides and horns from the north', sledge, windfall), false, 'a quote that does not stand');
     assert.deepEqual(proofWords({ name: 'War starts', summary: 'It starts.' }, dull), [], 'no word that could prove it: never asked for');
     assert.deepEqual(newsToAsk({ heard: [heard('x', { name: 'War · May 1', summary: 'War.', place: 'Highmark' })], now: NOW, dull }), [], 'an event with no such word is not asked');

@@ -24,7 +24,7 @@ test('a request for news heard here, in the words agreed; someone present it nam
     await s.say([TRUST]);
     assert.match(s.tail(), /news reaches \S+: Brother Oren is named in the old prior's will \(Bluewatch\)\. It is meant to come out now, so it is not put off: Oren says it in/);
     await s.happen('ev_fire0001', { summary: 'The granary of Highmark burns.', place: 'Highmark', daysAgo: 0 });
-    await s.say([TRUST]);
+    for (let i = 0; i < 4; i += 1) await s.say([TRUST]);   // (two passed over: three replies' wait)
     assert.match(s.tail(), /\[Director\] In this reply, this happens here or has just happened: The granary of Highmark burns \(Highmark\)\. It is meant to come out now: \S+ notices it by sound, sight or someone's cry, in one or two lines/);
     assert.deepEqual(s.problems(), []);
     assert.ok(s.same());
@@ -94,7 +94,7 @@ test('here today, then secret, then other news; never a secret and news in one r
     for (let i = 0; i < 7; i += 1) { await s.say([]); asked.push(s.now().why ?? s.out().at(-1)[0]); assert.ok((s.tail().match(/\[Director\]/g) ?? []).length <= 1); }
     assert.deepEqual(asked.slice(0, 4), ['wait', 'wait', 'wait', 'temiwa'], 'three replies after any telling, the secret first (Oren was asked in the first reply)');
     s.set('ready.on', false);
-    await s.say([TRUST]);
+    for (let i = 0; i < 4; i += 1) await s.say([TRUST]);
     assert.equal(s.out().at(-1)[0], BRIDGE, 'the other news when no secret waits');
 });
 
