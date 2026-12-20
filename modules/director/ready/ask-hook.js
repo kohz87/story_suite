@@ -28,7 +28,7 @@ function askAgain(view, { on, news }, open) {
         return event ? { lines: kept(newsText({ ...event, continued: true })) } : undefined;
     }
     if (!asked?.person || !on) return undefined;
-    return { lines: secretLines(state, asked, open().find(row => row.person === asked.person)?.name ?? state.domains.people.npcs[asked.person].name, true) };
+    return { lines: secretLines(state, asked, open().find(row => row.person === asked.person)?.name ?? state.domains.people.npcs[asked.person].name ?? '', true) };
 }
 
 export function askHook(view, info) {
