@@ -69,6 +69,13 @@ test('news: the date in a name proves nothing, nor do the calendar, the scene\'s
     assert.equal(quoteProves('she said, through tears', reply, words), false);
     assert.equal(quoteProves('The granaries are gone', reply, words), true, 'another form of the word');
     assert.equal(quoteProves('The granary burned down', reply, words), false, 'not in the reply');
+    // a word any scene could have proves nothing alone; two of them do, and so does one of the event's own
+    for (const [made, said, proves] of [
+        [{ name: 'A feud flares in Vargate' }, 'A fire flared in the hearth beside her.', false], [{ name: 'A feud flares in Vargate' }, 'Vargate is at it again.', true],
+        [{ name: 'Lanternshaft starts to recover' }, 'Nasai started to speak.', false], [{ name: 'The wild stirs near Abyssal Throat' }, 'The fire stirs in the grate.', false],
+        [{ name: 'The guards return', summary: 'The guards return.' }, 'The guards have returned, all of them.', true], [{ name: 'The guards return' }, 'The guards looked up.', false],
+    ]) assert.equal(quoteProves(said, said, proofWords(made, dull)), proves, said);
+    assert.deepEqual(proofWords({ name: 'War starts', summary: 'It starts.' }, dull), [], 'no word that could prove it: never asked for');
     assert.deepEqual(newsToAsk({ heard: [heard('x', { name: 'War · May 1', summary: 'War.', place: 'Highmark' })], now: NOW, dull }), [], 'an event with no such word is not asked');
     assert.equal(dullWords({}).has('june'), false);
     assert.equal(dullWords({}).has('septe'), true, 'the default calendar');

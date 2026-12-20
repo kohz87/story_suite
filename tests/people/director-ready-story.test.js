@@ -66,6 +66,14 @@ test('swipe, edit, Re-read on and off, Continue, middle deletes, a rewind: all e
     assert.equal(s.rows().length, 1, 'and it goes on from there');
 });
 
+test('a story of replies without any change line: each secret rests after three, so the asking stops by itself', async () => {
+    const s = await readySuite();
+    for (let i = 0; i < 9; i += 1) await s.say([]);
+    assert.equal(s.out().length, 6, 'three for each of the two people');
+    assert.deepEqual([s.now().row, s.now().why], [null, 'none']);
+    same(s, 'nine empty replies');
+});
+
 test('a swipe back to the first telling, and an edit that takes the line out', async () => {
     const s = await readySuite();
     await s.say([reveal('Oren', RITE)]);

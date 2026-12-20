@@ -45,7 +45,8 @@ test('a rest: three misses or five holds within the last twelve turns, and it en
     assert.equal(pick({ people, rows: holds.slice(1), turn: 100 }), 'npc_a', 'four holds');
     assert.equal(pick({ people, rows: holds, turn: 100 }), 'none');
     assert.equal(pick({ people: [who('a', { note: 'sec_other' })], rows: misses, turn: 100 }), 'npc_a', 'another secret of theirs is not at rest');
-    assert.equal(pick({ people, rows: [row('a', 95, null), row('a', 96, null), row('a', 97, null)], turn: 100 }), 'npc_a', 'a stopped reply counts as nothing');
+    assert.equal(pick({ people, rows: [row('a', 95, null), row('a', 96, null), row('a', 97, null)], turn: 100 }), 'none', 'three replies in a row with no change line at all');
+    assert.equal(pick({ people, rows: [row('a', 96, null), row('a', 97, null)], turn: 100 }), 'npc_a', 'one or two stopped replies do not rest it');
 });
 
 test('order: held the last time first, then the one waiting longest, then the id', () => {
@@ -91,4 +92,5 @@ test('news: given up after two misses in the last twelve turns, once', () => {
     assert.deepEqual(givenUp({ rows: [miss(87), miss(98)], turn: 100 }), []);
     assert.deepEqual(givenUp({ rows: [miss(90), miss(98)], marks: { ev_a: { s: 'dropped', turn: 99 } }, turn: 100 }), []);
     assert.deepEqual(givenUp({ rows: [miss(90, 'told'), miss(98)], turn: 100 }), []);
+    assert.deepEqual(givenUp({ rows: [miss(96, null), miss(98, null)], turn: 100 }), ['ev_a'], 'passed over without any change line');
 });

@@ -8,9 +8,16 @@ import { normalizeCalendar, PRESETS } from '../../time/calendar.js';
 const LETTERS = 5;
 const COMMON = 'about above arrive arrives arrived across after again against ahead almost alone along already also although always among another anything around because become before began begin behind being below beneath beside besides better between beyond bring brought cannot close could doing during early either enough evening every everyone everything first found further given going great heard himself herself itself large later least leave little makes making matter might morning never night nothing number often once other others ourselves outside people place places quite rather really right seems seen several shall should since small someone something soon still taken takes taking than their theirs them themselves then there these thing things think third those though three through today together tomorrow toward towards under until upon usual wanted wants week weeks were what whatever when where whether which while whole whose winter summer spring autumn season without words world would years yesterday young yours ended tries tried village north northern south southern eastern western says said';
 
+// Words an event shares with any scene: one of them alone proves nothing, two different ones do.
+const LOOSE = 'begin breaks broken building calls carry changes closes comes crowd draws drops empty falls fires fight flare flared flares floor gather gathers glance goes grows guard guards guild halls hands hears holds house houses large light lights looks meets moves named nights opens passes people posts prices pulls quiet raise raised raises reach reaches return returns rises river rooms seven short shows slows smoke sound speak spread spreads stand stands start starts starting steps stirs stone stood stops stream street streets talks trade trader traders trail tells travel turns voice walks watch water waters weather working worse wounds write years';
+
 const stem = word => Array.from(word).slice(0, LETTERS).join('');
 const stemsOf = text => (String(text ?? '').normalize('NFKC').toLowerCase().match(/\p{L}+/gu) ?? []).filter(word => Array.from(word).length >= LETTERS).map(stem);
 const COMMON_STEMS = new Set(stemsOf(COMMON));
+const LOOSE_STEMS = new Set(stemsOf(LOOSE));
+
+// Whether these stems of an event, found in a quote, prove it: one of the event's own, or two loose ones.
+const enough = stems => stems.length > 1 || stems.some(word => !LOOSE_STEMS.has(word));
 
 /**
  * An event's own words, plain: the name without its " · <date>" (news-entries.js writes it) and the dots a cut left, the summary without the "Ended: " the
@@ -27,14 +34,17 @@ export function dullWords({ calendar = null, place = '' } = {}) {
     return new Set([...COMMON_STEMS, ...[...months.map(month => month.name), ...week, place].flatMap(stemsOf)]);
 }
 
-/** The stems that prove `event` ({ name, summary?, place? }) was told, less `dull`; [] when it has none. */
+/** The stems that prove `event` ({ name, summary?, place? }) was told, less `dull`; [] when it has none, or a single loose one that could prove nothing. */
 export function proofWords(event, dull) {
     const { name, summary } = plainEvent(event);
-    return [...new Set([name, summary, event.place].flatMap(stemsOf))].filter(word => !dull.has(word));
+    const words = [...new Set([name, summary, event.place].flatMap(stemsOf))].filter(word => !dull.has(word));
+    return enough(words) ? words : [];
 }
 
-/** Whether `quote` stands in `reply` (eight letters or more, case and punctuation aside, as NPC State checks one) and holds one of `words`. */
+/**
+ * Whether `quote` stands in `reply` (eight letters or more, case and punctuation aside, as NPC State checks one) and holds one of `words` that is
+ * the event's own (a name, a thing), or two that any scene could have. */
 export function quoteProves(quote, reply, words) {
-    if (!stemsOf(quote).some(word => words.includes(word))) return false;
+    if (!enough([...new Set(stemsOf(quote))].filter(word => words.includes(word)))) return false;
     return secretEventsShown({ secretEvents: ['news'], secretEventEvidence: { news: quote } }, reply).length > 0;
 }

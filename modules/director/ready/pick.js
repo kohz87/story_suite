@@ -4,10 +4,10 @@
 // * One a person: their first secret not yet told, once its gate is open (npc.secrets.open), they are here, and this would be at least the seventh reply they are in.
 // * Waits: three replies between two tellings, one telling a person a story day. Any telling of a pack secret counts, asked for or not; with no clock only replies count.
 //   A small sign counts as a telling here (signs.js: `signs`, the turns they were shown at). Six replies between two tellings of news; a world event missed twice within the last twelve turns is given up (givenUp: its mark is written with the next ask).
-// * Rest: a secret with three misses or five holds within the last twelve turns is left alone until they are further back.
+// * Rest: a secret with three misses or five holds within the last twelve turns is left alone until they are further back. A reply with no change line at all counts as a miss here.
 // * Order: one held the last time first, then the one not asked for the longest, then the person's id.
 
-import { BETWEEN, heldOut, toldRow } from './told.js';
+import { BETWEEN, heldOut, passedOver, toldRow } from './told.js';
 
 const NEWS_BETWEEN = 6;
 const NEWS_MISSES = 2;
@@ -22,7 +22,7 @@ const recent = (rows, turn) => rows.filter(row => !row.own && row.turn >= turn -
 export function readyPeople({ people, rows, turn }) {
     const resting = note => {
         const asks = recent(rows, turn).filter(row => row.note === note);
-        return asks.filter(row => row.out === 'missed').length >= MISSES || asks.filter(heldOut).length >= HOLDS;
+        return asks.filter(passedOver).length >= MISSES || asks.filter(heldOut).length >= HOLDS;
     };
     return people.filter(person => person.present && person.ready && person.note && person.seen >= SEEN_BEFORE && !resting(person.note));
 }
@@ -41,8 +41,8 @@ export function pickSecret({ people, rows, turn, day, told }) {
 }
 
 /** The world events to give up at `turn`: missed twice within the last twelve turns, with no mark in `marks` (ready.news) yet. */
-export const givenUp = ({ rows, marks = {}, turn }) => [...new Set(recent(rows, turn).filter(row => row.event && row.out === 'missed').map(row => row.event))]
-    .filter(id => !Object.hasOwn(marks, id) && recent(rows, turn).filter(row => row.event === id && row.out === 'missed').length >= NEWS_MISSES).sort();
+export const givenUp = ({ rows, marks = {}, turn }) => [...new Set(recent(rows, turn).filter(row => row.event && passedOver(row)).map(row => row.event))]
+    .filter(id => !Object.hasOwn(marks, id) && recent(rows, turn).filter(row => row.event === id && passedOver(row)).length >= NEWS_MISSES).sort();
 
 /** pickSecret's answer, or `{ event }` (one of `news()`, newsToAsk's list: asked only when the waits allow a telling of news, for it is the costly question). */
 export function pickAsk({ news = () => [], signs = {}, ...secrets }) {

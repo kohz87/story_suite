@@ -5,10 +5,11 @@ import { newsOffers } from './news-read.js';
 import { readyPeople } from './pick.js';
 import { toldIn } from './read.js';
 import { anySign } from './signs.js';
-import { heldOut } from './told.js';
+import { heldOut, passedOver } from './told.js';
 
 const held = rows => rows.filter(heldOut).length;
-const missed = rows => rows.filter(row => row.out === 'missed').length;
+// (the newest reply's open row is not yet a miss: its answer may still come)
+const missed = (rows, now) => rows.filter(row => row.out === 'missed' || (passedOver(row) && row.turn < (now?.turn ?? 0))).length;
 
 /**
  * director.ready.status() → null while Let people tell their secrets is off, else { met, ready, asked, told, held, missed, signs? }. `met`: the people met with
@@ -26,7 +27,7 @@ export function readyStatus(state, args = {}, tools = null) {
     const told = asks.filter(row => row.out === 'told' || scanned(row));
     const left = asks.filter(row => !told.includes(row));
     return {
-        met: met.length, ready: readyPeople({ people: met, rows, turn: (now?.turn ?? 0) + 1 }).length, asked: asks.length, told: told.length, held: held(left), missed: missed(left),
+        met: met.length, ready: readyPeople({ people: met, rows, turn: (now?.turn ?? 0) + 1 }).length, asked: asks.length, told: told.length, held: held(left), missed: missed(left, now),
         ...(anySign((name, query) => tools.query(name, query)) ? { signs: Object.keys(signs).length } : {}),
     };
 }
@@ -34,10 +35,10 @@ export function readyStatus(state, args = {}, tools = null) {
 /** director.ready.newsStatus() → null while Let world news reach you is off, else { waiting, asked, told, held, missed, dropped }: the events heard here that could still be asked for, the kept asks, and the events given up. */
 export function newsStatus(state, args = {}, tools = null) {
     if (tools?.settings?.()?.news !== true) return null;
-    const { rows, news } = readReady(state?.domains?.ready);
+    const { now, rows, news } = readReady(state?.domains?.ready);
     const asks = rows.filter(row => row.event);
     return {
         waiting: newsOffers({ state, query: (name, query) => tools.query(name, query) }, news).length, asked: asks.length, told: asks.filter(row => row.out === 'told').length,
-        held: held(asks), missed: missed(asks), dropped: Object.values(news).filter(mark => mark?.s === 'dropped').length,
+        held: held(asks), missed: missed(asks, now), dropped: Object.values(news).filter(mark => mark?.s === 'dropped').length,
     };
 }
