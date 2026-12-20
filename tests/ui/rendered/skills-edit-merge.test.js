@@ -63,6 +63,8 @@ for (const [width, height, theme] of [[1280, 800, 'dark'], [390, 800, 'dark'], [
         document.body.appendChild(el);
         el.querySelector('.you-edit').click();
       });
+      // (the harness keeps the panel dark in both themes; the game frame's own light palette is switched on here so it is looked at too)
+      await page.evaluate(scheme => { for (const root of document.querySelectorAll('.su-root')) root.dataset.scheme = scheme; }, theme);
       await settle(page);
       const rowOf = name => page.locator('.gedit .you-edit-row', { has: page.locator(`input[data-field="name"][value="${name}"]`) });
       const row = rowOf('Swimming');
