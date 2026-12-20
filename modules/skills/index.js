@@ -38,7 +38,7 @@ export const part = {
         feature: SKILLS_FEATURE,
         static: () => ['skills.teach.skills', 'skills.teach.practice', 'skills.teach.wounds'].map(id => blockText(SKILLS_PROMPT_BLOCKS, id)).join('\n'),
         tail: skillsTail,
-        budget: 160,
+        budget: 200,
     },
     commands,
     queries,

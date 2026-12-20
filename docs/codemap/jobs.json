@@ -1508,6 +1508,7 @@
   "tests/modules/skills/learn-edit.test.js": "Tests of learning a skill from a story line or the reader's write, and of the reader's rename, cost, rank and removal.",
   "tests/modules/skills/practice-train-lesson.test.js": "Tests of practice from the checks caller, training by the clock and the reply, and lessons by threat, each once per check or reply.",
   "tests/modules/skills/lines-module.test.js": "Tests of the + skill, ~ train and ~ lesson lines, the capture dispatch, the taught grammar and the module's shape.",
+  "tests/modules/skills/prompt-tail.test.js": "Tests the skills line the narrator is told: top eight with ranks, every other name newest first within about 140 tokens, no skills no line.",
   "tests/modules/skills/queries.test.js": "Tests of the skills.list and skills.skill queries and the initial state of the skills domain.",
   "modules/skills/prompt-tail.js": "The tail lines that name the reader's highest skills and who is hurt or worn to the narrator.",
   "modules/people/domain/skill.js": "A companion's skill: the people.skill query for a roll and the people.practice command checks calls.",
