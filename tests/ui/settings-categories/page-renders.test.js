@@ -31,6 +31,19 @@ test('diagnostics: three cards, the numbers, and each tool opens its view', () =
   assert.deepEqual(opened, ['chatdata']);
 });
 
+test('diagnostics: the Director\'s line stands only while its switch is on, in counts', () => {
+  installFakeDom();
+  const page = (secrets, more = {}) => renderDiagnosticsPage(selectDiagnostics({ director: { secrets, ...more } }), {}).map(n => n.textContent).join(' ');
+  assert.doesNotMatch(page(null), /Director/);
+  assert.ok(page({ met: 3, ready: 0, asked: 0, told: 0, held: 0, missed: 0 }).includes('Director: on. 3 people with secrets met, 0 ready. Asked 0, told 0, held 0, missed 0.'));
+  assert.ok(page({ met: 1, ready: 1, asked: 4, told: 1, held: 1, missed: 2 }).includes('Director: on. 1 person with secrets met, 1 ready. Asked 4, told 1, held 1, missed 2.'));
+  assert.ok(page({ met: 1, ready: 1, asked: 4, told: 1, held: 1, missed: 2, signs: 3 }).includes('missed 2. Signs shown 3.'));
+  assert.doesNotMatch(page({ met: 1 }), /Signs|World news|Background/);
+  assert.ok(page(null, { news: { waiting: 2, asked: 0, told: 0, held: 0, missed: 0, dropped: 0 } }).includes('World news: on. 2 waiting. Asked 0, told 0, held 0, missed 0, dropped 0.'));
+  assert.ok(page(null, { lives: { moved: 0, told: 0 } }).includes('Background lives: on. 0 people moved on, 0 told.'));
+  assert.ok(page(null, { lives: { moved: 1, told: 1 } }).includes('1 person moved on, 1 told.'));
+});
+
 test('diagnostics: an empty list says nothing needs you', () => {
   installFakeDom();
   const view = selectDiagnostics({});

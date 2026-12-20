@@ -9,7 +9,11 @@ import { eventLog, readEvent } from './npc-meters-pacing.js';
 import { INSTINCT_KEYS } from './npc-instincts.js';
 import { moodBars, moodWord, normalizeMood, readMoodLog } from './npc-mood.js';
 import { dossierNotes, NOTE_FIELDS } from '../notes/npc-notes-kinds.js';
+import { openSecrets } from './npc-meters-secrets-parts/open-list.js';
 import { FEATURE_SOCIAL, SOCIAL_QUERY, socialModifier, socialSettings, socialSkill } from '../social/social-check.js';
+
+// The switch a pack's gated secrets are read under.
+const WORLD_EVENTS = 'story-director.world-events';
 
 export function createNpcQueries({
     call, hooks, resolve, presentNames, featureOn, storedSettings, defsFrom, setupFor, rungsFor, limitsFor, identify, rulesFor,
@@ -272,6 +276,23 @@ export function createNpcQueries({
             if (!key || !Object.hasOwn(npcs, key)) return null;
             const settings = storedSettings();
             return ladderView(npcs[key], settings, defsFrom(settings), owners.asking(npcs, key));
+        },
+        /**
+         * npc.secrets.open({ met? }) → each present person's first pack secret not yet told: [{ person, name, note, ready, present, seen }]
+         * (npc-meters-secrets-parts/open-list.js): ids and names, never a text. With { met: true }, everyone met who has any (note null: none left). [] with World events off.
+         */
+        'npc.secrets.open'(state, args = {}, tools = null) {
+            if (call(hooks.feature, undefined, WORLD_EVENTS) !== true) return [];
+            const ask = (name, fallback) => { try { return tools?.query?.(name, {}) ?? fallback; } catch { return fallback; } };
+            const { npcs } = sliceOf(state);
+            const defs = defsFrom(storedSettings());
+            const records = new Map(castPeople(state, npcs, defs, ownersIn(state)).map(row => [row.id, row.record]));
+            const place = ask('scene.place', '');
+            const rows = openSecrets(state?.domains?.people, {
+                recordOf: id => records.get(id), byId: new Map(defs.map(def => [def.id, def])),
+                inputs: { anchors: ask('chronicle.world.anchors', []), place: typeof place === 'string' ? place : place?.name ?? '', scene: ask('scene.present', null) },
+            });
+            return args?.met === true ? rows : rows.filter(row => row.present && row.note !== null);
         },
         /**
          * npc.socialModifier({ name, skill }) → { mod, name, skill, reasons: [{ text, value }] } | null

@@ -3,13 +3,15 @@
 import { slotValue } from '../../../../core/slot.js';
 import { hostHasHeaderSlot } from '../../module/shared.js';
 import { FEATURE as PULSE_FEATURE, modeOf, resultsOf } from '../../../world/pulse/effects.js';
+import { WORD_KINDS } from '../../../world/pulse/effects-parts/word.js';
 
 export { PULSE_FEATURE };
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const EFFECTS = { 'chronicle.rumor': 'rumour recorded', 'cast.meet': 'someone met', 'director.pulse.arrive': 'arrival set', 'director.pulse.shift': 'agenda step moved' };
-const SKIPS = { fight: 'fight under way', rest: 'resting', jump: 'time jumped ahead', quiet: 'quiet scene', clock: 'story clock not set' };
-const label = kind => { const words = String(kind ?? '').toLowerCase().replace(/_/g, ' '); return words.charAt(0).toUpperCase() + words.slice(1); };
+const SKIPS = { fight: 'fight under way', rest: 'resting', jump: 'time jumped ahead', quiet: 'quiet scene', clock: 'story clock not set', asked: 'gave way to the story' };
+const inWords = kind => { const words = String(kind ?? '').toLowerCase().replace(/_/g, ' '); return words.charAt(0).toUpperCase() + words.slice(1); };
+const label = kind => (Object.hasOwn(WORD_KINDS, kind) ? WORD_KINDS[kind] : inWords(kind));
 
 // One stored result as a row: the die ('—' for a skipped reply), its kind, its line and what it changed.
 function pulseRow(entry) {

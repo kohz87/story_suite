@@ -6,7 +6,7 @@ export const PERSON_FIELDS = new Set([
     'birthDate', 'birthDateCalendarFingerprint', 'birthDateDisplay', 'birthDatePrecision', 'birthDateReason', 'birthDateSource',
     'birthDateSourceMessageId', 'birthDateYearSource', 'birthday', 'calendarAge', 'castFrom', 'condition', 'createdAt', 'currentForm', 'currentFormUnknown',
     'customFields', 'deathCorrection', 'dossierReason', 'fieldChangeDays', 'fieldChangeMessages', 'fieldChanges', 'figurePortrait', 'figurePortraitRemoved', 'followed', 'formPortraits', 'gender', 'goal', 'homeBase', 'id',
-    'identityKind', 'impactDay', 'keepsakes', 'keyRelationships', 'lastRelationshipChange', 'lastSeenTurn', 'lastWorldActiveTurn', 'level', 'lifeState',
+    'identityKind', 'impactDay', 'keepsakes', 'keyRelationships', 'lastRelationshipChange', 'lastSeenTurn', 'lastWorldActiveTurn', 'leaveOut', 'level', 'lifeState',
     'lifeStateCertainty', 'lifeStateReason', 'location', 'lookGuess', 'mannerisms', 'manualMemories', 'manualProfileFields', 'manualProfileLocksExplicit',
     'memories', 'memoryFacts', 'memoryStamps', 'meterSetup', 'minor', 'mood', 'name', 'overallAppearance', 'personality',
     'personalityDevelopment', 'portrait', 'portraitPromptNegative', 'portraitPromptPositive', 'portraitPromptReplace', 'portraitSeed',

@@ -13,8 +13,10 @@ import { stripBlock, stripStartLine } from '../../capture-parts/strip.js';
  * (optional): another state than the head and the reply it stands for (`tools.reply`), for a Re-read's
  * afterCapture hook, which reads the reply's state after its new story lines (turn.js). `continued`: while a Continue's prompt is built,
  * `{ rules }`, the rule marks of the reply that goes on (its new lines are read under those, a new reply's under every rule); else null.
+ * `preview`: true only while the next prompt is merely shown (What's sent): no beforeGenerate hook ran, so what a prelude writes for the
+ * reply being written is still the last reply's.
  */
-export function makeView({ store, registry, settings, chat = [], active = null, state = store.head(), reply = headReply(store), pendingProofs = null, interactionStop = null, continued = null }) {
+export function makeView({ store, registry, settings, chat = [], active = null, state = store.head(), reply = headReply(store), pendingProofs = null, interactionStop = null, continued = null, preview = false }) {
     const messages = Array.isArray(chat) ? chat : [];
     // (`active`: the timeline's reader of earlier messages, so a faded message of the reader's is not the last one a module sees)
     const seen = active ? active.messages(messages) : messages;
@@ -29,6 +31,7 @@ export function makeView({ store, registry, settings, chat = [], active = null, 
         // How the board fight this reply carries ended (won / fled / lost / open), or null: set only while a reply's prompt is built.
         interactionStop,
         continued,
+        preview: preview === true,
         query: (name, args) => runQuery(registry, state, name, args, { receipts: () => store.receipts?.() ?? [], reply, pendingProofs }),
         settings,
         feature: id => featureOn(registry, id),

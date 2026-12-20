@@ -19,6 +19,14 @@ What changed in each release, in short. The full record of every change is in [t
 - People: a new person's Speech now says how they sound and hold back, plus one line in their own words of at most 12 words, instead of a long quote.
 - Diagnostics: Model calls no longer shows the text of a hidden note that is not told yet, in any prompt or answer it lists; each such note reads "(hidden note)".
 - Diagnostics: a hidden note stays hidden when NPC State is off, when it was written with quotes, capitals or line breaks changed, and in the Problems card, the Inspector and "Not used" lines.
+- Story: a new switch, Let people tell their secrets (Story settings, off by default). On: people who trust you enough let a pack secret slip, one at a time, instead of holding it back forever.
+- Diagnostics: while that switch is on, one line counts the people with secrets you have met and how many secrets were asked for, told, held back or missed. No names, no spoilers.
+- Story: a new switch, Let world news reach you (Story settings, off by default). On: now and then a reply brings in news of a world event that has reached this place, told by someone there or seen by you.
+- Story: a new switch, People live on while you are away (Story settings, off by default). On: when a story day passes, up to three people you have met get on with their goals, and you hear how it went when you meet again.
+- Story: with Let people tell their secrets on, a small sign may come before a secret, once for each, if the world pack has signs and the World pulse is on.
+- World pulse: a reply in which the Director asks for a secret or for world news has no pulse event of its own, so two things never push in at once.
+- People: the dossier editor has a new tick under More, Leave out of background life: nothing happens to that person while you are away.
+- Diagnostics: while they are on, world news and background lives have a line of counts each, and the first line counts the signs shown.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
 
 ## 0.1.12 — 19 Dec 2026

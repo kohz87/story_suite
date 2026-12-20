@@ -24,12 +24,15 @@ function routeEffect(text) {
  */
 export function routeFactors({ table, declared, geo, masks = {}, now = null }) {
     const byName = new Map((Array.isArray(declared) ? declared : []).map(entry => [entry.name, entry]));
+    // Only the conditions that can slow a route are walked: the others never change a time, and a big world holds dozens of them.
+    const slows = entry => { const own = byName.get(entry?.name); return own !== undefined && (own.placeStatus === true || routeEffect(own.effects?.routes) !== null); };
+    const slowing = Object.fromEntries(Object.entries(table ?? {}).filter(([, entry]) => slows(entry)));
     return name => {
         const route = geo.routes.get(low(name));
         if (!route) return 1;
         const seen = new Map();
         for (const at of [route.name, route.from, route.to]) {
-            for (const entry of holdingAt(table, { geo, at, now, masks })) {
+            for (const entry of holdingAt(slowing, { geo, at, now, masks })) {
                 const own = byName.get(entry.name);
                 const effect = routeEffect(own?.effects?.routes);
                 const end = at !== route.name;

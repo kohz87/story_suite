@@ -11,9 +11,10 @@ import { isInt } from './shared-guards.js';
 import { modeOf, settingsOf } from './settings.js';
 import { RESULTS_MAX, resultsOf } from './results.js';
 import { rollEntry } from './roll.js';
+import { WORD_KINDS, askedFor, isWord, wordEntry } from './word.js';
 
-/** `director.pulse { at }` (cause `system`, from the hook; refused from a click): the roll for the reply being written, recorded. */
-export function pulseCommand(ctx, payload = {}) {
+/** `director.pulse { at }` (cause `system`, from the hook; refused from a click): the roll for the reply being written, recorded. With `word: 1` it gives way to the Director's own request and to a word of someone you know (word.js; `sources`: a test's). */
+export function pulseCommand(ctx, payload = {}, sources = undefined) {
     if (ctx?.cause === 'ui') return ctx.fail('REFUSED', 'The world pulse is rolled by Story Director itself.');
     const at = payload?.at;
     if (!(isInt(at) && at >= 0)) return ctx.fail('INVALID', 'director.pulse: "at" must be the chat\'s length (a whole number).');
@@ -28,7 +29,7 @@ export function pulseCommand(ctx, payload = {}) {
     const draw = drawsFrom(ctx.rng);
     const before = resultsOf(director).filter(entry => entry.at !== at);
     const v2 = payload?.pulse === 2;
-    const recent = before.filter(entry => entry.kind && entry.kind !== 'SKIP').slice(-3);
+    const recent = before.filter(entry => entry.kind && entry.kind !== 'SKIP' && !isWord(entry)).slice(-3);
     const clock = isInt(director.time?.minutes) ? director.time.minutes : null;
     const last = before.at(-1);
     const scene = sceneOf(query, state);
@@ -38,20 +39,22 @@ export function pulseCommand(ctx, payload = {}) {
     const skipped = skipReason({
         fight: fightOn(query, state, { leanOn: !stale }), rested: restedSince(state, last?.clock, clock), quiet: slotValue(director.pulseQuiet)?.on === true, clock,
         jumpMinutes: isInt(last?.clock) && isInt(clock) ? clock - last.clock : null,
+        asked: payload?.word === 1 && askedFor(read('ready'), { at, sid: ctx.reply?.sid ?? null }),
     });
     // A skipped reply still closes the rumours that are over (they would stay in the narrator's chronicle note otherwise).
     if (skipped && ask(query, 'chronicle.events', { open: true }, []).some(event => event?.rumour)) { try { ctx.call('chronicle.rumor', { at, expire: true }); } catch { /* the skip goes on */ } }
-    const { cue = '', ...entry } = skipped ? { kind: 'SKIP', skipped, text: '' } : rollEntry({ ctx, director, state, query, scene, draw, at, clock, mode, reach: [1, 2, 3].includes(payload?.reach) ? payload.reach : 0, persona: typeof payload?.persona === 'string' ? payload.persona : '', v2, invents: settingsOf(ctx.settings).invents !== false, recent });
+    const word = !skipped && payload?.word === 1 ? wordEntry(before, { ctx, state, query, payload, at, clock }, sources) : null;
+    const { cue = '', told = '', ...entry } = skipped ? { kind: 'SKIP', skipped, text: '' } : word ?? rollEntry({ ctx, director, state, query, scene, draw, at, clock, mode, reach: [1, 2, 3].includes(payload?.reach) ? payload.reach : 0, persona: typeof payload?.persona === 'string' ? payload.persona : '', v2, invents: settingsOf(ctx.settings).invents !== false, recent });
     const draft = ctx.draft('director');
     draft.pulse = toSlot({ results: [...resultsOf(draft).filter(item => item.at !== at), { at, clock, ...entry, ...(payload?.age === 1 && foes ? { foes } : {}) }].slice(-RESULTS_MAX) });
     // The line rides the reply's own receipt as its [Happened] cue (a prelude: previewed for the prompt, stored with the generated reply), so
     // a swipe, a regenerate or a delete of the reply takes the roll and its effects back; a CALM or skipped roll tells nothing.
     // A schedule shift happens out of sight: from `unseen: 1` (every new reply) its line is not told, so the narrator does not cut away to show it; the shift itself still applies.
     const unseen = payload?.unseen === 1 && entry.kind === 'TASK_SHIFT';
-    const line = skipped || unseen || entry.kind === 'CALM' ? '' : worldLine(entry.brief ?? entry.text, entry.brief ? BRIEF_CHARS : TAIL_CHARS);
-    // `data.shown`: what the receipt lists (Inspector) when the summary is the narrator's instruction: the kind and intensity of what the narrator invents, never the brief itself.
+    const line = skipped || unseen || entry.kind === 'CALM' ? '' : told ? worldLine(told, BRIEF_CHARS) : worldLine(entry.brief ?? entry.text, entry.brief ? BRIEF_CHARS : TAIL_CHARS);
+    // `data.shown`: what the receipt lists (Inspector) when the summary is the narrator's instruction: the kind and intensity of what the narrator invents, never the brief itself; for a word, only that there was one.
     // A chance meeting also carries the cast's cue for the person met: the prelude is previewed on the head state, which has no meeting yet.
-    return { summary: cue && line ? `${line}\n${cue}` : line, narrate: Boolean(line), data: { keep: true, kind: entry.kind, ...(entry.brief && line ? { shown: worldLine(entry.text) } : {}), ...(entry.d20 ? { d20: entry.d20 } : {}), ...(skipped ? { skipped } : {}) } };
+    return { summary: cue && line ? `${line}\n${cue}` : line, narrate: Boolean(line), data: { keep: true, kind: entry.kind, ...(entry.brief && line ? { shown: worldLine(entry.text) } : told ? { shown: worldLine(WORD_KINDS[entry.kind]) } : {}), ...(entry.d20 ? { d20: entry.d20 } : {}), ...(skipped ? { skipped } : {}) } };
 }
 
 /** `director.pulse.quiet { on }` (the reader's): the quiet-scene flag, a slot written whole; while it is on every reply is skipped. */

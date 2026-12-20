@@ -10,6 +10,7 @@ import { moodWord, normalizeMood, storedMoodWord } from './npc-mood.js';
 import { linesMeterText } from './npc-meters-prompt-parts/lines-text.js';
 import { notesTail } from '../notes/npc-notes-kinds.js';
 import { gateOpen, nextSecret } from './npc-meters-secrets-parts/revealable.js';
+import { directedBy, KEEP_BACK, listedSecret, openRows } from './npc-meters-prompt-parts/directed-secrets.js';
 
 // Companions shown with their meters though nothing moved lately (each about 20 tokens), at most.
 const COMPANIONS_SHOWN = 4;
@@ -112,7 +113,7 @@ export function createNpcPrompt({
      * Present NPCs' meters when they moved lately or travel with the reader (band words where a meter has them), and their notes: an
      * opened one as known to the player (a line), a locked one as hidden (optional lines, nearest to opening
      * first, so the host's budget drops the farthest first).
-     * A pack's gated secrets: the next closed one as not yet told, an open one as may come out.
+     * A pack's gated secrets: the next closed one as not yet told, an open one as may come out; while the Director asks for secrets, see directed-secrets.js.
      */
     function tail(view) {
         const state = view?.state;
@@ -131,6 +132,7 @@ export function createNpcPrompt({
         const ready = [];
         const cues = [];
         const notTold = [];
+        const directed = directedBy(view);
         let order = 0;
         for (const key of Object.keys(npcs).sort()) {
             if (!here.has(key)) continue;
@@ -168,7 +170,7 @@ export function createNpcPrompt({
                 if (opened.has(rule.id)) {
                     if (known < TAIL_SECRETS_PER_NPC) { notes.push(`${record.name}, ${KNOWN}: ${text}`); known += 1; }
                 } else if (rule.gate) {
-                    if (readyHere < READY_PER_NPC && ready.length < READY_IN_ALL && gateOpen(rule, record, byId, gateIn)) {
+                    if (!directed && readyHere < READY_PER_NPC && ready.length < READY_IN_ALL && gateOpen(rule, record, byId, gateIn)) {
                         ready.push(`${record.name} (may come out, ${rule.packId ?? rule.id}): ${text}`);
                         readyHere += 1;
                     }
@@ -176,10 +178,17 @@ export function createNpcPrompt({
                     hidden.push({ distance: openingDistance(rule, record, byId), order: order += 1, short: `${record.name} (hidden): ${text}` });
                 }
             }
-            const next = nextSecret(rules, record, byId, gateIn);
+            const next = directed ? listedSecret(directed, rules, record, owners.ownerOf(npcs, key)?.id) : nextSecret(rules, record, byId, gateIn);
             // Closeness (trust + affection) orders them: the person most likely to confide comes first and gets the required line.
             const close = ['trust', 'affection'].reduce((sum, id) => sum + (byId.has(id) ? Number(meterValue(record, byId.get(id))) || 0 : 0), 0);
             if (next && textOf.get(next.id)) notTold.push({ close, order: notTold.length, text: `${record.name} (not yet told, ${next.packId ?? next.id}): ${textOf.get(next.id)}` });
+        }
+        // (directed) Someone here whose meters never moved has no entry above; their secret is guarded all the same.
+        const listed = new Set(directed ? Object.keys(npcs).filter(key => here.has(key)).map(key => owners.ownerOf(npcs, key)?.id) : []);
+        for (const { person, name } of directed ? openRows(view).filter(row => !listed.has(row.person)) : []) {
+            const next = listedSecret(directed, rulesFor(person, [person]), {}, person);
+            const text = next ? clean(call(hooks.secretTexts, [], person, [next.id])?.[0]?.text, SECRET_TEXT_MAX) : '';
+            if (text) notTold.push({ close: 0, order: notTold.length, text: `${name} (not yet told, ${next.packId ?? next.id}): ${text}` });
         }
         const lines = [];
         if (moved.length) lines.push(`NPC meters now: ${moved.join('; ')}.`);
@@ -188,7 +197,7 @@ export function createNpcPrompt({
         const said = (list, once) => list.map((line, i) => (i ? line : `${once}\n${line}`));
         // The closest person's not-yet-told line is REQUIRED (owner 26 Nov: as an optional line it was the first cut in a busy scene, and the narrator invented a past);
         // the others (up to NOT_TOLD_IN_ALL in all) stay optional, before the notes.
-        const told = said(notTold.sort((a, b) => b.close - a.close || a.order - b.order).slice(0, NOT_TOLD_IN_ALL).map(item => item.text), `${NOT_TOLD_ONCE}\n${REVEAL_FORM}`);
+        const told = said(notTold.sort((a, b) => b.close - a.close || a.order - b.order).slice(0, directed ? undefined : NOT_TOLD_IN_ALL).map(item => item.text), directed?.asked ? KEEP_BACK : `${NOT_TOLD_ONCE}\n${REVEAL_FORM}`);
         // Order (the host pops optional lines from the end): an earned (may come out) secret before other people's not-yet-told lines, then the hidden notes (review 26 Nov).
         const optional = [
             ...cues,

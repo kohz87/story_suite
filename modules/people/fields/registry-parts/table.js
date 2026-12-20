@@ -70,6 +70,8 @@ export const FIELDS = Object.freeze({
     present: { kind: 'meta', snapshot: [23, 'bool'], v2: 28 },
     worldActive: { kind: 'meta', snapshot: [24, 'bool'], v2: 29 },
     minor: { kind: 'meta', userMeta: 5, snapshot: [38, 'bool'], v2: 31 },
+    // (background lives) The reader's own tick: nothing happens to them while the reader is away. Absent unless true; no scan, line or prompt carries it.
+    leaveOut: { kind: 'meta', userMeta: 7, prompt: 'never' },
     portraitPromptPositive: { kind: 'meta', userMeta: 0, prompt: 'never' },
     portraitPromptNegative: { kind: 'meta', userMeta: 1, prompt: 'never' },
     portraitPromptReplace: { kind: 'meta', userMeta: 2, prompt: 'never' },

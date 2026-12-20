@@ -1,0 +1,57 @@
+// Before a reply, with a switch on: picks at most one secret or piece of world news, sends its request as one kept line and the step that stores it. The text
+// is read from the stored person or the chronicle for this one prompt and goes nowhere else. On a Continue nothing is stored; the same request goes again
+// while that reply has not answered it.
+
+import { slotValue } from '../../../core/slot.js';
+import { ASK, dayOf } from './ask-command.js';
+import { goneMarks } from './events.js';
+import { newsOffers } from './news-read.js';
+import { givenUp, pickAsk } from './pick.js';
+import { ASKED } from './queries.js';
+import { readReady } from './domain.js';
+import { secretText, toldIn } from './read.js';
+import { clockNow, skipFor } from './skip.js';
+import { newsText, requestText } from './wording.js';
+
+const kept = text => [{ text, keep: true }];
+const secretLines = (state, row, name, continued = false) => {
+    const text = secretText(state, row.person, row.note);
+    return text ? kept(requestText({ name, text, id: row.note, continued })) : [];
+};
+
+// A Continue: the same request again, with its own last line, while the reply it goes on has neither told nor held it.
+function askAgain(view, { on, news }, open) {
+    const { state } = view;
+    const asked = view.query(ASKED, {});
+    if (asked?.event && news) {
+        const event = newsOffers(view, {}).find(item => item.id === asked.event);
+        return event ? { lines: kept(newsText({ ...event, continued: true })) } : undefined;
+    }
+    if (!asked?.person || !on) return undefined;
+    return { lines: secretLines(state, asked, open().find(row => row.person === asked.person)?.name ?? state.domains.people.npcs[asked.person].name, true) };
+}
+
+export function askHook(view, info) {
+    const settings = view.settings() ?? {};
+    const switches = { on: settings.on === true, news: settings.news === true };
+    if (!switches.on && !switches.news) return undefined;
+    const { state } = view;
+    const open = () => { if (!switches.on) return []; try { return view.query('npc.secrets.open', {}) ?? []; } catch { return []; } };   // (no NPC State: nobody)
+    if (info?.type === 'continue') return askAgain(view, switches, open);
+    if (info?.commit === false) return undefined;
+    const people = open();
+    const slice = state?.domains?.ready;
+    const { rows, news: marks, signs } = readReady(slice);
+    const before = slotValue(slice?.now);
+    const at = view.chat.length - (info?.type === 'swipe' ? 1 : 0);
+    const turn = (before?.turn ?? 0) + 1;
+    const drop = givenUp({ rows, marks, turn });
+    const gone = goneMarks(marks, state?.domains?.chronicle?.events);
+    const offers = () => (switches.news ? newsOffers(view, { ...marks, ...Object.fromEntries(drop.map(id => [id, true])) }) : []);
+    const skip = skipFor(state, before);
+    const pick = skip ? { why: skip } : pickAsk({ people, rows, turn, day: dayOf(clockNow(state)), told: toldIn(state), news: offers, signs });
+    if (!slice && !people.length && !pick.event) return undefined;   // (a story with nothing to tell yet stores nothing)
+    const lines = pick.event ? kept(newsText(pick.event)) : pick.person ? secretLines(state, pick, pick.name) : [];
+    const asked = pick.event ? { event: pick.event.id } : lines.length ? { person: pick.person, note: pick.note } : { why: pick.why ?? 'none' };
+    return { lines, commands: [{ type: ASK, payload: { at, ...asked, ...(drop.length ? { drop } : {}), ...(gone.length ? { gone } : {}) } }] };
+}

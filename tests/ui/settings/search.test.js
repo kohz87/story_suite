@@ -41,8 +41,8 @@ test('results page shows the count, a Section › Group title and the rows', () 
   const hits = searchRows(sections, 'pulse');
   const page = renderSearchResults(hits, ' pulse ', { onChange: () => {} });
   assert.equal(page.querySelector('.sdesc').textContent, `${hits.length} settings for “pulse”`);
-  const first = page.querySelector('.sgrp');
-  assert.equal(first.querySelector('.gt').textContent, 'Director › World pulse');
+  const first = page.querySelectorAll('.sgrp').find(group => group.querySelector('.gt').textContent === 'Director › World pulse');
+  assert.ok(first);
   assert.equal(first.querySelectorAll('.srow').length, 1);
 });
 

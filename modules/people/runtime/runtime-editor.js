@@ -255,6 +255,7 @@ export function createEditorPart(rt, deps) {
       <label class="ppl-editor-lock"><input id="people_edit_lock_profile" type="checkbox" ${locked.size ? 'checked' : ''}> Protect edited stable profile fields from future scanner rewrites <small>Leave off to use manual edits as an organic baseline. Existing locks stay protected until you uncheck and save. Also covers Player Dynamic, Mood, Location, Goal, Doing, Condition and Important memories. Memories you type are never pushed out by later scans, protected or not.</small></label>
       ${locked.size ? `<p class="ppl-muted">Currently protected: ${editorValue([...locked].join(', '))}</p>` : ''}
       <label class="ppl-editor-lock"><input id="people_edit_minor" type="checkbox" ${npc.minor ? 'checked' : ''}> Hide present-NPC card <small>The dossier still scans, updates, stores memories/relationships, and injects when present; only the present cast card is hidden.</small></label>
+      <label class="ppl-editor-lock"><input id="people_edit_leave_out" type="checkbox" ${npc.leaveOut ? 'checked' : ''}> Leave out of background life <small>Nothing happens to them while you are away.</small></label>
       <div class="ppl-editor-grid">
         <label>Player Dynamic<textarea id="people_edit_relationship_summary" class="text_pole" rows="3" maxlength="${EDITOR_FIELDS.relationshipSummary.max}">${editorValue(npc.relationshipSummary)}</textarea></label>
         <label>Mood<input id="people_edit_mood" class="text_pole" maxlength="${EDITOR_FIELDS.mood.max}" value="${editorValue(npc.mood)}"></label>

@@ -50,6 +50,7 @@ export const EDITOR_SECTIONS = Object.freeze([
     { key: 'more', title: 'More', items: [
         t('#people_edit_lock_profile', 'Keep my edits', 'a Refresh or scan never rewrites what you typed'),
         t('#people_edit_minor', 'Hide their present card', 'they still update and the story still knows them'),
+        t('#people_edit_leave_out', 'Leave out of background life', 'nothing happens to them while you are away'),
         b('.ppl-editor-portrait-overrides', { summary: 'Portrait additions' }),
     ] },
 ]);
@@ -67,6 +68,6 @@ export function sectionSummary(key, v, on) {
     if (key === 'now') return join([v('#people_edit_mood'), cut(v('#people_edit_location'), 28), on('#people_edit_with_you') && 'travelling with you']);
     if (key === 'story') return join([count(lines(v('#people_edit_memories')), 'memory', 'memories'), count(lines(v('#people_edit_key_relationships')), 'tie'), count(lines(v('#people_edit_abilities')), 'ability', 'abilities'), count(lines(v('#people_edit_keepsakes')), 'keepsake')]);
     if (key === 'feelings') return join(['trust', 'affection', 'desire', 'tension'].map(m => (Number(v(`#people_edit_${m}`)) ? `${m} ${v(`#people_edit_${m}`)}` : '')));
-    if (key === 'more') return join([on('#people_edit_lock_profile') && 'your edits kept', on('#people_edit_minor') && 'card hidden']) || 'keep my edits · card · portrait';
+    if (key === 'more') return join([on('#people_edit_lock_profile') && 'your edits kept', on('#people_edit_minor') && 'card hidden', on('#people_edit_leave_out') && 'left out of background life']) || 'keep my edits · card · portrait';
     return '';
 }
