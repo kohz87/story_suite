@@ -22,6 +22,7 @@ import { condText, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply } from './supply.js';
 import { unchangedSupplyNames, upkeepCue } from './upkeep.js';
+import { supplyPhrases } from './supply-line.js';
 import { carriedPhrases, keepsakePhrases, placePhrases } from './tail-groups.js';
 import { pileKey } from '../pile-key.js';
 
@@ -86,7 +87,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     // Each companion travelling with you: their keepsakes and what they carry, in one line each.
     const people = keepsakePeople(state);
     const companions = (Array.isArray(loads) ? loads : []).filter(row => row.owner !== 'party').flatMap(row => {
-        const theirs = items.filter(item => item.owner === row.owner && !worn(item));
+        const theirs = items.filter(item => item.owner === row.owner && !worn(item) && !isSupply(item));
         const phrases = [...keepsakePhrases(people.find(person => person.id === row.owner)?.keepsakes, row.gender), ...carriedPhrases(inventory, theirs, { asOne, mountOf })];
         return phrases.length ? pack(`${nameOf(row)} (${row.load} of ${row.limit})`, phrases, 1250).lines : [];
     });
@@ -94,12 +95,16 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     // The new-day line (required): the supplies told this reply, here, that the latest reply did not already change.
     const here = state?.domains?.scene?.place?.name ?? '';
     const left = everything.map(row => (away.has(row.stack) ? { ...row, place: away.get(row.stack).place, mount: away.get(row.stack).name } : row)).filter(item => item.place !== undefined);
-    const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames([...items, ...left.filter(item => samePlace(here, item.place))], before, owner => ownerName(state, owner))) : null;
+    // The supplies, told once on one line first: yours, in bags, on mounts, each companion's (with the holder) and what is stored where the scene is.
+    const hereLeft = left.filter(item => samePlace(here, item.place));
+    const supplyRows = [...items.filter(item => !worn(item) && isSupply(item)), ...hereLeft.filter(isSupply)];
+    const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames(supplyRows, before, owner => ownerName(state, owner))) : null;
     let room = chars - [...(cue ? [cue] : []), ...equipped, ...companions, wallet, ...tail].reduce((sum, line) => sum + line.length + 1, 0);
     let spare = optionalChars;
     // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net".
     for (const place of [...new Set(left.map(item => item.place))].sort()) {
-        const here2 = left.filter(item => item.place === place);
+        const here2 = left.filter(item => item.place === place && !supplyRows.includes(item));
+        if (!here2.length) continue;
         // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
         const onMounts = [...new Set(here2.filter(item => item.mount && !item.in).map(item => item.mount))].map(name => `${name}, carrying ${placePhrases(inventory, here2.filter(item => item.mount === name), asOneEach).join(' and ')}`);
         const isHere = samePlace(here, place) || (onMounts.length > 0 && namesPlace(place, here));
@@ -108,28 +113,28 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
         spare -= at.used;
     }
     // (a companion's things are told on their own line; someone who left keeps a "Carried (name)" line)
-    const carried = items.filter(item => !worn(item) && (item.owner === 'party' || !withYou.has(item.owner)));
+    const carried = items.filter(item => !worn(item) && (item.owner === 'party' || !withYou.has(item.owner)) && !isSupply(item));
     const lines = [];
     let more = 0;
-    const supplies = carried.filter(item => isSupply(item) && !item.in && !loaded.has(item.stack));
-    const groups = [
-        { name: 'Supplies', noteChars: 80, list: supplies },
-        { name: 'Carried', noteChars: 40, list: carried.filter(item => !supplies.includes(item)) },
-    ];
-    for (const { name, noteChars, list } of groups) {
-        for (const owner of owners(list)) {
-            const label = owner === 'party' ? `${name}${name === 'Carried' ? of(loadOf('party')) : ''}` : `${name} (${ownerName(state, owner)})`;
-            const phrases = carriedPhrases(inventory, list.filter(item => item.owner === owner), { asOne, noteChars, mountOf });
-            const main = pack(label, phrases, Math.max(0, room));
-            lines.push(...main.lines);
-            room -= main.used;
-            const rest = pack(`Also ${name.toLowerCase()}`, phrases, Math.max(0, spare), main.taken);
-            optional.push(...rest.lines);
-            spare -= rest.used;
-            more += phrases.length - main.taken - rest.taken;
-        }
+    // (the supplies' notes go before their names do: with no room for the whole line, names alone)
+    const ownerLabel = owner => ownerName(state, owner);
+    const told = (phrases, label, extra = {}) => {
+        const main = pack(label, phrases, Math.max(0, room));
+        lines.push(...main.lines);
+        room -= main.used;
+        const rest = pack(`Also ${extra.also}`, phrases, Math.max(0, spare), main.taken);
+        optional.push(...rest.lines);
+        spare -= rest.used;
+        more += phrases.length - main.taken - rest.taken;
+    };
+    const full = supplyPhrases(inventory, supplyRows, { asOne, mountOf, ownerLabel });
+    const short = supplyPhrases(inventory, supplyRows, { asOne, mountOf, ownerLabel, namesOnly: true });
+    if (full.length) told(pack('Supplies', full, Math.max(0, room)).taken < full.length ? short : full, 'Supplies', { also: 'supplies' });
+    for (const owner of owners(carried)) {
+        const label = owner === 'party' ? `Carried${of(loadOf('party'))}` : `Carried (${ownerName(state, owner)})`;
+        told(carriedPhrases(inventory, carried.filter(item => item.owner === owner), { asOne, noteChars: 40, mountOf }), label, { also: 'carried' });
     }
-    if (!carried.length) lines.push(`Carried${of(loadOf('party'))}: nothing`);
+    if (!carried.length && !supplyRows.length) lines.push(`Carried${of(loadOf('party'))}: nothing`);
     if (more) optional.push(`…and ${more} more item${more === 1 ? '' : 's'}.`);
     return { lines: [...lines, ...(cue ? [cue] : []), ...equipped, ...companions, wallet, ...tail], optional, optionalBefore: wallet };
 }

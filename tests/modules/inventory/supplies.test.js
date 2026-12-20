@@ -12,15 +12,12 @@ import { unchangedSupplyNames, upkeepCue } from '../../../modules/inventory/prom
 const goods = (name, note = '') => ({ name, note, kind: 'goods' });
 const CURRENCY = { name: 'gold', plural: 'gold', short: '' };
 
-test('a supply word in the name or note, as a whole word in any case; a consumable (a potion or draught that restores) never by itself', () => {
+test('a supply is of kind supply, or goods, material or quest whose NAME ends on a supply word; never by its note, equipment, a paper or a healing thing', () => {
+    for (const item of [goods('Lamp Oil'), goods('Torches'), goods('Smoked Eel'), goods('Salt pork'), { name: 'Hay', kind: 'material' }, { name: 'Tarred Sack', kind: 'supply' }]) assert.equal(isSupply(item), true, item.name);
     for (const item of [goods('Party River Rations & Slingbags'), goods('Slingbags', '6-day smoked eel, biscuit & salt-plum provisions'), goods('Healer\'s Pouch', 'two BANDAGES left'),
-        goods('Torches'), goods('Lamp Oil'), goods('Bundle', 'dry firewood')]) assert.equal(isSupply(item), true, `${item.name} ${item.note}`);
-    for (const item of [goods('Waterproof Cloak'), goods('Oilskin'), goods('Fishing Rod'), goods('Whetstone', 'found in the fish market'), goods('Rope', 'a salesman\'s')]) {
-        assert.equal(isSupply(item), false, `${item.name} ${item.note}`);
-    }
-    const draught = { name: 'Red Vial', note: '', kind: 'consumable' };
-    assert.deepEqual([isSupply(draught, true), isSupply(draught, false)], [false, false]);
-    assert.equal(isSupply({ name: 'Minor Healing Draught', note: '', kind: 'goods' }), false, 'a healing draught is no supply by its words either');
+        goods('Bundle', 'dry firewood'), goods('Waterproof Cloak'), goods('Oilskin'), goods('Fishing Rod'), goods('Tin water-flask'), goods('Rope', 'a salesman\'s'),
+        { name: 'Torch', kind: 'equipment' }, goods('Healing Salve'), goods('Minor Healing Draught')]) assert.equal(isSupply(item), false, `${item.name} ${item.note}`);
+    assert.equal(isSupply({ name: 'Red Vial', note: '', kind: 'consumable' }), false);
 });
 
 test('paperwork is never a supply, whatever its words say', () => {
@@ -37,20 +34,28 @@ const inventoryOf = items => ({
 });
 const tailOf = (items, more = {}) => inventoryTail(inventoryOf(items), { currency: CURRENCY, chars: 2000, optionalChars: 800, ...more });
 
-test('supplies have a line of their own for each owner, before any Carried line, and only their notes keep 80 characters', () => {
+test('one Supplies line comes before the Carried lines: yours, a companion\'s with the holder; only their notes keep 80 characters', () => {
     const long = '6-day smoked eel, biscuit and salt-plum provisions in four waxed-canvas slingbags, one each';
     const other = 'an old map of the river with every ford, weir and landing marked in red ink';
     const { lines } = tailOf([
-        { name: 'Anchor', note: other }, { name: 'Bell' }, { name: 'Packs', note: long }, { name: 'Zinc Torches' }, { name: 'Tarred Sack', kind: 'supply' },
+        { name: 'Anchor', note: other }, { name: 'Bell' }, { name: 'Packs', note: long, kind: 'supply' }, { name: 'Zinc Torches' }, { name: 'Tarred Sack', kind: 'supply' },
         { name: 'Awl', owner: 'npc' }, { name: 'Yeast Bread', owner: 'npc' },
     ]);
-    assert.deepEqual(lines.slice(0, -1).map(line => line.slice(0, line.indexOf(':'))), ['Supplies', 'Supplies (npc)', 'Carried', 'Carried (npc)']);
-    const [supplies, theirs, carried, rest] = lines.slice(0, -1);
+    assert.deepEqual(lines.slice(0, -1).map(line => line.slice(0, line.indexOf(':'))), ['Supplies', 'Carried', 'Carried (npc)']);
+    const [supplies, carried, rest] = lines.slice(0, -1);
+    assert.ok(/; npc: Yeast Bread$/.test(supplies), supplies);
     for (const name of ['Packs', 'Zinc Torches', 'Tarred Sack']) assert.ok(supplies.includes(name) && !carried.includes(name), name);
-    assert.ok(theirs.includes('Yeast Bread') && rest.includes('Awl') && !rest.includes('Yeast Bread'));
+    assert.ok(rest.includes('Awl') && !rest.includes('Yeast Bread'));
     const noteOf = (line, name) => line.slice(line.indexOf(`${name} (`) + name.length + 2).split(')')[0];
     assert.ok(noteOf(supplies, 'Packs').length > 60 && noteOf(supplies, 'Packs').length <= 80, supplies);
     assert.ok(noteOf(carried, 'Anchor').length <= 40, carried);
+});
+
+test('no supply, no Supplies line; with little room the names are told before their notes', () => {
+    assert.equal(tailOf([{ name: 'Rope' }]).lines.some(line => line.startsWith('Supplies')), false);
+    const noted = [{ name: 'Bread', note: 'about a week of it, stale but sound' }, { name: 'Hard Cheese', note: 'two wheels' }];
+    assert.equal(tailOf(noted).lines[0], 'Supplies: Bread (about a week of it, stale but sound), Hard Cheese (two wheels)');
+    assert.equal(tailOf(noted, { chars: 70 }).lines[0], 'Supplies: Bread, Hard Cheese');
 });
 
 test('supplies take the required room first; with only supplies there is no Carried line', () => {
@@ -68,7 +73,7 @@ test('the new-day line is a required line that names the supplies the reply did 
     assert.ok(tail.lines.includes(cue) && !tail.optional.includes(cue), 'required, not optional');
     assert.ok(tail.optional.slice(0, -1).join('\n').length <= 400, 'within the optional room');
     const lamp = inventoryOf([{ name: 'Oil Lamp', equipped: 'off-hand' }]);
-    assert.ok(inventoryTail(lamp, { currency: CURRENCY, chars: 2000, optionalChars: 800, days: 1, before: lamp }).lines.includes(upkeepCue(1, ['Oil Lamp'])), 'an equipped supply');
+    assert.equal(inventoryTail(lamp, { currency: CURRENCY, chars: 2000, optionalChars: 800, days: 1, before: lamp }).lines.some(line => /passed/.test(line)), false, 'a worn thing is told under Equipped, not as a supply');
     assert.equal(tailOf([{ name: 'Bread' }]).lines.some(line => /have passed|has passed/.test(line)), false, 'no day passed');
     assert.equal(tailOf([{ name: 'Rope' }], { days: 3, before: inventoryOf([{ name: 'Rope' }]) }).lines.some(line => /passed/.test(line)), false, 'no supply');
     assert.equal(upkeepCue(1, ['Bread']), '1 day has passed and these supplies were not changed for it: Bread. If the party used any, write ~ item Name | note: what is left, or ~ item Name | qty: 0 when it is gone; if not, write nothing.');
@@ -83,7 +88,7 @@ test('only the supplies the reply left alone are named, each with its holder or 
     was.domains.inventory.stacks.s3.qty = 2;
     const { lines } = inventoryTail(now, { currency: CURRENCY, chars: 2000, optionalChars: 800, days: 2, before: was });
     assert.ok(lines.includes(upkeepCue(2, ['Bread', 'Oats (ys)'])) || lines.includes(upkeepCue(2, ['Oats (ys)', 'Bread'])), lines.join('\n'));
-    const crowd = inventoryOf(Array.from({ length: 40 }, (_, i) => ({ name: `Barrel of Provisions ${i}` })));
+    const crowd = inventoryOf(Array.from({ length: 40 }, (_, i) => ({ name: `Barrel of Provisions ${i}`, kind: 'supply' })));
     const long = inventoryTail(crowd, { currency: CURRENCY, chars: 9000, optionalChars: 800, days: 2, before: crowd }).lines.find(line => /passed/.test(line));
     assert.ok(long.length <= 340 && / and \d+ more\./.test(long), long);
 });

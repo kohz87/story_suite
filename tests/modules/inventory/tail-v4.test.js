@@ -46,15 +46,16 @@ const loadsOf = state => [
 test('the tail in the approved shape: Carried with the pack\'s part, Equipped, Ys and her mare, the wallet; the places optional, first', () => {
   const state = mockState();
   const { lines, optional } = inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, loads: loadsOf(state) });
-  assert.deepEqual(lines.slice(0, 3), [
-    'Carried (Rav, 32 of 40): Crock of salt and spices, Fresh boar meat; in Leather pack: Brass shears and sewing roll, Children\'s wool cowls ×2, Oatcake rations ×4',
+  assert.deepEqual(lines.slice(0, 4), [
+    'Supplies: in Leather pack: Oatcake rations ×4',
+    'Carried (Rav, 32 of 40): Crock of salt and spices, Fresh boar meat; in Leather pack: Brass shears and sewing roll, Children\'s wool cowls ×2',
     'Equipped: Coarse dockworker woolens, Horn-nocked yew bow, Skinning knife',
     'Ys (36 of 150): Herb satchel [her own]; on Brown mare: Saddlebags, Steel hunting arrows ×20',
   ]);
-  assert.match(lines[3], /^Wallet \(before this reply\): /);
-  assert.equal(lines.length, 4, 'nobody is overloaded');
+  assert.match(lines[4], /^Wallet \(before this reply\): /);
+  assert.equal(lines.length, 5, 'nobody is overloaded');
   assert.deepEqual(optional, ['At Bluewatch cottage (not here): Spare bowstrings ×3, Winter cloak', 'At North-Mire stable (here): Grey mule, carrying Fishing net']);
-  assert.equal(inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, loads: loadsOf(state) }).optionalBefore, lines[3], 'told before the wallet');
+  assert.equal(inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, loads: loadsOf(state) }).optionalBefore, lines[4], 'told before the wallet');
 });
 
 test('the narrator sees them in the example\'s order: Carried, what is at each place, the wallet, who is overloaded', async t => {
@@ -85,15 +86,15 @@ test('someone at or over their limit is told: "Overloaded: Rav (44 of 40)."; a p
 test('with little room the places go first from the optional lines, then what did not fit in Carried', () => {
   const state = mockState();
   const { lines, optional } = inventoryTail(state, { currency: CURRENCY, chars: 330, optionalChars: 800, loads: loadsOf(state) });
-  assert.ok(lines[0].startsWith('Carried (Rav, 32 of 40): '), lines.join('\n'));
+  assert.ok(lines[0].startsWith('Supplies: ') && lines[1].startsWith('Carried (Rav, 32 of 40): '), lines.join('\n'));
   assert.ok(optional[0].startsWith('At Bluewatch cottage'), optional.join('\n'));
   assert.ok(optional.some(line => line.startsWith('Also carried: ')), optional.join('\n'));
 });
 
-test('a supply keeps its own line before Carried (the upkeep line asks about it); what is in a carrier is told with the carrier', () => {
+test('one Supplies line before Carried tells a supply wherever it lies, with its bag; the same thing is not told again under Carried', () => {
   const state = mockState();
   state.domains.inventory.defs[state.domains.inventory.stacks[id('Fresh boar meat')].def].kind = 'supply';
   const { lines } = inventoryTail(state, { currency: CURRENCY, chars: 2000, optionalChars: 800, loads: loadsOf(state) });
-  assert.equal(lines[0], 'Supplies: Fresh boar meat');
-  assert.match(lines[1], /^Carried \(Rav, 32 of 40\): Crock of salt and spices; in Leather pack: .*Oatcake rations ×4$/);
+  assert.equal(lines[0], 'Supplies: Fresh boar meat; in Leather pack: Oatcake rations ×4');
+  assert.match(lines[1], /^Carried \(Rav, 32 of 40\): Crock of salt and spices; in Leather pack: Brass shears and sewing roll, Children's wool cowls ×2$/);
 });

@@ -3,24 +3,29 @@
 import { defaultWeight } from '../gear.js';
 import { promptNote } from './phrases.js';
 
-// Whole words in a name or note, any case.
+// The words a supply's NAME can end on (food, drink, medicine, light, fuel, fodder), any case, singular or plural.
 const WORDS = [
     'rations?', 'provisions', 'food', 'bread', 'biscuits?', 'jerky', 'meat', 'cheese', 'eel', 'fish', 'meals?', 'water', 'wine', 'ale', 'cider',
+    'pork', 'bacon', 'mutton', 'venison', 'oats', 'grain', 'flour', 'hay', 'tea', 'stew', 'porridge', 'oatcakes?', 'apples?', 'plums?',
     'salves?', 'bandages?', 'herbs?', 'poultices?',
-    'oil', 'torch(?:es)?', 'candles?', 'lamps?', 'firewood', 'fodder', 'feed',
+    'oil', 'torch(?:es)?', 'candles?', 'lamps?', 'firewood', 'coal', 'fodder', 'feed',
 ];
-const SUPPLY = new RegExp(`(?<![\\p{L}\\p{N}])(?:${WORDS.join('|')})(?![\\p{L}\\p{N}])`, 'iu');
+const SUPPLY = new RegExp(`^(?:${WORDS.join('|')})$`, 'iu');
+// A healing thing (a potion, a draught) is never one by its name: the narrator must not use healing up day by day.
+const HEALING = /(?<![\p{L}\p{N}])(?:healing|potions?|draughts?|elixirs?|tonics?)(?![\p{L}\p{N}])/iu;
 
 // A paper about supplies is not one: a thing named as a paper, pass, ledger, ... weighs nothing as goods (gear's default weight).
-const paper = item => ['goods', 'material', 'quest'].includes(item.kind) && defaultWeight({ name: item.name, kind: 'goods' }) === 0;
+const paper = item => defaultWeight({ name: item.name, kind: 'goods' }) === 0;
 
-/** Whether a listed item is a supply: of kind supply; else (items from before the kind) a supply word in its name or note. A consumable (a potion or
- * draught that restores) is never one by itself (lead 26 Nov: the narrator must not use healing up day by day). */
+// The last word of a name, hyphens and punctuation apart: "Tin water-flask" ends on "flask".
+const lastWord = name => String(name ?? '').split(/[^\p{L}\p{N}]+/u).filter(Boolean).at(-1) ?? '';
+
+/** Whether a listed item is a supply: of kind supply; else goods, material or quest whose NAME ends on a supply word ("Lamp Oil", "Smoked eel"). Never by
+ * its note, never equipment or a consumable, never a paper or a healing thing (lead 26 Nov). */
 export function isSupply(item) {
     if (item.kind === 'supply') return true;
-    if (paper(item)) return false;
-    if (item.kind === 'consumable') return false;
-    return SUPPLY.test(String(item.name ?? '')) || SUPPLY.test(promptNote(item.note));
+    if (!['goods', 'material', 'quest'].includes(item.kind)) return false;
+    return !paper(item) && !HEALING.test(String(item.name ?? '')) && SUPPLY.test(lastWord(item.name));
 }
 
 const dayOf = state => {

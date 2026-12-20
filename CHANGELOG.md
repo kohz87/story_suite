@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Inventory: the narrator now sees one Supplies line first, with food, fodder, light and medicine wherever they lie (bags, mounts, companions, stored here); a supply is told by its name, never by its note.
 - Inventory: after a day passes, the narrator is now told only which supplies were not already changed in that reply, so food is no longer taken down twice.
 - People: in a crowded scene, everyone present beyond the people the narrator is told about in full now gets a short look line (hair, eyes), so the narrator stops guessing them; Kel's silver hair was written dark.
 
