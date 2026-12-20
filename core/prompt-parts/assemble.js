@@ -9,6 +9,7 @@ import { tailOrder } from './tail-order.js';
 import { staticParts } from './static.js';
 import { contextFit } from './context-fit.js';
 import { fit, dropLast, happenedLines } from './trim.js';
+import { extraRoom } from './extra-room.js';
 
 const linesOf = value => (Array.isArray(value) ? value : [])
     .filter(line => typeof line === 'string')
@@ -66,6 +67,7 @@ export function assemble({ registry, view, untold = [], settings = {}, cues = {}
     const cueHappened = [];
 
     const sections = [];
+    const allowed = extraRoom(total);
     for (const context of tailOrder(registry.contexts())) {
         // A cue may be `{ text, keep: true }`: kept whole, whatever the budget says (the rolls the narrator must tell). One marked `interaction: true` (a settled
         // interaction's note) also joins the leading note; the RPG's ordinary roll cues stay in their section.
@@ -84,22 +86,39 @@ export function assemble({ registry, view, untold = [], settings = {}, cues = {}
             if (cue?.keep === true) pinned.add(fill(text).trimEnd());
         }
         const extra = linesOf(ordinary);
-        let tail = null;
-        if (typeof context.tail === 'function') tail = attempt(() => context.tail(view), null, problems, `${context.name}: this reply`);
-        let keptHere = 0;
-        const own = (Array.isArray(tail?.lines) ? tail.lines : []).map(line => {
-            if (typeof line === 'string') return line;
-            if (typeof line?.text !== 'string') return null;
-            const text = fill(line.text).trimEnd();
-            const size = estimateTokens(text);
-            if (line.keep !== true || !text.trim() || keptHere >= KEPT_TAIL_LINES || keptTokens + size > KEPT_TAIL_TOKENS) return line.text;
-            keptHere += 1; keptTokens += size; pinned.add(text);
-            return text;
-        });
-        const before = typeof tail?.optionalBefore === 'string' ? fill(tail.optionalBefore).trimEnd() : null;
-        const section = { context, lines: linesOf([...extra, ...own].map(fill)), optional: linesOf(linesOf(tail?.optional).map(fill)), before, pinned, dropped: 0 };
+        const keptStart = keptTokens;
+        // The section as its tail gives it for `room` (the second argument: the extra tokens it may ask for at this note size; a tail that ignores
+        // it behaves as it always did), fitted to its own budget plus what it asked beyond it (`tail.extra`, up to what the note size allows).
+        const make = room => {
+            let tail = null;
+            if (typeof context.tail === 'function') tail = attempt(() => context.tail(view, room), null, problems, `${context.name}: this reply`);
+            const pins = new Set(pinned);
+            let keptHere = 0;
+            const own = (Array.isArray(tail?.lines) ? tail.lines : []).map(line => {
+                if (typeof line === 'string') return line;
+                if (typeof line?.text !== 'string') return null;
+                const text = fill(line.text).trimEnd();
+                const size = estimateTokens(text);
+                if (line.keep !== true || !text.trim() || keptHere >= KEPT_TAIL_LINES || keptTokens + size > KEPT_TAIL_TOKENS) return line.text;
+                keptHere += 1; keptTokens += size; pins.add(text);
+                return text;
+            });
+            const before = typeof tail?.optionalBefore === 'string' ? fill(tail.optionalBefore).trimEnd() : null;
+            const asked = Number.isInteger(tail?.extra) ? Math.max(0, Math.min(tail.extra, allowed)) : 0;
+            const made = { context, lines: linesOf([...extra, ...own].map(fill)), optional: linesOf(linesOf(tail?.optional).map(fill)), before, pinned: pins, dropped: 0, asked };
+            if (context.budget) made.dropped += fit(made, context.budget + asked);
+            return made;
+        };
+        const section = make({ extra: allowed });
         if (!section.lines.length && !section.optional.length) continue;
-        if (context.budget) section.dropped += fit(section, context.budget);
+        // Over the note, what a section took beyond its own budget goes back: it lays itself out again for its own room (the kept tokens it used are not counted twice).
+        const kept = keptTokens;
+        section.giveBack = () => {
+            keptTokens = keptStart;
+            const base = make({ extra: 0 });
+            keptTokens = kept;
+            Object.assign(section, base, { dropped: section.dropped + base.dropped, asked: 0 });
+        };
         sections.push(section);
     }
 
@@ -111,6 +130,10 @@ export function assemble({ registry, view, untold = [], settings = {}, cues = {}
     // The host's total: what the sections may spend after [Happened] (and the line breaks).
     const tailText = () => [head?.text, ...sections.map(sectionText)]
         .filter(Boolean).join('\n');
+    // Over the note: what a section took beyond its own budget goes back first, so it never pushes out another module's lines.
+    for (let i = sections.length - 1; i >= 0 && estimateTokens(tailText()) > total; i -= 1) {
+        if (sections[i].asked > 0) sections[i].giveBack();
+    }
     for (const pass of ['optional', 'lines']) {
         for (let i = sections.length - 1; i >= 0 && estimateTokens(tailText()) > total; i -= 1) {
             const list = sections[i][pass];

@@ -59,7 +59,7 @@ test('no supply, no Supplies line; with little room the names are told before th
 });
 
 test('supplies take the required room first; with only supplies there is no Carried line', () => {
-    const tight = tailOf([...Array.from({ length: 20 }, (_, i) => ({ name: `Trinket number ${i}` })), { name: 'Bread' }], { chars: 70 });
+    const tight = tailOf([...Array.from({ length: 20 }, (_, i) => ({ name: `Trinket number ${i}` })), { name: 'Bread' }], { chars: 150 });
     assert.ok(tight.lines.includes('Supplies: Bread') && !tight.lines.some(line => line.startsWith('Carried')), tight.lines.join('\n'));
     assert.match(tight.optional[0], /^Also carried: /);
     assert.deepEqual(tailOf([{ name: 'Bread' }]).lines.slice(0, -1), ['Supplies: Bread']);
@@ -170,4 +170,12 @@ test('a reply that already wrote the food down leaves it out: nothing is asked t
     const again = await start(t);
     await again.send('We ride.', reply('Two days on.', ['! time +2d', '+ item Hard Cheese']));
     assert.equal(await told(again), upkeepCue(2, ['Smoked Eel']), 'a supply it added counts as changed');
+});
+
+test('food of someone who is not travelling with you stays on their own Carried line and is not asked about after a day', () => {
+    const now = inventoryOf([{ name: 'Bread' }, { name: 'Smoked Eel', kind: 'supply', owner: 'npc_gone' }]);
+    const loads = [{ owner: 'party', name: 'Rav', load: 1, limit: 30 }];
+    const { lines } = inventoryTail(now, { currency: CURRENCY, chars: 2000, optionalChars: 800, days: 2, before: now, loads });
+    assert.ok(lines.includes('Supplies: Bread') && lines.includes('Carried (npc_gone): Smoked Eel'), lines.join('\n'));
+    assert.ok(lines.includes(upkeepCue(2, ['Bread'])), 'only the party\'s food is asked about');
 });

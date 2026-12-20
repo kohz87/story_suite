@@ -5,7 +5,7 @@ import { openThreadLines } from './open-threads.js';
 
 const DOMAINS = Object.freeze(['scene', 'inventory']);
 // Only the lines that state facts (the scene's other tail lines are instructions to the narrator, not state).
-const FACT = /^(Place|Present|Equipped|Wallet|Carried|Also carried)\b/;
+const FACT = /^(Place|Present|Equipped|Wallet|Supplies|Also supplies|Carried|Also carried)\b/;
 
 /** The tail lines of the modules that own the scene or the inventory, in tail order; a module whose tail throws gives none. `viewOf()` → the view the tails read. */
 export function stateLinesOf(registry, viewOf) {
@@ -21,7 +21,7 @@ export function stateLinesOf(registry, viewOf) {
         }
     }
     // The open hooks and quests by name, so the repair never adds a lead the story already holds under other words; before Carried (the longest line, the one a limit cuts).
-    const carried = out.findIndex(line => /^(Carried|Also carried)\b/.test(line));
+    const carried = out.findIndex(line => /^(Supplies|Carried|Also carried)\b/.test(line));
     out.splice(carried < 0 ? out.length : carried, 0, ...openThreadLines(view));
     // The Wallet line names the chat's coins, so a repair writes `- coin 8 copper`, not a bare number (which would read as the base coin).
     const names = coinNames(view);

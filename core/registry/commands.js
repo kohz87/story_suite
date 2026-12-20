@@ -25,18 +25,20 @@ export function createCommandLookups({ defs, owners, canonical, held, lifecycle,
         const tails = parts.map(part => part.tail).filter(item => typeof item === 'function');
         const joined = statics.length <= 1 ? statics[0] ?? null
             : hint => statics.map(item => item(hint)).filter(text => typeof text === 'string' && text.trim()).map(text => text.trim()).join('\n');
-        const tail = tails.length <= 1 ? tails[0] ?? null : view => {
+        const tail = tails.length <= 1 ? tails[0] ?? null : (view, room) => {
             const lines = [];
             const optional = [];
             let before = null;
+            let extra = 0;
             for (const item of tails) {
-                const out = item(view) ?? {};
+                const out = item(view, room) ?? {};
+                if (Number.isInteger(out.extra)) extra += out.extra;
                 if (Array.isArray(out.lines)) lines.push(...out.lines);
                 if (Array.isArray(out.optional)) optional.push(...out.optional);
                 // (the first part that names the line its optional ones go before decides it: prompt-parts/assemble.js)
                 if (before === null && typeof out.optionalBefore === 'string') before = out.optionalBefore;
             }
-            return { lines, optional, ...(before === null ? {} : { optionalBefore: before }) };
+            return { lines, optional, ...(before === null ? {} : { optionalBefore: before }), ...(extra > 0 ? { extra } : {}) };
         };
         return { static: joined, tail };
     }

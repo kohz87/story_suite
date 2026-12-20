@@ -22,6 +22,7 @@ import { startPlaceCommands, startPlaceHook } from '../../start-place.js';
 import { startYouCommands } from '../../start-you.js';
 import { startPurseCommands } from '../../../inventory/start-purse.js';
 import { leadOf } from '../../you-parts/lead.js';
+import { wornWords } from '../../worn-words.js';
 
 // The Rank's label for the tail: asked through the view's query (null while no pack gives one).
 function youRankLabel(view) {
@@ -103,8 +104,10 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             // The money line (money.js moneyLine) always names the chat's currency (and its coins): it changes with the currency setting only.
             static: hint => [text('scene.core.statics'), moneyLine(currency(), hint?.view?.rule?.('oneCoin') ?? true)].join('\n'),
             // Half the budget for the lines that always go, half for the optional overflow.
-            tail(view) {
-                const chars = CORE_BUDGET * 4;
+            tail(view, room) {
+                // (the extra tokens the note size allows, which the section asks for in full: the bag may use them for what it tells)
+                const more = Number.isInteger(room?.extra) ? Math.max(0, room.extra) : 0;
+                const chars = (CORE_BUDGET + more) * 4;
                 const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args))) : null;
                 const hidden = unbornAmong((name, args) => view.query(name, args), view?.state?.domains?.scene?.present ?? []);
                 const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null, lead: leadOf(view) }), ...(mounts ? [mounts] : [])];
@@ -121,8 +124,8 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
                 let loads = null;
                 try { loads = view.query('inventory.loads'); } catch { loads = null; }
                 const days = storyDaysPassed(view);
-                const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, first: firstReader(view), days, before: days > 0 ? view.beforeLatestReply?.() ?? null : null, loads: Array.isArray(loads) ? loads : null });
-                return { lines: [...scene, ...inventory.lines, ...heavy], optional: inventory.optional, optionalBefore: inventory.optionalBefore };
+                const inventory = inventoryTail(view?.state, { currency: currency(), chars: chars / 2 - used, optionalChars: chars / 2, first: firstReader(view), lookTellsWorn: featureOn(view, CORE_FEATURE.you) && Boolean(wornWords(view?.state)), days, before: days > 0 ? view.beforeLatestReply?.() ?? null : null, loads: Array.isArray(loads) ? loads : null });
+                return { lines: [...scene, ...inventory.lines, ...heavy], optional: inventory.optional, optionalBefore: inventory.optionalBefore, ...(more > 0 ? { extra: more } : {}) };
             },
             budget: CORE_BUDGET,
         },

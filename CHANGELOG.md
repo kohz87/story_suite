@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Inventory: a big bag gets more room in the note (up to 1,000 more tokens at a large Notes per reply), and when something is left out a line says how many supplies and other things the party has in all.
 - Inventory: the narrator is now taught to add to an item already listed, keep one entry per food, mark what is stored at a place, write gone the key or paper of an ended lease, and take off replaced clothes.
 - Inventory: the story can now take a worn thing off (| equipped: none) or put a held one on (| equipped), yours before a companion's, so old clothes no longer pile up under new ones.
 - Inventory: what you left at a place is told in full only while you are there, by name in the same town, and not at all elsewhere; a cart stabled across town no longer makes the whole place count as here.

@@ -217,6 +217,8 @@
   "modules/inventory/prompt-parts/supply.js": "Says which items are supplies (kind supply, or goods, material or quest whose name ends on a food, medicine, light or fuel word; never by note, equipment or paperwork) and how many story days the latest reply moved the clock on.",
   "modules/inventory/story-parts/item-worn.js": "Takes a worn thing off or puts a held one on from a ~ item line with an equipped word, clearing its bag and cart.",
   "modules/inventory/story-parts/item-worn-pick.js": "Picks the one piece an equipped word on a ~ item line means: yours before a companion's.",
+  "core/prompt-parts/extra-room.js": "Works out how many extra tokens a module's tail may ask for at this reply's note size: half above 3,000, at most 1,000.",
+  "modules/inventory/prompt-parts/bag-total.js": "Words the bag's total line (how many supplies and other things the party has), told only when something is left out of the note.",
   "modules/inventory/prompt-parts/place-lines.js": "Decides what is told of the things left at each place: in full where the scene is, names only in the same town, nothing elsewhere, each mount judged by its own place.",
   "modules/inventory/prompt-parts/supply-line.js": "Builds the phrases of the one Supplies line: yours, then each bag, mount, companion and stored place with its holder named.",
   "modules/inventory/prompt-parts/upkeep.js": "Works out which supplies the latest reply left unchanged after story days passed, and words the required new-day line that names them.",

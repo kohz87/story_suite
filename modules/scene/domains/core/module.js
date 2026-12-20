@@ -125,18 +125,20 @@ export function createCoreModule({ hooks = () => [], settings = () => ({}), sett
         },
         context: {
             static: hint => [...merged.statics.map(fn => fn(hint)), cardPromptText()].filter(text => typeof text === 'string' && text.trim()).join('\n'),
-            tail(view) {
+            tail(view, room) {
                 const lines = [];
                 const optional = [];
                 let before = null;
+                let extra = 0;
                 for (const fn of merged.tails) {
-                    const out = fn(view) ?? {};
+                    const out = fn(view, room) ?? {};
+                    if (Number.isInteger(out.extra)) extra += out.extra;
                     lines.push(...(out.lines ?? []));
                     optional.push(...(out.optional ?? []));
                     // (H22: the inventory's optional lines, what is at each place first, go before its wallet line)
                     if (before === null && typeof out.optionalBefore === 'string') before = out.optionalBefore;
                 }
-                return { lines, optional, ...(before === null ? {} : { optionalBefore: before }) };
+                return { lines, optional, ...(before === null ? {} : { optionalBefore: before }), ...(extra > 0 ? { extra } : {}) };
             },
             // The core's own room, plus 100 tokens for each pinned data module (none without a pin: part.js context.extra).
             get budget() { return (merged.budget || CORE_BUDGET) + dataPart.context.extra(); },

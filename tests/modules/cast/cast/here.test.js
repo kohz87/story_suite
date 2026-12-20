@@ -23,7 +23,8 @@ async function ersveil() {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.features.on(id),
         callModel: async () => ({ ok: false, error: 'BUSY', text: '' }), canCallModel: () => true, chat: () => host?.ctx.chat ?? [] } });
-    host = await createHost({ modules: [module], settings: { features: { 'story-director.pulse': false } } });
+    // (a context of 12,288 since 21 Dec: the tidy item sentences made the static part bigger, and the default context left the tail no room for the Place line)
+    host = await createHost({ modules: [module], st: { contextSize: 12288 }, settings: { features: { 'story-director.pulse': false } } });
     assert.equal((await host.packs.packs.install(ERSVEIL, { origin: 'pack.json' })).ok, true);
     assert.equal((await host.packs.packs.install(ERSVEIL_GAME, { origin: 'pack.json' })).ok, true);
     return host;

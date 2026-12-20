@@ -335,7 +335,7 @@ test('8/9 on the host: with a realistic competing tail (Story Block lines about 
     const run = async budget => {
         const host = await newHost({}, { core: { tailBudget: budget } });
         try {
-            const items = Array.from({ length: 14 }, (_, i) => `+ item Trail ration number ${i} (salted strips of venison wrapped in waxed cloth for the road)`);
+            const items = Array.from({ length: 14 }, (_, i) => `+ item Trail ration number ${i} | kind: supply | note: salted strips of venison wrapped in waxed cloth for the road`);
             await host.send('Start.', reply('Evening.', ['~ time June 3, 1200, 08:00 pm', '~ place Harrow', '+ coin 40', ...items, '+ present Maren Galt']));
             await host.send('Sleep.', reply('A long sleep.', ['! time +14h', '~ quest Find the lost ferry | open']));
             await host.send('Wake.', reply('Morning.'));

@@ -232,7 +232,7 @@ test('tail: an empty start says so', () => {
     assert.equal(module.context.tail({ ...view(set), chat: { readers: 2 } }).lines[1], 'Carried: nothing');
 });
 
-test('tail: a long inventory overflows into optional, then into a count, within the budget', () => {
+test('tail: a long inventory overflows into optional, and the total line says all of it is still there, within the budget', () => {
     const module = core();
     const state = initialState([module]);
     state.domains.scene.you = { rank: '', wearing: 'a coat', condition: 'tired' };
@@ -250,9 +250,11 @@ test('tail: a long inventory overflows into optional, then into a count, within 
     assert.ok(tail.lines.every(item => item.length <= 200) && tail.optional.every(item => item.length <= 200));
     assert.match(tail.lines[1], /^Carried: Trinket 000, Trinket 001 ×2 \(a little chipped/);
     assert.match(tail.optional[0], /^Also carried: /);
-    assert.match(tail.optional.at(-1), /^…and \d+ more items\.$/);
-    // Every trinket is either listed once or counted.
+    // Something is left out: the total, right after the bag's lines, says how many things there are (and no "…and N more" line).
+    const at = tail.lines.findIndex(line => line.startsWith('In all: '));
+    assert.equal(tail.lines[at], 'In all: 120 other things with the party; any not named here are still there.');
+    assert.match(tail.lines[at - 1], /^Carried: /);
+    assert.ok(!tail.optional.some(line => /^…and \d+ more/.test(line)));
     const listed = [...tail.lines, ...tail.optional].join(' ').match(/Trinket \d{3}/g).length;
-    const counted = Number(tail.optional.at(-1).match(/\d+/)[0]);
-    assert.equal(listed + counted, 120);
+    assert.ok(listed < 120 && listed > 20, `${listed} told by name`);
 });

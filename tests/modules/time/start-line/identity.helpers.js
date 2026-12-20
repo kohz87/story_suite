@@ -23,7 +23,7 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount', 'itemHead', 'mountOwners', 'npcRole', 'giveMany'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount', 'itemHead', 'mountOwners', 'npcRole', 'giveMany', 'wornLine'];
 // A record's own `mv` and `reply: true` are newer than that build too (gear is always on), and the map's `atlas.here` of 18 Dec (where the story
 // went last; its op on a visit's record and the field in the state; checked: without these, only it differed).
 const HERE_OP = item => item?.path === '/domains/atlas/here';
@@ -67,7 +67,10 @@ const SKILL_REWORD = text => text.replace(/; ~ skill <name> \| name: <new name>[
 const MOUNT_LINE = text => text.replace(/ An animal you ride or lead, or a cart, is a mount: [^.]*\. Stabling it is [^;]*; what it carries stays on it\./g, '')
     .replace(/(Yew bow \| from: Sai\\*" takes it back\.)/g, (_, said) => `${said} A new mount or cart is ${Q(said)}+ item Brown mare | mount${Q(said)}, and stabling it is ${Q(said)}- item Brown mare | left at: North-Mire stable${Q(said)}; what it carries stays on it.`);
 const Q = said => /\\*"/.exec(said)[0];
-const unsent = value => JSON.parse(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value)))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
+// (and the tidy sentences of 21 Dec, and the first reply's ask for what the opening says the reader has instead of "nothing")
+const TIDY = text => text.replace(/ Add to an item already listed rather than naming it anew;[\s\S]*?write them gone in the same reply\./g, '');
+const FIRST_BAG = text => text.replace(/nothing listed yet\. Write \+ item for each thing the opening says [^"]*? has, with \| equipped for what is worn\./g, 'nothing');
+const unsent = value => JSON.parse(TIDY(FIRST_BAG(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value)))))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });
