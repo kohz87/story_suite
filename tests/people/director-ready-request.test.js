@@ -94,9 +94,9 @@ test('Diagnostics reads the counts from the live story while on, and has no line
     const tools = { problems: () => [], sent: () => null, replies: () => [], blocked: () => null };
     const page = () => createSbPort({ sdk: s.host.sdk, writes: { settings: s.host.settings, features: s.host.features }, tools, selectors: buildSelectors(() => s.host.ctx, s.host.sdk, tools) }).view('diagnostics').director;
     await s.say(['~ npc Oren | trust: +1']);
-    assert.equal(page(), 'Director: on. 2 people with secrets met, 2 ready. Asked 1, told 0, held 0, missed 1.');
+    assert.deepEqual(page(), ['Director: on. 2 people with secrets met, 2 ready. Asked 1, told 0, held 0, missed 1.']);
     s.set('ready.on', false);
-    assert.equal(page(), null);
+    assert.deepEqual(page(), []);
 });
 
 test('a swipe asks for the same secret; the next reply goes on to the one waiting longest', async () => {

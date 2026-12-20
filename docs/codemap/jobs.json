@@ -1727,6 +1727,7 @@
   "modules/director/ready/signs.js": "The small sign that may come before a secret: whose may show, its line read live from the pack, and the mark that it was shown.",
   "modules/director/ready/skip.js": "Whether the next reply is a fight, a rest or a long jump, by the world pulse's own reasons read against `ready.now`.",
   "modules/world/pulse/effects-parts/word.js": "What may stand in the pulse's place: a word of the people you know, when one is due, and whether the Director asks this reply for something.",
+  "modules/director/ready/status.js": "The counts Diagnostics shows of the secrets and of the world news: numbers alone, null while a switch is off.",
   "modules/director/ready/told.js": "Reads one stored row (held back, told) and says how many replies lie between two tellings. Pure.",
   "modules/director/ready/wording.js": "The words of the requests, for a secret and for world news, as the narrator reads them, and the first with the secret taken out for the pages that show what was sent.",
   "tests/modules/director/rare-kinds.test.js": "Tests the rare-kind reading: a kept event or faction, a route or a landmark turns on its kind, a failing query throws nothing.",

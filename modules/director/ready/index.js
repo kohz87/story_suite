@@ -25,7 +25,7 @@ export const part = {
     settings: {
         defaults: { on: false, news: false },
         schema: {
-            on: { type: 'bool', label: 'Let people tell their secrets', help: 'On: when someone trusts you enough, the narrator is asked to let one of their pack secrets come out in the reply, one at a time. Needs World events and a pack whose people have secrets. Off: secrets come out only when the narrator thinks of it.' },
+            on: { type: 'bool', label: 'Let people tell their secrets', help: 'On: when someone trusts you enough, the narrator is asked to let one of their pack secrets come out in the reply, one at a time. Needs World events and a pack whose people have secrets. Off: secrets come out only when the narrator thinks of it. Small signs may come first, if the world pack has them and the World pulse is on.' },
             news: { type: 'bool', label: 'Let world news reach you', help: 'Now and then a reply brings in news that has reached this place. Needs World events.' },
         },
     },

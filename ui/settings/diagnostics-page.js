@@ -33,7 +33,7 @@ export function renderDiagnosticsPage(view, ctx = {}) {
           line('Prompt size', tokens(reply.promptTokens)),
           line('Change lines read', changes),
           line('Helpers that ran', reply.helpers.length ? reply.helpers.join(', ') : 'none')),
-        view.director ? h('div', { class: 'evl', dataset: { card: 'director' } }, line(view.director, null)) : null),
+        view.director?.length ? h('div', { class: 'evl', dataset: { card: 'director' } }, view.director.map(text => line(text, null))) : null),
       h('div', { class: 'dcol', dataset: { card: 'tools' } }, h('div', { class: 'gsh' }, 'Tools'), tools.map(item => tool(item, act)))),
   ];
 }

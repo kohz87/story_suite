@@ -203,7 +203,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     diagnostics: read => {
       if (!tools) return null;
       const problems = selectProblems(problemsNow());
-      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: replyNow(read), director: read('director.ready.status', {}) });
+      return selectDiagnostics({ problems, sent: selectSent(tools.sent(), problems), reply: replyNow(read), director: { secrets: read('director.ready.status', {}), news: read('director.ready.newsStatus', {}), lives: read('director.lives.status', {}) } });
     },
     // The bar under Settings and Diagnostics: its own key, so the costly `sent()` is read only while the bar shows.
     budgetBar: read => {

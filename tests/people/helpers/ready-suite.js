@@ -1,6 +1,6 @@
 // The real Story Director and the real NPC State on one synthetic host, with two people who have made-up pack secrets: Oren (two) and Sister Temiwa (one).
 // `asks` given: the test asks (the payloads of the next replies, in order) instead of the Director's own choice. `part: false`: the Director
-// as it was before it had this part. `parts`: further parts for the test ([id, part]).
+// as it was before it had this part and the background lives. `parts`: further parts for the test ([id, part]).
 import { suite, dossiers } from './pacing-suite.js';
 import { createModule, PARTS } from '../../../modules/director/module.js';
 import { normalizeSecrets } from '../../../modules/people/meters/npc-meters.js';
@@ -28,7 +28,7 @@ export async function readySuite({ asks = null, on = true, records = people(), t
     let sdk = null;
     const live = { settings: id => sdk?.settings?.(id) ?? null, substitute: text => sdk?.substitute?.(text), feature: id => sdk?.feature?.(id), flag: name => sdk?.flag?.(name) === true, chat: () => s?.host.ctx.chat ?? [] };
     let s = null;
-    s = await suite({ lines: true, clock: false, records, features: { [WORLD]: true, ...features }, modules: [createModule({ parts: [...PARTS.filter(([name]) => part || name !== 'ready').map(own), ...parts], host: live }), ...modules], st: { contextSize }, core, moduleSettings: { 'story-director': { 'ready.on': on, ...settings } } });
+    s = await suite({ lines: true, clock: false, records, features: { [WORLD]: true, ...features }, modules: [createModule({ parts: [...PARTS.filter(([name]) => part || !['ready', 'lives'].includes(name)).map(own), ...parts], host: live }), ...modules], st: { contextSize }, core, moduleSettings: { 'story-director': { 'ready.on': on, ...settings } } });
     const { host } = s;
     sdk = host.sdk;
     const set = (key, value) => host.settings.set('story-director', key, value);
