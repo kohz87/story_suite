@@ -35,8 +35,8 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
     const key = asset ? rootKey(placeRoot) : ownerKey(group.root);
     const levels = rootLevels(placeRoot, reader, people);
     if (!tops.has(key)) tops.set(key, { key, kind: asset ? 'asset' : group.root.kind === 'keep' ? 'keep' : 'carried', title: asset ? levels.join(' › ') : levels[1], tags: topTag(group, { here }, parsed.bases?.has(low(group.root.place))), count: 0, fresh: false, rows: [], subs: [], number: null,
-      // (with a base marked, a place's top says its name and whether it is one: the Bag's "Left behind" group and its Remove all)
-      ...(asset && parsed.bases?.size ? { place: group.root.place, base: parsed.bases.has(low(group.root.place)) } : {}) });
+      // (a place's top says its name, and with a base marked whether it is one: the Bag's "Left behind" group and its Remove all)
+      ...(asset ? { place: group.root.place } : {}), ...(asset && parsed.bases?.size ? { base: parsed.bases.has(low(group.root.place)) } : {}) });
     return tops.get(key);
   };
   const subIn = (node, key, make) => {

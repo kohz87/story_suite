@@ -77,7 +77,7 @@ test('writing | base on a place header marks it; taking it off a written one unm
   assert.deepEqual(marked.payload, { bases: [{ place: 'Bluewatch cottage', on: true }] });
   const model = Object.assign(mockModel(), { bases: ['Bluewatch cottage'] });
   assert.deepEqual(plan(text => text.replace(' | base]', ']'), model).payload, { bases: [{ place: 'Bluewatch cottage', on: false }] });
-  assert.equal(plan(text => text.replace(/\n*\[Place > Bluewatch cottage \| base\]\n(?:.+\n)*/, '\n'), model).payload?.bases, undefined, 'its header left out: still a base');
+  assert.deepEqual(plan(text => text.replace(/\n*\[Place > Bluewatch cottage \| base\]\n(?:.+\n)*/, '\n'), model).payload?.bases, [{ place: 'Bluewatch cottage', on: false }], 'its header left out: no longer a base');
   const cap = plan(text => text.replace('[Place > Bluewatch cottage]', '[Place > Bluewatch cottage | 500 | base]'));
   assert.deepEqual(cap.payload, { caps: [{ place: 'Bluewatch cottage', value: 500 }], bases: [{ place: 'Bluewatch cottage', on: true }] });
 });
@@ -87,4 +87,12 @@ test('a base mark is for a place only, and at most 8 are written', () => {
   assert.match(wrong.errors[0]?.message ?? '', /only a place can be your base/);
   const many = plan(text => `${text}\n${Array.from({ length: 9 }, (_, n) => `[Place > Spot ${n} | base]`).join('\n')}`);
   assert.match(many.errors.at(-1).message, /at most 8 places/);
+});
+
+test('a base whose header was renamed or deleted is unmarked in the same Save', () => {
+  const model = { ...mockModel(), bases: ['Bluewatch cottage'] };
+  const renamed = plan(text => text.replace('[Place > Bluewatch cottage | base]', '[Place > Renamed Spot | base]'), model);
+  assert.deepEqual(renamed.payload.bases.map(b => [b.place, b.on]).sort(), [['Bluewatch cottage', false], ['Renamed Spot', true]]);
+  const deleted = plan(text => text.replace(/\[Place > Bluewatch cottage \| base\]\n?/, ''), model);
+  assert.deepEqual(deleted.payload?.bases, [{ place: 'Bluewatch cottage', on: false }]);
 });

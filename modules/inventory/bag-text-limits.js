@@ -51,5 +51,9 @@ export function limitOps(model, before, parsed) {
     if (now && !marked.has(key)) bases.push({ place: known.get(key) ?? written, on: true });
     else if (!now && marked.has(key) && before.bases.has(key)) bases.push({ place: known.get(key) ?? written, on: false });
   }
+  // A base whose header was renamed or deleted has no header left: it is unmarked in the same Save.
+  for (const key of before.bases.keys()) {
+    if (marked.has(key) && !places.has(key)) bases.push({ place: known.get(key) ?? key, on: false });
+  }
   return { limits, caps, bases };
 }
