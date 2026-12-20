@@ -42,7 +42,7 @@ test('the prompt: a static head first, the message last, within its budget even 
     assert.ok(estimateTokens(long) <= PROMPT_BUDGET, `${estimateTokens(long)} tokens`);
     assert.ok(long.length < CLASSIFIER_HEAD.length + MESSAGE_LIMIT + 20);
     assert.equal(PROMPT_BUDGET, 950);
-    assert.ok(estimateTokens(CLASSIFIER_HEAD) < 400, 'the static part leaves room for the message');
+    assert.ok(estimateTokens(CLASSIFIER_HEAD) < 450, 'the static part leaves room for the message');
 });
 
 test('reading the answer: one check line, none, or nothing usable', () => {

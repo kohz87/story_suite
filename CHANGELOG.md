@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Rolls: the pre-roll helper now names the widest plain skill (athletics, animal handling, survival) so it makes fewer near-duplicates, may use a listed skill or a power for you, and sees up to 40 of your skills.
 - Skills: you can say two of your skills are one (Edit skills › "Same skill as…"): the practice adds up to the rank's limit, the higher rank is kept, and the old name still finds the skill, so the story no longer teaches it again.
 - Skills: one long time skip now pays at most 60 training points in all per person, shared between the skills they trained, so a skip no longer lifts every skill at once (a short skip pays as before).
 - Skills: the narrator is now told the name of every skill you have (the top eight with ranks, the rest by name), so it stops teaching a skill you already hold under another name.
