@@ -70,6 +70,11 @@ test('at most 60 rows: the oldest go', async () => {
     assert.deepEqual([turns.length, turns[0], turns.at(-1)], [60, 4, 63]);
     assert.deepEqual(readyDomain.validate(s.ready()), []);
     s.same('rebuild');
+    for (const [index, why] of [[2, 'the first asked reply, whose row a later one dropped'], [40, 'one in the middle'], [120, 'one that dropped a row itself']]) {
+        await s.host.st.deleteMessage(index);
+        assert.deepEqual(readyDomain.validate(s.ready()), [], why);
+        s.same(why);
+    }
 });
 
 test('rest, jump and fight are known from `now` alone, with the pulse off; no clock is no reason', () => {

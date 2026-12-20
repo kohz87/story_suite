@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readySuite, RITE, VEIL, people } from './helpers/ready-suite.js';
 import { redactRequest, requestText } from '../../modules/director/ready/wording.js';
+import { buildSelectors } from '../../ui/select/build.js';
+import { createSbPort } from '../../ui/port/sb-port.js';
 import { redactSentOf } from '../../core/sent/sent.js';
 
 // The request and NPC State's side of it, as the narrator gets them.
@@ -72,6 +74,29 @@ test('a Continue: the request again with its own line while neither told nor hel
         assert.doesNotMatch(s.tail(), /\[Director\]/, line);
         assert.doesNotMatch(s.tail(), /Keep them back/, line);
     }
+});
+
+test('Regenerate: the secret once in the whole prompt, the same one asked again, and equal live', async () => {
+    const s = await readySuite();
+    await s.say(['~ npc Oren | trust: +1']);
+    await s.regenerate('Once more.\n\n<Changes>\n~ npc Oren | trust: +1\n</Changes>');
+    assert.match(s.tail(), /\[Director\] In this reply, Oren lets/);
+    assert.equal(Object.values(s.sent()).join('\n').match(FORGED).length, 1);
+    assert.ok(s.tail().includes(KEEP));
+    assert.deepEqual(s.out(), [['oren', 1, 'missed']]);
+    const was = JSON.stringify(s.host.head().domains);
+    s.host.store.rebuild();
+    assert.equal(JSON.stringify(s.host.head().domains), was);
+});
+
+test('Diagnostics reads the counts from the live story while on, and has no line while off', async () => {
+    const s = await readySuite();
+    const tools = { problems: () => [], sent: () => null, replies: () => [], blocked: () => null };
+    const page = () => createSbPort({ sdk: s.host.sdk, writes: { settings: s.host.settings, features: s.host.features }, tools, selectors: buildSelectors(() => s.host.ctx, s.host.sdk, tools) }).view('diagnostics').director;
+    await s.say(['~ npc Oren | trust: +1']);
+    assert.equal(page(), 'Director: on. 2 people with secrets met, 2 ready. Asked 1, told 0, held 0, missed 1.');
+    s.set('ready.on', false);
+    assert.equal(page(), null);
 });
 
 test('a swipe asks for the same secret; the next reply goes on to the one waiting longest', async () => {

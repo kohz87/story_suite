@@ -43,5 +43,5 @@ export async function readySuite({ asks = null, on = true, records = people(), t
     const sent = () => Object.fromEntries(host.st.promptLog.slice(from).filter(entry => entry.value).map(entry => [entry.key, entry.value]));
     const tail = () => sent().story_suite_tail_1 ?? '';
     const told = () => host.sdk.query('npc.meters', { name: 'Oren' })?.unlocked ?? [];
-    return { ...s, say: logged(s.say), swipe: logged(s.swipe), cont: logged(text => host.cont(text)), set, ready, now, rows, out: () => rows().map(row => [row.person.slice(4), row.turn, row.out, ...(row.own ? ['own'] : [])]), problems, told, sent, tail };
+    return { ...s, say: logged(s.say), swipe: logged(s.swipe), cont: logged(text => host.cont(text)), regenerate: logged(text => host.regenerate(text)), set, ready, now, rows, out: () => rows().map(row => [row.person.slice(4), row.turn, row.out, ...(row.own ? ['own'] : [])]), problems, told, sent, tail };
 }

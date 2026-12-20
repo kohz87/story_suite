@@ -39,7 +39,9 @@ export function settled(receipts, slice, people) {
 
 /** After a reply: sends the step only when something changes. It runs for every reply that was asked, whatever the switch says now. */
 export function settleHook(view, info) {
-    const payload = settled(listOf(info?.receipts), view?.state?.domains?.ready, view?.state?.domains?.people);
+    const slice = view?.state?.domains?.ready;
+    if (!slice?.now) return undefined;   // (never on: the reply's receipts, a walk over the chat's, are not even asked for)
+    const payload = settled(listOf(info?.receipts), slice, view?.state?.domains?.people);
     return payload ? { commands: [{ type: SETTLE, payload }] } : undefined;
 }
 
