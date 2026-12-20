@@ -10,6 +10,7 @@ import { currencyOffer } from '../../modules/inventory/money.js';
 import { connectionFor } from '../model-call/connection-for.js';
 import { MODEL_CALL_ERRORS, createCallQueue, createModelCalls, createOwnCalls, profileName, stModelCall } from '../model-call.js';
 import { readRecord } from '../persist.js';
+import { setCallRedactor } from '../diagnostics-parts/call-log.js';
 import { createRegistry } from '../registry.js';
 import { MAX_CHANGE_LINES, announceModules, createEvents, createSdk, createSettings, makeView, runQuery } from '../sdk.js';
 import { stateLinesOf } from './state-lines.js';
@@ -55,6 +56,17 @@ export function createRuntime({
     let events = null;
     let guardRefresh = null;   // the UI's redraw for a listener that fails late (setGuardRefresh)
     const registry = createRegistry({ hostVersion: SUITE_VERSION, oldHostVersion: HOST_VERSION, featureValue: id => features?.stored(id) });
+    // Diagnostics › Model calls shows no hidden note: each module's `hooks.redactCalls(text, field, state)` hides its own, in turn (a hook that throws, or answers no text, hides the whole text: call-log.js).
+    // Every registered module is asked, a held or switched-off one too (as redactSentOf reaches a hook): a note stays hidden whatever is off. `state` is the head's stored state (null when none).
+    setCallRedactor((text, field) => {
+        let state = null;
+        try { state = store.head(); } catch { state = null; }
+        return registry.modules().map(def => def.hooks?.redactCalls).filter(hook => typeof hook === 'function').reduce((out, hook) => {
+            const next = hook(out, field, state);
+            if (typeof next !== 'string') throw new TypeError('redactCalls gave no text');
+            return next;
+        }, text);
+    });
     features = createFeatureStore({
         root: () => ctx.extensionSettings,
         registry,

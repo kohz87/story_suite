@@ -1,6 +1,7 @@
 // Builds the chat view-models (the people here for Now, a reply's change lines, the ✦ sheet) from recorded query answers; gaps come back as null or [].
 
 import { withCoinUnit } from './coin-unit.js';
+import { hideForView } from '../../core/diagnostics-parts/call-log.js';
 
 // answers: { [queryName]: answer } as the port read them. opts: { rpg, persona, portraits: { [name]: npc.portrait answer }, at }.
 
@@ -66,6 +67,8 @@ export function replyLines(answers = {}) {
   if (!answer) return null;
   const lines = list(answer.lines).filter(isRec).map(row => ({ glyph: text(row.glyph), line: text(row.glyph) === 'coin' ? withCoinUnit(text(row.line), answers['inventory.currency']) : text(row.line), detail: text(row.detail) || null, applied: row.applied !== false, assist: row.assist === true, held: row.held === true, ...(text(row.from) ? { from: text(row.from) } : {}) }));
   for (const miss of list(answer.refused)) lines.push({ glyph: 'warn', line: text(miss?.line), detail: text(miss?.reason) || null, applied: false, assist: false, held: false });
+  // What a line the engine did not use prints is hidden as the Model calls are: a refused reveal can carry the note it quoted.
+  for (const row of lines) if (!row.applied) { row.line = hideForView(row.line); if (row.detail) row.detail = hideForView(row.detail); }
   return lines;
 }
 

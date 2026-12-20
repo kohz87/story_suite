@@ -1,5 +1,6 @@
 // Builds the Tools page's view-models from the engine handle: what is sent, the problems (with the rebuild entry) and one Inspector reply.
 import { STRINGS } from '../../core/strings.js';
+import { hideForView } from '../../core/diagnostics-parts/call-log.js';
 import { SAVEPOINT_LIMITS } from '../../core/timeline/rewind.js';
 import { rebuildTarget } from '../../packs/screens/defaults/rebuild-banner-parts/target.js';
 import { preview } from '../../packs/screens/inspect.js';
@@ -10,7 +11,7 @@ const text = v => String(v ?? '');
 
 function problemItem(p) {
   const module = text(p?.module);
-  return { module, code: text(p?.code ?? p?.why), message: text(p?.message ?? p?.reason ?? p?.line ?? ''), reply: Number.isInteger(p?.index) ? p.index : null };
+  return { module, code: text(p?.code ?? p?.why), message: hideForView(text(p?.message ?? p?.reason ?? p?.line ?? '')), reply: Number.isInteger(p?.index) ? p.index : null };
 }
 
 /**
@@ -62,7 +63,7 @@ export function selectInspector(handle, index = null) {
     reply: {
       ok: true, name: got.name, rev: got.rev, head: got.head, lines: got.diff.entries.map(lineOf), more: got.diff.more,
       ops: Array.isArray(got.ops) ? got.ops.length : 0, receipts: got.receipts.map(r => ({ id: r.id, type: r.type, module: r.module, summary: typeof r.shown === 'string' && r.shown ? r.shown : r.summary })),
-      problems: got.problems, state: state.length > STATE_CUT ? `${state.slice(0, STATE_CUT)}\n…` : state,
+      problems: (Array.isArray(got.problems) ? got.problems : []).map(p => ({ ...p, message: hideForView(p?.message) })), state: state.length > STATE_CUT ? `${state.slice(0, STATE_CUT)}\n…` : state,
     },
   };
 }
