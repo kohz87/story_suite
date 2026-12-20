@@ -28,7 +28,9 @@ test('the total line: real counts, singular words, a part left out when it is no
 
 test('nothing is left out: no total line; something is: it follows the bag\'s lines and equals what exists', () => {
     assert.equal(tailOf(bagItems()).lines.some(line => line.startsWith('In all')), false, 'everything told');
-    const tight = tailOf(bagItems(), { chars: 300 });
+    const roomy = tailOf(bagItems(), { chars: 300 });
+    assert.equal(roomy.lines.some(line => line.startsWith('In all')), false, 'the optional lines name the rest: nothing is left out');
+    const tight = tailOf(bagItems(), { chars: 200, optionalChars: 60 });
     const at = tight.lines.findIndex(line => line.startsWith('In all'));
     assert.equal(tight.lines[at], totalLine(6, 20), 'six supplies and twenty other things; the cloak is worn, not counted');
     assert.match(tight.lines[at - 1], /^(Supplies|Carried)/, 'right after the bag\'s lines');
@@ -46,7 +48,7 @@ test('a bag that holds something is not counted, and same-named things are joine
 
 test('short of room, your own Equipped line goes first, only while the Your look line lists the worn things', () => {
     const items = bagItems();
-    const tight = { chars: 310 };
+    const tight = { chars: 312, optionalChars: 0 };
     const kept = tailOf(items, { ...tight });
     assert.ok(kept.lines.some(line => line.startsWith('Equipped')) && kept.lines.some(line => line.startsWith('In all')), 'the look does not list them: the line stays, the bag is cut');
     const told = tailOf(items, { ...tight, lookTellsWorn: true });

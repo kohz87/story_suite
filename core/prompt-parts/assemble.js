@@ -117,7 +117,7 @@ export function assemble({ registry, view, untold = [], settings = {}, cues = {}
             keptTokens = keptStart;
             const base = make({ extra: 0 });
             keptTokens = kept;
-            Object.assign(section, base, { dropped: section.dropped + base.dropped, asked: 0 });
+            Object.assign(section, base, { asked: 0 });
         };
         sections.push(section);
     }

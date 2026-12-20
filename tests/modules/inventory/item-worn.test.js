@@ -50,6 +50,14 @@ test('a refused in: leaves it worn; an unmarked reply still refuses the word', a
     assert.match(notUsed(host).join('\n'), /Nonesuch|not understood|no /i);
 });
 
+test('a word that says what is so already changes nothing, and the rest of the line still counts; alone it is not used', async t => {
+    const host = await start(t, ['+ item Frieze cloak | equipped: cloak', '+ item Bread | qty: 4']);
+    await host.send('Walk.', reply('It tears.', ['~ item Frieze cloak | equipped: cloak | note: torn at the hem', '~ item Bread | equipped: none | qty: 2']));
+    assert.deepEqual([stackOf(host, 'Frieze cloak')[0].equipped, stackOf(host, 'Frieze cloak')[0].note, stackOf(host, 'Bread')[0].qty], ['cloak', 'torn at the hem', 2]);
+    await host.send('On.', reply('On.', ['~ item Frieze cloak | equipped: cloak']));
+    assert.match(notUsed(host).join('\n'), /Frieze cloak is already equipped/);
+});
+
 test('an unmarked reply reads the word as before: the line changes nothing and is not used', async t => {
     const host = await start(t, ['+ item Frieze cloak | equipped: cloak']);
     await host.send('Off.', reply('Folded.', ['~ item Frieze cloak | equipped: none']));

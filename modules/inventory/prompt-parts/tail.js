@@ -123,9 +123,10 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const full = supplyPhrases(inventory, supplyRows, supplyIn);
     const short = supplyPhrases(inventory, supplyRows, { ...supplyIn, namesOnly: true });
     // The bag's lines in `room` characters: the Supplies line first (its notes go before its names do), then each owner's Carried; what does not fit goes to
-    // the optional lines in `spare`; `spilled`: something is not in the guaranteed lines.
+    // the optional lines in `spare`; `spilled`: something is not in the guaranteed lines;
+    // `cut`: something is in neither.
     const bag = room0 => {
-        const out = { lines: [], optional: [], spilled: false };
+        const out = { lines: [], optional: [], spilled: false, cut: false };
         let room = room0;
         let left2 = spare;
         const told = (phrases, label, also) => {
@@ -136,6 +137,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
             out.optional.push(...rest.lines);
             left2 -= rest.used;
             if (main.taken < phrases.length) out.spilled = true;
+            if (main.taken + rest.taken < phrases.length) out.cut = true;
         };
         if (full.length) told(pack('Supplies', full, Math.max(0, room)).taken < full.length ? short : full, 'Supplies', 'supplies');
         for (const owner of owners(carried)) {
@@ -159,7 +161,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
         run = bag(chars - size([...others, ...equippedLines]));
     }
     let total = null;
-    if (run.spilled) {
+    if (run.cut) {
         total = totalLine(supplyPhrases(inventory, supplyRows.filter(row => row.place === undefined), supplyIn).length, countOthers());
         run = bag(chars - size([...others, ...equippedLines, total]));
     }

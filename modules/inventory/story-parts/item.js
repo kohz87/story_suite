@@ -232,7 +232,7 @@ export function captureItem(ctx, line, env) {
         }
         // (wornLine: "| equipped: none" takes a worn thing off, "| equipped: cloak" puts it on, before `in:` looks for a loose one)
         const wornDone = marked(ctx, 'wornLine') ? wornChange(ctx, inv, def, line) : null;
-        if (wornDone) changes.push(wornDone);
+        if (wornDone?.said) changes.push(wornDone.said);
         // (itemLots: with a note or a count, `in:` and `on:` name the lot that lies there already, and nothing moves)
         const noted = labelOf(line, 'note') !== null;
         const counted = labelOf(line, 'qty', 'quantity', 'count') !== null;
@@ -296,7 +296,7 @@ export function captureItem(ctx, line, env) {
                 changes.push(`${def.name} now ${now}${count.left ? ` there (${count.left} more elsewhere)` : ''}`);
             }
         }
-        if (!changes.length) ctx.fail('INVALID', `The line changes nothing about ${def.name}.`);
+        if (!changes.length) ctx.fail('INVALID', wornDone?.why ?? `The line changes nothing about ${def.name}.`);
         return {
             summary: `${changes.join('; ')}.${heavy ? ENCUMBERED_NOTE : ''}`,
             data: { def: def.id, ...(heavy ? { encumbered: true } : {}) },

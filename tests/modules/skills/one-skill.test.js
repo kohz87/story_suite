@@ -29,8 +29,8 @@ test('a + skill line by a former name of a held skill is refused, and a new name
 
 test('+ skill for someone else never teaches the reader; for the reader\'s own name it does', async t => {
     const { host, live } = await begin(t);
-    await host.send('Teach.', reply('They show you.', '+ skill Throwing | who: Sai', '+ skill Fishing | who: you', '+ skill Cooking | who: Nobody Atall'));
-    assert.deepEqual(names(host), ['Archery', 'Fishing']);
+    await host.send('Teach.', reply('They show you.', '+ skill Throwing | who: Sai', '+ skill Fishing | who: you', '+ skill Cooking | who: Nobody Atall', '+ skill Knots | who: me'));
+    assert.deepEqual(names(host), ['Archery', 'Fishing', 'Knots']);
     assert.match(problems(host), /Throwing is for Sai, not for you/);
     assert.match(problems(host), /Cooking is for Nobody Atall/);
     live('who');

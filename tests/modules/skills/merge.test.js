@@ -61,7 +61,7 @@ test('several rows merge into one, with a rank edit and a removal in the same wr
 
 test('deleting an earlier reply never lets a merged skill pass its rank, a retry is the same write, and the rebuild equals live', async t => {
     const { host, live } = await begin(t);
-    await make(host, [{ name: 'Animal handling', progress: 80 }, { name: 'Riding', progress: 90 }]);
+    await make(host, [{ name: 'Animal handling', progress: 50 }, { name: 'Riding', progress: 90 }]);
     await host.send('Ride.', reply('You ride.', '? check Animal handling — the trail | dc: fair'));
     const practised = host.ctx.chat.length - 1;
     await host.send('After.', 'You rest.');

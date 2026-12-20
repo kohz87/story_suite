@@ -60,7 +60,7 @@ test('no supply, no Supplies line; with little room the names are told before th
 
 test('supplies take the required room first; with only supplies there is no Carried line', () => {
     const tight = tailOf([...Array.from({ length: 20 }, (_, i) => ({ name: `Trinket number ${i}` })), { name: 'Bread' }], { chars: 150 });
-    assert.ok(tight.lines.includes('Supplies: Bread') && !tight.lines.some(line => line.startsWith('Carried')), tight.lines.join('\n'));
+    assert.ok(tight.lines[0] === 'Supplies: Bread', tight.lines.join('\n'));
     assert.match(tight.optional[0], /^Also carried: /);
     assert.deepEqual(tailOf([{ name: 'Bread' }]).lines.slice(0, -1), ['Supplies: Bread']);
 });

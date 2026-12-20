@@ -17,20 +17,24 @@ export function wornWord(line) {
     return BARE.test(String(line?.text ?? '').trim()) ? '' : null;
 }
 
-/** Applies the line's `| equipped` word to a piece of `def`: the change told ("Frieze cloak is taken off"), or `null` when the line has none. */
+/**
+ * Applies the line's `| equipped` word to a piece of `def`: `{ said }`, the change told ("Frieze cloak is taken off"); `{ why }` when nothing had to change
+ * (it is so already, or out of reach): the rest of the line still counts; `null` when the line has no such word.
+ */
 export function wornChange(ctx, inv, def, line) {
     const word = wornWord(line);
     if (word === null) return null;
     const off = OFF.test(word);
     const stack = stackNamedWorn(ctx, inv, def, off);
+    if (typeof stack === 'string') return { why: stack };
     refuseBound(ctx, inv, stack);
     delete stack.on;
     if (off) {
         stack.equipped = null;
-        return `${def.name} is taken off`;
+        return { said: `${def.name} is taken off` };
     }
     delete stack.in;
     const where = wearPlace(inv, stack, def, word || null);
     stack.equipped = where;
-    return `${def.name} is equipped${where === WORN_PLACE ? '' : ` (${where})`}`;
+    return { said: `${def.name} is equipped${where === WORN_PLACE ? '' : ` (${where})`}` };
 }

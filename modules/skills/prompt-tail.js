@@ -10,7 +10,7 @@ import { estimateTokens } from '../../core/prompt.js';
 
 /** The most skills one reply's prompt names. */
 const MAX_TOLD = 8;
-/** The most tokens the skills line takes (the section's budget, 200, leaves room for the wounds line after it). */
+/** The most tokens the skills line takes (the section's budget, 240, leaves room for the wounds line after it). */
 const MAX_LINE_TOKENS = 140;
 const RULE = 'In a check, use one of these names when it covers the try; write + skill only for what none of them covers.';
 

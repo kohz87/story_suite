@@ -35,12 +35,12 @@ test('40 skills: the line stays within 140 tokens and says how many are left', (
     assert.ok(line.includes('Craft'), 'the newest names come first');
 });
 
-test('40 skills and a wounded reader fit the 200-token section, the wounds line whole', () => {
+test('40 skills and a wounded reader fit the section, the wounds line whole', () => {
     const state = stateOf(names(40));
     state.domains.skills.condition = { wounds: 3, strain: 2, shield: [] };
     const { lines } = part.context.tail({ state, feature: id => id !== 'story-block.you' });
     assert.equal(lines.length, 2);
     assert.match(lines[1], /^Condition now: You: /u);
     assert.ok(estimateTokens(lines.join('\n')) <= part.context.budget, `${estimateTokens(lines.join('\n'))} tokens`);
-    assert.equal(part.context.budget, 200);
+    assert.equal(part.context.budget, 240);
 });

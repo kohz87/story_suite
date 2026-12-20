@@ -18,6 +18,10 @@ import { WRITE_ID, fingerprintOf, idFrom, remember, retryOf } from '../world/wri
 const FIELDS = ['write', 'skills', 'remove', 'merge', 'reader'];
 const ENTRY = ['id', 'name', 'cost', 'rank', 'progress', 'description', 'fresh'];
 
+const changesIn = result => ['added', 'changed', 'removed', 'merged'].reduce((sum, key) => sum + (result?.[key]?.length ?? 0), 0);
+// (a write that only stored the reader's name, as opening Edit does, is no change of theirs to tell about when its reply is deleted)
+const editMark = result => (changesIn(result) ? { edit: true } : {});
+
 /** `skills.apply` as a command handler: → { summary, narrate, data }. */
 export function applySkills(ctx, payload) {
     if (!isRecord(payload)) ctx.fail('INVALID', 'skills.apply takes an object.');
@@ -33,7 +37,7 @@ export function applySkills(ctx, payload) {
     const slice = draftSkills(ctx);
     const retry = retryOf(slice.writes, payload.write, fingerprint);
     if (retry?.conflict) ctx.fail('CONFLICT', 'That write was already made with another meaning.');
-    if (retry?.result) return { summary: '', narrate: false, data: { edit: true, v2: { key: `skills.apply:${payload.write}`, result: retry.result } } };
+    if (retry?.result) return { summary: '', narrate: false, data: { ...editMark(retry.result), v2: { key: `skills.apply:${payload.write}`, result: retry.result } } };
     if (payload.reader !== undefined && (typeof payload.reader !== 'string')) ctx.fail('INVALID', 'reader is a name.');
     const merges = payload.merge ?? [];
     if (!Array.isArray(merges)) ctx.fail('INVALID', 'merge is a list.');
@@ -52,8 +56,8 @@ export function applySkills(ctx, payload) {
     if (!result.merged.length) delete result.merged;
     if (skillsOf(slice).length > MAX_SKILLS) ctx.fail('LIMITED', `The reader can keep at most ${MAX_SKILLS} skills.`);
     remember(slice.writes, payload.write, fingerprint, result);
-    const count = result.added.length + result.changed.length + result.removed.length + (result.merged?.length ?? 0);
-    return { summary: count ? `Skills: ${result.added.length} added, ${result.changed.length} changed, ${result.removed.length} removed${result.merged ? `, ${result.merged.length} merged` : ''}.` : '', narrate: false, data: { edit: true, v2: { key: `skills.apply:${payload.write}`, result } } };
+    const count = changesIn(result);
+    return { summary: count ? `Skills: ${result.added.length} added, ${result.changed.length} changed, ${result.removed.length} removed${result.merged ? `, ${result.merged.length} merged` : ''}.` : '', narrate: false, data: { ...editMark(result), v2: { key: `skills.apply:${payload.write}`, result } } };
 }
 
 function setOne(ctx, slice, entry, result, held) {

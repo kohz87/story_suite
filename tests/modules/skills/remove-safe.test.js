@@ -49,3 +49,14 @@ test('deleting the reply an Edit stands on says so', async t => {
     await host.st.deleteMessage(at);
     assert.match(JSON.stringify(host.st.notices.slice(before)), /undid a change you made yourself/);
 });
+
+test('opening Edit stores only the name: deleting its reply later tells the reader nothing', async t => {
+    const { host } = await begin(t);
+    await host.send('One.', 'Quiet.');
+    const made = await edit(host, 'wr_name0001', { reader: 'Someone Else' });
+    assert.equal(made.receipt?.data?.edit, undefined);
+    const last = host.store.receipts().map(item => item.receipt).filter(receipt => receipt.type === 'skills.apply').at(-1);
+    assert.equal(last.data.edit, undefined);
+    await edit(host, 'wr_name0002', { skills: [{ name: 'Lockpicking', rank: 'Novice', fresh: true }] });
+    assert.equal(host.store.receipts().map(item => item.receipt).filter(receipt => receipt.type === 'skills.apply').at(-1).data.edit, true);
+});

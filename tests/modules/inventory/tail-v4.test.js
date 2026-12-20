@@ -83,10 +83,12 @@ test('someone at or over their limit is told: "Overloaded: Rav (44 of 40)."; a p
   assert.match(lines.find(line => line.startsWith('Ys')), /Herb satchel \[their own\]/);
 });
 
-test('with little room the places go first from the optional lines, then what did not fit in Carried, and the total says the rest is still there', () => {
+test('with little room the places go first from the optional lines, then what did not fit in Carried, and the total says the rest is still there when some is in neither', () => {
   const state = mockState();
   const { lines, optional } = inventoryTail(state, { currency: CURRENCY, chars: 360, optionalChars: 800, loads: loadsOf(state) });
-  assert.ok(lines[0].startsWith('Supplies: ') && lines[1].startsWith('In all: 1 supply and 6 other things with the party'), lines.join('\n'));
+  assert.ok(lines[0].startsWith('Supplies: ') && !lines.some(line => line.startsWith('In all')), lines.join('\n'));
+  const small = inventoryTail(state, { currency: CURRENCY, chars: 300, optionalChars: 10, loads: loadsOf(state) }).lines;
+  assert.ok(small.some(line => line.startsWith('In all: 1 supply and 6 other things with the party')), small.join('\n'));
   assert.ok(optional[0].startsWith('At North-Mire stable (here)'), optional.join('\n'));
   assert.ok(optional.some(line => line.startsWith('Also carried: ')), optional.join('\n'));
 });

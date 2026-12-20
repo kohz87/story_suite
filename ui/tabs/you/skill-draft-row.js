@@ -20,6 +20,8 @@ export function skillDraftRow(skill = null, { onRemove = null, others = [] } = {
     el.dataset.removed = gone ? '1' : '';
     el.classList.toggle('you-gone', gone);
     remove.textContent = gone ? 'Undo remove' : 'Remove skill';
+    const pick = el.querySelector('.you-join-pick select');
+    if (pick) pick.disabled = gone;   // (a removed skill joins none)
   } });
   // (a skill that joins another is not also removed: Undo is the way back)
   if (skill && others.length) {
