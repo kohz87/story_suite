@@ -1711,7 +1711,7 @@
   "modules/director/ready/held.js": "The `~ held Name | why:` line: the asked secret kept back and why, read only in a reply that was asked for one.",
   "modules/director/ready/index.js": "The part `ready` (setting `ready.on`, off by default): people tell their pack secrets, one at a time, when the Director asks.",
   "modules/director/ready/pick.js": "Chooses the one secret to ask for in the next reply, or says why none: the waits, the rests and the order. Pure.",
-  "modules/director/ready/queries.js": "What others may ask the part: the secret a reply is asked for, by ids alone.",
+  "modules/director/ready/queries.js": "What others may ask the part: the secret a reply is asked for, by ids alone, and the counts for Diagnostics.",
   "modules/director/ready/read.js": "Reads NPC State's stored people for the part: a pack secret's text for the request and whether a secret is out.",
   "modules/director/ready/settle.js": "What became of an asked secret, told, held or missed, worked out from the reply's own receipts; the only writer of `out`.",
   "modules/director/ready/skip.js": "Whether the next reply is a fight, a rest or a long jump, by the world pulse's own reasons read against `ready.now`.",

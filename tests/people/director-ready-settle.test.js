@@ -84,3 +84,16 @@ test('a reply never asked has nothing settled, and a chat with the switch off st
     assert.deepEqual(s.told(), [RITE]);
     assert.equal(s.ready(), undefined);
 });
+
+test('the counts for Diagnostics: numbers alone, the scan\'s telling counted once as told; null while off', async () => {
+    const TEMIWA = { person: 'npc_temiwa', note: VEIL };
+    const s = await readySuite({ asks: [ASK, TEMIWA, ASK, TEMIWA] });
+    const status = () => s.host.sdk.query('director.ready.status', {});
+    assert.deepEqual(status(), { met: 2, ready: 2, asked: 0, told: 0, held: 0, missed: 0 });
+    for (const lines of [['~ npc Oren | trust: +1'], ['~ held Temiwa | why: skipped'], ['~ npc Oren | trust: +1'], []]) await s.say(lines);
+    assert.deepEqual(status(), { met: 2, ready: 2, asked: 4, told: 0, held: 1, missed: 2 });
+    await s.host.sdk.command('npc.open', { name: 'Oren', open: [RITE], close: [] });
+    assert.deepEqual(status(), { met: 2, ready: 1, asked: 4, told: 1, held: 1, missed: 1 });
+    s.set('ready.on', false);
+    assert.equal(status(), null);
+});

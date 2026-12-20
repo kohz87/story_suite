@@ -18,10 +18,17 @@ function needOf(item) {
   return { text: text(item.message) || 'Something in this chat needs a look', reply: Number.isInteger(item.reply) ? item.reply : null, module: text(item.module) };
 }
 
+// The Director's secrets, in counts alone (director.ready.status): no name, title or id may stand here. Null while its switch is off.
+function directorLine(counts) {
+  if (!counts) return null;
+  const n = key => (Number.isSafeInteger(counts[key]) ? counts[key] : 0);
+  return `Director: on. ${n('met')} ${n('met') === 1 ? 'person' : 'people'} with secrets met, ${n('ready')} ready. Asked ${n('asked')}, told ${n('told')}, held ${n('held')}, missed ${n('missed')}.`;
+}
+
 /**
  * `answers`: { problems: selectProblems() output (ui/select/tools.js: { items, rebuild }), sent: selectSent() output or null (its `total` is the prompt size),
- * reply: { changeLines: { read, of } | null, helpers: [names that ran] } | null }.
- * → { needs: { count, items: [{ text, reply, module, rebuild? }] }, reply: { promptTokens, changeLines, helpers }, tools: DIAGNOSTIC_TOOLS }.
+ * reply: { changeLines: { read, of } | null, helpers: [names that ran] } | null, director: director.ready.status's counts or null }.
+ * → { needs: { count, items: [{ text, reply, module, rebuild? }] }, reply: { promptTokens, changeLines, helpers }, director: line | null, tools: DIAGNOSTIC_TOOLS }.
  * `needs.count` is what the "Needs you (n)" heading shows: the problems to look at, the planned-again notes not counted, and a rebuild entry.
  */
 export function selectDiagnostics(answers) {
@@ -38,6 +45,7 @@ export function selectDiagnostics(answers) {
       changeLines: lines && Number.isFinite(lines.read) && Number.isFinite(lines.of) ? { read: lines.read, of: lines.of } : null,
       helpers: Array.isArray(a.reply?.helpers) ? a.reply.helpers.map(text).filter(Boolean) : [],
     },
+    director: directorLine(a.director),
     tools: DIAGNOSTIC_TOOLS,
   };
 }
