@@ -34,6 +34,13 @@ export function settingsCategories(sections) {
   return out;
 }
 
+const PAGES = Object.freeze({ story: 'Story', pulse: 'Pulse and checks' });
+
+/** The settings that live on the story's own pages, not in a category, so one search finds them too: `[{ id, name, rows }]`. (Scene spoilers is left out: no page uses it.) */
+export function storyPageSections(sections) {
+  return Object.entries(PAGES).map(([id, name]) => ({ id, name, rows: rowsIn(Array.isArray(sections) ? sections : [], id).filter(row => row.key !== 'director.sceneSpoilers') })).filter(page => page.rows.length);
+}
+
 /** The module switches and their features as rows, so one search finds every setting: `[{ id: 'suite', name, rows }]` (a row's key is the switch's own). */
 export function featureSections(modules, name) {
   const set = modules?.[modules?.scope ?? 'chat'] ?? {};

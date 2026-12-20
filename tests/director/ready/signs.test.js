@@ -31,7 +31,7 @@ test('ask waits three replies after a sign, for a secret as for news', () => {
 });
 
 test('the line in the words agreed; a pack with no sign at all is known as such', () => {
-    assert.equal(signLine('Ann hums as she works'), 'Ann hums as she works. Show this once, in passing, in a way that fits the scene, as something you could notice. Nobody explains it, asks about it or gives it weight.');
+    assert.equal(signLine('Ann hums as she works'), 'Ann hums as she works. Show this in one sentence, in passing, and do not come back to it in this reply, as something you could notice. Nobody explains it, asks about it or gives it weight.');
     assert.match(signLine('Ann hums.'), /^Ann hums\. Show/);
     const packs = secrets => () => [{ id: 'ann' }, { id: 'bo', secrets }];
     assert.deepEqual([anySign(packs([{ id: 'a' }])), anySign(packs([{ id: 'a', sign: 'Bo hums as he works.' }])), anySign(() => null), anySign(() => { throw new Error('no packs'); })], [false, true, false, false]);

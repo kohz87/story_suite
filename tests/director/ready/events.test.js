@@ -75,6 +75,11 @@ test('news: the date in a name proves nothing, nor do the calendar, the scene\'s
         [{ name: 'Lanternshaft starts to recover' }, 'Nasai started to speak.', false], [{ name: 'The wild stirs near Abyssal Throat' }, 'The fire stirs in the grate.', false],
         [{ name: 'The guards return', summary: 'The guards return.' }, 'The guards have returned, all of them.', true], [{ name: 'The guards return' }, 'The guards looked up.', false],
     ]) assert.equal(quoteProves(said, said, proofWords(made, dull)), proves, said);
+    const sledge = 'A shout from the quay: "Horn and hide, off the north bank!" A crowd is already running. A hunter stands on the sledge.';
+    const windfall = proofWords({ name: 'A hunter brings in a windfall, and the market crowds to bid' }, dull);
+    assert.equal(quoteProves('Horn and hide, off the north bank', sledge, windfall), true, 'other words, in a reply that tells it');
+    assert.equal(quoteProves('Horn and hide, off the north bank', '"Horn and hide, off the north bank!" a hunter calls.', windfall), false, 'one word of it in the reply is too little');
+    assert.equal(quoteProves('Hides and horns from the north', sledge, windfall), false, 'a quote that does not stand');
     assert.deepEqual(proofWords({ name: 'War starts', summary: 'It starts.' }, dull), [], 'no word that could prove it: never asked for');
     assert.deepEqual(newsToAsk({ heard: [heard('x', { name: 'War · May 1', summary: 'War.', place: 'Highmark' })], now: NOW, dull }), [], 'an event with no such word is not asked');
     assert.equal(dullWords({}).has('june'), false);

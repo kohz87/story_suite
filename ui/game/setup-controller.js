@@ -5,7 +5,7 @@ import { createPacksPage } from '../settings/packs-page.js';
 import { createDiagnosticsPage } from '../settings/diagnostics-tools.js';
 import { searchRows, renderSearchResults } from '../settings/search.js';
 import { renderCategoryNav } from '../settings/category-nav.js';
-import { settingsCategories, featureSections, placeId } from '../select/settings-nav.js';
+import { settingsCategories, featureSections, storyPageSections, placeId } from '../select/settings-nav.js';
 
 const EXPLAIN_KEY = 'settings.explain';
 // A setting whose key matches this turns a module (and its page) on or off: the category list is read again after it.
@@ -117,8 +117,9 @@ export function createSetupController(options = {}) {
   }
 
   function searchPage() {
-    const features = featureSections(view('settings', ROWS)?.modules ?? settings.modules, categories.find(c => c.id === 'suite')?.name ?? '');
-    const looked = () => [...categories.map(c => ({ ...c.section, name: c.name })), ...features];
+    const now = view('settings', ROWS);
+    const features = featureSections(now?.modules ?? settings.modules, categories.find(c => c.id === 'suite')?.name ?? '');
+    const looked = () => [...categories.map(c => ({ ...c.section, name: c.name })), ...storyPageSections(now?.sections ?? sections), ...features];
     const found = () => searchRows(looked(), query);
     let hits = found();
     if (hits.some(hit => unread(hit.row))) { readUses(); hits = found(); }

@@ -80,7 +80,7 @@ test('120 replies with everything on: the rhythm and the room it takes', { timeo
     const draw = drawn.filter((n, i) => steps(replies[i], /^director\.lives\./).length);
     const rowBytes = Math.max(...Object.entries(s.ready().rows).map(bytes));
     const line = /World this reply: ([^\n]*)/;
-    const pulseLines = tails.map(tail => line.exec(tail)?.[0] ?? '').filter(text => /now here, has been|has had word|Show this once/.test(text));
+    const pulseLines = tails.map(tail => line.exec(tail)?.[0] ?? '').filter(text => /now here, has been|has had word|Show this in one sentence/.test(text));
     const rhythm = {
         replies: REPLIES, days: Math.floor(s.minutes() / 1440) - day,
         requests: { secret: asks.filter(([kind]) => kind === 'secret').length, news: asks.filter(([kind]) => kind === 'news').length },

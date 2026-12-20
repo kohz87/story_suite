@@ -43,8 +43,10 @@ export function proofWords(event, dull) {
 
 /**
  * Whether `quote` stands in `reply` (eight letters or more, case and punctuation aside, as NPC State checks one) and holds one of `words` that is
- * the event's own (a name, a thing), or two that any scene could have. */
+ * the event's own (a name, a thing) or two that any scene could have; or the reply around it holds two, so that a telling in other words counts too. */
 export function quoteProves(quote, reply, words) {
-    if (!enough([...new Set(stemsOf(quote))].filter(word => words.includes(word)))) return false;
+    const held = text => [...new Set(stemsOf(text))].filter(word => words.includes(word));
+    const around = held(reply);
+    if (!enough(held(quote)) && !(around.length > 1 && around.some(word => !LOOSE_STEMS.has(word)))) return false;
     return secretEventsShown({ secretEvents: ['news'], secretEventEvidence: { news: quote } }, reply).length > 0;
 }

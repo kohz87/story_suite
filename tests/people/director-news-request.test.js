@@ -49,7 +49,7 @@ test('quote from the user\'s message refused, and one that says nothing of the e
     await s.happen(BRIDGE);
     await s.tell('She shrugs.', [told(), TRUST], 'The Lantern bridge is gone, they say.');
     assert.deepEqual([s.marks(), s.out()], [{}, [[BRIDGE, 1, 'missed']]]);
-    await s.host.swipe(`${FALLS}\n\n<Changes>\n${told(BRIDGE, 'A carter spits')}\n${TRUST}\n</Changes>`);
+    await s.host.swipe(`A carter spits and walks on.\n\n<Changes>\n${told(BRIDGE, 'A carter spits')}\n${TRUST}\n</Changes>`);
     assert.deepEqual(s.marks(), {});
     await s.host.swipe(`${FALLS}\n\n<Changes>\n${told()}\n</Changes>`);
     assert.deepEqual([s.marks(), s.out()], [{ [BRIDGE]: { s: 'told', turn: 1 } }, [[BRIDGE, 1, 'told']]]);

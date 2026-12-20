@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rng } from '../../../../core/commands/rng.js';
 import { pulseCommand, resultsOf } from '../../../../modules/world/pulse/effects.js';
+import { isWord } from '../../../../modules/world/pulse/effects-parts/word.js';
 import { pulseHook } from '../../../../modules/world/pulse/effects-parts/part.js';
 import { pulseView } from '../../../../modules/director/screens/director-parts/pulse.js';
 import { WORLD, withScene } from '../../time/tracker/initiative.helpers.js';
@@ -56,7 +57,7 @@ test('a word stands in the roll\'s place: its line told whole, kept as a kind al
     assert.deepEqual([pulseView(out.state).now.label, pulseView(out.state).now.text], ['News of someone you know', '']);
     const clock = scene().domains.director.time.minutes;
     const results = kinds => kinds.map((kind, i) => ({ at: i, clock, kind, text: '' }));
-    for (const [kinds, told] of [[['SMALL_SIGN', 'CALM', 'CALM', 'CALM'], false], [['SMALL_SIGN', 'CALM', 'CALM', 'CALM', 'CALM'], true]]) {
+    for (const [kinds, told] of [[['PERSON_NEWS', 'CALM', 'CALM', 'CALM'], false], [['PERSON_NEWS', 'CALM', 'CALM', 'CALM', 'CALM'], true], [['SMALL_SIGN', 'CALM'], false], [['SMALL_SIGN', 'CALM', 'CALM'], true]]) {
         assert.equal(newest(run(withPulse(scene(), results(kinds)), { word: 1 }, { sources: [source([])] })).kind === 'PERSON_NEWS', told, kinds.join());
     }
 });
@@ -66,6 +67,8 @@ test('news of someone and signs take turns: after the one, the other is looked f
     const results = kind => [kind, 'CALM', 'CALM', 'CALM', 'CALM'].map((name, i) => ({ at: i, clock, kind: name, text: '' }));
     const both = [source([]), () => ({ kind: 'SMALL_SIGN', line: 'Ann hums.', mark: () => {} })];
     for (const [last, next] of [['PERSON_NEWS', 'SMALL_SIGN'], ['SMALL_SIGN', 'PERSON_NEWS'], ['CALM', 'PERSON_NEWS']]) assert.equal(newest(run(withPulse(scene(), results(last)), { word: 1 }, { sources: both })).kind, next, last);
+    const soon = ['SMALL_SIGN', 'CALM', 'CALM'].map((name, i) => ({ at: i, clock, kind: name, text: '' }));
+    assert.equal(isWord(newest(run(withPulse(scene(), soon), { word: 1 }, { sources: [() => null, both[1]] }))), false, 'two after a sign only news of someone may come, no second sign');
     assert.equal(newest(run(withPulse(scene(), results('PERSON_NEWS')), { word: 1 }, { sources: [source([]), () => null] })).kind, 'PERSON_NEWS', 'no sign to show: the news again');
 });
 
