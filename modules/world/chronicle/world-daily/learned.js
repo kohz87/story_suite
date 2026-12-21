@@ -22,9 +22,10 @@ const isRecord = value => value !== null && typeof value === 'object' && !Array.
 
 /**
  * The anchors NPC State's opened notes make that are not recorded yet: `["learned:<cast id>/<secret id>", "fact:<id>", …]`.
- * `people` the people domain ({ npcs, bonds: { npcs } }); `cast` the world's cast entries; `known` the anchors already recorded.
+ * `people` the people domain ({ npcs, bonds: { npcs } }); `cast` the world's cast entries; `known` the anchors already recorded; `ids`: the reply
+ * carries the rule mark learnedIds (a note is also matched by the id NPC State reads); without it, by the stored note alone, as before.
  */
-export function learnedAnchors(people, cast, known = new Set()) {
+export function learnedAnchors(people, cast, known = new Set(), { ids = false } = {}) {
     const dossiers = isRecord(people?.npcs) ? people.npcs : {};
     const bonds = isRecord(people?.bonds?.npcs) ? people.bonds.npcs : {};
     const out = [];
@@ -38,9 +39,9 @@ export function learnedAnchors(people, cast, known = new Set()) {
         const record = key ? bonds[key] : null;
         const opened = new Set(Array.isArray(record?.unlocked) ? record.unlocked : []);
         if (!entry || !opened.size) continue;
-        // A note as stored, and as NPC State reads it: a pack secret is stored with no id (its id comes from its gate and text), and `unlocked` holds that id.
+        // A note as stored, and (learnedIds) as NPC State reads it: a pack secret is stored with no id (its id comes from its gate and text), and `unlocked` holds that id.
         const stored = Array.isArray(dossier.secrets) ? dossier.secrets : [];
-        const notes = [...stored, ...normalizeSecrets(stored)].filter(note => opened.has(note?.id));
+        const notes = [...stored, ...(ids ? normalizeSecrets(stored) : [])].filter(note => opened.has(note?.id));
         for (const secret of Array.isArray(entry.secrets) ? entry.secrets : []) {
             if (typeof secret?.id !== 'string' || !notes.some(note => note.packId === secret.id || note.id === secret.id || flat(note.text) === flat(secret.text))) continue;
             const key = `learned:${entry.id}/${secret.id}`;
@@ -60,7 +61,8 @@ export function knownAnchors(chronicle, unheld = []) {
     return keys;
 }
 
-function learned(ctx) {
+/** `payload.ids`: the reply carries the rule mark learnedIds (the hook reads it; the step cannot see the marks). */
+function learned(ctx, payload = {}) {
     if (ctx.cause !== 'system' || ctx.caller) return ctx.fail('REFUSED', 'Learned secrets are recorded only by code after a reply.');
     if (!worldEventsOn(ctx)) return ctx.fail('REFUSED', 'World events are off.');
     const now = clockOf(ctx);
@@ -68,7 +70,7 @@ function learned(ctx) {
     const chronicle = ctx.draft('chronicle');
     let people = null;
     try { people = ctx.read('people'); } catch { people = null; }
-    const anchors = learnedAnchors(people, readWorld((name, args) => ctx.query(name, args)).cast, knownAnchors(chronicle));
+    const anchors = learnedAnchors(people, readWorld((name, args) => ctx.query(name, args)).cast, knownAnchors(chronicle), { ids: payload?.ids === true });
     if (!anchors.length) return { summary: '', narrate: false, data: { anchors: [] } };
     markLedger(chronicle, { day: Math.floor(now / DAY), anchors });
     const facts = anchors.filter(key => key.startsWith('fact:')).map(key => key.slice(5));

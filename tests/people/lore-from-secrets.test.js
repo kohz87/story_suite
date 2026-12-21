@@ -74,3 +74,25 @@ test('~ reveal: each of the 14 told in the story writes its learned anchor and f
         written(ledger);
     } finally { s.close(); }
 });
+
+test('an older reply (no learnedIds mark) records on Re-read what it did before the fix; the next new reply records the told secret', async t => {
+    const { s, ledger, noteOf } = await story(t);
+    try {
+        const item = SECRETS[0];
+        assert.equal((await s.host.sdk.command('npc.open', { name: s.person(item.name).id, open: [noteOf(item)] })).ok, true);
+        const index = await s.say(`${item.name} is quiet for a while.`, []);
+        assert.ok(ledger().includes(`learned:${item.cast}/${item.secret}`), 'live, a new reply records it');
+        const record = s.host.ctx.chat[index].extra.storySuite;
+        record.rules = record.rules.filter(rule => rule !== 'learnedIds');
+        assert.equal((await s.host.turn.reread(index)).ok, true);
+        const old = JSON.stringify(s.host.head().domains);
+        assert.deepEqual(ledger().filter(key => /^(learned|fact):/.test(key)), [], 'the older reply records no learned anchor and no fact, as before');
+        assert.equal((await s.host.turn.reread(index)).ok, true);
+        assert.ok(JSON.stringify(s.host.head().domains) === old, 'the same on every Re-read');
+        await s.say('The road goes on.', []);
+        assert.ok(ledger().includes(`learned:${item.cast}/${item.secret}`) && ledger().includes(`fact:${item.fact}`), 'the next new reply records it');
+        const live = JSON.stringify(s.host.head().domains);
+        s.host.store.rebuild();
+        assert.ok(JSON.stringify(s.host.head().domains) === live, 'a rebuild gives the same state');
+    } finally { s.close(); }
+});
