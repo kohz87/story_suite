@@ -5,7 +5,7 @@ import { NUMBER_SCHEMA } from '../../modules/checks/numbers.js';
 
 // The Story page: spoilers, what the Director does by itself (secrets, world news, background lives) and the Director's planner (what the planner writes next, when it plans, and how).
 export const STORY_KEYS = new Set([
-  'director.sceneSpoilers', 'director.hideBehind', 'director.tellSecrets', 'director.worldNews', 'director.lives',
+  'director.hideBehind', 'director.tellSecrets', 'director.worldNews', 'director.lives',
   'director.when', 'director.autoAccept', 'director.genre', 'director.recent', 'director.maxTokens',
   'director.stallDays', 'director.lowThreads', 'director.note', 'director.keepNote',
 ]);

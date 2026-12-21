@@ -1,6 +1,5 @@
 // The writes the Setup pages send: a device switch goes to the prefs, the panel background and the look are applied here, and everything else goes to the port.
 // Used by the game screen's Setup pages (ui/game/setup-controller.js); the same answers the old overlay gave, from one place.
-import { SCENE_SPOILERS } from '../select/director-rows.js';
 import { PANELBG_KEY } from './panel-bg.js';
 import { DEVELOPER_KEY } from './developer.js';
 
@@ -22,8 +21,6 @@ export function createSetupActions(options = {}) {
   function onChange(key, value) {
     if (key === DEVELOPER_KEY) return prefs?.setFold?.(key, value);
     if (key === PANELBG_KEY) return setPanelBg(value);
-    // (Scene spoilers is this chat's view preference, not a module setting)
-    if (key === SCENE_SPOILERS.key) return { ok: true, value: !prefs?.setSpoiler?.('scene', value !== true) };
     return relook(port.command('settings.set', { key, value }));
   }
 

@@ -73,7 +73,7 @@ const arcStatus = () => { try { return arcController().status(); } catch { retur
 const openScene = selectScene;
 
 const pluginValuesOf = sdk => Object.fromEntries((sdk?.modules?.() ?? []).filter(m => m.settingsPage).map(m => [m.id, sdk?.settings?.(m.id) ?? null]));
-const directorAnswers = (sdk, ctx) => ({ sceneShown: ctx()?.chatMetadata?.[PREFS_KEY]?.scene === true, values: Object.fromEntries(['story-director', 'checks', 'npc-state-delta'].map(id => [id, sdk?.settings?.(id) ?? null])), features: sdk?.features?.() ?? [] });
+const directorAnswers = (sdk, ctx) => ({ values: Object.fromEntries(['story-director', 'checks', 'npc-state-delta'].map(id => [id, sdk?.settings?.(id) ?? null])), features: sdk?.features?.() ?? [] });
 // One engine query for the Packs page; a build without it (or a query that throws) gives an empty page.
 const ask = (sdk, name) => { try { return sdk?.query?.(name, {}); } catch { return null; } };
 

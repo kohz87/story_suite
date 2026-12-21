@@ -21,7 +21,6 @@ const STEER = [
   ['director.tellSecrets', {}],
   ['director.worldNews', {}],
   ['director.lives', {}],
-  ['director.sceneSpoilers', { label: 'Scene spoilers hidden by default', hint: null }],
   ['director.hideBehind', { label: 'Plan spoilers hidden by default', hint: null }],
   ['director.recent', { label: 'The planner reads the last', unit: 'messages' }],
   ['director.maxTokens', { label: 'Longest plan', unit: 'tokens' }],

@@ -13,7 +13,6 @@ import { tabTrap } from '../kit/trap.js';
 import { can } from '../runtime/can.js';
 import { h } from '../kit/dom.js';
 import { scheduleWarm } from '../shell/warm-up.js';
-import { SCENE_SPOILERS } from '../select/director-rows.js';
 
 const PHONE = 720;
 const SETTLE_MS = 5000;   // a chat's people are loaded within this long after it opens
@@ -70,8 +69,7 @@ export function createGameHost(options = {}) {
     return answer;
   };
   async function setSetting(key, value) {
-    // (this chat's Scene spoilers is a view pref, not a module setting)
-    const answer = key === SCENE_SPOILERS.key ? { ok: prefs?.setSpoiler?.('scene', value !== true) !== undefined } : await port.command('settings.set', { key, value });
+    const answer = await port.command('settings.set', { key, value });
     changed();
     return answer;
   }

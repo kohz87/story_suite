@@ -301,11 +301,6 @@
   },
   {
     "section": "director",
-    "key": "director.sceneSpoilers",
-    "label": "Scene spoilers hidden by default"
-  },
-  {
-    "section": "director",
     "key": "director.hideBehind",
     "label": "Plan spoilers hidden by default"
   },

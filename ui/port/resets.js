@@ -33,7 +33,7 @@ const PAGES = {
   }),
   [resetLabel('Bag and gear')]: () => ({ settings: [['story-block', 'loadLimit', LOAD_LIMIT.default]], features: Object.values(BAG_FEATURE_ROWS) }),
   [resetLabel('Cast and names')]: directorPage(CAST_KEYS),
-  // The Story page's and the Pulse and checks page's rows (this chat's Scene spoilers pref is not a setting and is left as it is).
+  // The Story page's and the Pulse and checks page's rows.
   [resetLabel('Story')]: directorPage(STORY_KEYS),
   [resetLabel('Pulse and checks')]: directorPage(PULSE_KEYS),
   [resetLabel('Chat extras')]: () => ({ settings: Object.values(EXTRAS_SETTINGS).map(n => [EXTRAS_MODULE, n, MODULE_DEFAULTS[EXTRAS_MODULE][n]]), features: Object.values(EXTRAS_FEATURES) }),
