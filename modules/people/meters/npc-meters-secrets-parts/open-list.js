@@ -15,8 +15,8 @@ export function firstUntold(notes, record, skip = null) {
     return listOf(notes).find(note => typeof note?.gate === 'string' && !note.when && !done.has(note.id)) ?? null;
 }
 
-// Who the scene has: its own list as NPC State's stamp reads it (calls/hosted-presence.js); with an empty or missing list, the stored flags.
-function presentIn(npcs, scene) {
+/** Who the scene has, as a Set of dossier ids: its own list `scene` as NPC State's stamp reads it (calls/hosted-presence.js); with an empty or missing list, the stored flags. */
+export function presentIn(npcs, scene) {
     const names = listOf(scene).filter(name => typeof name === 'string' && name.trim());
     if (!names.length) return new Set(npcs.filter(npc => npc.present === true).map(npc => npc.id));
     const named = sceneTargets(npcs, names);

@@ -87,6 +87,17 @@ test('on: only people here get a line; someone here with no meters yet by their 
     assert.ok(unmetered.tail().includes(`Sister Temiwa (not yet told, ${MADE}): ${LETTER}`));
 });
 
+test('on: someone with no meters is here by the scene\'s list first, by their dossier\'s mark only with no list; the dead never', async () => {
+    const line = `Sister Temiwa (not yet told, ${MADE}): ${LETTER}`;
+    const tailOf = async (temiwa, lines) => { const s = await readySuite({ trust: { Oren: 12 }, records: people({ temiwa }), parts: [notebook([])] }); await s.say(lines); await s.say([]); return s.tail(); };
+    assert.ok(!(await tailOf({}, ['+ present Oren'])).includes(line), 'a stale mark: the scene lists Oren alone');
+    assert.ok((await tailOf({ present: false }, ['+ present Oren', '+ present Sister Temiwa'])).includes(line), 'in the scene\'s list, her mark not set');
+    assert.ok(!(await tailOf({ present: false }, [])).includes(line), 'no list: her mark decides');
+    const dead = { lifeState: 'deceased', lifeStateCertainty: 'explicit' };
+    assert.ok(!(await tailOf(dead, [])).includes(line), 'dead, marked here');
+    assert.ok(!(await tailOf({ ...dead, present: false }, ['+ present Sister Temiwa'])).includes(line), 'dead, in the scene\'s list');
+});
+
 test('on, with no request: today\'s sentence with the pack lines only; a made-up secret is never offered for a ~ reveal', async () => {
     const s = await readySuite({ trust: { Oren: 12 }, parts: [notebook([])] });
     await s.say([REVEAL]);

@@ -11,6 +11,8 @@ import { linesMeterText } from './npc-meters-prompt-parts/lines-text.js';
 import { notesTail } from '../notes/npc-notes-kinds.js';
 import { gateOpen, nextSecret } from './npc-meters-secrets-parts/revealable.js';
 import { directedBy, KEEP_BACK, listedSecret, openRows } from './npc-meters-prompt-parts/directed-secrets.js';
+import { presentIn } from './npc-meters-secrets-parts/open-list.js';
+import { isTerminalNpcDeath } from '../core/terminal-lifecycle.js';
 
 // Companions shown with their meters though nothing moved lately (each about 20 tokens), at most.
 const COMPANIONS_SHOWN = 4;
@@ -207,10 +209,22 @@ export function createNpcPrompt({
         // (book) The notebook's not-yet-told lines in the same form, for people here only (someone with no meters yet by their dossier's own mark);
         // a made-up one (nb_) only under KEEP_BACK, so no line asks for its `~ reveal`. The asked secret is never in the list (the notebook's to leave out).
         const metered = new Set(book ? Object.keys(npcs).map(key => owners.ownerOf(npcs, key)?.id) : []);   // people with meters (here or not)
+        // Someone with no meters is here by the same reading as npc.secrets.open (open-list.js): the scene's list first, the stored flags only with
+        // no list; the dead are not. Read once, and only when such a line comes up.
+        let unmetered = null;
+        const hereUnmetered = (id, dossier) => {
+            if (!unmetered) {
+                const people = state?.domains?.people;
+                let scene = null;
+                try { scene = view.query('scene.present', {}) ?? null; } catch { scene = null; }
+                unmetered = presentIn((Array.isArray(people?.order) ? people.order : []).map(key => people.npcs?.[key]).filter(npc => npc && typeof npc === 'object' && typeof npc.name === 'string' && npc.name), scene);
+            }
+            return unmetered.has(id) && !isTerminalNpcDeath(dossier);
+        };
         for (const item of book?.notTold ?? []) {
             const at = keyOf.get(item.person);
             const dossier = state?.domains?.people?.npcs?.[item.person];
-            const name = at ? shown[at].name : !metered.has(item.person) && dossier?.present === true ? dossier.name : '';
+            const name = at ? shown[at].name : dossier && !metered.has(item.person) && hereUnmetered(item.person, dossier) ? dossier.name : '';
             const text = clean(item.text, SECRET_TEXT_MAX);
             const label = typeof item.label === 'string' ? item.label : '';
             if (!name || !text || !label || (!directed.asked && label.startsWith('nb_'))) continue;
