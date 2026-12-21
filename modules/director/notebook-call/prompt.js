@@ -30,6 +30,7 @@ const othersLine = others => {
 export function notebookPrompt({ person = {}, persona = '', story = '', others = [] } = {}) {
     const name = one(person.name, 80);
     const you = one(persona, 80) || 'the player';
+    const self = one(persona, 80) || '{{user}}';   // (the hook fills {{user}})
     const who = [one(person.role, 200).replace(/\.+$/u, ''), one(person.background, 600)].filter(Boolean).join('. ');
     const lately = String(story ?? '').trim().slice(-2000);
     return `Person: ${name}
@@ -37,6 +38,7 @@ ${line('Who they are', who)}${line('Personality', one(person.personality, 200))}
 ${othersLine(others)}Write one secret for ${name}.
 - It fits everything above and contradicts none of it, and the story has not told it yet.
 - It is personal and plain: something they did, lost, owe, hide or fear, that would matter to ${you} if it came out. No hidden royalty, magic or villainy unless the story points there.
+- It is about ${name} alone: it does not echo ${self}'s own story, body or troubles.
 - It can be told in one or two lines in their own voice.
 Then two clues: small things anyone could notice about ${name} in a scene (a habit, an object, a reaction). Each is one present-tense sentence starting with their name, never names the secret's fact, person or place, and has two harmless explanations.
 

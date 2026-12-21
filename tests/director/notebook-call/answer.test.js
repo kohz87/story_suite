@@ -13,7 +13,8 @@ test('the system text and the request are the design\'s words', () => {
     assert.equal(NOTEBOOK_SYSTEM, 'You help run a story. You write one secret for one person in it: something true about them that they keep to themselves and that the player does not know yet. Answer only with the lines asked for.');
     const text = notebookPrompt({ person: { name: 'Mara' }, persona: 'Edda' });
     assert.ok(text.startsWith('Person: Mara\n\nWrite one secret for Mara.\n- It fits everything above'));
-    assert.ok(text.includes('that would matter to Edda if it came out. No hidden royalty, magic or villainy unless the story points there.\n'));
+    assert.ok(text.includes('that would matter to Edda if it came out. No hidden royalty, magic or villainy unless the story points there.\n- It is about Mara alone: it does not echo Edda\'s own story, body or troubles.\n- It can be told'));
+    assert.ok(notebookPrompt({ person: { name: 'Mara' } }).includes('\n- It is about Mara alone: it does not echo {{user}}\'s own story, body or troubles.\n'), 'no persona name: {{user}}');
     assert.ok(text.endsWith('Answer with exactly these three lines:\nSECRET: one or two sentences, at most 300 characters\nCLUE: one sentence, at most 120 characters\nCLUE: one sentence, at most 120 characters'));
 });
 
