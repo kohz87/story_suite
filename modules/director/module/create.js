@@ -54,14 +54,21 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
     const shared = ns => ({ defaults, reads: readsByPart[ns] ?? [], env, model: modelOf(), story: storyOf() });
     // afterReply (the host's, not awaited): each part gets { settings, query, command, model } and then the reply, to ask the store and the model after it (the notebook's call).
     // Its settings are read without the module's defaults (the calendar's are worked out by queries, on every reply): a switch not stored reads off.
-    const afterReplyOf = entries => async reply => {
-        let out = null;
-        for (const [ns, fn] of entries) {
-            const query = (name, args) => host.query?.(name, args);
-            const tools = { settings: settingsFor(ns, id => host.settings(id), { ...shared(ns), defaults: {}, query }), query, command: (type, payload, options) => (typeof host.command === 'function' ? host.command(type, payload, options) : { ok: false, code: 'REFUSED' }), model: modelOf() };
-            out = (await fn(tools, reply)) ?? out;
-        }
-        return out;
+    // `wanted()` (core/turn/events-hooks.js): false while no part wants the reply (each part's own `wanted(settings)`, as its switch off), so the host runs
+    // nothing after it: no redraw of the head and no wait before the next send.
+    const afterReplyOf = entries => {
+        const query = (name, args) => host.query?.(name, args);
+        const settingsOf = ns => settingsFor(ns, id => host.settings(id), { ...shared(ns), defaults: {}, query });
+        const run = async reply => {
+            let out = null;
+            for (const [ns, fn] of entries) {
+                const tools = { settings: settingsOf(ns), query, command: (type, payload, options) => (typeof host.command === 'function' ? host.command(type, payload, options) : { ok: false, code: 'REFUSED' }), model: modelOf() };
+                out = (await fn(tools, reply)) ?? out;
+            }
+            return out;
+        };
+        run.wanted = () => entries.some(([ns, fn]) => typeof fn.wanted !== 'function' || fn.wanted(settingsOf(ns)) !== false);
+        return run;
     };
     const domains = {};
     const commands = {};

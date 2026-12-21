@@ -62,3 +62,16 @@ test('a chat written before the notebook opens, re-reads and rebuilds the same w
     s.rebuilt('rebuild');
     assert.equal(s.book(), undefined, 'nothing migrates');
 });
+
+test('off, the Director\'s afterReply is not wanted: the host passes it over, with no head drawn again after a reply; on, it is run', async () => {
+    const s = await notebookSuite({ on: false });
+    const director = () => s.host.registry.hookEntries('afterReply').find(entry => entry.moduleId === 'story-director').fn;
+    let heads = 0;
+    s.host.sdk.on('head', () => { heads += 1; });
+    const count = async () => { heads = 0; await s.say([]); await new Promise(resolve => setTimeout(resolve, 20)); return heads; };
+    assert.equal(director().wanted(), false);
+    const off = await count();
+    s.set('ready.on', true);
+    assert.equal(director().wanted(), true);
+    assert.equal(await count(), off + 1, 'on: its run draws the head once more');
+});

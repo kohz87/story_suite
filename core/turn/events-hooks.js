@@ -8,7 +8,7 @@ export function createReplyHooks(s, deps) {
     const { ia, store, problem, events, registry, view, captureLate, keepLog = () => {} } = deps;
 
     // afterReply (the assist extractor, run after every reply; `lines` are the change lines its capture read): not awaited, a failure is
-    // logged. `capture(text, { index, swipe })` runs lines as story captures on that reply while it is the head on the same swipe.
+    // logged; a hook whose `wanted()` answers false is passed over. `capture(text, { index, swipe })` runs lines as story captures on that reply while it is the head on the same swipe.
     // A send waits for these runs briefly (assistPending, ASSIST_WAIT_MS).
     function afterReply(index, type, message, lines = [], missing = false) {
         const swipe = Number.isInteger(message?.swipe_id) ? message.swipe_id : 0;
@@ -16,6 +16,10 @@ export function createReplyHooks(s, deps) {
         const runs = [];
         const results = [];
         for (const { moduleId, fn } of registry.hookEntries('afterReply')) {
+            // (a hook may say it has nothing to do now, `fn.wanted()` false, as a switch that is off: it is not run, so no redraw and no wait for it)
+            let wanted = true;
+            try { wanted = typeof fn.wanted !== 'function' || fn.wanted() !== false; } catch { wanted = true; }
+            if (!wanted) continue;
             runs.push(Promise.resolve()
                 .then(() => fn({ index, swipe, sid, type, lines: [...lines], mes: index === 0 ? stripStartLine(message?.mes, { first: true }) : String(message?.mes ?? ''), missing: missing === true, capture: (text, at = { index, swipe }, opts = {}) => captureLate({ ...at, sid, message }, text, opts) }))
                 .then(value => { results.push(value); })

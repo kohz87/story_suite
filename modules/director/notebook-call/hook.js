@@ -70,5 +70,7 @@ export function createCallHook() {
         } catch { /* nothing is asked of this reply */ }
         return Promise.resolve(null);
     }
+    // (`wanted(settings)`, the part's settings reader: with the switch off the host does not run it at all; module/create.js)
+    afterReply.wanted = settings => settings?.()?.on === true;
     return { afterReply, idle: () => running ?? Promise.resolve(), busy: () => running !== null, stats: () => ({ ...counts }) };
 }
