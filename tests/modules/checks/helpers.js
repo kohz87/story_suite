@@ -24,13 +24,13 @@ export const makeState = () => deepFreeze({ v: 2, meta: { rev: 0, claims: {} }, 
 /**
  * Runs `type` (a command name, or 'check' for the `? check` kind) on `state`: `{ ok, state, result, ops }` or `{ ok: false, code, message, state }`.
  * Options: `cause` ('ui' | 'capture' | 'system'), `caller`, `settings`, `queries` (name -> answer or (args) => answer; a missing name throws),
- * `source` ({ evidence }), `die` (the d20 the host rolls), `seed`.
+ * `source` ({ evidence }), `die` (the d20 the host rolls), `seed`, `features` (id -> on, for ctx.feature), `calls` (another module's command name -> handler).
  */
 export function run(state, type, payload, options = {}) {
     return execute(state, options, ctx => (type === 'check' ? checkKind.apply(ctx, payload) : part.commands[type](ctx, deepFreeze(structuredClone(payload)))));
 }
 
-function execute(state, { cause = 'ui', caller = null, settings = {}, queries = {}, source = null, die = 10, seed = 7 } = {}, handler) {
+function execute(state, { cause = 'ui', caller = null, settings = {}, queries = {}, source = null, die = 10, seed = 7, features = {}, calls = {} } = {}, handler) {
     const rev = state.meta.rev + 1;
     const drafts = {};
     const claims = { ...state.meta.claims };
@@ -39,7 +39,8 @@ function execute(state, { cause = 'ui', caller = null, settings = {}, queries = 
         rev, cause, caller, source,
         read: domain => deepFreeze(structuredClone(drafts[domain] ?? state.domains[domain])),
         draft: domain => { drafts[domain] ??= structuredClone(state.domains[domain]); return drafts[domain]; },
-        call: (name, args) => part.commands[name]({ ...ctx, caller: 'checks' }, deepFreeze(structuredClone(args))),
+        call: (name, args) => (Object.hasOwn(calls, name) ? calls[name](args) : part.commands[name]({ ...ctx, caller: 'checks' }, deepFreeze(structuredClone(args)))),
+        feature: id => features[id] === true,
         claim: key => { if (Object.hasOwn(claims, key)) return false; claims[key] = true; return true; },
         rng: () => { counter = (counter * 16807) % 2147483647; return counter / 2147483647; },
         roll: () => ({ total: die, dice: [die] }),

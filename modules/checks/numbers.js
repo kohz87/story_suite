@@ -63,13 +63,14 @@ export const OLD_RANK_DEFAULTS = Object.freeze({ rankNovice: 0, rankApprentice: 
 /**
  * The settings schema: key → { type, label, hint?, older?, min, max }. Labels are what the Settings screen shows, in plain words. `older`: a number only
  * a reply made before the rule mark rankTasks reads (the task levels took its place), kept so such a reply reads it as before; Settings no longer shows it.
+ * The hard and very hard words' numbers are not older: Strain counts its steps from them, for every reply (skills/condition-try.js).
  */
 export const NUMBER_SCHEMA = Object.freeze({
     defaultDc: { type: 'int', label: 'Difficulty when none is written', older: true, min: 1, max: 40 },
     dcEasy: { type: 'int', label: 'Difficulty word: easy', older: true, min: 1, max: 40 },
     dcFair: { type: 'int', label: 'Difficulty word: fair', older: true, min: 1, max: 40 },
-    dcHard: { type: 'int', label: 'Difficulty word: hard', older: true, min: 1, max: 40 },
-    dcVeryHard: { type: 'int', label: 'Difficulty word: very hard', older: true, min: 1, max: 40 },
+    dcHard: { type: 'int', label: 'Strain: one step from difficulty', hint: 'also the word hard of an older reply', min: 1, max: 40 },
+    dcVeryHard: { type: 'int', label: 'Strain: two steps from difficulty', hint: 'also the words very hard of an older reply', min: 1, max: 40 },
     dcNearImpossible: { type: 'int', label: 'Difficulty word: near impossible', older: true, min: 1, max: 40 },
     levelNovice: { type: 'int', label: 'Task level: novice', min: 1, max: 40 },
     levelApprentice: { type: 'int', label: 'Task level: apprentice', min: 1, max: 40 },

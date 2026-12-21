@@ -69,6 +69,8 @@ export const REAL_ROWS = {
   ],
   director: [
     {"key":"director.social","group":"Checks","label":"Add how a person feels about you (NPC State)","hint":null,"unit":null,"tags":[],"wide":false,"type":"sw","value":true,"default":true,"options":null},
+    {"key":"director.check.dcHard","group":"Check numbers","label":"Strain: one step from difficulty","hint":"also the word hard of an older reply","unit":null,"tags":[],"wide":false,"type":"num","value":16,"default":16,"options":null},
+    {"key":"director.check.dcVeryHard","group":"Check numbers","label":"Strain: two steps from difficulty","hint":"also the words very hard of an older reply","unit":null,"tags":[],"wide":false,"type":"num","value":18,"default":18,"options":null},
     {"key":"director.check.levelNovice","group":"Check numbers","label":"Task level: novice","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":5,"default":5,"options":null},
     {"key":"director.check.levelApprentice","group":"Check numbers","label":"Task level: apprentice","hint":null,"unit":null,"tags":[],"wide":false,"type":"num","value":8,"default":8,"options":null},
     {"key":"director.check.levelAdept","group":"Check numbers","label":"Task level: adept","hint":"also the difficulty when none is written","unit":null,"tags":[],"wide":false,"type":"num","value":11,"default":11,"options":null},

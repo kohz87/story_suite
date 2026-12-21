@@ -1,5 +1,5 @@
 // The rank rules of a check under the rule mark rankTasks (owner, 20 Dec): a task below the roller's rank in the skill used passes without a roll
-// (never a contested one), and a failure by someone of Expert rank or above is never a clumsy one, so the narrator is told so with the result.
+// (never a contested one: a `vs:` check, or any check while a fight is on, roll-command.js), and a failure by someone of Expert rank or above is never a clumsy one, so the narrator is told so with the result.
 // The roller's rank is their skill's (checks/skill-use.js); with no skill (a stat check, an untrained try, Skills off) they count as Novice. Pure.
 
 import { RANK_NAMES } from './numbers-read.js';

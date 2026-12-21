@@ -6,6 +6,7 @@ import { LEVEL_WORDS, dcOf, levelOf } from '../../../modules/checks/difficulty.j
 import { numbersFor, numbersOf } from '../../../modules/checks/numbers-read.js';
 import { EXPERT_FAILURE, expertFailed, passesUnrolled, unrolledText } from '../../../modules/checks/rank-pass.js';
 import { practiceGain } from '../../../modules/skills/gain.js';
+import { entryOf, eventsOf } from '../../../modules/world/chronicle/days/facts.js';
 
 const numbers = numbersFor({}, null, true, true);
 
@@ -60,4 +61,12 @@ test('the practice under the mark: a pass without a roll is trivial, a success a
     assert.equal(gain('success', 14), numbers.practice.hardSuccess);
     assert.equal(gain('failure', 14), numbers.practice.failure);
     assert.equal(practiceGain({ band: 'success', dc: 8 }, numbersOf({}), true), numbers.practice.trivial, 'without the mark: below the easy word, trivial as before');
+});
+
+test('the Expert line is told once, under [Happened]: a day\'s facts keep the result without it', () => {
+    const summary = `You try Archery (Expert): d20 3 +8 = 11 against 40, a failure. ${EXPERT_FAILURE} You were Spent: the failure cost a wound (already counted).`;
+    const receipts = [{ type: 'capture.check', rev: 2, narrate: true, summary }];
+    const kept = 'You try Archery (Expert): d20 3 +8 = 11 against 40, a failure. You were Spent: the failure cost a wound (already counted).';
+    assert.deepEqual(eventsOf(receipts), [kept]);
+    assert.deepEqual(entryOf(receipts).happened.map(item => item.text), [kept]);
 });

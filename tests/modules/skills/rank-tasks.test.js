@@ -1,6 +1,6 @@
 // The rule mark rankTasks (owner, 20 Dec) on the real host: a task below the roller's rank in the skill used passes without a roll (shown as a
-// success with no die, practised as a trivial success), at their rank it rolls; a contested check, a stat check and an untrained try always roll;
-// a companion uses their own rank; a failure at Expert rank or above names the rank and tells the narrator it was no clumsy one.
+// success with no die, practised as a trivial success), at their rank it rolls; a contested check, a stat check and an untrained try always roll
+// (a check while a fight is on: tests/modules/checks/rank-pass-roll.test.js); a companion uses their own rank; a failure at Expert rank or above names the rank and tells the narrator it was no clumsy one.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { begin, checks, reply, sai, skills } from './host-setup.js';

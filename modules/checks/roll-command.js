@@ -1,8 +1,8 @@
 // The `checks.roll` command: one d20 for a check, the modifier parts (the actor's standalone bonuses, NPC State's social answer), against the
 // difficulty, banded, and recorded as one result row for the reply it stands on. Only the story's capture, the pre-roll and the system may ask
 // for one. Replay == live: the die comes from the host's seeded roll and the row lives in the checks log. The roller (the reader, a standalone actor, or a person NPC State knows) adds their skill's bonus and practises it
-// (skill-use.js, the Skills switch). No Strain here. Under the rule mark rankTasks a task below the roller's rank passes without a die, and a failure
-// at Expert rank or above tells the narrator it was no clumsy one (rank-pass.js).
+// (skill-use.js, the Skills switch). No Strain here. Under the rule mark rankTasks a task below the roller's rank passes without a die (not a `vs:`
+// one, nor while a fight is on), and a failure at Expert rank or above tells the narrator it was no clumsy one (rank-pass.js).
 
 import { STATS, statForCheck } from './stat-words.js';
 import { ask } from './ask.js';
@@ -14,6 +14,7 @@ import { combine, socialParts, standaloneParts } from './roll.js';
 import { RANK_NAMES, ranksBefore } from './numbers-read.js';
 import { LEVEL_WORDS, levelOf } from './difficulty.js';
 import { EXPERT_FAILURE, expertFailed, passesUnrolled, unrolledText } from './rank-pass.js';
+import { leanFight } from '../cast/cast/entries-parts/foes.js';
 import { checkNumbers, passOn } from '../skills/numbers.js';
 import { policyOf } from './state.js';
 import { resultRow } from './record.js';
@@ -112,12 +113,15 @@ export function checksRoll(ctx, payload) {
     // The reader rolls when nobody else is named (the default actor is the reader's own set-up).
     // (static mark rollTeaches, or a pre-roll made under it: capture.js puts it in the payload)
     const use = skillUse(ctx, { teaches: payload.rollTeaches === true, enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, dc, pass, ranked, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
-    // (rankTasks: the task's level and the roller's rank in the skill used; a task below it, not contested, passes without a die)
+    // (rankTasks: the task's level and the roller's rank in the skill used; a task below it passes without a die, unless it is contested: a `vs:`
+    // check, or any check while a fight is on, a live foe on a Foes block, read only when it would pass)
     const level = ranked ? levelOf(dc, numbers.levels) : null;
     const rank = ranked && Number.isSafeInteger(use.rank) ? use.rank : null;
     const who = person?.name ?? actor?.name ?? 'You';
     const verb = actor || person ? 'tries' : 'try';
-    if (passesUnrolled({ level, rank, contested: payload.targetNpc !== undefined })) return unrolled(ctx, { payload, request, actorId, who, verb, skill, stat, dc, numbers, use, rank, level });
+    if (passesUnrolled({ level, rank, contested: payload.targetNpc !== undefined }) && !leanFight({ domains: { dataModules: ctx.read('dataModules') } })) {
+        return unrolled(ctx, { payload, request, actorId, who, verb, skill, stat, dc, numbers, use, rank, level });
+    }
     let parts = [...standaloneParts(actor, stat, skill), ...use.parts];
     // (the social answer is how a person feels about the reader, so it is not added to another person's roll)
     if (!person && target !== null && settings.social !== false) {

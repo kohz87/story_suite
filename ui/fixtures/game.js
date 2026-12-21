@@ -86,6 +86,7 @@ const PULSE = {
       group('gear', 'Gear bonus by rarity', 'common +0 · uncommon +1 · rare +2 · epic +2 · legendary +3', [number('gearCommon', 'common', 0)]),
       group('practice', 'Practice per result', 'trivial 1 · failure 5 · success 10 · hard success 20', [number('practiceTrivial', 'trivial', 1)]),
       group('weight', 'Practice weight by rank', '100 · 100 · 90 · 75 · 60 · 40%', [number('weightNovice', 'Novice', 100)]),
+      group('strainFrom', 'Strain from difficulty', 'one step from 16 · two steps from 18', [number('dcHard', 'one step', 16)]),
       group('strain', 'Strain and wounds', 'Spent: two steps harder · a bad result costs a wound step', [number('strainSpentSteps', 'steps harder when Spent', 2)]),
     ],
   },

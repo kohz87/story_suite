@@ -1,6 +1,7 @@
 // Check numbers: the numbers a check is rolled with. The checks module's settings (flat int keys such as `levelAdept`) are drawn in the mock's groups, each edited in place;
 // without them the page shows the task levels the built-in checks use and the social cap, the numbers this build has. (The difficulty words and the
-// default difficulty only older replies read are not shown: the task levels took their place.)
+// default difficulty only older replies read are not shown: the task levels took their place. The hard and very hard words' numbers are, as where
+// Strain starts: it counts its steps from them.)
 import { gameRows } from './game-rows.js';
 
 // Small counts in words, as the mock writes them.
@@ -10,7 +11,7 @@ const wounds = n => (n === 1 ? 'a wound step' : `${WORDS[n] ?? n} wound steps`);
 const signed = n => `${n < 0 ? '' : '+'}${n}`;
 // The checks module's own defaults, for Reset all to default.
 const DEFAULTS = {
-  levelNovice: 5, levelApprentice: 8, levelAdept: 11, levelExpert: 14, levelMaster: 17, levelGrandmaster: 20, levelLegend: 23, rankNovice: 2, rankApprentice: 4, rankAdept: 6, rankExpert: 8, rankMaster: 10, rankGrandmaster: 12, rankLegend: 14,
+  dcHard: 16, dcVeryHard: 18, levelNovice: 5, levelApprentice: 8, levelAdept: 11, levelExpert: 14, levelMaster: 17, levelGrandmaster: 20, levelLegend: 23, rankNovice: 2, rankApprentice: 4, rankAdept: 6, rankExpert: 8, rankMaster: 10, rankGrandmaster: 12, rankLegend: 14,
   gearCommon: 0, gearUncommon: 1, gearRare: 2, gearEpic: 2, gearLegendary: 3, practiceTrivial: 1, practiceFailure: 5, practiceSuccess: 10, practiceHardSuccess: 20,
   weightNovice: 100, weightApprentice: 100, weightAdept: 90, weightExpert: 75, weightMaster: 60, weightGrandmaster: 40, strainSpentSteps: 2, strainBadWounds: 1,
 };
@@ -21,6 +22,7 @@ const GROUPS = [
   { id: 'gear', label: 'Gear bonus by rarity', keys: [['gearCommon', 'common'], ['gearUncommon', 'uncommon'], ['gearRare', 'rare'], ['gearEpic', 'epic'], ['gearLegendary', 'legendary']], say: (word, n) => `${word} ${signed(n)}` },
   { id: 'practice', label: 'Practice per result', keys: [['practiceTrivial', 'trivial'], ['practiceFailure', 'failure'], ['practiceSuccess', 'success'], ['practiceHardSuccess', 'hard success']], say: (word, n) => `${word} ${n}` },
   { id: 'weight', label: 'Practice weight by rank', keys: [['weightNovice', 'Novice'], ['weightApprentice', 'Apprentice'], ['weightAdept', 'Adept'], ['weightExpert', 'Expert'], ['weightMaster', 'Master'], ['weightGrandmaster', 'Grandmaster']], say: (_word, n) => String(n), tail: '%' },
+  { id: 'strainFrom', label: 'Strain from difficulty', keys: [['dcHard', 'one step'], ['dcVeryHard', 'two steps']], say: (word, n) => `${word} from ${n}` },
   { id: 'strain', label: 'Strain and wounds', keys: [['strainSpentSteps', 'steps harder when Spent'], ['strainBadWounds', 'wound steps on a bad result']], say: (word, n) => (word === 'steps harder when Spent' ? `Spent: ${harder(n)}` : `a bad result costs ${wounds(n)}`) },
 ];
 // The task levels the built-in checks read (the checks module's defaults).

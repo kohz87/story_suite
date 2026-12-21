@@ -32,7 +32,8 @@ test('the Director section has the rows of the mock that a real setting backs, w
   // (rule mark rankTasks: the task levels took the place of the difficulty words and the default difficulty, which older replies still read)
   assert.equal(rowOf(port, 'director.check.levelAdept').value, host.sdk.settings('checks').levelAdept);
   assert.equal(rowOf(port, 'director.check.levelExpert').value, 14);
-  for (const key of ['director.defaultDc', 'director.check.dcHard']) assert.equal(rowOf(port, key), undefined, key);
+  for (const key of ['director.defaultDc', 'director.check.dcEasy']) assert.equal(rowOf(port, key), undefined, key);
+  assert.deepEqual([rowOf(port, 'director.check.dcHard').label, rowOf(port, 'director.check.dcHard').value], ['Strain: one step from difficulty', 16], 'Strain still counts from it');
   assert.equal(rowOf(port, 'director.pulse').value, 'Lively');
   assert.equal(rowOf(port, 'director.when').value, 'When I ask');
   assert.equal(rowOf(port, 'director.faces').value, '1 a day');
