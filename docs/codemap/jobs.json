@@ -2118,7 +2118,7 @@
   "tests/ui/game/secrets-section.test.js": "Tests the Secrets section: no section when off, no words while hidden, blur until tapped, and the three actions.",
   "tests/ui/rendered/secrets-section.test.js": "Rendered check of the Secrets section at 1280 and 390 px: hidden has no words, shown is blurred until tapped, nothing overflows, the actions send.",
   "tests/ui/select/diagnostics-notebook.test.js": "Tests Diagnostics' made-up secrets counts line.",
-  "tests/director/notebook-call/store.test.js": "Tests the made-up secret call on a testkit host with a stub notebook part: stored on its reply, taken away by a swipe or a delete, refused when the head moved, and off identical."
+  "tests/director/notebook-call/store.test.js": "Tests the made-up secret call on a testkit host with a stub notebook part: stored on its reply, taken away by a swipe or a delete, refused when the head moved, and off identical.",
   "tests/people/npc-notebook-tail.test.js": "Tests: NPC State following the Director's secrets notebook: its not-yet-told and known lines in the tail, made-up secrets only kept back, told ones in the dossier, no event watch for them, and nothing changed with the switch off.",
   "tests/people/lore-from-secrets.test.js": "Tests: each Arsveil secret that writes a fact, told by Mark revealed or a ~ reveal line, records its learned anchor and fact and opens the lore that waits on it."
 }
