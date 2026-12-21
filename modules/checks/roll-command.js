@@ -64,11 +64,25 @@ function checkPayload(ctx, payload) {
     return skill;
 }
 
-/** Whether a fight is on for a check: a live foe on a Foes block that is no leftover (the same slots on the last pulse results: the narrator
- * never empties a won fight's slot), as the world pulse and the director read it. */
+/** Whether a fight is on for a check: a live foe on a Foes block that is no leftover (the same slots on the pulse results of the replies before
+ * this one: the narrator never empties a won fight's slot), as the world pulse and the director read it. */
 function fightNow(ctx) {
     const state = { domains: { dataModules: ctx.read('dataModules'), director: ctx.read('director') } };
-    return leanFight(state) && !foesLeftover(state, pulseResults(state), STALE_REPLIES);
+    return leanFight(state) && !foesLeftover(state, pulseResults(state, pulseAt(ctx)), STALE_REPLIES);
+}
+
+/**
+ * The `at` this reply's own world pulse result is kept under, left out of what a check reads, as the pulse leaves it out: a story line is read
+ * after the reply's pulse (a prelude) has run. A new reply's is its place in the chat; a Re-read runs the pulse again with its stored payload, so
+ * its `at` is read from that receipt (after a middle delete it is the reply's old place), and none when the reply had no pulse. A pre-roll (no
+ * carrier) is made before the pulse runs, so nothing of its reply is there to leave out.
+ */
+function pulseAt(ctx) {
+    if (Array.isArray(ctx.standingReceipts)) {
+        const at = ctx.standingReceipts.find(receipt => receipt?.type === 'director.pulse')?.replan?.payload?.at;
+        return Number.isSafeInteger(at) ? at : null;
+    }
+    return Number.isSafeInteger(ctx.carrier?.index) ? ctx.carrier.index : null;
 }
 
 /** The person a `who` names, as NPC State knows them: { key: the dossier's id, name }. */
