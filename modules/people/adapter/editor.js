@@ -332,9 +332,13 @@ export function createEditorPart(session, deps) {
         try { return session.sdkRef?.query?.('director.ready.now', args) ?? null; } catch { return null; }
     }
 
-    // Whether Let people tell their secrets is on (the Director answers director.ready.now at all): the scan, the one-pass lines, the backfill and
-    // Refresh then write no layered notes, so the people they meet are left to the Director's notebook. False without a host.
-    const notebookOn = () => session.hosted === true && directorAsks({ preview: true }) !== null;
+    // Whether Let people tell their secrets is on (the Director answers director.ready.now at all) and its notebook is there (director.notebook.lines
+    // answers too, as the tail asks it): the scan, the one-pass lines, the backfill and Refresh then write no layered notes, so the people they meet
+    // are left to the notebook. The switch on with no notebook keeps the layered notes. False without a host.
+    const notebookOn = () => {
+        if (session.hosted !== true || directorAsks({ preview: true }) === null) return false;
+        try { return (session.sdkRef?.query?.('director.notebook.lines', { preview: true }) ?? null) !== null; } catch { return false; }
+    };
 
     // The open pack secret of each present person the narrator is offered: the first open one in the pack's order, people by id, two in all → Map(id → note).
     function offeredSecrets(npcs, entries, owners) {

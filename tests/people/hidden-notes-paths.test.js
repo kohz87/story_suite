@@ -245,11 +245,10 @@ test('a backfill of a dossier that already has notes, and any pass without a hos
     assert.equal(alone.any, false, 'and has no word about hidden notes');
 });
 
-test('Let people tell their secrets on: the scan, the backfill and the Refresh ask for no layered notes, and none a model writes anyway is kept', () => {
-    const out = runPath('notebook-on', { setup: settings => { settings.narrationCaptureCatchUp = 2; } }, async ({ reply, mockState }) => {
-        // The Director answers director.ready.now (the switch is on) and asks for nothing.
+// Let people tell their secrets on: the Director answers director.ready.now and asks for nothing; its notebook answers director.notebook.lines only with `book`.
+const notebookPath = book => runPath(book ? 'notebook-on' : 'switch-without-notebook', { setup: book ? settings => { settings.narrationCaptureCatchUp = 2; globalThis.NOTEBOOK = true; } : settings => { settings.narrationCaptureCatchUp = 2; } }, async ({ reply, mockState }) => {
         const query = mockState.sdk.query;
-        mockState.sdk.query = (name, args) => (name === 'director.ready.now' ? { on: true, asked: null } : query(name, args));
+        mockState.sdk.query = (name, args) => (name === 'director.ready.now' ? { on: true, asked: null } : name === 'director.notebook.lines' ? (globalThis.NOTEBOOK ? { notTold: [], known: [] } : null) : query(name, args));
         const asked = [];
         mockState.quietResponder = async (args = {}) => {
             const system = String(args.systemPrompt || '');
@@ -270,11 +269,21 @@ test('Let people tell their secrets on: the scan, the backfill and the Refresh a
         const dossier = globalThis.NPCStateDelta.getState().npcs.find(npc => npc.name === 'Yunyun');
         return { asked, made: Boolean(dossier), secrets: (dossier?.secrets ?? []).length };
     });
+
+test('Let people tell their secrets on, its notebook there: the scan, the backfill and the Refresh ask for no layered notes, and none a model writes anyway is kept', () => {
+    const out = notebookPath(true);
     assert.equal(out.made, true);
     assert.ok(out.asked.some(item => item.kind === 'backfill'), 'the backfill ran');
     assert.ok(out.asked.some(item => item.kind === 'refresh'), 'a Refresh ran');
     assert.deepEqual(out.asked.filter(item => item.layered), [], 'no prompt asks for layered notes');
     assert.equal(out.secrets, 0, 'and the notes the answers carried are not kept: this person is left to the notebook');
+});
+
+test('the switch on with no notebook answering: layered notes are asked for and kept, as with the switch off', () => {
+    const out = notebookPath(false);
+    assert.equal(out.made, true);
+    assert.ok(out.asked.some(item => item.layered), 'a prompt asks for layered notes');
+    assert.ok(out.secrets > 0, 'and the notes are kept');
 });
 
 // ---- strict story events: the event as written, with a quote the code finds ----
