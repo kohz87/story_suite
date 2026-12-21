@@ -102,7 +102,7 @@ test('the module registers whole: screens instead of tabs, settings fields, capt
         'arc.autoAccept', 'arc.dailyPass', 'arc.genre', 'arc.keepNote', 'arc.lowThreads', 'arc.maxTokens', 'arc.note', 'arc.recent', 'arc.stallDays', 'arc.trigger',
         'atlas.map.east', 'atlas.map.era', 'atlas.map.kmPerUnit', 'atlas.map.north', 'atlas.map.roadFactor',
         'cast.faces', 'cast.on', 'cast.unmetDie',
-        'chronicle.digestDays', 'chronicle.digestKeep', 'chronicle.digestTail', 'chronicle.judge', 'chronicle.tempo', 'lives.on', 'names.banned', 'names.suggestions', 'pulse.invents', 'pulse.mode', 'pulse.showUnderReply', 'ready.news', 'ready.on',
+        'chronicle.digestDays', 'chronicle.digestKeep', 'chronicle.digestTail', 'chronicle.judge', 'chronicle.tempo', 'lives.on', 'names.banned', 'names.suggestions', 'pulse.invents', 'pulse.mode', 'pulse.showUnderReply', 'ready.live', 'ready.news', 'ready.on',
         'screens.hideBehind', 'time.lapses', 'time.recapHours',
         'tracker.calendar.era', 'tracker.calendar.leapYears', 'tracker.calendar.months', 'tracker.calendar.preset', 'tracker.calendar.week',
         'tracker.dormantDays', 'tracker.dormantReplies', 'tracker.dueSoonDays', 'tracker.elsewhere', 'tracker.initiativeCooldown', 'tracker.maxJump',

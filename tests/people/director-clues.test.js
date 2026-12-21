@@ -168,3 +168,23 @@ test('a made-up secret kept with no clue (every clue of the answer dropped) show
     assert.ok(s.same());
     assert.deepEqual(s.problems(), []);
 });
+
+test('the live count the pulse step was written with: stored when not three, kept by a Re-read and a rebuild, a swipe takes the count set now', async () => {
+    const s = await clueSuite();
+    const pulsePayload = () => s.host.ctx.chat.at(-1).extra.storySuite.receipts.find(receipt => receipt.type === 'director.pulse').replan.payload;
+    await s.say([]);
+    assert.equal(Object.hasOwn(pulsePayload(), 'live'), false, 'three: nothing more stored');
+    s.set('ready.live', 9);
+    await s.say([]);
+    assert.equal(pulsePayload().live, 5, 'held to five');
+    s.set('ready.live', 4);
+    const was = JSON.stringify(s.host.head());
+    assert.equal((await s.host.turn.reread(s.host.store.headIndex())).ok, true);
+    assert.equal(pulsePayload().live, 5, 'a Re-read keeps what it was written with');
+    assert.equal(JSON.stringify(s.host.head()), was);
+    assert.ok(s.same());
+    await s.swipe([]);
+    assert.equal(pulsePayload().live, 4, 'a swipe is written again, with the count set now');
+    assert.ok(s.same());
+    assert.deepEqual(s.problems(), []);
+});

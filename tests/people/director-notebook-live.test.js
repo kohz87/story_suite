@@ -4,7 +4,7 @@ import { notebookSuite, person, withBram, BRAM, SECRET } from './helpers/noteboo
 import { PAID, RITE, VEIL, people } from './helpers/ready-suite.js';
 import { readyPeople } from '../../modules/director/ready/pick.js';
 
-// At most three people's next secrets are live; Set aside frees a place. What the Secrets section and NPC State read, and the reader's edits and marks.
+// At most three people's next secrets are live (3 to 5, the setting); Set aside frees a place. What the Secrets section and NPC State read, and the reader's edits and marks.
 const ADA = 'npc_ada';
 const ADA_SAYS = 'She burned the letter that would have cleared her sister.';
 const four = () => ({ ...withBram(), [ADA]: person(ADA, 'Ada') });
@@ -26,6 +26,19 @@ test('four people with secrets: three are live; setting one aside frees a place,
     assert.equal((await s.host.sdk.command('director.notebook.mark', { key: RITE, person: 'npc_oren', s: 'told' })).ok, false, 'a pack secret is marked in NPC State');
     assert.equal((await s.host.sdk.command('director.notebook.mark', { key: madeKey(s, ADA), person: BRAM, s: 'told' })).ok, false, 'not his');
     s.rebuilt('marks');
+});
+
+test('Secrets in play at once: four live with the setting at 4, three again at 3 (owner 21 Dec)', async () => {
+    const s = await notebookSuite({ records: four() });
+    await s.say(['~ held Oren | why: danger']);
+    await s.make();
+    await s.make(ADA, ADA_SAYS, []);
+    const live = () => chips(s).filter(row => row[2] === 'live').map(row => row[0]);
+    assert.deepEqual(live(), ['ada', 'bram', 'oren']);
+    s.set('ready.live', 4);
+    assert.deepEqual(live(), ['ada', 'bram', 'oren', 'temiwa']);
+    s.set('ready.live', 3);
+    assert.deepEqual(live(), ['ada', 'bram', 'oren']);
 });
 
 test('only a live secret is asked for', () => {

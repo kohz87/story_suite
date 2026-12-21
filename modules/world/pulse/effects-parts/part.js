@@ -21,9 +21,12 @@ export function pulseHook(view, info = {}) {
     // `word: 1`, only while one of the Director's own switches is on (read from its parts): the pulse gives way to its request, with `lives: 1` to news of someone you know, with `clues: 1` to a clue
     // (a reply from before clues carries `signs: 1`: a small sign), with `beats: 1` to the beats of the people you know (a reply written with lives before the beats has no beat when re-read),
     // and `talk: 1` with either: someone who cannot talk yet (director/can-talk.js) is given no clue's place, no news to pass on and no word from before (a reply from before is re-read as it was).
-    const { secrets, news, lives } = settingsOf(view.settings);
+    // `live: 4 | 5` with `clues: 1`: how many people's secrets are live (ready's setting, 3 to 5), which the clue is chosen among; three is sent as nothing, as before it was.
+    const { secrets, news, lives, live } = settingsOf(view.settings);
     const talk = secrets === true || lives === true ? { talk: 1 } : {};
-    const word = secrets === true || news === true || lives === true ? { word: 1, ...(lives === true ? { lives: 1, beats: 1 } : {}), ...(secrets === true ? { clues: 1 } : {}), ...talk } : {};
+    const most = Number.isSafeInteger(live) ? Math.min(5, Math.max(3, live)) : 3;
+    const clues = secrets === true ? { clues: 1, ...(most !== 3 ? { live: most } : {}) } : {};
+    const word = secrets === true || news === true || lives === true ? { word: 1, ...(lives === true ? { lives: 1, beats: 1 } : {}), ...clues, ...talk } : {};
     return { commands: [{ type: PULSE, payload: { at: Math.max(0, length - (type === 'swipe' ? 1 : 0)), age: 1, reach: 3, pulse: 2, unseen: 1, persona: personaName(), ...word } }] };
 }
 
@@ -42,7 +45,7 @@ export const part = {
     hooks: { beforeGenerate: pulseHook },
     settings: {
         defaults: { mode: 'lively', showUnderReply: false, invents: true },
-        reads: { secrets: 'ready.on', news: 'ready.news', lives: 'lives.on' },
+        reads: { secrets: 'ready.on', news: 'ready.news', lives: 'lives.on', live: 'ready.live' },
         schema: {
             mode: {
                 type: 'choice', form: 'segmented', label: 'World pulse', feature: FEATURE,

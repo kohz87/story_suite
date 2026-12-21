@@ -88,7 +88,7 @@ function rows(state, args = {}, tools = null) {
     const cast = () => (rowsOfCast ??= ask(tools, 'packs.content', { kind: 'cast' }));
     // (a clue is shown once marked; a pack secret's sign shown before clues is its first)
     const clueRows = (person, key) => clueTexts(state, person, key, cast).map((text, i) => ({ text, shown: Object.hasOwn(clues, `${key}#${i + 1}`) || (i === 0 && Object.hasOwn(signs, key)) }));
-    const best = secretsOf(state, queryOf(tools), { clues: cluesShow(tools, state) });
+    const best = secretsOf(state, queryOf(tools), { clues: cluesShow(tools, state), live: tools?.settings?.()?.live });
     const live = new Set(best.filter(item => item.live).map(item => `${item.person}|${item.note}`));
     const rank = person => { const at = best.findIndex(item => item.person === person); return at < 0 ? best.length : at; };
     const out = [];

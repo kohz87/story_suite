@@ -2,7 +2,7 @@
 //
 // * What: an event that happened here today, else a secret, else other news (events.js gives the events, best first). Never two in one reply.
 // * One a person: their first secret not yet told (a pack one, or the one the story made up for them: notebook/read.js secretsOf), once it is live (one of
-//   three at most), its gate is open (npc.secrets.open; a made-up one has none), they are here, and this would be at least the seventh reply they are in.
+//   three to five at most, the setting `live`), its gate is open (npc.secrets.open; a made-up one has none), they are here, and this would be at least the seventh reply they are in.
 // * Waits: three replies between two tellings, one telling a person a story day. Any telling of a pack secret counts, asked for or not; with no clock only replies count.
 //   A small sign counts as a telling here (signs.js: `signs`, the turns they were shown at). Six replies between two tellings of news; a world event missed twice within the last twelve turns is given up (givenUp: its mark is written with the next ask).
 //   Two asks in a row passed over start the same wait of three replies.

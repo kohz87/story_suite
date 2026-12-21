@@ -40,7 +40,8 @@ export function askHook(view, info) {
     if (!switches.on && !switches.news) return undefined;
     const { state } = view;
     // (no NPC State: nobody; the people here, each with their next secret not yet told)
-    const open = () => (switches.on ? secretsOf(state, (name, args) => view.query(name, args), { clues: cluesShow(view, state) }).filter(row => row.present) : []);
+    // (how many are live, the setting `live`, read now: the step stores whom it asked for, so a Re-read never asks again)
+    const open = () => (switches.on ? secretsOf(state, (name, args) => view.query(name, args), { clues: cluesShow(view, state), live: settings.live }).filter(row => row.present) : []);
     if (info?.type === 'continue') return askAgain(view, switches, open);
     if (info?.commit === false) return undefined;
     const people = open();

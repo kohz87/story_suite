@@ -189,6 +189,7 @@
       "pulse.invents": true,
       "pulse.mode": "lively",
       "pulse.showUnderReply": false,
+      "ready.live": 3,
       "ready.news": false,
       "ready.on": false,
       "screens.hideBehind": true,

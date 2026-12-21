@@ -31,7 +31,7 @@ export function readyStatus(state, args = {}, tools = null) {
     const told = asks.filter(row => row.out === 'told' || scanned(row));
     const left = asks.filter(row => !told.includes(row));
     return {
-        met: met.length + made.size, ready: readyPeople({ people: secretsOf(state, (name, query) => tools.query(name, query), { clues: cluesShow(tools, state) }), rows, turn: (now?.turn ?? 0) + 1 }).length, asked: asks.length, told: told.length, held: held(left), missed: missed(left, now),
+        met: met.length + made.size, ready: readyPeople({ people: secretsOf(state, (name, query) => tools.query(name, query), { clues: cluesShow(tools, state), live: tools.settings().live }), rows, turn: (now?.turn ?? 0) + 1 }).length, asked: asks.length, told: told.length, held: held(left), missed: missed(left, now),
         // (a clue shown counts as a sign: a pack secret's sign is its first clue now)
         ...(anySign((name, query) => tools.query(name, query)) ? { signs: Object.keys(signs).length + Object.keys(readNotebook(state?.domains?.notebook).clues).length } : {}),
     };

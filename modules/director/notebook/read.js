@@ -1,5 +1,6 @@
 // What the notebook reads of the state: the made-up secrets, a person's NPC State entry, and each person's next secret not yet told, of which at most three
-// are live. Pure over the state and the queries it is given: the same state gives the same answer. Ids and names here; a text only where a caller asks.
+// to five are live (the setting `ready.live`, owner 21 Dec; three by default). Pure over the state and the queries it is given: the same state gives the
+// same answer. Ids and names here; a text only where a caller asks.
 
 import { isTerminalNpcDeath } from '../../people/core/terminal-lifecycle.js';
 import { sceneTargets } from '../../people/core/core-merge-namesakes.js';
@@ -9,6 +10,8 @@ import { readNotebook } from './domain.js';
 import { canTalk } from '../can-talk.js';
 
 const LIVE = 3;
+// (how many are live: a whole number held to 3..5, else three)
+const liveOf = most => (Number.isSafeInteger(most) ? Math.min(5, Math.max(LIVE, most)) : LIVE);
 const isInt = value => Number.isSafeInteger(value);
 const ask = (query, name, args) => { try { const out = query(name, args); return Array.isArray(out) ? out : []; } catch { return []; } };
 const living = npc => Boolean(npc) && npc.archived !== true && !isTerminalNpcDeath(npc);
@@ -50,14 +53,15 @@ export function madeOf(state) {
 /**
  * Each person's next secret not yet told, one a person: their first pack secret (npc.secrets.open of everyone met) or their made-up one (neither told nor
  * set aside, the person living and not archived). → [{ person, name, note, kind: 'pack' | 'made', ready, present, withYou, seen, live }], best first: here,
- * (here) one that could be asked now, travelling with you, the most replies seen, the id. `live`: one of the first three; only a live secret is asked for. `ready`: a pack secret's gate is open;
+ * (here) one that could be asked now, travelling with you, the most replies seen, the id. `live`: one of the first `live` (the option: 3 to 5, else three);
+ * only a live secret is asked for. `ready`: a pack secret's gate is open;
  * a made-up one has no gate, and waits for its last clue (clue 2, or clue 1 when it kept one) to be shown (clues.js) while it was never asked for and `clues`
  * (the world pulse can tell one; else it waits for none). `present` as
  * npc.secrets.open reads it (the scene's list, else the stored flags); `withYou` and `seen` the dossier's. Someone who cannot talk yet (../can-talk.js: an
  * infant, an animal) is left out, so they hold no live place, until they grow; `everyone`: kept (a clue of a reply written before, clues.js; the
  * narrator's not-yet-told lines, queries.js lines).
  */
-export function secretsOf(state, query, { clues = true, everyone = false } = {}) {
+export function secretsOf(state, query, { clues = true, everyone = false, live = LIVE } = {}) {
     const npcs = state?.domains?.people?.npcs ?? {};
     const where = (person, present) => ({ present, withYou: npcs[person]?.withYou === true, seen: isInt(npcs[person]?.seenCount) && npcs[person].seenCount > 0 ? npcs[person].seenCount : 0 });
     const talks = person => everyone || canTalk(npcs[person]);
@@ -76,5 +80,6 @@ export function secretsOf(state, query, { clues = true, everyone = false } = {})
     const asked = untold.length && clues ? new Set(Object.values(state?.domains?.ready?.rows ?? {}).map(row => row?.note)) : new Set();
     const last = row => untold.find(item => item.key === row.note).clues.length;
     const waits = row => clues && row.kind === 'made' && last(row) > 0 && !Object.hasOwn(shown, `${row.note}#${last(row)}`) && !asked.has(row.note);
-    return rows.map((row, i) => ({ ...row, live: i < LIVE, ...(waits(row) ? { ready: false } : {}) }));
+    const most = liveOf(live);
+    return rows.map((row, i) => ({ ...row, live: i < most, ...(waits(row) ? { ready: false } : {}) }));
 }

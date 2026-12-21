@@ -20,6 +20,7 @@ const STEER = [
   ['director.stallDays', { label: 'An arc has stalled after', unit: 'story days' }],
   ['director.lowThreads', { label: 'Running low below', hint: null, unit: 'open threads' }],
   ['director.tellSecrets', {}],
+  ['director.liveSecrets', {}],
   ['director.worldNews', {}],
   ['director.lives', {}],
   ['director.hideBehind', { label: 'Plan spoilers hidden by default', hint: null }],
