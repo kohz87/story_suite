@@ -49,11 +49,11 @@ const GIVEN = ' When someone hands, lends or sells something to you or your part
 // (And the Director lines' kind words of 4 Dec, "(kind first: ! agenda Name)".)
 const KIND_FIRST = ' (kind first: ! agenda Name)';
 // (and the camp sentence of 4 Dec, "When you make camp …")
-const CAMP = ' When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing left set up, and + item X | from: the place when it is packed again.';
+const CAMP = ' When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing set up, and + item X | from: the place when it is packed again.';
 // (and its two sentences of 16 Dec on moving out and leaving mounts or gear behind)
 const MOVE_OUT = text => text.replace(/ When moving out of a place and taking what was kept there,[^"]*? the line that stables it\./g, '');
 // (and the arrows sentence of 4 Dec)
-const AMMO = ' Arrows, bolts and the like are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.';
+const AMMO = ' Arrows are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.';
 // (and the item grammar's ", sold or given away" of 12 Dec)
 const SOLD = ['when used up, lost, sold or given away', 'when used up or lost'];
 // (and the place line's `about:` of 13 Dec)
@@ -71,9 +71,20 @@ const Q = said => /\\*"/.exec(said)[0];
 // (and the tidy sentences of 21 Dec, and the first reply's ask for what the opening says the reader has instead of "nothing")
 const TIDY = text => text.replace(/ Add to an item already listed rather than naming it anew;[\s\S]*?write them gone in the same reply[^.]*\./g, '');
 const FIRST_BAG = text => text.replace(/nothing listed yet\. Write \+ item for each thing the opening says [^"]*? has, with \| equipped for what is worn\./g, 'nothing');
+// (and the item teaching of 21 Dec that counts what is used up by its pieces, with the words trimmed to make room: told as that build told it)
+const PIECE_WORDS = [
+    [/Anything used up counts by its pieces: qty is how many [^;]*?; only what has no pieces, a sack of grain or a heap of charcoal, keeps a note of how much is left \((\\*")4 days of food\1\)\. Write the change/g, 'with a note of how much is left (e.g. $14 days of food$1), and write the change'],
+    [/stays a consumable\)\. with a note/g, 'stays a consumable), with a note'],
+    [/Pay each find once, never again in a later reply\./g, 'Pay each find once. Do not repeat loot already paid in an earlier reply.'],
+    [/The first time the story names an item, its line may end (\\*")\| desc: a few words on what it is\1 \(at most 120 characters\), never after\./g, 'An item line may end with $1| desc: a few words on what the item is$1, at most 120 characters; write it the first time the story names the item, and leave it out after that.'],
+    [/only when you are there\./g, 'only when you are there; things at a place you are not at are out of reach.'],
+    [/Things bought or found for someone are items too:/g, 'Clothes and other things bought or found for someone are items too:'],
+    [/ gives it to Ys; for /g, " gives it to Ys: weapons and armour into Ys's Equipment, clothes and the rest into Ys's bag or Inventory; for "],
+];
+const PIECES = text => PIECE_WORDS.reduce((out, [from, to]) => out.replace(from, to), text);
 // (and the weight sentence of 21 Dec, rule mark itemWeight)
 const WEIGHT = text => text.replace(/ For something new and not small, add the weight of one: [^;]*?; not animals or carts\./g, '');
-const unsent = value => JSON.parse(WEIGHT(TIDY(FIRST_BAG(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value))))))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
+const unsent = value => JSON.parse(PIECES(WEIGHT(TIDY(FIRST_BAG(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value)))))))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });

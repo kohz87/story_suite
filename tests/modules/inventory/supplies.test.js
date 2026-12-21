@@ -76,7 +76,7 @@ test('the new-day line is a required line that names the supplies the reply did 
     assert.equal(inventoryTail(lamp, { currency: CURRENCY, chars: 2000, optionalChars: 800, days: 1, before: lamp }).lines.some(line => /passed/.test(line)), false, 'a worn thing is told under Equipped, not as a supply');
     assert.equal(tailOf([{ name: 'Bread' }]).lines.some(line => /have passed|has passed/.test(line)), false, 'no day passed');
     assert.equal(tailOf([{ name: 'Rope' }], { days: 3, before: inventoryOf([{ name: 'Rope' }]) }).lines.some(line => /passed/.test(line)), false, 'no supply');
-    assert.equal(upkeepCue(1, ['Bread']), '1 day has passed and these supplies were not changed for it: Bread. If the party used any, write ~ item Name | note: what is left, or ~ item Name | qty: 0 when it is gone; if not, write nothing.');
+    assert.equal(upkeepCue(1, ['Bread']), '1 day has passed and these supplies were not changed for it: Bread. If the party used any, write ~ item Name | qty: how many are left (a note for what has no pieces), or qty: 0 when it is gone; if not, write nothing.');
     assert.match(upkeepCue(2, ['Bread']), /^2 days have passed and /);
     assert.equal(upkeepCue(2, []), null);
 });
@@ -112,6 +112,13 @@ test('the reply after the day turns is asked once; the same day and the replies 
     assert.equal(await told(host, reply('Morning.', ['~ time March 4, 1200, 07:00 am'])), null, 'the same day');
     assert.equal(await told(host), upkeepCue(1, ['Smoked Eel']), 'next morning');
     assert.equal(await told(host), null, 'a reply with no clock sends nothing');
+});
+
+test('a day on: a reply that only lowered a supply\'s count asks nothing about it', async t => {
+    const host = await start(t);
+    await host.send('Dusk.', reply('Dusk.', ['~ time March 3, 1200, 11:00 pm']));
+    assert.equal(await told(host, reply('Morning; we eat.', ['~ time March 4, 1200, 07:00 am', '- item Smoked Eel | qty: 1'])), null);
+    assert.equal(host.sdk.query('inventory.items').find(item => item.name === 'Smoked Eel').qty, 5);
 });
 
 test('a two-day skip says 2 days, and swipe, regenerate, Re-read and reload send the same tail', async t => {

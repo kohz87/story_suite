@@ -55,6 +55,7 @@
 // And for the new rule mark `itemWeight` of 21 Dec (state hashes only, by script; every other field matched).
 // And the item grammar's weight sentence of 21 Dec ("For something new and not small, add its weight: …"), patched by script after the desc sentence.
 // And its rewording of 21 Dec ("…add the weight of one: …; not animals or carts."), patched by script in place.
+// And the item teaching of 21 Dec that counts what is used up by its pieces, with the coin, desc, gift, arrows, camp and tidy words trimmed to make room, patched by script in place.
 // And for the new rule mark `longTag` of 21 Dec (state hashes only, by script; every other field matched).
 // And for the new rule mark `rankTasks` of 21 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 import test from 'node:test';

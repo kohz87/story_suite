@@ -27,7 +27,7 @@ test('the first description stands: a later line fills an empty one and never wr
     assert.deepEqual([named(host, 'Hemp Rope').desc, named(host, 'Lamp').desc], ['ten metres, tarred', '']);
     await host.send('More.', reply('+ item Hemp Rope | desc: something else', '~ item Lamp | desc: a dented brass lamp'));
     assert.deepEqual([named(host, 'Hemp Rope').desc, named(host, 'Lamp').desc], ['ten metres, tarred', 'a dented brass lamp']);
-    assert.match(tail(host), /An item line may end with "\| desc:/);
+    assert.match(tail(host), /its line may end "\| desc:/);
 });
 
 test('the reader\'s Edit sets and clears the description, and a long one is cut to 120 characters', async t => {

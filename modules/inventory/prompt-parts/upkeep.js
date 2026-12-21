@@ -49,7 +49,7 @@ export function unchangedSupplyNames(rows, inventory, before, nameOf) {
 export function upkeepCue(days, names) {
     if (!names.length) return null;
     const head = `${days === 1 ? '1 day has' : `${days} days have`} passed and these supplies were not changed for it: `;
-    const foot = '. If the party used any, write ~ item Name | note: what is left, or ~ item Name | qty: 0 when it is gone; if not, write nothing.';
+    const foot = '. If the party used any, write ~ item Name | qty: how many are left (a note for what has no pieces), or qty: 0 when it is gone; if not, write nothing.';
     let told = [];
     for (const name of names) {
         const next = [...told, name];

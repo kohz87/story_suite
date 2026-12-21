@@ -19,8 +19,8 @@ test('every inventory block registers, and no id is repeated', () => {
 });
 
 test('the item teaching is the text the item grammar teaches now', () => {
-    assert.match(byId('inventory.teach.desc').text, /^An item line may end with "\| desc: a few words on what the item is", at most 120 characters; /);
-    assert.match(byId('inventory.teach.containers').text, /^An item put in a carried pack, quiver or pouch takes "\| in: Pack", and one loaded on a mount or cart takes "\| on: Brown mare"\. .*takes it back\. Clothes and other things bought or found for someone are items too: .*"\+ item Calfskin boots \| equipped"\. Arrows, bolts and the like are their own item in the quiver: \+ item Iron arrows \| qty: 16 \| in: Quiver\.$/);
+    assert.match(byId('inventory.teach.desc').text, /^The first time the story names an item, its line may end "\| desc: a few words on what it is" \(at most 120 characters\), never after\.$/);
+    assert.match(byId('inventory.teach.containers').text, /^An item put in a carried pack, quiver or pouch takes "\| in: Pack", and one loaded on a mount or cart takes "\| on: Brown mare"\. .*takes it back\. Things bought or found for someone are items too: .*"\+ item Calfskin boots \| equipped"\. Arrows are their own item in the quiver: \+ item Iron arrows \| qty: 16 \| in: Quiver\.$/);
 });
 
 test('a mount is one + mount line, and an item only with Transport off', () => {
@@ -51,8 +51,8 @@ test('the coin line with coins worth more than one fills from the worth sentence
 test('the tidy teaching is a block of its own (a reader who edited the older item blocks still gets it), with each line form it names', () => {
     const { text, id } = byId('inventory.teach.tidy');
     assert.equal(id, 'inventory.teach.tidy');
-    for (const form of ['- item Name | qty: how many', '- item Name | qty: how many | from: the place', '"~ item Frieze cloak | equipped: none"', '"~ item Frieze cloak | equipped: cloak"', '"| left at: that place"']) assert.ok(text.includes(form), form);
-    assert.match(text, /^Add to an item already listed rather than naming it anew; keep one entry for each kind of food or fodder, and change its note when it is restocked\. /);
+    for (const form of ['- item Name | qty: how many', '- item Name | qty: how many | from: the place', '"~ item Frieze cloak | equipped: none"', '"equipped: cloak" puts it on', '"| left at: that place"']) assert.ok(text.includes(form), form);
+    assert.match(text, /^Add to an item already listed rather than naming it anew; keep one entry for each kind of food or fodder, and add to its qty \(or note\) when it is restocked\. /);
     assert.match(text, /take the old ones off or write them gone in the same reply; a companion's old ones, write gone\.$/);
     assert.equal(INVENTORY_PROMPT_BLOCKS.findIndex(block => block.id === 'inventory.teach.tidy'), 6, 'new, after the six older ones, not folded into an older block');
 });

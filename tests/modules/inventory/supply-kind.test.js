@@ -111,3 +111,32 @@ test('equipment cannot be made a supply', async t => {
     assert.equal(refused.ok, false);
     assert.equal(defNamed(host, 'Iron Sword').kind, 'equipment');
 });
+
+// (owner, 21 Dec: anything used up counts by its pieces in qty; one used is qty one less, the lot and its note stay)
+test('a supply counted by its pieces: one used lowers qty and keeps the note, a restock adds to the one entry; a potion too', async t => {
+    installFakeDom();
+    const host = await start(t, true);
+    const FLASK = 'Flask of sweet goat-milk';
+    await host.send('Buy.', reply('Bought.', [`+ item ${FLASK} | qty: 4 | kind: supply | note: 8 feedings`, '+ item Healing Potion | qty: 3 | kind: consumable']));
+    await host.send('Feed.', reply('The kid drinks.', [`- item ${FLASK} | qty: 1`]));
+    assert.deepEqual([stackNamed(host, FLASK).qty, stackNamed(host, FLASK).note, defNamed(host, FLASK).kind], [3, '8 feedings', 'supply']);
+    await host.send('On.', 'On.');
+    assert.match(sentTail(host), new RegExp(`^Supplies: .*${FLASK} ×3 \\(8 feedings\\)`, 'm'));
+    await host.send('Market.', reply('More milk.', [`+ item ${FLASK} | qty: 2 | note: 8 feedings`]));
+    assert.deepEqual(bagOf(host).items.filter(item => item.name === FLASK).map(item => item.qty), [5], 'one entry');
+    await host.send('Days.', reply('Two days of feeding.', [`~ item ${FLASK} | qty: 2`]));
+    assert.equal(stackNamed(host, FLASK).qty, 2);
+    const used = await host.sdk.command('inventory.consume', { stack: stackNamed(host, FLASK).stack });
+    assert.equal(used.ok, true, used.message);
+    assert.deepEqual([stackNamed(host, FLASK).qty, stackNamed(host, FLASK).note], [1, '8 feedings'], 'the Bag\'s use takes one piece');
+    await host.send('Drink.', reply('I drank one.', ['- item Healing Potion | qty: 1 | used: yes']));
+    // (a restock line without the note makes a second lot beside it, as any other note does; the Supplies line joins them)
+    await host.send('Market.', reply('More milk.', [`+ item ${FLASK} | qty: 2`]));
+    assert.deepEqual(bagOf(host).items.filter(item => item.name === FLASK).map(item => item.qty).sort(), [1, 2]);
+    await host.send('On.', 'On.');
+    assert.match(sentTail(host), new RegExp(`${FLASK} ×3 \\(8 feedings\\)`));
+    assert.equal(stackNamed(host, 'Healing Potion').qty, 2);
+    const live = JSON.stringify(host.head().domains.inventory);
+    host.store.rebuild();
+    assert.equal(JSON.stringify(host.head().domains.inventory), live, 'replay');
+});
