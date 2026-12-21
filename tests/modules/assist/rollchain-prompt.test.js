@@ -7,17 +7,19 @@ import {
 } from '../../../modules/assist/index.js';
 import { fakeModel, on, reply, user, view } from './helpers/fakes.js';
 
-const DC_LINE = 'Pick dc from the task and its conditions (dark, weather, ground, how many and how skilled the foes are), as the story just before the message shows them, not from who tries it (their skill is added later):';
-const APPROVED = `No roll (answer: none): talk, questions, plans; moving, looking around, everyday work; a routine use of a skill someone has; anything with little at stake or time to do it right; time the message skips or sums up.
+// (owner, 20 Dec: everyday work never rolls, the lead's line verbatim; dc names the rank the task itself takes, with the seven rank words)
+const DC_LINE = 'dc: the rank the task itself takes, whoever tries it, in its conditions (dark, weather, ground, foes):';
+const APPROVED = `No roll (answer: none): talk, plans, moving, looking around, a time skip.
+Everyday work never rolls, whoever does it: cooking, mending, harnessing, skinning, ordinary smithing, setting up camp, buying or selling at a fair price, asking a plain question. Roll it only when something is working against them right now: a foe, a chase, a storm, a deadline about to be missed, someone with a reason to refuse.
 Roll only tries that could fail, where failing matters: the reader's own, and those of the companions named below. One line per try, in the order the message tells them, at most 5 (at most 3 by the reader). A try whose ending the message already wrote is still rolled:
-? check <skill> — <what is attempted> | dc: fair|normal|hard|very hard|near impossible | who: <companion's name; leave out for the reader>`;
+? check <skill> — <what is attempted> | dc: novice|apprentice|adept|expert|master|grandmaster|legend | who: <companion's name; leave out for the reader>`;
 const CLOSE = `Never a general word such as magic or combat: for a companion name their skill the try uses; for the reader a listed skill, the power in the message's own words, or the weapon's kind (blades, archery).
 Answer with those lines only, or none.`;
 
 test('the head holds the approved lines verbatim and stays first; the reader\'s skills, then the companions, then the message', () => {
-    assert.ok(CLASSIFIER_HEAD.startsWith(`You sort one message a reader wrote in an interactive story.\nFirst decide whether the message needs a roll at all.\n${APPROVED}\n<skill> is one or two plain words`));
-    assert.ok(CLASSIFIER_HEAD.includes(`\n${DC_LINE}\nfair:`));
-    assert.ok(CLASSIFIER_HEAD.includes(`near impossible: almost never works (talk a dragon out of its hoard)\n${CLOSE}\n\nThe message:`));
+    assert.ok(CLASSIFIER_HEAD.startsWith(`You sort one message a reader wrote in an interactive story.\n${APPROVED}\n<skill> is one or two plain words`));
+    assert.ok(CLASSIFIER_HEAD.includes(`\n${DC_LINE}\nnovice: a small risk (slip past a dozing guard); apprentice; adept:`));
+    assert.ok(CLASSIFIER_HEAD.includes(`grandmaster: almost never done (talk a dragon out of its hoard); legend: a feat told for ages\n${CLOSE}\n\nThe message:`));
     const prompt = classifierPrompt('I loose, and Wren calls the storm.', ['Archery'], [{ name: 'Wren', skills: ['Stormcall', 'Sneaking'] }, { name: 'Odo', skills: [] }]);
     assert.ok(prompt.startsWith(`${CLASSIFIER_HEAD}\nThe reader's own skills (name one of these as <skill> when it is what the action uses; when none fits, name the plain skill the try uses, such as persuasion or deception): Archery\nCompanions here and their skills (name one of these as <skill> for that companion's try when it is what they use): Wren: Stormcall, Sneaking; Odo\n"""\n`), prompt);
     assert.doesNotMatch(classifierPrompt('Hello.', ['Archery'], []), /Companions here/);

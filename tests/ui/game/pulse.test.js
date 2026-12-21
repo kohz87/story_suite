@@ -23,17 +23,22 @@ test('checkRows turns recorded results into who, what and the working', () => {
   assert.deepEqual(rows[0], { who: 'Sai', what: 'Climb', working: 'vs 14 · 17 + 2', band: 'success', tone: 'good' });
   assert.deepEqual([rows[1].what, rows[1].working], ['plain check', 'vs 12 · 6 − 2']);
   assert.deepEqual(checkRows(null), []);
+  const free = checkRows([{ who: 'You', skill: 'Archery', difficulty: 'apprentice', dc: 8, die: 0, mod: 0, total: 0, band: 'success', unrolled: 'Adept' }])[0];
+  assert.equal(free.working, 'apprentice · no roll (Adept)', 'rule mark rankTasks: a pass without a roll shows no die');
 });
 
-test('Check numbers: the checks module\'s settings in the mock\'s groups with their defaults, else the built-in words', () => {
+// (rule mark rankTasks: the task levels took the place of the difficulty words, which older replies still read)
+test('Check numbers: the checks module\'s settings in the mock\'s groups with their defaults, else the built-in task levels', () => {
   const none = checkNumbers(null, null);
   assert.equal(none.fromSettings, false);
   assert.equal(none.groups[0].rows.length, 0);
-  const have = checkNumbers({ dcEasy: 11, dcFair: 12, rankNovice: 0, rankAdept: 2, weightNovice: 100 }, null);
-  assert.equal(have.groups[0].summary, 'easy 11 · fair 12');
+  assert.equal(none.groups[0].summary, 'novice 5 · apprentice 8 · adept 11 · expert 14 · master 17 · grandmaster 20 · legend 23');
+  const have = checkNumbers({ dcEasy: 11, dcFair: 12, levelNovice: 6, levelApprentice: 8, rankNovice: 0, rankAdept: 2, weightNovice: 100 }, null);
+  assert.equal(have.groups[0].summary, 'novice 6 · apprentice 8');
   assert.equal(have.groups[1].summary, 'Novice +0 · Adept +2');
   assert.equal(have.groups[2].summary, '100%');
-  assert.deepEqual(have.groups[0].rows[0], { key: 'game.checks.dcEasy', type: 'num', label: 'easy', value: 11, default: 10 });
+  assert.deepEqual(have.groups[0].rows[0], { key: 'game.checks.levelNovice', type: 'num', label: 'novice', value: 6, default: 5 });
+  assert.ok(have.groups.every(group => group.rows.every(row => !/dc/u.test(row.key))), 'no difficulty word row');
   const ranks = ['rankNovice', 'rankApprentice', 'rankAdept', 'rankExpert', 'rankMaster', 'rankGrandmaster', 'rankLegend'];
   const old = checkNumbers({ dcEasy: 10, ...Object.fromEntries(ranks.map((key, at) => [key, at])) }, null).groups.find(group => group.id === 'ranks');
   assert.deepEqual(old.rows.map(row => row.default), [2, 4, 6, 8, 10, 12, 14], 'Reset all to default gives Novice +2 … Legend +14');
@@ -42,16 +47,16 @@ test('Check numbers: the checks module\'s settings in the mock\'s groups with th
 test('Edit opens one group\'s fields in the edit window, and Reset all to default sends every editable row', () => {
   installFakeDom();
   const sent = [];
-  const box = buildCheckNumbers(checkNumbers({ dcEasy: 11, rankNovice: 1 }, null), { onReset: rows => sent.push(rows.map(r => r.key)) });
+  const box = buildCheckNumbers(checkNumbers({ dcEasy: 11, levelNovice: 6, rankNovice: 1 }, null), { onReset: rows => sent.push(rows.map(r => r.key)) });
   assert.equal(activeEditWindow(), null);
   box.querySelector('[data-act="numbers-edit"]').click();
   assertInEditWindow(activeEditWindow().querySelector('.grow'));
-  assert.equal(activeEditWindow().querySelector('.ew-title').textContent, 'Difficulty words');
+  assert.equal(activeEditWindow().querySelector('.ew-title').textContent, 'Task levels');
   editWindowButton('cancel').click();
   assert.equal(activeEditWindow(), null);
   box.querySelector('[data-act="checks-reset"]').click();
-  assert.deepEqual(sent, [['game.checks.dcEasy', 'game.checks.rankNovice']]);
-  assert.equal(buildCheckNumbers(checkNumbers(null, null)).querySelector('[data-act="numbers-edit"][data-group="words"]'), null);
+  assert.deepEqual(sent, [['game.checks.levelNovice', 'game.checks.rankNovice']]);
+  assert.equal(buildCheckNumbers(checkNumbers(null, null)).querySelector('[data-act="numbers-edit"][data-group="levels"]'), null);
 });
 
 test('a pulse is named only while the plan is shown; a skipped one always says why', () => {
@@ -64,12 +69,12 @@ test('a pulse is named only while the plan is shown; a skipped one always says w
   assert.match(buildRecentPulses([]).textContent, /Nothing has moved yet/);
 });
 
-test('the Checks rows map the two switches to their features and the difficulty to the module that holds it', () => {
+test('the Checks rows map the two switches to their features; the difficulty when none is written is the adept task level, under Check numbers', () => {
   const answers = { values: {}, features: [{ id: 'story-block.preroll', on: true }, { id: 'npc-state-delta.social', on: false }] };
   const rows = selectGamePulse(() => null, { answers }).checkRows;
   assert.deepEqual(rows.slice(0, 2).map(r => [r.key, r.value]), [['game.preroll', true], ['game.socialDossier', false]]);
   const own = selectGamePulse(() => null, { answers, checkValues: { dcEasy: 10, defaultDc: 13 } }).checkRows;
-  assert.deepEqual(own.filter(r => r.key === 'game.checks.defaultDc').map(r => r.value), [13]);
+  assert.deepEqual(own.filter(r => /defaultDc/u.test(r.key)), [], 'the default difficulty only older replies read is not shown');
 });
 
 test('Recent checks colours each band, and says none have been rolled', () => {

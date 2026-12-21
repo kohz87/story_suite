@@ -11,15 +11,16 @@ const rolled = host => host.store.receipts().map(item => item.receipt).filter(it
 const free = host => host.sdk.command('skills.apply', { write: 'wr_free0001', skills: [{ name: 'Climbing' }] }, { cause: 'ui' });
 const quiet = host => assert.deepEqual(host.turn.problems().filter(problem => !problem.quiet).map(problem => problem.message), []);
 
+// (rule mark rankTasks: Strain stays by the number, from 16 one step and from 18 two: expert 14 none, master 17 one, grandmaster 20 two)
 test('under the mark the difficulty sets the Strain, whatever the skill\'s cost: below hard none, hard one step, very hard two', async t => {
     const { host, live } = await begin(t);
     assert.equal((await free(host)).ok, true);
     await host.send('1.', reply('Draw.', '? check Archery — a straining skill, an ordinary try | dc: 15'));
     assert.equal(strain(host), 0);
-    await host.send('2.', reply('Up.', '? check Climbing — a free skill | dc: hard'));
+    await host.send('2.', reply('Up.', '? check Climbing — a free skill | dc: master'));
     assert.equal(strain(host), 1);
     await host.send('3.', reply('Rest.', '~ rest you | kind: night'));
-    await host.send('4.', reply('Up.', '? check Climbing — the overhang | dc: very hard'));
+    await host.send('4.', reply('Up.', '? check Climbing — the overhang | dc: grandmaster'));
     assert.equal(strain(host), 2);
     await host.send('5.', reply('Call.', '? check Lightning — the gate | who: Sai | dc: near impossible'));
     assert.equal(them(host), 2, 'a companion\'s ability with no cost strains the same way');
@@ -31,12 +32,12 @@ test('under the mark the difficulty sets the Strain, whatever the skill\'s cost:
 
 test('at Spent only a try that strains is harder', async t => {
     const { host, live } = await begin(t);
-    for (const n of [1, 2]) await host.send(`${n}.`, reply('Draw.', `? check Archery — mark ${n} | dc: very hard`));
+    for (const n of [1, 2]) await host.send(`${n}.`, reply('Draw.', `? check Archery — mark ${n} | dc: grandmaster`));
     assert.equal(strain(host), 3);
     const spent = () => added(checks(host).at(-1)).filter(([reason]) => reason === 'Spent');
-    await host.send('3.', reply('Draw.', '? check Archery — an easy mark | dc: fair'));
+    await host.send('3.', reply('Draw.', '? check Archery — an ordinary mark | dc: adept'));
     assert.deepEqual(spent(), []);
-    await host.send('4.', reply('Draw.', '? check Archery — a hard mark | dc: hard'));
+    await host.send('4.', reply('Draw.', '? check Archery — a hard mark | dc: master'));
     assert.deepEqual(spent(), [['Spent', -2]]);
     live('Spent');
 });
@@ -64,12 +65,12 @@ const rolls = host => host.sdk.query('reply.rolls', { index: host.ctx.chat.lengt
 
 test('a roll\'s practice is on its receipt\'s data and in its Rolls, the reader\'s and a companion\'s, after a reload too; no summary has it', async t => {
     const { host } = await begin(t);
-    await host.send('1.', reply('Draw.', '? check Archery — the mark | dc: fair', '? check Lightning — the gate | who: Sai | dc: fair'));
+    await host.send('1.', reply('Draw.', '? check Archery — the mark | dc: adept', '? check Lightning — the gate | who: Sai | dc: fair'));
     const [mine, theirs] = rolled(host);
     const row = host.sdk.query('skills.skill', { name: 'Archery' });
     const told = [`Archery +${row.progress} (${row.progress}/100)`, `Sai: Lightning +${sai(host).progress} (${sai(host).progress}/100)`];
     assert.deepEqual([mine.data.aside, theirs.data.aside], told);
-    assert.match(mine.summary, /^You try Archery: d20 \d+ \+6 = \d+ against 12, (a great success|success|success at a cost|a failure)\.$/u);
+    assert.match(mine.summary, /^You try Archery: d20 \d+ \+6 = \d+ against 11, (a great success|success|success at a cost|a failure)\.$/u);
     assert.doesNotMatch(theirs.summary, /\/100/u);
     assert.deepEqual(rolls(host).map(item => item.note), told);
     await host.store.flush();

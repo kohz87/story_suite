@@ -160,7 +160,7 @@ test('an older pre-roll (stored without the rule) adds no skill on Re-read', asy
     const { hookEntries } = host.registry;
     const older = fn => Object.assign(async (...args) => {
         const result = await fn(...args);
-        for (const command of result?.commands ?? []) delete command.payload.rollTeaches;
+        for (const command of result?.commands ?? []) { delete command.payload.rollTeaches; delete command.payload.rankTasks; }
         return result;
     }, { timeoutMs: fn.timeoutMs });
     host.registry.hookEntries = name => (name === 'beforeGenerate' ? hookEntries(name).map(entry => ({ ...entry, fn: older(entry.fn) })) : hookEntries(name));

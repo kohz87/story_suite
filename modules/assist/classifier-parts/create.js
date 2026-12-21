@@ -73,8 +73,8 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
             note('skipped', { key, message: 'no module keeps checks' });
             return null;
         }
-        // (rankFromTwo, skillsPass, normalWord, rollTeaches and rollChain: the checks read today's numbers and rules; a pre-roll stored before a mark keeps the old ones on Re-read)
-        const prepared = lines => ({ lines: [CHAIN_LINE], commands: [{ type: PRECHECK, payload: { key, lines, rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true, rollTeaches: true } }] });
+        // (rankFromTwo, skillsPass, normalWord, rollTeaches, rankTasks and rollChain: the checks read today's numbers and rules; a pre-roll stored before a mark keeps the old ones on Re-read)
+        const prepared = lines => ({ lines: [CHAIN_LINE], commands: [{ type: PRECHECK, payload: { key, lines, rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true, rollTeaches: true, rankTasks: true } }] });
         // The reader's own skills, so a check names one when it fits (its rank, gear and practice then count).
         let skills = [];
         try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 40); } catch { skills = []; }

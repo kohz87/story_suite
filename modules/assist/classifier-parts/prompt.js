@@ -12,22 +12,21 @@ const COMPANION_SKILLS = 8;
 // The reader's own skills (up to 40 names) are cut to whole names within this many characters, so the prompt stays within PROMPT_BUDGET.
 const SKILLS_CHARS = 420;
 
-// (owner, 5 Dec: the roll is for a try that could fail where failing matters, and each difficulty word says what it means)
+// (owner, 5 Dec: the roll is for a try that could fail where failing matters; 20 Dec: everyday work never rolls, and dc names the rank the task
+// itself takes, the seven rank words, as the narrator's difficulty line does)
 // The same text for every message of every chat, first in the prompt, so a provider's prompt cache
 // can keep it; only the reader's message (last) changes.
 export const CLASSIFIER_HEAD = [
     'You sort one message a reader wrote in an interactive story.',
-    'First decide whether the message needs a roll at all.',
-    'No roll (answer: none): talk, questions, plans; moving, looking around, everyday work; a routine use of a skill someone has; anything with little at stake or time to do it right; time the message skips or sums up.',
+    'No roll (answer: none): talk, plans, moving, looking around, a time skip.',
+    'Everyday work never rolls, whoever does it: cooking, mending, harnessing, skinning, ordinary smithing, setting up camp, buying or selling at a fair price, asking a plain question. Roll it only when something is working against them right now: a foe, a chase, a storm, a deadline about to be missed, someone with a reason to refuse.',
     'Roll only tries that could fail, where failing matters: the reader\'s own, and those of the companions named below. One line per try, in the order the message tells them, at most 5 (at most 3 by the reader). A try whose ending the message already wrote is still rolled:',
-    '? check <skill> — <what is attempted> | dc: fair|normal|hard|very hard|near impossible | who: <companion\'s name; leave out for the reader>',
+    '? check <skill> — <what is attempted> | dc: novice|apprentice|adept|expert|master|grandmaster|legend | who: <companion\'s name; leave out for the reader>',
     '<skill> is one or two plain words, the widest that fits: athletics (climbing, swimming), animal handling (riding), survival (tracking), stealth, perception, persuasion, deception, crafting, lore.',
-    'Pick dc from the task and its conditions (dark, weather, ground, how many and how skilled the foes are), as the story just before the message shows them, not from who tries it (their skill is added later):',
-    'fair: a small risk (slip past a dozing guard)',
-    'normal: an ordinary risky try (pick a plain lock, sneak past an alert guard, strike a trained fighter)',
-    'hard: real danger, a skilled opponent or bad conditions (a shot in a gale, lie to a suspicious captain)',
-    'very hard: a feat few could do (leap a rooftop gap under fire)',
-    'near impossible: almost never works (talk a dragon out of its hoard)',
+    'dc: the rank the task itself takes, whoever tries it, in its conditions (dark, weather, ground, foes):',
+    'novice: a small risk (slip past a dozing guard); apprentice; adept: an ordinary risky try (pick a plain lock, strike a trained fighter)',
+    'expert: real danger, a skilled opponent; master: a feat few could do (leap a rooftop gap under fire)',
+    'grandmaster: almost never done (talk a dragon out of its hoard); legend: a feat told for ages',
     'Never a general word such as magic or combat: for a companion name their skill the try uses; for the reader a listed skill, the power in the message\'s own words, or the weapon\'s kind (blades, archery).',
     'Answer with those lines only, or none.',
     '',

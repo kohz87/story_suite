@@ -14,7 +14,8 @@ import { realSettings } from '../fixtures/real-settings.js';
 const INVENTORY = JSON.parse(readFileSync(new URL('./row-inventory.json', import.meta.url), 'utf8'));
 // Rows removed on purpose (each with its reason).
 // The Status strip feature: removed with the reply tabs (lane U1). "Story checks use your stats": the v1 story checks are gone (lane C).
-const REMOVED = new Set(['modules.chat.story-block.story-block.hud', 'rpg.storyChecksUseYourStats', 'modules.chat.story-block.story-block.rpg']);   // the RPG switch: the RPG is gone
+// "Difficulty when none is written": the adept task level took its place (rule mark rankTasks, 20 Dec); older replies still read the stored number.
+const REMOVED = new Set(['modules.chat.story-block.story-block.hud', 'rpg.storyChecksUseYourStats', 'modules.chat.story-block.story-block.rpg', 'director.defaultDc']);   // the RPG switch: the RPG is gone
 
 const real = await realSettings({ worldEvents: true });
 

@@ -12,8 +12,8 @@ export const STORY_KEYS = new Set([
 
 // The Pulse and checks page: the world pulse and the checks (default difficulty, feelings in social checks, the check numbers).
 export const PULSE_KEYS = new Set([
-  'director.pulse', 'director.pulseInvents', 'director.showUnderReply', 'director.defaultDc', 'director.social', 'director.socialScale', 'director.socialCap',
-  ...Object.keys(NUMBER_SCHEMA).filter(field => field !== 'defaultDc').map(field => `director.check.${field}`),
+  'director.pulse', 'director.pulseInvents', 'director.showUnderReply', 'director.social', 'director.socialScale', 'director.socialCap',
+  ...Object.entries(NUMBER_SCHEMA).filter(([, def]) => def.older !== true).map(([field]) => `director.check.${field}`),
 ]);
 
 // Settings › Cast and names: the cast's size and the names and initiative rules.

@@ -23,7 +23,7 @@ test('a pre-rolled check practises its skill once, and the same through a swipe,
 
     const [row] = sdk.query('checks.recent', {});
     assert.deepEqual(row.parts.map(part => [part.reason, part.amount]), [['Stealth (Novice)', 2]], 'a new pre-roll reads Novice +2 (rankFromTwo)');
-    const paid = at => ({ failure: 5, great: 20 })[at] ?? 10;   // (dc 12: under skillsPass)
+    const paid = at => ({ failure: 5, 'at a cost': 10 })[at] ?? 20;   // (dc 12: above the adept task level, so a success is a hard one: rankTasks)
     const gain = paid(row.band);
     assert.equal(progress(), start + gain, 'once, from the pre-roll');
     const live = label => {

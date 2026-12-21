@@ -78,7 +78,7 @@ test('each Reset puts back exactly that page, and leaves the others as they were
   const set = (key, value) => port.command('settings.set', { key, value });
   const reset = name => port.command('settings.action', { key: 'settings.reset', value: `Reset ${name} to defaults` });
 
-  await set('host.textSize', '120%'); await set('host.tailBudget', 3000); await set('world.era', 'Age of Tests'); await set('director.defaultDc', 17);
+  await set('host.textSize', '120%'); await set('host.tailBudget', 3000); await set('world.era', 'Age of Tests'); await set('director.check.levelAdept', 17);
   await set('extras.chatterLines', 7); await set('calls.queue', false); await set('calls.keepBlocks', false);
   const wasOn = feature('story-block.chatter').on;
   await port.command('settings.set', { key: 'modules.chat.extras.chatter', value: !wasOn });
@@ -92,11 +92,11 @@ test('each Reset puts back exactly that page, and leaves the others as they were
 
   assert.equal((await reset('World and time')).ok, true);
   assert.equal(dir()['tracker.calendar.era'], BUILTIN_MODULES[0].settings.defaults['tracker.calendar.era']);
-  assert.equal(host.sdk.settings('checks').defaultDc, 17, 'World leaves the Director page');
+  assert.equal(host.sdk.settings('checks').levelAdept, 17, 'World leaves the Director page');
   await set('director.cooldown', 9);
   assert.equal((await reset('Cast and names')).ok, true);
   assert.equal(dir()['tracker.initiativeCooldown'], BUILTIN_MODULES[0].settings.defaults['tracker.initiativeCooldown']);
-  assert.equal(host.sdk.settings('checks').defaultDc, 17, 'the Pulse and checks rows are not on Cast and names');
+  assert.equal(host.sdk.settings('checks').levelAdept, 17, 'the Pulse and checks rows are not on Cast and names');
 
   assert.equal(blk().chatterMax, 7, 'Cast and names leaves Chat extras');
   assert.equal((await reset('Chat extras')).ok, true);
@@ -113,7 +113,7 @@ test('the Director page is drawn with its defaults when the host holds no Direct
     const section = selectDirector(answers);
     assert.equal(section?.id, 'director');
     assert.ok(section.rows.length > 10);
-    const dc = section.rows.find(r => r.key === 'director.defaultDc');
+    const dc = section.rows.find(r => r.key === 'director.check.levelAdept');
     assert.equal(dc.value, dc.default);
     assert.ok(Number.isFinite(dc.value));
   }
@@ -139,10 +139,10 @@ test('a page Reset clears what it puts back: its keys are no longer stored, and 
   const { host, port } = await live(t);
   const set = (key, value) => port.command('settings.set', { key, value });
   const reset = name => port.command('settings.action', { key: 'settings.reset', value: `Reset ${name} to defaults` });
-  await set('host.textSize', '120%'); await set('host.tailBudget', 3000); await set('world.era', 'Age of Tests'); await set('director.defaultDc', 17); await set('extras.chatterLines', 7);
+  await set('host.textSize', '120%'); await set('host.tailBudget', 3000); await set('world.era', 'Age of Tests'); await set('director.check.levelAdept', 17); await set('extras.chatterLines', 7);
   for (const name of ['Look', 'Budgets', 'World and time', 'Pulse and checks', 'Chat extras']) assert.equal((await reset(name)).ok, true, name);
   const stored = id => host.settings.stored(id);
-  for (const [id, key] of [[null, 'textSize'], [null, 'tailBudget'], ['story-director', 'tracker.calendar.era'], ['checks', 'defaultDc'], ['story-block', 'chatterMax']]) {
+  for (const [id, key] of [[null, 'textSize'], [null, 'tailBudget'], ['story-director', 'tracker.calendar.era'], ['checks', 'levelAdept'], ['story-block', 'chatterMax']]) {
     assert.equal(Object.hasOwn(stored(id), key), false, `${id ?? 'host'}.${key} cleared`);
   }
   assert.equal(host.sdk.settings().textSize, '100');

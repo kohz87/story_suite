@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rollsOf, ROLLS_QUERY } from '../../../ui/select/rolls.js';
+import { rollsSection } from '../../../ui/chat/fold-rolls.js';
+import { installFakeDom } from '../../helpers/ui-fake-dom.js';
 
 const ROW = {
   who: 'Rav',
@@ -76,4 +78,14 @@ test('text is plain and trimmed; a long skill name is cut, not parsed', () => {
   const [roll] = rollsOf([{ ...ROW, who: '  <b>Rav</b>\n  ', skill: 'x'.repeat(60) }]);
   assert.equal(roll.who, '<b>Rav</b>');
   assert.equal(roll.what.length, 40);
+});
+
+test('a task below the roller\'s rank passed without a roll: no die, the rank before the difficulty, "no roll" on its chip (rule mark rankTasks)', () => {
+  installFakeDom();
+  const [roll] = rollsOf([{ who: 'You', skill: 'Archery', difficulty: 'apprentice (8)', die: 0, parts: [], total: 0, band: 'success', unrolled: true, rank: 'Adept', note: 'Archery +1 (1/100)' }]);
+  assert.deepEqual([roll.die, roll.line, roll.against, roll.sum, roll.unrolled, roll.word], [null, 'Archery · no roll · success', 'Adept · apprentice (8)', 'passes without a roll', true, 'success']);
+  const open = rollsSection({ rolls: [roll], open: true });
+  assert.match(open.textContent, /Adept · apprentice \(8\)passes without a roll → success/u);
+  assert.doesNotMatch(open.textContent, /d20|→ 0|\b0 →/u);
+  assert.equal(rollsOf([{ ...ROW, unrolled: false }])[0].unrolled, false, 'a rolled check is as before');
 });

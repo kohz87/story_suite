@@ -1,7 +1,8 @@
 // The `checks.roll` command: one d20 for a check, the modifier parts (the actor's standalone bonuses, NPC State's social answer), against the
 // difficulty, banded, and recorded as one result row for the reply it stands on. Only the story's capture, the pre-roll and the system may ask
 // for one. Replay == live: the die comes from the host's seeded roll and the row lives in the checks log. The roller (the reader, a standalone actor, or a person NPC State knows) adds their skill's bonus and practises it
-// (skill-use.js, the Skills switch). No Strain here.
+// (skill-use.js, the Skills switch). No Strain here. Under the rule mark rankTasks a task below the roller's rank passes without a die, and a failure
+// at Expert rank or above tells the narrator it was no clumsy one (rank-pass.js).
 
 import { STATS, statForCheck } from './stat-words.js';
 import { ask } from './ask.js';
@@ -10,7 +11,9 @@ import { ACTOR_ID } from './ids.js';
 import { MAX_LOG } from './limits.js';
 import { draftChecks } from './draft.js';
 import { combine, socialParts, standaloneParts } from './roll.js';
-import { ranksBefore } from './numbers-read.js';
+import { RANK_NAMES, ranksBefore } from './numbers-read.js';
+import { LEVEL_WORDS, levelOf } from './difficulty.js';
+import { EXPERT_FAILURE, expertFailed, passesUnrolled, unrolledText } from './rank-pass.js';
 import { checkNumbers, passOn } from '../skills/numbers.js';
 import { policyOf } from './state.js';
 import { resultRow } from './record.js';
@@ -35,7 +38,7 @@ function knownEvidence(ctx, id) {
 
 /** Checks the payload's shape and returns the skill words. */
 function checkPayload(ctx, payload) {
-    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass', 'normalWord', 'rollTeaches', 'chain'];
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass', 'normalWord', 'rollTeaches', 'rankTasks', 'chain'];
     if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
     const extra = Object.keys(payload).find(key => !keys.includes(key));
     if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
@@ -46,6 +49,7 @@ function checkPayload(ctx, payload) {
     if (payload.skillsPass !== undefined && payload.skillsPass !== true) ctx.fail('INVALID', 'skillsPass is true or left out.');
     if (payload.normalWord !== undefined && payload.normalWord !== true) ctx.fail('INVALID', 'normalWord is true or left out.');
     if (payload.rollTeaches !== undefined && payload.rollTeaches !== true) ctx.fail('INVALID', 'rollTeaches is true or left out.');
+    if (payload.rankTasks !== undefined && payload.rankTasks !== true) ctx.fail('INVALID', 'rankTasks is true or left out.');
     if (payload.chain !== undefined && !(Number.isSafeInteger(payload.chain) && payload.chain >= 1 && payload.chain <= 5)) ctx.fail('INVALID', 'chain is a roll number from 1 to 5.');
     if (payload.tried !== undefined && (typeof payload.tried !== 'string' || payload.tried.length > 200)) ctx.fail('INVALID', 'tried is at most 200 characters.');
     if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
@@ -73,7 +77,9 @@ export function checksRoll(ctx, payload) {
     const settings = ctx.settings() ?? {};
     // (static mark skillsPass, or a pre-roll made under it: today's check numbers and the skills pass rules; an older reply keeps the numbers it had)
     const pass = payload.skillsPass === true || passOn(ctx);
-    const numbers = checkNumbers(ctx, pass);
+    // (static mark rankTasks, or a pre-roll made under it: the difficulty is a task level, the adept one when none is written)
+    const ranked = payload.rankTasks === true || ctx.carrier?.rules?.includes('rankTasks') === true;
+    const numbers = checkNumbers(ctx, pass, ranked);
     // (static mark rankFromTwo, or a pre-roll made under it: the rank bonus defaults Novice +2 … Legend +8; an older reply keeps Novice 0 … Legend 6
     // where the reader chose no value, so a Re-read rolls what it first rolled)
     if (payload.rankFromTwo !== true && ctx.carrier?.rules?.includes('rankFromTwo') !== true) numbers.ranks = ranksBefore(ctx.chosenSettings?.() ?? settings);
@@ -105,7 +111,13 @@ export function checksRoll(ctx, payload) {
     }
     // The reader rolls when nobody else is named (the default actor is the reader's own set-up).
     // (static mark rollTeaches, or a pre-roll made under it: capture.js puts it in the payload)
-    const use = skillUse(ctx, { teaches: payload.rollTeaches === true, enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, dc, pass, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
+    const use = skillUse(ctx, { teaches: payload.rollTeaches === true, enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, dc, pass, ranked, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
+    // (rankTasks: the task's level and the roller's rank in the skill used; a task below it, not contested, passes without a die)
+    const level = ranked ? levelOf(dc, numbers.levels) : null;
+    const rank = ranked && Number.isSafeInteger(use.rank) ? use.rank : null;
+    const who = person?.name ?? actor?.name ?? 'You';
+    const verb = actor || person ? 'tries' : 'try';
+    if (passesUnrolled({ level, rank, contested: payload.targetNpc !== undefined })) return unrolled(ctx, { payload, request, actorId, who, verb, skill, stat, dc, numbers, use, rank, level });
     let parts = [...standaloneParts(actor, stat, skill), ...use.parts];
     // (the social answer is how a person feels about the reader, so it is not added to another person's roll)
     if (!person && target !== null && settings.social !== false) {
@@ -120,14 +132,8 @@ export function checksRoll(ctx, payload) {
     // The difficulty's word, when the number is one of the Check numbers words (a default or a bare number may match none).
     // (static mark normalWord, or a pre-roll made under it: under skillsPass the default difficulty is named "normal"; a word that matches wins)
     const named = payload.normalWord === true || ctx.carrier?.rules?.includes('normalWord') === true;
-    const difficulty = Object.keys(numbers.words).find(word => numbers.words[word] === dc) ?? (named && pass && dc === numbers.defaultDc ? 'normal' : null);
-    const draft = draftChecks(ctx);
-    const log = draft.log;
-    const id = idFrom(ctx, 'ck', log);
-    const seq = rowsFor(log, payload.evidence).length + 1;
-    const who = person?.name ?? actor?.name ?? 'You';
-    log[id] = resultRow({ id, evidence: payload.evidence, seq, actor: actorId ?? null, who, skill, stat, difficulty, dc, die, parts: modifiers, mod, total, band });
-    for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
+    const difficulty = ranked ? levelWord(dc, numbers) : Object.keys(numbers.words).find(word => numbers.words[word] === dc) ?? (named && pass && dc === numbers.defaultDc ? 'normal' : null);
+    const { log, id } = newRow(ctx, payload.evidence, { actor: actorId ?? null, who, skill, stat, difficulty, dc, die, parts: modifiers, mod, total, band });
     // (what the roll taught, for the reply's Rolls: "practice +5"; kept on the row only when it taught something. `spent`: the wound a try
     // at Spent cost under skillsPass, told with the result)
     const { taught, told, spent, undo, teaches } = use.practise({ check: id, band }) ?? {};
@@ -140,9 +146,43 @@ export function checksRoll(ctx, payload) {
 
     const sign = mod >= 0 ? `+${mod}` : String(mod);
     const result = { check: id, request: request.slice(0, 16), skill: use.on === true, actor: actorId ?? null, die, modifiers, mod, total, dc, band };
+    // (rankTasks: a failure at Expert rank or above names the rank and tells the narrator it was no clumsy one)
+    const expert = expertFailed(band, rank);
     // (`data.aside`: the practice the reply's Rolls show after the result. It stays out of the summary, which the narrator and the story's day facts read.)
     return {
-        summary: `${who} ${actor || person ? 'tries' : 'try'} ${skill}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.${spent ? ` ${spent}` : ''}`,
+        summary: `${who} ${verb} ${skill}${expert ? ` (${RANK_NAMES[rank]})` : ''}: d20 ${die} ${sign} = ${total} against ${dc}, ${BAND_WORDS[band]}.${expert ? ` ${EXPERT_FAILURE}` : ''}${spent ? ` ${spent}` : ''}`,
+        narrate: true,
+        data: { v2: { key: `check:${id}`, result }, ...(told ? { aside: told } : {}) },
+    };
+}
+
+// (rankTasks) The task level's word when the difficulty is that level's number, else none.
+function levelWord(dc, numbers) {
+    const at = numbers.levels.indexOf(dc);
+    return at < 0 ? null : LEVEL_WORDS[at];
+}
+
+// A new row in the results log for `evidence`, the oldest dropped past MAX_LOG: → { log, id }.
+function newRow(ctx, evidence, fields) {
+    const log = draftChecks(ctx).log;
+    const id = idFrom(ctx, 'ck', log);
+    log[id] = resultRow({ id, evidence, seq: rowsFor(log, evidence).length + 1, ...fields });
+    for (const key of Object.keys(log).slice(0, Math.max(0, Object.keys(log).length - MAX_LOG))) delete log[key];
+    return { log, id };
+}
+
+// (rankTasks) A task below the roller's rank: no die, a success the row and the result mark `unrolled` (the rank's name), practised as a trivial
+// success; its Strain still follows the difficulty's number.
+function unrolled(ctx, { payload, request, actorId, who, verb, skill, stat, dc, numbers, use, rank, level }) {
+    const fields = { actor: actorId ?? null, who, skill, stat, difficulty: levelWord(dc, numbers), dc, die: 0, parts: [], mod: 0, total: 0, band: 'success' };
+    const { log, id } = newRow(ctx, payload.evidence, fields);
+    log[id].unrolled = RANK_NAMES[rank];
+    const { taught, told, spent, undo } = use.practise({ check: id, band: 'success', unrolled: true }) ?? {};
+    if (payload.chain !== undefined) Object.assign(log[id], { chain: payload.chain }, undo ? { undo } : {});
+    if (taught) log[id].practice = taught;
+    const result = { check: id, request: request.slice(0, 16), skill: use.on === true, actor: actorId ?? null, die: 0, modifiers: [], mod: 0, total: 0, dc, band: 'success', unrolled: RANK_NAMES[rank] };
+    return {
+        summary: `${who} ${verb} ${skill}. ${unrolledText(rank, level)}${spent ? ` ${spent}` : ''}`,
         narrate: true,
         data: { v2: { key: `check:${id}`, result }, ...(told ? { aside: told } : {}) },
     };

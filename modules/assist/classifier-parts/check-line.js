@@ -2,10 +2,11 @@
 
 import { clip } from '../common.js';
 import { CHECK_KIND } from './names.js';
+import { LEVEL_WORDS } from '../../checks/difficulty.js';
 
 const SKILL = /^\p{L}[\p{L}'’ -]{0,39}$/u;
-// (easy is not asked for any more; a stored or typed line may still write it)
-const WORD_DC = ['easy', 'fair', 'normal', 'hard', 'very hard', 'near impossible'];
+// (easy is not asked for any more; a stored or typed line may still write it. The task levels, rule mark rankTasks: checks/difficulty.js)
+const WORD_DC = ['easy', 'fair', 'normal', 'hard', 'very hard', 'near impossible', ...LEVEL_WORDS];
 
 /** The difficulty as the check grammar takes it: a difficulty word (WORD_DC) or '<1-40>', or null. */
 export function normalizeDc(value) {

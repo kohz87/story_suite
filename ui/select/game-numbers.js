@@ -1,5 +1,6 @@
-// Check numbers: the numbers a check is rolled with. The checks module's settings (flat int keys such as `dcEasy`) are drawn in the mock's groups, each edited in place;
-// without them the page shows the difficulty words the built-in checks use (fixed) and the social cap, the numbers this build has.
+// Check numbers: the numbers a check is rolled with. The checks module's settings (flat int keys such as `levelAdept`) are drawn in the mock's groups, each edited in place;
+// without them the page shows the task levels the built-in checks use and the social cap, the numbers this build has. (The difficulty words and the
+// default difficulty only older replies read are not shown: the task levels took their place.)
 import { gameRows } from './game-rows.js';
 
 // Small counts in words, as the mock writes them.
@@ -9,20 +10,21 @@ const wounds = n => (n === 1 ? 'a wound step' : `${WORDS[n] ?? n} wound steps`);
 const signed = n => `${n < 0 ? '' : '+'}${n}`;
 // The checks module's own defaults, for Reset all to default.
 const DEFAULTS = {
-  dcEasy: 10, dcFair: 12, dcHard: 16, dcVeryHard: 18, dcNearImpossible: 20, rankNovice: 2, rankApprentice: 4, rankAdept: 6, rankExpert: 8, rankMaster: 10, rankGrandmaster: 12, rankLegend: 14,
+  levelNovice: 5, levelApprentice: 8, levelAdept: 11, levelExpert: 14, levelMaster: 17, levelGrandmaster: 20, levelLegend: 23, rankNovice: 2, rankApprentice: 4, rankAdept: 6, rankExpert: 8, rankMaster: 10, rankGrandmaster: 12, rankLegend: 14,
   gearCommon: 0, gearUncommon: 1, gearRare: 2, gearEpic: 2, gearLegendary: 3, practiceTrivial: 1, practiceFailure: 5, practiceSuccess: 10, practiceHardSuccess: 20,
   weightNovice: 100, weightApprentice: 100, weightAdept: 90, weightExpert: 75, weightMaster: 60, weightGrandmaster: 40, strainSpentSteps: 2, strainBadWounds: 1,
 };
+const HINTS = { practiceHardSuccess: 'a success above the adept task level', levelAdept: 'also the difficulty when none is written' };
 const GROUPS = [
-  { id: 'words', label: 'Difficulty words', keys: [['dcEasy', 'easy'], ['dcFair', 'fair'], ['dcHard', 'hard'], ['dcVeryHard', 'very hard'], ['dcNearImpossible', 'near impossible']], say: (word, n) => `${word} ${n}` },
+  { id: 'levels', label: 'Task levels', keys: [['levelNovice', 'novice'], ['levelApprentice', 'apprentice'], ['levelAdept', 'adept'], ['levelExpert', 'expert'], ['levelMaster', 'master'], ['levelGrandmaster', 'grandmaster'], ['levelLegend', 'legend']], say: (word, n) => `${word} ${n}` },
   { id: 'ranks', label: 'Rank bonus (with skills on)', keys: [['rankNovice', 'Novice'], ['rankApprentice', 'Apprentice'], ['rankAdept', 'Adept'], ['rankExpert', 'Expert'], ['rankMaster', 'Master'], ['rankGrandmaster', 'Grandmaster'], ['rankLegend', 'Legend']], say: (word, n) => `${word} ${signed(n)}` },
   { id: 'gear', label: 'Gear bonus by rarity', keys: [['gearCommon', 'common'], ['gearUncommon', 'uncommon'], ['gearRare', 'rare'], ['gearEpic', 'epic'], ['gearLegendary', 'legendary']], say: (word, n) => `${word} ${signed(n)}` },
   { id: 'practice', label: 'Practice per result', keys: [['practiceTrivial', 'trivial'], ['practiceFailure', 'failure'], ['practiceSuccess', 'success'], ['practiceHardSuccess', 'hard success']], say: (word, n) => `${word} ${n}` },
   { id: 'weight', label: 'Practice weight by rank', keys: [['weightNovice', 'Novice'], ['weightApprentice', 'Apprentice'], ['weightAdept', 'Adept'], ['weightExpert', 'Expert'], ['weightMaster', 'Master'], ['weightGrandmaster', 'Grandmaster']], say: (_word, n) => String(n), tail: '%' },
   { id: 'strain', label: 'Strain and wounds', keys: [['strainSpentSteps', 'steps harder when Spent'], ['strainBadWounds', 'wound steps on a bad result']], say: (word, n) => (word === 'steps harder when Spent' ? `Spent: ${harder(n)}` : `a bad result costs ${wounds(n)}`) },
 ];
-// The words the built-in checks read today (they are fixed in the code).
-const BUILT_IN_WORDS = 'trivial 5 · easy 10 · normal 15 · hard 20 · very hard 25 · near impossible 30';
+// The task levels the built-in checks read (the checks module's defaults).
+const BUILT_IN_LEVELS = 'novice 5 · apprentice 8 · adept 11 · expert 14 · master 17 · grandmaster 20 · legend 23';
 
 /** `values` = the checks settings, or null. Returns { fromSettings, groups: [{ id, label, summary, rows }] }; a group with no rows cannot be edited. */
 export function checkNumbers(values, answers) {
@@ -32,7 +34,7 @@ export function checkNumbers(values, answers) {
     return {
       fromSettings: false,
       groups: [
-        { id: 'words', label: 'Difficulty words', summary: BUILT_IN_WORDS, rows: [] },
+        { id: 'levels', label: 'Task levels', summary: BUILT_IN_LEVELS, rows: [] },
         ...(cap.length ? [{ id: 'socialCap', label: 'Social checks: most a check moves', summary: `${cap[0].value ?? cap[0].default}`, rows: cap }] : []),
       ],
     };
@@ -43,7 +45,7 @@ export function checkNumbers(values, answers) {
     return [{
       id: group.id, label: group.label,
       summary: `${keys.map(([key, word]) => group.say(word, values[key])).join(' · ')}${group.tail ?? ''}`,
-      rows: keys.map(([key, word]) => ({ key: `game.checks.${key}`, type: 'num', label: word, value: values[key], default: DEFAULTS[key] ?? null, ...(key === 'practiceHardSuccess' ? { hint: 'a success above the default difficulty' } : {}) })),
+      rows: keys.map(([key, word]) => ({ key: `game.checks.${key}`, type: 'num', label: word, value: values[key], default: DEFAULTS[key] ?? null, ...(HINTS[key] ? { hint: HINTS[key] } : {}) })),
     }];
   });
   return { fromSettings: true, groups };

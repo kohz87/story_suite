@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Checks: the narrator now names a task by the rank it takes, novice to legend; a task below your rank in that skill just succeeds without a roll, and an Expert or better who fails is never shown fumbling.
 - Dice: when the pre-roll check times out or fails, rerunning the reply now tries it again, instead of stopping at the dice every time until you reload.
 - Secrets: a newborn, a toddler or an animal is no longer given a secret or asked to tell one until they grow, and a secret whispered across a long "she breathes" line now counts as told.
 - Bag: when the story gives you something new and heavy, such as a bathtub or a camping kit, the narrator now says what it weighs, so it counts against what you can carry; you can still change it in Edit.

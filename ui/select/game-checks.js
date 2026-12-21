@@ -7,6 +7,8 @@ const num = value => (Number.isFinite(value) ? value : null);
 function workingOf(row) {
   const word = typeof row.difficulty === 'string' ? row.difficulty.trim() : '';
   const dc = num(row.dc) ?? num(row.difficulty);
+  // (a task below the roller's rank passed without a roll: "apprentice · no roll (Adept)")
+  if (typeof row.unrolled === 'string' && row.unrolled) return [word || (dc !== null ? `vs ${dc}` : ''), `no roll (${row.unrolled})`].filter(Boolean).join(' · ');
   const die = num(row.die);
   const mod = num(row.mod) ?? (die !== null && num(row.total) !== null ? row.total - die : null);
   return [word || (dc !== null ? `vs ${dc}` : ''), die !== null ? `${die}${mod !== null ? ` ${mod < 0 ? '−' : '+'} ${Math.abs(mod)}` : ''}` : ''].filter(Boolean).join(' · ');

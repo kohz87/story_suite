@@ -68,11 +68,11 @@ test('difficulties and check lines are normalized and checked', () => {
     assert.equal(normalizeDc('12'), '12');
     assert.equal(normalizeDc('0'), null);
     assert.equal(normalizeDc('41'), null);
-    for (const word of ['easy', 'fair', 'normal', 'hard', 'very hard', 'near impossible']) assert.equal(normalizeDc(word), word);
+    for (const word of ['easy', 'fair', 'normal', 'hard', 'very hard', 'near impossible', 'novice', 'apprentice', 'adept', 'expert', 'master', 'grandmaster', 'legend']) assert.equal(normalizeDc(word), word);
     assert.equal(normalizeDc('Very  Hard.'), 'very hard');
     assert.equal(normalizeDc('impossible'), null);
     assert.equal(parseClassifierAnswer('? check climbing — the gap | dc: near impossible').lines[0].raw, '? check climbing — the gap | dc: near impossible');
-    assert.match(parseClassifierAnswer('? check climbing | dc: tough').error, /dc: easy, fair, normal, hard, very hard, near impossible or a number/);
+    assert.match(parseClassifierAnswer('? check climbing | dc: tough').error, /dc: novice, apprentice, adept, expert, master, grandmaster, legend or a number/);
     assert.equal(checkLine({ op: '+', kind: 'check', name: 'stealth', labels: { dc: 'hard' } }), null);
     assert.equal(checkLine(null), null);
     assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x'.repeat(400), labels: { dc: 'hard' } }).text.length, 160);
@@ -96,7 +96,7 @@ test('on, with an uncertain action: one call, then the pre-roll command and the 
         lines: [CHAIN_LINE],
         commands: [{
             type: PRECHECK,
-            payload: { key: keyOf(1, ACTION), lines: [{ op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }], rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true, rollTeaches: true },
+            payload: { key: keyOf(1, ACTION), lines: [{ op: '?', kind: 'check', name: 'stealth', text: 'slipping past the gate guard', labels: { dc: 'hard' }, raw: CHECK }], rollChain: true, rankFromTwo: true, skillsPass: true, normalWord: true, rollTeaches: true, rankTasks: true },
         }],
     });
 });
