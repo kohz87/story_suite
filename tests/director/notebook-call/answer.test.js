@@ -27,11 +27,11 @@ test('a line with an empty field is left out, with no stray full stop, and each 
     assert.ok(cut.includes(`Who they are: r. ${'b'.repeat(600)}\nPersonality: ${'p'.repeat(200)}\nWhat they want now: ${'g'.repeat(160)}\nBetween them and the player: ${'x'.repeat(300)}\nWhat happened lately:\n${'s'.repeat(2000)}\n`));
 });
 
-test('exactly one SECRET of 20–300 characters and at least one good clue are needed', () => {
+test('exactly one SECRET of 20–300 characters is needed; it is kept with the clues that pass, none at all too', () => {
     const ok = read(SECRET, C1, C2);
     assert.equal(ok.clues.length, 2);
     assert.equal(read(SECRET, C1).clues.length, 1);
-    assert.equal(read(SECRET), null, 'no clue');
+    assert.deepEqual(read(SECRET), { text: SECRET.slice(8), clues: [] }, 'no clue: the secret with none');
     assert.equal(read(SECRET, SECRET, C1), null, 'two secrets');
     assert.equal(read('SECRET: Too short.', C1), null);
     assert.equal(read(`SECRET: ${'a '.repeat(160)}`, C1), null, 'over 300');
@@ -44,12 +44,26 @@ test('bullets, bold marks, reasoning and other lines around the three are tolera
     assert.equal(out.clues.length, 2);
 });
 
-test('a clue must start with the name, be 12–120 long and share no five-letter word with the secret', () => {
-    assert.equal(read(SECRET, 'CLUE: She keeps her left hand in her pocket whenever she can.'), null, 'no name');
-    assert.equal(read(SECRET, 'CLUE: Mara keeps her mother\'s thing close.'), null, '"mother" is in the secret');
-    assert.equal(read(SECRET, 'CLUE: Mara.'), null, 'too short');
-    assert.equal(read(SECRET, `CLUE: Mara ${'waits '.repeat(30)}`), null, 'too long');
+test('a clue must start with the name, be 12–120 long and share no five-letter word with the secret; a dropped one leaves the secret', () => {
+    const none = text => assert.deepEqual(read(SECRET, text), { text: SECRET.slice(8), clues: [] }, text);
+    none('CLUE: She keeps her left hand in her pocket whenever she can.');
+    none('CLUE: Mara keeps her mother\'s thing close.');   // ("mother" is in the secret)
+    none('CLUE: Mara.');
+    none(`CLUE: Mara ${'waits '.repeat(30)}`);
     assert.equal(read(SECRET, C1, C1).clues.length, 1, 'the same clue twice is one');
+});
+
+test('the name\'s own words, their possessives and common words are no shared word; one word of the name leads a clue, as a whole word', () => {
+    const name = 'Marabel Voss';
+    const secret = 'SECRET: Marabel Voss never told anyone that Marabel\'s brother deserted, and the Vosses still pay his debts.';
+    const of = (...clues) => readNotebookAnswer([secret, ...clues.map(clue => `CLUE: ${clue}`)].join('\n'), name).clues;
+    assert.deepEqual(of('Marabel Voss never sits with her back to the door.'), ['Marabel Voss never sits with her back to the door.'], 'name, possessive and "never"');
+    assert.deepEqual(of('Marabel\'s hand goes to her collar when soldiers pass.'), ['Marabel\'s hand goes to her collar when soldiers pass.'], 'the possessive leads');
+    assert.deepEqual(of('Marabel hums when the bells ring.'), ['Marabel hums when the bells ring.'], 'the first name alone leads');
+    assert.deepEqual(of('Voss folds every letter twice.'), ['Voss folds every letter twice.'], 'any one word of it leads');
+    assert.deepEqual(of('Marabelle the cook hums a soldier song.'), [], 'a longer word is not the name');
+    assert.deepEqual(of('Marabel sends money away every month for his debts.'), [], 'a word of the secret that is not the name still counts');
+    assert.deepEqual(readNotebookAnswer('SECRET: Tom of the Mill sold the miller\'s seed corn last winter.\nCLUE: The lamp in the loft burns late.', 'Tom of the Mill').clues, [], '"the" alone is no lead');
 });
 
 test('SECRET and CLUE lines are hidden in every field, and stored made-up texts too; the request\'s own template line stays', () => {

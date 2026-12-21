@@ -136,3 +136,18 @@ test('a made-up secret asked once and held, its clue gone with a deleted reply, 
     for (let i = 0; i < 30 && !again; i += 1) { await s.say([]); again = s.asked() && s.tail().includes(`~ told ${key}`); }
     assert.ok(again, 'asked again after its hold');
 });
+
+test('a made-up secret kept with no clue (every clue of the answer dropped) shows none and is still asked for', async () => {
+    const s = await clueSuite({ signs: {} });
+    const key = await s.make([]);
+    let asked = -1;
+    for (let i = 0; i < 12 && asked < 0; i += 1) {
+        await s.say([]);
+        assert.equal(CLUES.some(clue => s.line().includes(clue)), false);
+        if (s.asked() && s.tail().includes(`~ told ${key}`)) asked = i;
+    }
+    assert.ok(asked >= 0, 'asked for with no clue to wait for');
+    assert.deepEqual(s.book().clues ?? {}, {});
+    assert.ok(s.same());
+    assert.deepEqual(s.problems(), []);
+});

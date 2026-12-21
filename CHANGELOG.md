@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Secrets: a made-up secret is no longer thrown away because its clues name the person or share a common word with it; one whose clues all fail is kept with none.
 - Background lives: someone from before, something you did and a change of heart now come at least eight replies apart, and take turns among themselves.
 - Background lives: a reply written before the background beats no longer gains one when you Re-read it.
 - Skills: the narrator now reads each skill's short description (up to eight or so, best first), so a check names the skill that really covers the try.
