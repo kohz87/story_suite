@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: when the story gives you something new and heavy, such as a bathtub or a camping kit, the narrator now says what it weighs, so it counts against what you can carry; you can still change it in Edit.
 - Secrets: someone with a made-up secret now shows both of its small clues before the narrator is asked to let it come out.
 - Background lives: "Something you did comes back" no longer brings back what someone told or confided to your character.
 - Secrets: a made-up secret is now about the person alone, no longer a mirror of your own character's story or troubles.

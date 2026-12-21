@@ -1,4 +1,4 @@
-// Load weights per item (Combat rules v1 C8b): a per-def weight from a pack or the reader's Bag Edit, a default by slot or kind that a story line or a hook cannot raise,
+// Load weights per item (Combat rules v1 C8b): a per-def weight from a pack, the reader's Bag Edit or the line that makes a new story item (itemWeight), a default by slot or kind that a hook cannot raise,
 // coins weigh nothing, the approved mock's Bag rows as the table, and the Bag Edit's weight and soak for any unbound piece.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -85,7 +85,7 @@ test('a pack item\'s weight is checked (0 to 99), kept on its def, and counted i
     assert.equal(host.sdk.query('items.carry', {}).load, 57);
 });
 
-test('story lines and hooks cannot raise a weight or a soak: a line\'s `weight:` and `soak:` words give the slot default and the cap, a hook\'s written weight is dropped', async t => {
+test('a hook cannot set a weight nor a line raise a soak: the line that makes a new item gives its `weight:` (itemWeight), `soak:` stops at the cap, a hook\'s written weight is dropped', async t => {
     t.mock.method(console, 'warn', () => {});
     const hook = { id: 'zz-hook', name: 'zz hook', version: '0.0.0', hooks: { 'item.define': item => (item.name === 'Hooked Plate' ? { weight: 0, soak: 9 } : null) } };
     const host = await createHost({ modules: [hook],
@@ -93,10 +93,10 @@ test('story lines and hooks cannot raise a weight or a soak: a line\'s `weight:`
     t.after(() => host.close());
     await host.send('Hello.', 'The road.');
     await host.send('Loot.', reply('Gear.', ['+ item Iron Plate | slot: body | weight: 0 | soak: 9', '+ item Light Sack | weight: 0', '+ item Hooked Plate | slot: body']));
-    assert.deepEqual(['Iron Plate', 'Light Sack', 'Hooked Plate'].map(name => defNamed(host, name).weight), [undefined, undefined, undefined]);
+    assert.deepEqual(['Iron Plate', 'Light Sack', 'Hooked Plate'].map(name => defNamed(host, name).weight), [0, 0, undefined]);
     assert.deepEqual(['Iron Plate', 'Hooked Plate'].map(name => defNamed(host, name).soak), [2, 2], 'soak only to the cap');
     const weights = weightsOf(host.sdk.query('gear.view', {}), host.head().domains.inventory.stacks);
-    assert.deepEqual(['Iron Plate', 'Light Sack', 'Hooked Plate'].map(name => weights[wear(host, name).stack]), [5, 1, 5]);
+    assert.deepEqual(['Iron Plate', 'Light Sack', 'Hooked Plate'].map(name => weights[wear(host, name).stack]), [0, 0, 5]);
 });
 
 test('the Bag Edit sets a weight on any unbound piece, any time: a story\'s, a pack\'s and a hand-made one; the load follows and every piece of the item changes', async t => {

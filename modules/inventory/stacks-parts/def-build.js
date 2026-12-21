@@ -70,7 +70,7 @@ function buildDef(def, env, about, keep = {}) {
     const carry = packCarry(id, def.carry);
     if (carry === null) delete def.carry;
     else def.carry = carry;
-    // A load weight only a pack's def keeps (whatever a hook or a line wrote); the reader's Edit sets it afterwards.
+    // A load weight only a pack's def keeps (whatever a hook wrote); the line that made a new story item (story-parts/item-weight.js) and the reader's Edit set it afterwards.
     const weight = packWeight(id, def.weight);
     if (weight === null) delete def.weight;
     else def.weight = weight;

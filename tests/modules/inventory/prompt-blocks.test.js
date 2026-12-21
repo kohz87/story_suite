@@ -54,5 +54,10 @@ test('the tidy teaching is a block of its own (a reader who edited the older ite
     for (const form of ['- item Name | qty: how many', '- item Name | qty: how many | from: the place', '"~ item Frieze cloak | equipped: none"', '"~ item Frieze cloak | equipped: cloak"', '"| left at: that place"']) assert.ok(text.includes(form), form);
     assert.match(text, /^Add to an item already listed rather than naming it anew; keep one entry for each kind of food or fodder, and change its note when it is restocked\. /);
     assert.match(text, /take the old ones off or write them gone in the same reply; a companion's old ones, write gone\.$/);
-    assert.ok(INVENTORY_PROMPT_BLOCKS.slice(0, -1).every(block => block.id !== 'inventory.teach.tidy'), 'new, last, not folded into an older block');
+    assert.equal(INVENTORY_PROMPT_BLOCKS.findIndex(block => block.id === 'inventory.teach.tidy'), 6, 'new, after the six older ones, not folded into an older block');
+});
+
+test('the weight teaching (itemWeight) is one short sentence of its own, last', () => {
+    assert.equal(INVENTORY_PROMPT_BLOCKS.at(-1).id, 'inventory.teach.weight');
+    assert.equal(byId('inventory.teach.weight').text, 'For something new and not small, add its weight: "| weight: 30" for a bathtub, 6 for a camping kit (a knife is 1).');
 });

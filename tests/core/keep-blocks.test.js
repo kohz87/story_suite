@@ -53,6 +53,7 @@
 // And for the new rule mark `itemSibling` of 21 Dec (state hashes only, by script; every other field matched).
 // And for the new rule mark `learnedIds` of 21 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule mark `itemWeight` of 21 Dec (state hashes only, by script; every other field matched).
+// And the item grammar's weight sentence of 21 Dec ("For something new and not small, add its weight: …"), patched by script after the desc sentence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

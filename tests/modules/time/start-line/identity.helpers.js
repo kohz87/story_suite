@@ -70,7 +70,9 @@ const Q = said => /\\*"/.exec(said)[0];
 // (and the tidy sentences of 21 Dec, and the first reply's ask for what the opening says the reader has instead of "nothing")
 const TIDY = text => text.replace(/ Add to an item already listed rather than naming it anew;[\s\S]*?write them gone in the same reply[^.]*\./g, '');
 const FIRST_BAG = text => text.replace(/nothing listed yet\. Write \+ item for each thing the opening says [^"]*? has, with \| equipped for what is worn\./g, 'nothing');
-const unsent = value => JSON.parse(TIDY(FIRST_BAG(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value)))))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
+// (and the weight sentence of 21 Dec, rule mark itemWeight)
+const WEIGHT = text => text.replace(/ For something new and not small, add its weight: [^(]*?\(a knife is 1\)\./g, '');
+const unsent = value => JSON.parse(WEIGHT(TIDY(FIRST_BAG(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value))))))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {
     const h = await createHost({ modules: [createModule()], settings: { modules: { 'story-director': { 'tracker.maxJump': 60 } } } });

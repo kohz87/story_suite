@@ -1,4 +1,4 @@
-// What one unit of an item weighs in load: its own `weight` (a pack's, or the reader's Edit), else a default by slot or kind. Coins weigh nothing.
+// What one unit of an item weighs in load: its own `weight` (a pack's, the reader's Edit, or the line that made a new story item), else a default by slot or kind. Coins weigh nothing.
 
 import { GEAR } from './constants.js';
 import { words, singular } from './shared-words.js';
@@ -6,7 +6,7 @@ import { words, singular } from './shared-words.js';
 const baseOf = slot => (typeof slot === 'string' ? slot.trim().replace(/-\d+$/, '') : '');
 const whole = value => Number.isSafeInteger(value) && value >= 0 && value <= GEAR.weight.max;
 
-/** A pack item's explicit `weight` (a whole number 0…GEAR.weight.max), only for a `pack.` def; else null (a story line never sets one). */
+/** A pack item's explicit `weight` (a whole number 0…GEAR.weight.max), only for a `pack.` def; else null (a story item's comes from its line afterwards: story-parts/item-weight.js). */
 export const packWeight = (id, value) => (typeof id === 'string' && id.startsWith('pack.') && whole(value) ? value : null);
 
 // (`singular` only drops a final s, so "passes" and "tallies" are read here too)
