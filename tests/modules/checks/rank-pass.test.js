@@ -70,3 +70,10 @@ test('the Expert line is told once, under [Happened]: a day\'s facts keep the re
     assert.deepEqual(eventsOf(receipts), [kept]);
     assert.deepEqual(entryOf(receipts).happened.map(item => item.text), [kept]);
 });
+
+test('a pre-roll list with two Expert failures: neither copy of the line reaches the day\'s facts', () => {
+    const one = 'You try Archery (Expert): d20 3 +8 = 11 against 40, a failure.';
+    const two = 'Wren tries Lore (Master): d20 2 +10 = 12 against 40, a failure.';
+    const receipts = [{ type: 'assist.precheck', rev: 2, narrate: true, summary: `${one} ${EXPERT_FAILURE} ${two} ${EXPERT_FAILURE}` }];
+    assert.deepEqual(eventsOf(receipts), [`${one} ${two}`]);
+});

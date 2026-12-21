@@ -73,6 +73,9 @@ export function applyCheck(ctx, line) {
     // (a pre-rolled list numbers its rolls: precheck-chain.js)
     if (Number.isSafeInteger(line?.chain)) payload.chain = line.chain;
     if (labels.who) Object.assign(payload, rollerOf(ctx, labels.who));
+    // (rankTasks: a `vs:` line, or a pre-roll's `opposed:` (someone works against the try, check-line.js), is contested whether or not NPC
+    // State knows the name: it always rolls, roll-command.js)
+    if (ranked && (labels.vs || labels.opposed)) payload.contested = true;
     if (labels.vs) {
         const identity = ask(ctx, 'npc.identity', { name: labels.vs });
         if (identity.ok && identity.value?.id) payload.targetNpc = identity.value.id;

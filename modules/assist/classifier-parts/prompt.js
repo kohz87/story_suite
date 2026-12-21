@@ -13,7 +13,7 @@ const COMPANION_SKILLS = 8;
 const SKILLS_CHARS = 420;
 
 // (owner, 5 Dec: the roll is for a try that could fail where failing matters; 20 Dec: everyday work never rolls, and dc names the rank the task
-// itself takes, the seven rank words, as the narrator's difficulty line does)
+// itself takes, the seven rank words, as the narrator's difficulty line does; 21 Dec: vs: names who opposes the try, so it always rolls)
 // The same text for every message of every chat, first in the prompt, so a provider's prompt cache
 // can keep it; only the reader's message (last) changes.
 export const CLASSIFIER_HEAD = [
@@ -21,7 +21,7 @@ export const CLASSIFIER_HEAD = [
     'No roll (answer: none): talk, plans, moving, looking around, a time skip.',
     'Everyday work never rolls, whoever does it: cooking, mending, harnessing, skinning, ordinary smithing, setting up camp, buying or selling at a fair price, asking a plain question. Roll it only when something is working against them right now: a foe, a chase, a storm, a deadline about to be missed, someone with a reason to refuse.',
     'Roll only tries that could fail, where failing matters: the reader\'s own, and those of the companions named below. One line per try, in the order the message tells them, at most 5 (at most 3 by the reader). A try whose ending the message already wrote is still rolled:',
-    '? check <skill> — <what is attempted> | dc: novice|apprentice|adept|expert|master|grandmaster|legend | who: <companion\'s name; leave out for the reader>',
+    '? check <skill> — <what is attempted> | dc: novice|apprentice|adept|expert|master|grandmaster|legend | who: <companion\'s name; leave out for the reader> | vs: <who opposes it>',
     '<skill> is one or two plain words, the widest that fits: athletics (climbing, swimming), animal handling (riding), survival (tracking), stealth, perception, persuasion, deception, crafting, lore.',
     'dc: the rank the task itself takes, whoever tries it, in its conditions (dark, weather, ground, foes):',
     'novice: a small risk (slip past a dozing guard); apprentice; adept: an ordinary risky try (pick a plain lock, strike a trained fighter)',

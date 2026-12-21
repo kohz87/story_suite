@@ -14,7 +14,8 @@ import { combine, socialParts, standaloneParts } from './roll.js';
 import { RANK_NAMES, ranksBefore } from './numbers-read.js';
 import { LEVEL_WORDS, levelOf } from './difficulty.js';
 import { EXPERT_FAILURE, expertFailed, passesUnrolled, unrolledText } from './rank-pass.js';
-import { leanFight } from '../cast/cast/entries-parts/foes.js';
+import { foesLeftover, leanFight, pulseResults } from '../cast/cast/entries-parts/foes.js';
+import { STALE_REPLIES } from '../world/pulse/effects-parts/limits.js';
 import { checkNumbers, passOn } from '../skills/numbers.js';
 import { policyOf } from './state.js';
 import { resultRow } from './record.js';
@@ -39,7 +40,7 @@ function knownEvidence(ctx, id) {
 
 /** Checks the payload's shape and returns the skill words. */
 function checkPayload(ctx, payload) {
-    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass', 'normalWord', 'rollTeaches', 'rankTasks', 'chain'];
+    const keys = ['actor', 'stat', 'skill', 'targetNpc', 'who', 'tried', 'dc', 'evidence', 'rankFromTwo', 'skillsPass', 'normalWord', 'rollTeaches', 'rankTasks', 'contested', 'chain'];
     if (!isRecord(payload)) ctx.fail('INVALID', 'checks.roll takes an object.');
     const extra = Object.keys(payload).find(key => !keys.includes(key));
     if (extra) ctx.fail('INVALID', `checks.roll does not take "${extra}".`);
@@ -51,6 +52,7 @@ function checkPayload(ctx, payload) {
     if (payload.normalWord !== undefined && payload.normalWord !== true) ctx.fail('INVALID', 'normalWord is true or left out.');
     if (payload.rollTeaches !== undefined && payload.rollTeaches !== true) ctx.fail('INVALID', 'rollTeaches is true or left out.');
     if (payload.rankTasks !== undefined && payload.rankTasks !== true) ctx.fail('INVALID', 'rankTasks is true or left out.');
+    if (payload.contested !== undefined && payload.contested !== true) ctx.fail('INVALID', 'contested is true or left out.');
     if (payload.chain !== undefined && !(Number.isSafeInteger(payload.chain) && payload.chain >= 1 && payload.chain <= 5)) ctx.fail('INVALID', 'chain is a roll number from 1 to 5.');
     if (payload.tried !== undefined && (typeof payload.tried !== 'string' || payload.tried.length > 200)) ctx.fail('INVALID', 'tried is at most 200 characters.');
     if (payload.stat !== undefined && !STATS.includes(payload.stat)) ctx.fail('INVALID', `stat is one of ${STATS.join(' ')}.`);
@@ -60,6 +62,13 @@ function checkPayload(ctx, payload) {
     if (payload.who !== undefined && payload.actor !== undefined) ctx.fail('INVALID', 'A check is rolled by an actor or by a person, not both.');
     if (!/^[a-z]{2}_[0-9a-z]{8}$/.test(payload.evidence ?? '')) ctx.fail('INVALID', 'evidence names the proof or the reply the check stands on.');
     return skill;
+}
+
+/** Whether a fight is on for a check: a live foe on a Foes block that is no leftover (the same slots on the last pulse results: the narrator
+ * never empties a won fight's slot), as the world pulse and the director read it. */
+function fightNow(ctx) {
+    const state = { domains: { dataModules: ctx.read('dataModules'), director: ctx.read('director') } };
+    return leanFight(state) && !foesLeftover(state, pulseResults(state), STALE_REPLIES);
 }
 
 /** The person a `who` names, as NPC State knows them: { key: the dossier's id, name }. */
@@ -114,12 +123,12 @@ export function checksRoll(ctx, payload) {
     // (static mark rollTeaches, or a pre-roll made under it: capture.js puts it in the payload)
     const use = skillUse(ctx, { teaches: payload.rollTeaches === true, enabled: shape.enabled, skill, tried: payload.tried ?? '', numbers, dc, pass, ranked, roller: { person, reader: !person && (payload.actor === undefined || payload.actor === policy.defaultActor) } });
     // (rankTasks: the task's level and the roller's rank in the skill used; a task below it passes without a die, unless it is contested: a `vs:`
-    // check, or any check while a fight is on, a live foe on a Foes block, read only when it would pass)
+    // check, known to NPC State or not, a pre-roll's opposed try, or any check while a fight is on, read only when it would pass)
     const level = ranked ? levelOf(dc, numbers.levels) : null;
     const rank = ranked && Number.isSafeInteger(use.rank) ? use.rank : null;
     const who = person?.name ?? actor?.name ?? 'You';
     const verb = actor || person ? 'tries' : 'try';
-    if (passesUnrolled({ level, rank, contested: payload.targetNpc !== undefined }) && !leanFight({ domains: { dataModules: ctx.read('dataModules') } })) {
+    if (passesUnrolled({ level, rank, contested: payload.targetNpc !== undefined || payload.contested === true }) && !fightNow(ctx)) {
         return unrolled(ctx, { payload, request, actorId, who, verb, skill, stat, dc, numbers, use, rank, level });
     }
     let parts = [...standaloneParts(actor, stat, skill), ...use.parts];

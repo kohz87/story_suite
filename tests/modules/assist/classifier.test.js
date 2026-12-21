@@ -78,6 +78,14 @@ test('difficulties and check lines are normalized and checked', () => {
     assert.equal(checkLine({ op: '?', kind: 'check', name: 'stealth', text: 'x'.repeat(400), labels: { dc: 'hard' } }).text.length, 160);
 });
 
+test('a vs: names who opposes the try: kept as opposed (no person looked up), through a reader line and a stored line alike; nobody is no one', () => {
+    const [line] = parseClassifierAnswer('? check stealth — past the gate | dc: novice | vs: the gate guard | who: you').lines;
+    assert.deepEqual(line.labels, { dc: 'novice', opposed: 'the gate guard' });
+    assert.equal(line.raw, '? check stealth — past the gate | dc: novice | opposed: the gate guard');
+    assert.deepEqual(checkLine(structuredClone(line)), line, 'a stored line reads the same on Re-read');
+    for (const nobody of ['none', 'Nobody.', 'no one', '-']) assert.deepEqual(parseClassifierAnswer(`? check stealth — past | dc: novice | vs: ${nobody}`).lines[0].labels, { dc: 'novice' });
+});
+
 test('off (the default): nothing, and no model call', async () => {
     const { before, callModel } = setup({ settings: on() });
     assert.equal(await before(), null);

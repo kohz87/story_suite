@@ -709,7 +709,7 @@ One hidden block at the end of the reply:
   | dc: novice|apprentice|adept|expert|master|grandmaster|legend|<number>` (the rank the task itself takes; an older reply's
   fair, normal, hard, very hard and near impossible read as before) and stops before the outcome. Story Director resolves it after the reply
   (a `story` receipt with the roll), and the next reply narrates the result. A task below the roller's rank in the skill used passes
-  without a roll (never a `vs:` one, nor while a live foe stands on a Foes block).
+  without a roll (never a `vs:` one, NPC State on or off, nor a pre-roll's opposed try, nor while a live foe that is no leftover stands on a Foes block).
 * **Optional classifier** (phase 3, off by default): a cheap call before the reply turns the message into a
   check so the reply can narrate the result directly.
 

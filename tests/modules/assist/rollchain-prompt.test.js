@@ -7,12 +7,13 @@ import {
 } from '../../../modules/assist/index.js';
 import { fakeModel, on, reply, user, view } from './helpers/fakes.js';
 
-// (owner, 20 Dec: everyday work never rolls, the lead's line verbatim; dc names the rank the task itself takes, with the seven rank words)
+// (owner, 20 Dec: everyday work never rolls, the lead's line verbatim; dc names the rank the task itself takes, with the seven rank words;
+// lead, 21 Dec: vs: names who opposes the try, so it always rolls)
 const DC_LINE = 'dc: the rank the task itself takes, whoever tries it, in its conditions (dark, weather, ground, foes):';
 const APPROVED = `No roll (answer: none): talk, plans, moving, looking around, a time skip.
 Everyday work never rolls, whoever does it: cooking, mending, harnessing, skinning, ordinary smithing, setting up camp, buying or selling at a fair price, asking a plain question. Roll it only when something is working against them right now: a foe, a chase, a storm, a deadline about to be missed, someone with a reason to refuse.
 Roll only tries that could fail, where failing matters: the reader's own, and those of the companions named below. One line per try, in the order the message tells them, at most 5 (at most 3 by the reader). A try whose ending the message already wrote is still rolled:
-? check <skill> — <what is attempted> | dc: novice|apprentice|adept|expert|master|grandmaster|legend | who: <companion's name; leave out for the reader>`;
+? check <skill> — <what is attempted> | dc: novice|apprentice|adept|expert|master|grandmaster|legend | who: <companion's name; leave out for the reader> | vs: <who opposes it>`;
 const CLOSE = `Never a general word such as magic or combat: for a companion name their skill the try uses; for the reader a listed skill, the power in the message's own words, or the weapon's kind (blades, archery).
 Answer with those lines only, or none.`;
 

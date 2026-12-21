@@ -292,7 +292,7 @@ export const RULE_LINES = Object.freeze({
     // ("…," comes a thread-thin whisper against your throat, … along your neck. "…"; director/notebook/quote.js). Static: an older reply's quote is read as it was.
     longTag: () => false,
     // (owner, 20 Dec) a check's difficulty is a task level named for the rank the task takes (novice 5 … legend 23, adept when none is written; an older word
-    // reads as its level), a task below the roller's rank in the skill used passes without a roll (never a `vs:` one, nor while a fight is on), and a failure at Expert rank or above tells
+    // reads as its level), a task below the roller's rank in the skill used passes without a roll (never a contested one, nor while a fight is on), and a failure at Expert rank or above tells
     // the narrator it was no clumsy one (checks/difficulty.js, rank-pass.js, roll-command.js). A pre-roll carries it in its stored payload. Static: an older reply reads, rolls and practises as it did.
     rankTasks: () => false,
 });

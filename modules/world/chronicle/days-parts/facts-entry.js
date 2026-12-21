@@ -144,7 +144,7 @@ export function entryOf(receipts, day = null, { lasting = null, present = null }
 function happenedText(receipt) {
     if (isBookkeeping(receipt) || TOLD_ELSEWHERE.has(receipt.type)) return '';
     // (a check's line for the narrator after an Expert's failure is said once, under [Happened]: no fact of the day; it is new with the rule mark rankTasks)
-    const said = cut(typeof receipt.summary === 'string' ? receipt.summary.replace(` ${EXPERT_FAILURE}`, '') : receipt.summary, MAX_ITEM);
+    const said = cut(typeof receipt.summary === 'string' ? receipt.summary.replaceAll(` ${EXPERT_FAILURE}`, '') : receipt.summary, MAX_ITEM);
     return said && !ECHO.test(said) ? said : '';
 }
 
