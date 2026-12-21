@@ -74,7 +74,7 @@ const FIRST_BAG = text => text.replace(/nothing listed yet\. Write \+ item for e
 // (and the item teaching of 21 Dec that counts what is used up by its pieces, with the coin, desc, camp and tidy words trimmed to make room: told as that build told it)
 const PIECE_WORDS = [
     // (the quotes of "4 days of food" are escaped as the desc sentence's quotes after it are)
-    [/Anything used up counts by its pieces: qty is how many [^;]*?; only what has no pieces \(a sack of grain\) keeps a note of what is left\. Write the change(?=[\s\S]*?(\\*")\| desc: )/g, 'with a note of how much is left (e.g. $14 days of food$1), and write the change'],
+    [/Anything used up counts by its pieces: qty is how many [^;]*?; only what has no pieces \(grain\) keeps a note of what is left\. Write the change(?=[\s\S]*?(\\*")\| desc: )/g, 'with a note of how much is left (e.g. $14 days of food$1), and write the change'],
     [/stays a consumable\)\. with a note/g, 'stays a consumable), with a note'],
     [/Pay each find once, in one reply only\./g, 'Pay each find once. Do not repeat loot already paid in an earlier reply.'],
     [/Only an item's first line may end (\\*")\| desc: what it is\1 \(at most 120 characters\)\./g, 'An item line may end with $1| desc: a few words on what the item is$1, at most 120 characters; write it the first time the story names the item, and leave it out after that.'],
