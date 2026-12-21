@@ -45,7 +45,9 @@ export function createCallHook() {
         const model = tools.model;
         const dossier = asked(tools, 'npc.dossier', { name: row.name }) ?? {};
         const subst = text => { try { return model.substitute?.(text) ?? text; } catch { return text; } };
-        const prompt = subst(notebookPrompt({ person: { ...dossier, name: row.name }, persona: personaName() || subst('{{user}}'), story: recentStory(reply, model.chat?.()) }));
+        // (the made-up secrets already in the story, so the new one is of another kind)
+        const others = (asked(tools, 'director.notebook.texts', {}) ?? []).map(item => item?.text);
+        const prompt = subst(notebookPrompt({ person: { ...dossier, name: row.name }, persona: personaName() || subst('{{user}}'), story: recentStory(reply, model.chat?.()), others }));
         counts.calls += 1;
         let out = null;
         try { out = await model.callModel({ role: 'background', module: MODULE, system: subst(NOTEBOOK_SYSTEM), prompt, maxTokens: NOTEBOOK_TOKENS, timeoutMs: NOTEBOOK_TIMEOUT_MS, yields: true }); } catch { out = null; }

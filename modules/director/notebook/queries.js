@@ -1,5 +1,5 @@
 // What others may ask the notebook; each answers null while Let people tell their secrets is off. `lines` is NPC State's (its tail's secret lines), `rows`
-// the Secrets section's, `told` NPC State's dossiers', `due` the notebook call's. These answers carry a secret's text: they are for the one prompt or page that shows it, never stored.
+// the Secrets section's, `told` NPC State's dossiers', `texts` and `due` the notebook call's. These answers carry a secret's text: they are for the one prompt or page that shows it, never stored.
 
 import { isPersona, personaName } from '../../time/tracker/initiative.js';
 import { normalizeSecrets } from '../../people/meters/npc-meters-secrets-parts/notes.js';
@@ -56,6 +56,15 @@ function told(state, args = {}, tools = null) {
     if (!on(tools)) return null;
     const made = madeOf(state).filter(item => item.mark === 'told').map(item => ({ person: item.person, key: item.key, text: secretText(state, item.person, item.key) }));
     return { made, edited: packEdits(state) };
+}
+
+/**
+ * director.notebook.texts() → null | [{ person, text }]: every made-up secret, told or not, in the order made, its text the reader's words when they gave some
+ * (the made-up secret call's line of the other secrets).
+ */
+function texts(state, args = {}, tools = null) {
+    if (!on(tools)) return null;
+    return madeOf(state).map(item => ({ person: item.person, text: secretText(state, item.person, item.key) }));
 }
 
 // A pack secret's chip: told and set aside by NPC State's entry, else live for the person's next one while it is live.
@@ -117,4 +126,4 @@ function due(state, args = {}, tools = null) {
         .map(row => ({ person: row.id, name: row.name }));
 }
 
-export const queries = { 'director.notebook.lines': lines, 'director.notebook.rows': rows, 'director.notebook.told': told, 'director.notebook.due': due };
+export const queries = { 'director.notebook.lines': lines, 'director.notebook.rows': rows, 'director.notebook.told': told, 'director.notebook.texts': texts, 'director.notebook.due': due };

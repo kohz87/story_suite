@@ -17,6 +17,16 @@ test('the system text and the request are the design\'s words', () => {
     assert.ok(text.endsWith('Answer with exactly these three lines:\nSECRET: one or two sentences, at most 300 characters\nCLUE: one sentence, at most 120 characters\nCLUE: one sentence, at most 120 characters'));
 });
 
+test('the other made-up secrets: one line before the ask, the last five, each quoted and cut at a word to 80 characters; none, no line; Model calls hide it', () => {
+    const text = notebookPrompt({ person: { name: 'Mara' }, persona: 'Edda', others: ['Old Brannock\'s left ear has been dead since late summer, and the right is going; he has told nobody.', 'Tib cannot see once the light goes.'] });
+    assert.ok(text.startsWith('Person: Mara\n\nOther secrets already in this story (write something of a different kind): "Old Brannock\'s left ear has been dead since late summer, and the right is…"; "Tib cannot see once the light goes.".\nWrite one secret for Mara.\n'));
+    const six = notebookPrompt({ person: { name: 'Mara' }, others: ['one secret', 'two "secret"', 'three', 'four', 'five', 'six', '', null] });
+    assert.ok(six.includes(': "two \'secret\'"; "three"; "four"; "five"; "six".\nWrite one'));
+    assert.equal(notebookPrompt({ person: { name: 'Mara' }, persona: 'Edda', others: [] }), notebookPrompt({ person: { name: 'Mara' }, persona: 'Edda' }), 'none: the request as it was');
+    assert.equal(hideNotebook(`${text}`).split('\n')[2], 'Other secrets already in this story (write something of a different kind): (hidden)');
+    assert.equal(hideNotebook(text).includes('Brannock') || hideNotebook(text).includes('Tib'), false);
+});
+
 test('a line with an empty field is left out, with no stray full stop, and each field is cut to its length', () => {
     const only = notebookPrompt({ person: { name: 'Mara', background: 'Raised on the quay.' } });
     assert.ok(only.includes('Who they are: Raised on the quay.\n'));

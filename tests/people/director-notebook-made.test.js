@@ -159,3 +159,16 @@ test('swipe, Re-read on and off, a middle delete, the made reply deleted under a
     assert.deepEqual([s.book().marks, s.book().edits, s.q('director.notebook.rows')[0].state], [{}, {}, 'live'], 'the same words made again start untold');
     s.rebuilt('made reply deleted');
 });
+
+test('the made-up secret call reads every made-up secret already in the story (director.notebook.texts): the reader\'s words once edited; null while off', async () => {
+    const s = await notebookSuite({ records: only() });
+    await s.say([]);
+    assert.deepEqual(s.q('director.notebook.texts'), []);
+    await s.make();
+    assert.deepEqual(s.q('director.notebook.texts'), [{ person: BRAM, text: SECRET }]);
+    const words = 'He lost his brother\'s boat at dice and blames the storm.';
+    assert.equal((await s.host.sdk.command('director.notebook.edit', { key: key(s), person: BRAM, text: words })).ok, true);
+    assert.deepEqual(s.q('director.notebook.texts'), [{ person: BRAM, text: words }]);
+    s.set('ready.on', false);
+    assert.equal(s.q('director.notebook.texts'), null);
+});

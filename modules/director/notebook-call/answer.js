@@ -1,6 +1,7 @@
 // The made-up secret call's answer: SECRET and CLUE lines read strictly, and the same lines hidden in Diagnostics › Model calls.
 
 import { withoutReasoning } from '../../../core/capture.js';
+import { OTHERS_LABEL } from './prompt.js';
 
 const SECRET_MIN = 20;
 const SECRET_MAX = 300;
@@ -48,11 +49,12 @@ const flex = text => new RegExp(String(text).trim().split(/\s+/u).map(part => pa
 
 /**
  * `text` with every stored text in `hidden` (the made-up secrets and clues not told yet) replaced by "(hidden)", and, when `lines` (the call is running, or the text is the
- * request's own), the value of each SECRET and CLUE line too. Other modules' SECRET lines (the arc plan's) are left as logged.
+ * request's own), the value of each SECRET and CLUE line too, and the request's line of the other made-up secrets. Other modules' SECRET lines (the arc plan's) are left as logged.
  */
 export function hideNotebook(text, hidden = [], lines = false) {
     if (typeof text !== 'string' || !text) return text;
     let out = !lines && !ASKED.test(text) ? text : text.split(/(\r?\n)/u).map(part => {
+        if (part.startsWith(OTHERS_LABEL)) return `${OTHERS_LABEL} (hidden)`;   // (the request's line of the other made-up secrets, told ones too)
         const match = LINE.exec(plain(part));
         return match && !TEMPLATE.test(match[2].trim()) ? `${match[1].toUpperCase()}: (hidden)` : part;
     }).join('');

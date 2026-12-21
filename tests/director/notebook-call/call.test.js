@@ -7,7 +7,7 @@ import { createCallHook } from '../../../modules/director/notebook-call/hook.js'
 const GOOD = 'SECRET: Mara sold her late mother\'s ring to pay a debt and tells everyone it was stolen.\nCLUE: Mara keeps her left hand in her pocket whenever jewellery comes up.\nCLUE: Mara never walks past the pawnbroker\'s window without looking away.';
 const reply = (index, extra = {}) => ({ index, swipe: 0, sid: `r${index}`, type: 'normal', mes: `Reply ${index}.`, missing: false, ...extra });
 
-function rig({ on = true, due = [{ person: 'np_1', name: 'Mara' }], answers = [GOOD], store = () => ({ ok: true }), chat = [] } = {}) {
+function rig({ on = true, due = [{ person: 'np_1', name: 'Mara' }], answers = [GOOD], store = () => ({ ok: true }), chat = [], texts = null } = {}) {
     const seen = { due: 0, calls: [], commands: [], queries: [] };
     const script = [...answers];
     const tools = {
@@ -15,6 +15,7 @@ function rig({ on = true, due = [{ person: 'np_1', name: 'Mara' }], answers = [G
         query: (name, args) => {
             seen.queries.push(name);
             if (name === 'director.notebook.due') { seen.due += 1; return due; }
+            if (name === 'director.notebook.texts') return texts;
             if (name === 'npc.dossier') return { name: 'Mara', role: 'a dockside broker', background: 'Raised on the quay.', personality: 'Wary.', goal: 'Buy a boat', relationshipSummary: 'Trusts you a little.' };
             return null;
         },
@@ -49,6 +50,15 @@ test('the request is the background one, with the design\'s limits, and the prof
     assert.match(call.prompt, /^Person: Mara\nWho they are: a dockside broker\. Raised on the quay\.\nPersonality: Wary\.\nWhat they want now: Buy a boat\n/);
     assert.match(call.prompt, /Between them and [^\n]+: Trusts you a little\.\nWhat happened lately:\nEarlier story\.\n\nReply 3\.\n\nWrite one secret for Mara\./);
     assert.equal(call.prompt.includes('~ npc'), false, 'the change block is removed');
+});
+
+test('the request lists the other made-up secrets the notebook gives, before the ask; with none it has no such line', async () => {
+    const r = rig({ texts: [{ person: 'np_2', text: 'Tib cannot see once the light goes.' }] });
+    await go(r, reply(3));
+    assert.match(r.seen.calls[0].prompt, /\n\nOther secrets already in this story \(write something of a different kind\): "Tib cannot see once the light goes\."\.\nWrite one secret for Mara\./);
+    const none = rig({ texts: [] });
+    await go(none, reply(3));
+    assert.equal(none.seen.calls[0].prompt.includes('Other secrets'), false);
 });
 
 test('never on the reply path: the hook answers at once, before the model has', async () => {
