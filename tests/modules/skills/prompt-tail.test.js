@@ -44,3 +44,41 @@ test('40 skills and a wounded reader fit the section, the wounds line whole', ()
     assert.ok(estimateTokens(lines.join('\n')) <= part.context.budget, `${estimateTokens(lines.join('\n'))} tokens`);
     assert.equal(part.context.budget, 240);
 });
+
+const described = (list) => {
+    const state = stateOf(list.map(([name]) => name));
+    Object.values(state.domains.skills.skills).forEach((row, n) => { row.description = list[n][1]; });
+    return state;
+};
+
+test('skill descriptions: a second line, top ranked first, only for skills that have one', () => {
+    const state = described([['Lore', 'Old stories'], ['Cook', ''], ['Sword', 'Blades, parries and duels']]);
+    const { lines } = part.context.tail({ state });
+    assert.equal(lines.length, 2);
+    assert.equal(lines[1], 'What your skills cover: Sword: Blades, parries and duels; Lore: Old stories.');
+});
+
+test('no description at all: no line, as before', () => {
+    assert.equal(part.context.tail({ state: described([['Sword', ''], ['Lore', '']]) }).lines.length, 1);
+});
+
+test('a long description is cut at a word within 90 characters', () => {
+    const long = 'Reading the room and working out what every person in it wants from you before they say it aloud ever';
+    const line = part.context.tail({ state: described([['Insight', long]]) }).lines[1];
+    const text = line.slice('What your skills cover: Insight: '.length, -1);
+    assert.ok(text.length <= 90, text.length);
+    assert.match(text, /…$/u);
+    assert.doesNotMatch(text, /\b(ever|befor)…$/u);
+});
+
+test('8 described skills fit 120 tokens; 40 long ones drop the lowest, and the section stays within 240 with wounds', () => {
+    const eight = described(names(8).map(n => [n, 'Everything a careful hand can do with this kind of work, in the field.']));
+    const line8 = part.context.tail({ state: eight }).lines[1];
+    assert.ok(estimateTokens(line8) <= 120);
+    const many = described(names(40).map(n => [n, 'Everything a careful hand can do with this kind of work, in the field and at home.']));
+    many.domains.skills.condition = { wounds: 3, strain: 2, shield: [] };
+    const { lines } = part.context.tail({ state: many, feature: id => id !== 'story-block.you' });
+    assert.ok(estimateTokens(lines[1]) <= 120);
+    assert.match(lines[2], /^Condition now: /u);
+    assert.ok(estimateTokens(lines.join('\n')) <= 240, 'the section stays within 240');
+});
