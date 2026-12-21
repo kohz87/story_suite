@@ -10158,7 +10158,7 @@
 					{
 						"id": "the-blank-page",
 						"gate": "meter affection >= 60 or meter tension >= 45",
-						"text": "There is a page in the small ledger with your name on it, for the day you leave her. It is blank. She hopes it stays blank.",
+						"text": "At the back of the small ledger, Clover reserves a blank page beneath the name of each favourite, for the day they leave her. Some of the older pages are no longer blank. She hopes the newest one stays that way.",
 						"sign": "Clover clicks a pencil against her teeth, twice, and tucks it behind the other ear."
 					}
 				],
@@ -10509,7 +10509,7 @@
 					"Dawn-King's real name",
 					"vault beneath Crown Keep"
 				],
-				"text": "The Dawn-King was an otherworlder. The Iron Archive is a sealed vault beneath Highmark Capital holding his own writings, proof of his otherworld origin, his real name (Gerwald is the name Highmark gave him) and designs beyond anything Arsveil's materials or workshops can make. Its script is read in Arsveil only by a few Ironanvil elders: the dwarves who built the vault learned it from the Dawn-King himself, and the Holds pass the reading elder to elder as a clan secret. Nothing in it says where he came from or how he crossed; that stays unknown. Each emperor is shown it at accession; no heir is told before.\nOpening it crosses Highmark's red line: what is inside would expose the dynasty's founder as the kind of person the Church now hunts. Its contents are a locked discovery: pieces come out only as the story earns them, never all at once. Anything built from its designs requires the story to establish materials, tools, workers and time.",
+				"text": "The Dawn-King was an otherworlder. The Iron Archive, sealed under Highmark Capital, holds his writings, real name and designs Arsveil cannot build; few Ironanvil elders read its script; nothing in it says how he crossed. Opening it would expose the founder as what the Church hunts. Its contents come out piecemeal, as the story earns them.\nThe Dawn-King was an otherworlder. The Iron Archive is a sealed vault beneath Highmark Capital holding his own writings, proof of his otherworld origin, his real name (Gerwald is the name Highmark gave him) and designs beyond anything Arsveil's materials or workshops can make. Its script is read in Arsveil only by a few Ironanvil elders: the dwarves who built the vault learned it from the Dawn-King himself, and the Holds pass the reading elder to elder as a clan secret. Nothing in it says where he came from or how he crossed; that stays unknown. Each emperor is shown it at accession; no heir is told before.\nOpening it crosses Highmark's red line: what is inside would expose the dynasty's founder as the kind of person the Church now hunts. Its contents are a locked discovery: pieces come out only as the story earns them, never all at once. Anything built from its designs requires the story to establish materials, tools, workers and time.",
 				"hidden": true,
 				"id": "iron-archive",
 				"gate": "fact:iron-archive-opened"
@@ -10522,7 +10522,7 @@
 					"shared root",
 					"Last Rite"
 				],
-				"text": "Early in the Age of Kingdoms' Rise, one order studied the line between life and death: the Order of the Last Rite. Its menders learned to read a body's pattern and hold it together, the root of all healing magic. Some found the same craft could hold a dead pattern together after the soul had gone. The Order split into those who mend the living (the Church of the Eternal Flame) and those who mend the dead (the Ashen Veil).\nThe Church erased this. Its oldest healing liturgy is still partly in Veil-script; almost no priest knows why. A handful of senior clergy and the oldest Veil cells know the truth. The Church teaches that the Flamebearer revealed healing through the First Brazier, a grace only consecrated hands may channel in full. The Order's records show it was a craft, invented by the very menders whose heirs became the Ashen Veil, and that the Church's first saints practised both for a century before the split. Proof would threaten the foundations of the Church's authority, and every Church healer would learn their craft shares the Veil's root. The Inquest would seek to suppress it, reformers could challenge the Conclave, and secular rulers would have grounds to demand independent healing licences. Yet the Church still possesses its hospitals, trained clergy, granaries and parish registers: whether the revelation brings reform, persecution, schism or little immediate change depends on who holds the proof and who believes them.",
+				"text": "Healing was invented, not revealed: the Order of the Last Rite made it, then split into the Church (the living) and the Ashen Veil (the dead). The Church buried this; its oldest liturgy is partly in Veil-script. Proof would shake its authority, not its hospitals; who holds and believes it decides what follows.\nEarly in the Age of Kingdoms' Rise, one order studied the line between life and death: the Order of the Last Rite. Its menders learned to read a body's pattern and hold it together, the root of all healing magic. Some found the same craft could hold a dead pattern together after the soul had gone. The Order split into those who mend the living (the Church of the Eternal Flame) and those who mend the dead (the Ashen Veil).\nThe Church erased this. Its oldest healing liturgy is still partly in Veil-script; almost no priest knows why. A handful of senior clergy and the oldest Veil cells know the truth. The Church teaches that the Flamebearer revealed healing through the First Brazier, a grace only consecrated hands may channel in full. The Order's records show it was a craft, invented by the very menders whose heirs became the Ashen Veil, and that the Church's first saints practised both for a century before the split. Proof would threaten the foundations of the Church's authority, and every Church healer would learn their craft shares the Veil's root. The Inquest would seek to suppress it, reformers could challenge the Conclave, and secular rulers would have grounds to demand independent healing licences. Yet the Church still possesses its hospitals, trained clergy, granaries and parish registers: whether the revelation brings reform, persecution, schism or little immediate change depends on who holds the proof and who believes them.",
 				"protected": true,
 				"hidden": true,
 				"id": "shared-root",
@@ -11493,9 +11493,16 @@
 					"Emperor's heir",
 					"Emperor’s heir",
 					"heir to the throne",
-					"next emperor"
+					"next emperor",
+					"Crown Prince Elwin",
+					"Prince Elwin",
+					"Elwin",
+					"Highmark's heir",
+					"Highmark’s heir",
+					"Highmark's succession",
+					"Highmark’s succession"
 				],
-				"text": "Highmark's crown passes by the Dawn-King's male line, by male preference: sons before daughters, but an emperor's daughter before his nephews. The founding charter's \"through the Dawn-King's male line\" can also be read as male heirs only. The Imperial Diet, the Empire's assembly of great nobles, must ratify every new emperor; the Diet, the army and the Church together settle a contested succession. An acknowledged heir who cannot be found retains their claim until the Diet declares them dead, disinherited or incapable of reigning; the Diet may appoint a regent meanwhile, and a missing heir returning after a successor's ratification has brought realms to war before."
+				"text": "Highmark's crown passes by the Dawn-King's male line, by male preference: sons before daughters, but an emperor's daughter before his nephews. Crown Prince Elwin, born in CY 587 and acknowledged by Emperor Reinmar as his eldest son, stands first in the succession unless the Diet formally removes him. The founding charter's \"through the Dawn-King's male line\" can also be read as male heirs only. The Imperial Diet, the Empire's assembly of great nobles, must ratify every new emperor; the Diet, the army and the Church together settle a contested succession. An acknowledged heir who cannot be found retains their claim until the Diet declares them dead, disinherited or incapable of reigning; the Diet may appoint a regent meanwhile, and a missing heir returning after a successor's ratification has brought realms to war before."
 			},
 			{
 				"title": "River Confederacy",
@@ -14319,7 +14326,7 @@
 					"leyline tap",
 					"tapping records"
 				],
-				"text": "Startrace keeps leyline-tapping records it denies having: how the First Abyssal Tide began, the tapping and the warnings before it. They never name the primordial; the records do not know it.\nMaster Ulrich Fenwald believed Auvoth's seven seals were failing, slowly, over decades or centuries, and that no one alive could remake Veyr's work, so he looked for another way to ease the strain on them. In CY 610 he led a Startrace expedition up the Hollow Aurora route with forty condemned prisoners bought from Highmark, to feed a leyline tap with their deaths; they tapped the leyline under the Pale Orbit's light. His journal records that for a season the strain he measured at Auvoth eased, and he took it as proof; within months the north began breeding out of season, and the pressing below Auvoth grew harder and less even. The tap is still open and growing. Fenwald has not written since; whether he lives is unknown.\nThe few masters who know of it are divided. Some hold that the tap bleeds off a pressure that would otherwise break the seals, and that closing it would bring worse; others fear it is the first stage of a Third Abyssal Tide: a Wildzone that breeds out of season and great apexes that wake are how a Tide begins, though no one has yet dared to call it one. Whether the north and the Depths share one circulation at all is a sealed question; the masters argue it, and none can answer it. Closing the tap is the one known way to stop it at its source; no one knows how to do it safely, and Veyr's sealing records in Auvoth are the best hope. The Archmaster will deny the expedition until proof is laid before the Compact Council.",
+				"text": "In CY 610 Fenwald, sure Auvoth's seals were failing, fed this tap forty prisoners' deaths. His journal claims the strain eased a season; then the north bred out of season and the Depths pressed harder. It still grows. Unknown: would closing it stop a Third Tide or break the seals; do north and Depths share one circulation? Veyr's records may show how.\nStartrace keeps leyline-tapping records it denies having: how the First Abyssal Tide began, the tapping and the warnings before it. They never name the primordial; the records do not know it.\nMaster Ulrich Fenwald believed Auvoth's seven seals were failing, slowly, over decades or centuries, and that no one alive could remake Veyr's work, so he looked for another way to ease the strain on them. In CY 610 he led a Startrace expedition up the Hollow Aurora route with forty condemned prisoners bought from Highmark, to feed a leyline tap with their deaths; they tapped the leyline under the Pale Orbit's light. His journal records that for a season the strain he measured at Auvoth eased, and he took it as proof; within months the north began breeding out of season, and the pressing below Auvoth grew harder and less even. The tap is still open and growing. Fenwald has not written since; whether he lives is unknown.\nThe few masters who know of it are divided. Some hold that the tap bleeds off a pressure that would otherwise break the seals, and that closing it would bring worse; others fear it is the first stage of a Third Abyssal Tide: a Wildzone that breeds out of season and great apexes that wake are how a Tide begins, though no one has yet dared to call it one. Whether the north and the Depths share one circulation at all is a sealed question; the masters argue it, and none can answer it. Closing the tap is the one known way to stop it at its source; no one knows how to do it safely, and Veyr's sealing records in Auvoth are the best hope. The Archmaster will deny the expedition until proof is laid before the Compact Council.",
 				"hidden": true,
 				"id": "northern-tap",
 				"gate": "fact:kel-journal-shown or fact:tap-feeds-the-wild"
@@ -14344,7 +14351,7 @@
 					"physicians"
 				],
 				"logic": "and any",
-				"text": "Until the Keep can hide it no longer, what sits in the furs is not Emperor Reinmar. It is a pattern held together by Veil necromancy, wearing his face: it can sit, nod and sign, and says almost nothing. Ottilde ordered it to buy time until the Diet would ratify her, and it passes for a living Emperor. Up close it is wrong: no warmth, no breath on cold mornings, a smell the incense covers; a Listener would hear a death frequency, not a living soul. It says nothing of what became of the real man: he may be alive or dead, held, hidden or lost. Nothing has settled that; only the story can.",
+				"text": "What sits in the furs is not Emperor Reinmar but a pattern held by Veil necromancy, wearing his face: Ottilde ordered it to buy time until the Diet ratifies her. It sits, nods and signs, and says almost nothing. Up close it is wrong: no warmth, no breath, a smell under the incense; a Listener hears death. What became of the real man is unsettled.\nIt passes for a living Emperor until the Keep can hide it no longer. The real man may be alive or dead, held, hidden or lost; nothing has settled that, only the story can.",
 				"hidden": true,
 				"id": "emperors-chamber",
 				"gate": "place:highmark-capital-crown-keep and fact:crown-keep-sealed-611 or fact:emperor-last-visitor"
@@ -14616,12 +14623,26 @@
 				"gate": "fact:open-muster-rumoured"
 			},
 			{
+				"title": "Crown Keep Closed",
+				"keys": [
+					"Crown Keep closed",
+					"Crown Prince Elwin",
+					"Prince Elwin",
+					"Emperor's health",
+					"Emperor’s health"
+				],
+				"text": "On 1 September 611 the Crown Keep in Highmark Capital closed its inner doors for the old Emperor's health, and Crown Prince Elwin has not been seen at court since.",
+				"hidden": true,
+				"id": "crown-keep-closed",
+				"gate": "fact:crown-keep-sealed-611"
+			},
+			{
 				"title": "Late Summer 611",
 				"keys": [
-					"Thinning",
-					"Auvoth",
-					"Sealwardens",
-					"early beasts"
+					"Late Summer 611",
+					"August 611",
+					"early beasts",
+					"beasts came early"
 				],
 				"text": "In August 611 low Wildzone beasts reached the Bluewatch road and the Border marches a season early. The same month the world below pressed against the Depths gates at Auvoth; the Sealwardens held, and the Guild called it routine.",
 				"hidden": true,

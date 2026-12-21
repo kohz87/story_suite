@@ -4,7 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
-- Arsveil-Type0 0.1.25: the prologue now starts in 593, Clover picks her favourite in play, travelling companions get on (or don't) in their own ways, and late summer 611 is news in an earlier story; import the pack again, make the card again and start a new chat.
+- Arsveil-Type0 0.1.25: a 593 prologue, Clover picks a favourite in play, companions get on (or don't), Prince Elwin is the known heir, and secret lore reaches the narrator whole; import the pack again, remake the card, start a new chat.
 - Skills: the narrator now reads each skill's short description (up to eight or so, best first), so a check names the skill that really covers the try.
 - Settings: the "Scene spoilers hidden by default" switch is gone from the Story page; nothing used it.
 - NPC State: the automatic Refresh ("Refresh every") runs again in one-pass chats, where only your own Refresh button worked. The later fill of empty backgrounds and personalities is back too, also with Auto scan on.

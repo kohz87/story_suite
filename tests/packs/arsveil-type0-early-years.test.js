@@ -15,7 +15,8 @@ const WORLD = read('arsveil-type0');
 const { content } = JSON.parse(WORLD);
 const CARD = JSON.parse(buildCard(JSON.parse(WORLD)).json).data;
 // Held: the one-offs that count from the world's start or ask for it. The rumour of the Muster and the two notes of late summer 611 are the ones that come before.
-const YEARS = [[599, '<!-- ~ start CY 599-10-01 07:00 | place: Thousand Sails / Hulkrow -->\nMorning comes to Hulkrow.'], [593, CARD.alternate_greetings[0]]];   // (599 was an opening of the pack to 0.1.21: cards made then still have it)
+// (599 and 596 were openings of the pack to 0.1.21 and to 0.1.24: cards made then still have them)
+const YEARS = [[599, '<!-- ~ start CY 599-10-01 07:00 | place: Thousand Sails / Hulkrow -->\nMorning comes to Hulkrow.'], [596, '<!-- ~ start CY 596-11-14 02:00 | place: Thousand Sails / Hulkrow -->\nThe dead-cart stopped coming.'], [593, CARD.alternate_greetings[0]]];
 const held = event => event.window?.after === 'start' || (event.requires ?? []).includes('start');
 const TROUBLES = content.worldEvents.filter(event => event.kind === 'one-off' && held(event));
 
