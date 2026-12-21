@@ -1,6 +1,6 @@
 // The real Story Director and the real NPC State on one synthetic host (ready-suite.js's Oren and Sister Temiwa, with pack secrets) and Bram, who has none,
 // so the story may make one up for him. `notebook: false`: the Director without its notebook part, as it was before it. Readers for the notebook, the
-// prompts sent, and `make` (the notebook call's step, as it sends it after the newest reply).
+// prompts sent, and `make` (the notebook call's step, as it sends it after the newest reply). `parts`: further Director parts for the test ([id, part]).
 import { suite } from './pacing-suite.js';
 import { people, WORLD } from './ready-suite.js';
 import { createModule, PARTS } from '../../../modules/director/module.js';
@@ -13,11 +13,11 @@ export const SECRET = 'He sold his brother\'s boat to pay a gambling debt.';
 export const CLUES = ['Bram rubs an old rope burn on his palm.', 'Bram never sits facing the harbour.'];
 export const withBram = (more = {}) => ({ ...people(), [BRAM]: person(BRAM, 'Bram', more) });
 
-export async function notebookSuite({ on = true, notebook = true, records = withBram(), trust = { Oren: 12, 'Sister Temiwa': 12 }, settings = {} } = {}) {
+export async function notebookSuite({ on = true, notebook = true, records = withBram(), trust = { Oren: 12, 'Sister Temiwa': 12 }, settings = {}, parts: more = [] } = {}) {
     let sdk = null;
     const live = { settings: id => sdk?.settings?.(id) ?? null, substitute: text => sdk?.substitute?.(text), feature: id => sdk?.feature?.(id), flag: name => sdk?.flag?.(name) === true, chat: () => s?.host.ctx.chat ?? [] };
     let s = null;
-    const parts = PARTS.filter(([name]) => notebook || name !== 'notebook');
+    const parts = [...PARTS.filter(([name]) => notebook || name !== 'notebook'), ...more];
     s = await suite({ lines: true, clock: false, records, features: { [WORLD]: true }, modules: [createModule({ parts, host: live })], st: { contextSize: 200000 }, moduleSettings: { 'story-director': { 'ready.on': on, ...settings } } });
     const { host } = s;
     sdk = host.sdk;

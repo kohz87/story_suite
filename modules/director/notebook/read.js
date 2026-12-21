@@ -2,6 +2,8 @@
 // are live. Pure over the state and the queries it is given: the same state gives the same answer. Ids and names here; a text only where a caller asks.
 
 import { isTerminalNpcDeath } from '../../people/core/terminal-lifecycle.js';
+import { sceneTargets } from '../../people/core/core-merge-namesakes.js';
+import { ownerTargets } from '../../people/npc-api/dossier-target.js';
 import { ownersOf } from '../../people/meters/npc-meters-parts/owners.js';
 import { readNotebook } from './domain.js';
 
@@ -9,6 +11,15 @@ const LIVE = 3;
 const isInt = value => Number.isSafeInteger(value);
 const ask = (query, name, args) => { try { const out = query(name, args); return Array.isArray(out) ? out : []; } catch { return []; } };
 const living = npc => Boolean(npc) && npc.archived !== true && !isTerminalNpcDeath(npc);
+
+// Who is here, as npc.secrets.open reads it for a pack secret (open-list.js): the scene's own list, else the stored flags. `people`: the people domain.
+function hereOf(people, scene) {
+    const npcs = (Array.isArray(people?.order) ? people.order : []).map(id => people.npcs?.[id]).filter(npc => npc && typeof npc.name === 'string' && npc.name);
+    const names = (Array.isArray(scene) ? scene : []).filter(name => typeof name === 'string' && name.trim());
+    if (!names.length) return new Set(npcs.filter(npc => npc.present === true).map(npc => npc.id));
+    const named = sceneTargets(npcs, names);
+    return new Set([...named.ids, ...named.rest.map(ownerTargets(npcs)).filter(Boolean)].map(String));
+}
 
 /** Whether a secret's id is a made-up one's (`nb_` and eight hex). */
 export const isMade = note => typeof note === 'string' && /^nb_[0-9a-f]{8}$/.test(note);
@@ -38,8 +49,8 @@ export function madeOf(state) {
 /**
  * Each person's next secret not yet told, one a person: their first pack secret (npc.secrets.open of everyone met) or their made-up one (neither told nor
  * set aside, the person living and not archived). → [{ person, name, note, kind: 'pack' | 'made', ready, present, withYou, seen, live }], best first: here,
- * travelling with you, the most replies seen, the id. `live`: one of the first three; only a live secret is asked for. `ready`: a pack secret's gate is open
- * (a made-up one has none). `present` as npc.secrets.open says for a pack secret, as people.list says for a made-up one; `withYou` and `seen` the dossier's.
+ * (here) one that could be asked now, travelling with you, the most replies seen, the id. `live`: one of the first three; only a live secret is asked for. `ready`: a pack secret's gate is open
+ * (a made-up one has none). `present` as npc.secrets.open reads it (the scene's list, else the stored flags); `withYou` and `seen` the dossier's.
  */
 export function secretsOf(state, query) {
     const npcs = state?.domains?.people?.npcs ?? {};
@@ -48,9 +59,10 @@ export function secretsOf(state, query) {
         .map(row => ({ person: row.person, name: row.name, note: row.note, kind: 'pack', ready: row.ready === true, ...where(row.person, row.present === true) }));
     const untold = madeOf(state).filter(row => row.mark === null && living(npcs[row.person]) && !pack.some(other => other.person === row.person));
     // (who is here, for a made-up secret's person: asked only when there is one)
-    const list = new Map(untold.length ? ask(query, 'people.list', {}).map(row => [row?.id, row]) : []);
-    const made = untold
-        .map(row => ({ person: row.person, name: list.get(row.person)?.name || String(npcs[row.person].name ?? ''), note: row.key, kind: 'made', ready: true, ...where(row.person, list.get(row.person)?.present === true) }));
-    const rows = [...pack, ...made].sort((a, b) => Number(b.present) - Number(a.present) || Number(b.withYou) - Number(a.withYou) || b.seen - a.seen || (a.person < b.person ? -1 : a.person > b.person ? 1 : 0));
+    const here = untold.length ? hereOf(state?.domains?.people, (() => { try { return query('scene.present', {}); } catch { return null; } })()) : new Set();
+    const made = untold.map(row => ({ person: row.person, name: String(npcs[row.person].name ?? ''), note: row.key, kind: 'made', ready: true, ...where(row.person, here.has(row.person)) }));
+    // (one who could be asked now goes before a gate still shut, so a shut gate never holds a place while someone here could tell)
+    const rows = [...pack, ...made].sort((a, b) => Number(b.present) - Number(a.present) || Number(b.present && b.ready) - Number(a.present && a.ready) || Number(b.withYou) - Number(a.withYou)
+        || b.seen - a.seen || (a.person < b.person ? -1 : a.person > b.person ? 1 : 0));
     return rows.map((row, i) => ({ ...row, live: i < LIVE }));
 }

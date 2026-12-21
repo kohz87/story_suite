@@ -22,7 +22,7 @@ test('four people with secrets: three are live; setting one aside frees a place,
     assert.equal((await s.host.sdk.command('npc.open', { name: 'npc_oren', close: [RITE] })).ok, true, 'Set aside of a pack secret: NPC State\'s held');
     assert.deepEqual(chips(s).filter(row => row[0] === 'oren').map(row => row[2]), ['aside', 'live']);
     assert.equal((await s.host.sdk.command('director.notebook.mark', { key: madeKey(s, ADA), person: ADA, s: null })).ok, true, 'and back');
-    assert.deepEqual(chips(s).filter(row => row[2] === 'live').map(row => row[0]), ['ada', 'bram', 'oren']);
+    assert.deepEqual(chips(s).filter(row => row[2] === 'live').map(row => row[0]), ['ada', 'bram', 'temiwa'], 'Oren\'s next gate is shut: Temiwa, who could tell now, goes first');
     assert.equal((await s.host.sdk.command('director.notebook.mark', { key: RITE, person: 'npc_oren', s: 'told' })).ok, false, 'a pack secret is marked in NPC State');
     assert.equal((await s.host.sdk.command('director.notebook.mark', { key: madeKey(s, ADA), person: BRAM, s: 'told' })).ok, false, 'not his');
     s.rebuilt('marks');
@@ -82,4 +82,31 @@ test('edit: the reader\'s words go into the request and every reader; empty goes
     assert.equal((await edit('')).ok, true);
     assert.deepEqual(s.book().edits, {});
     s.rebuilt('edits');
+});
+
+test('a shut gate holds no place over someone who can be asked: three shut, most seen, and one open; the open one is asked', async () => {
+    const shut = (id, name) => person(id, name, { seenCount: 15, secrets: [{ packId: `${name.toLowerCase()}-0`, gate: 'meter trust >= 50', text: `${name} keeps a letter he never sent home.`, title: 'x', from: 'pack' }] });
+    const records = { ...withBram(), npc_ada: shut('npc_ada', 'Ada'), npc_cal: shut('npc_cal', 'Cal'), npc_dee: shut('npc_dee', 'Dee') };
+    delete records.npc_temiwa;
+    delete records[BRAM];
+    const s = await notebookSuite({ records, trust: { Oren: 12 } });
+    await s.say([]);
+    assert.deepEqual(s.out(), [['oren', 1, null]]);
+    assert.deepEqual(chips(s).filter(row => row[2] === 'live').map(row => row[0]), ['oren', 'ada', 'cal']);
+});
+
+test('lines as NPC State\'s tail asks them, while the prompt is built ({ at }): the made-up one asked, the other listed; the next reply asks nothing', async () => {
+    const seen = [];
+    const tail = ['zz-lines', { context: { tail: view => { seen.push(view.query('director.notebook.lines', { at: view.chat.length })); return {}; } } }];
+    const s = await notebookSuite({ records: four(), trust: { Oren: 12, 'Sister Temiwa': 12 }, parts: [tail] });
+    await s.say([]);
+    await s.make();
+    await s.make(ADA, ADA_SAYS, []);
+    await s.say([]);
+    const asked = seen.at(-1);
+    assert.deepEqual(asked.asked, { person: ADA, note: madeKey(s, ADA) });
+    assert.deepEqual(asked.notTold.filter(item => item.note.startsWith('nb_')).map(item => item.person), [BRAM]);
+    await s.say([`~ told ${madeKey(s, ADA)} | quote: "The story goes on"`]);
+    assert.equal(seen.at(-1).asked, null);
+    assert.equal(seen.at(-1).notTold.some(item => item.note.startsWith('nb_')), false, 'nothing asked: no made-up line');
 });

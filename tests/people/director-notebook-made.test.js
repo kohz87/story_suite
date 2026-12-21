@@ -127,6 +127,14 @@ test('swipe, Re-read on and off, a middle delete, the made reply deleted under a
     await s.say([]);
     await s.host.st.deleteMessage(newest(s) - 2);   // a middle reply
     s.rebuilt('middle delete');
+    const kept = JSON.stringify(s.book());
+    for (const on of [true, false]) {
+        s.set('ready.on', on);
+        assert.equal((await s.host.turn.reread(madeAt)).ok, true);
+        assert.equal(JSON.stringify(s.book()), kept, `the made reply Re-read with the switch ${on ? 'on' : 'off'}: its step and the later mark and edit stand`);
+    }
+    s.set('ready.on', true);
+    s.rebuilt('made reply Re-read');
     await s.host.st.deleteMessage(madeAt);
     assert.deepEqual(s.book().made, {});
     valid(s);
