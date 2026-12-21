@@ -21,7 +21,7 @@
 // * Shift (TASK_SHIFT): one off-screen agenda's `on` moves early or late by 1 to 4 hours. Agenda dates are calendar text, so
 //   the caller parses them (`abs`: story minutes) and gives `format(minutes)` back; without `format` the entry cannot happen.
 // * Names: a person or agenda is named only when `named` (known to {{user}}); else the line stays general.
-// * Tail lines are plain text: plainSlot (no braces, angle brackets or line breaks), cut by code points.
+// * Tail lines are plain text: plainSlot (no braces, angle brackets or line breaks), cut by code points; a word's line keeps `{{user}}` for the host to fill in.
 // Public face: re-exports its parts.
 
 export { FEATURE, PULSE, QUIET, MODES } from './effects-parts/ids.js';

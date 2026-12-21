@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { rng } from '../../../../core/commands/rng.js';
 import { pulseCommand, resultsOf } from '../../../../modules/world/pulse/effects.js';
 import { WORD_KINDS, wordEntry } from '../../../../modules/world/pulse/effects-parts/word.js';
+import { cutWord, worldLine } from '../../../../modules/world/pulse/effects-parts/lines.js';
 import { pulseView } from '../../../../modules/director/screens/director-parts/pulse.js';
 import { WORLD, withScene } from '../../time/tracker/initiative.helpers.js';
 import { makeState, runCommand, story } from '../../time/tracker/helpers/fake-ctx.js';
@@ -83,6 +84,16 @@ test('a quiet moment through the pulse: its line told, kept as its kind alone, l
     assert.deepEqual([pulseView(out.state).now.label, pulseView(out.state).now.text], ['A quiet moment', '']);
     assert.deepEqual(Object.values(WORD_KINDS).slice(1, 3), ['A small sign', 'A clue']);
     assert.deepEqual(Object.values(WORD_KINDS).slice(3), ['Something you did comes back', 'Someone from before', 'A change of heart', 'A quiet moment']);
+});
+
+test('a beat\'s line keeps {{user}} for the host to fill in; braces and other macros in its words are flattened; a cut never splits it', () => {
+    const line = 'Word comes that Kest, whom {{user}} last saw 23 days ago, has been asking after {{user}}. {{char}} said {x}.';
+    const told = [() => null, () => null, () => null, () => ({ kind: 'RETURN', line, mark: () => {} })];
+    const out = run(scene(), { word: 1, lives: 1, beats: 1 }, { sources: told });
+    assert.equal(out.result.summary, 'World this reply: Word comes that Kest, whom {{user}} last saw 23 days ago, has been asking after {{user}}. char said x .');
+    assert.equal(cutWord('{{user}} {{user}} {{user}}', 20, { user: true }), '{{user}} {{user}}', 'the room the macro takes back is counted');
+    assert.equal(cutWord('ab {{user}}', 5, { user: true }), 'ab', 'never half a macro');
+    assert.equal(worldLine('after {{user}}.'), 'World this reply: after user .', 'a roll\'s own text stays plain');
 });
 
 test('switch off, or on with nothing to tell: every roll byte-identical to the two kinds alone', () => {

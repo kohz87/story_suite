@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Background lives: the lines for someone from before and for something you did now name your character to the narrator, not the bare word "user".
 - Secrets: a pack secret you reworded keeps your words after it comes out, in what the narrator knows and in the dossier.
 - Diagnostics: the made-up secrets line now reads "N written, M told. This session: X calls, Y saved, Z failed."
 - Secrets: when a new reply arrives while a made-up secret is being written, that person is tried again later and is no longer given up on for the session.

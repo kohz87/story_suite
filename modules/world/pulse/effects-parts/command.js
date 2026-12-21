@@ -54,7 +54,7 @@ export function pulseCommand(ctx, payload = {}, sources = undefined) {
     // A schedule shift happens out of sight: from `unseen: 1` (every new reply) its line is not told, so the narrator does not cut away to show it; the shift itself still applies.
     const unseen = payload?.unseen === 1 && entry.kind === 'TASK_SHIFT';
     // (a clue's line is cut only at the slot's own length, so its `~ clue` ending stays whole)
-    const line = skipped || unseen || entry.kind === 'CALM' ? '' : told ? worldLine(told, entry.of ? CLUE_CHARS : BRIEF_CHARS) : worldLine(entry.brief ?? entry.text, entry.brief ? BRIEF_CHARS : TAIL_CHARS);
+    const line = skipped || unseen || entry.kind === 'CALM' ? '' : told ? worldLine(told, entry.of ? CLUE_CHARS : BRIEF_CHARS, { user: true }) : worldLine(entry.brief ?? entry.text, entry.brief ? BRIEF_CHARS : TAIL_CHARS);
     // `data.shown`: what the receipt lists (Inspector) when the summary is the narrator's instruction: the kind and intensity of what the narrator invents, never the brief itself; for a word, only that there was one.
     // A chance meeting also carries the cast's cue for the person met: the prelude is previewed on the head state, which has no meeting yet.
     return { summary: cue && line ? `${line}\n${cue}` : line, narrate: Boolean(line), data: { keep: true, kind: entry.kind, ...(entry.brief && line ? { shown: worldLine(entry.text) } : told ? { shown: worldLine(WORD_KINDS[entry.kind]) } : {}), ...(entry.d20 ? { d20: entry.d20 } : {}), ...(skipped ? { skipped } : {}) } };

@@ -49,6 +49,8 @@ test('something you did comes back: told once by the one it touched, two days on
     await never(s, /not forgotten/);
     const { receipt } = s.host.store.receipts().find(item => item.receipt.data?.kind === 'CONSEQUENCE');
     assert.equal(receipt.data.shown, 'World this reply: Something you did comes back');
+    assert.match(receipt.summary, /toward \{\{user\}\}, cooler for it/, 'the receipt keeps the macro');
+    assert.match(first, /toward You, cooler for it/, 'the host fills it in (the test host\'s reader is "You")');
     await s.host.st.deleteMessage(at);
     assert.deepEqual(beats(s), [], 'the reply that told it is gone, and its mark with it');
     same(s, 'a middle delete: rebuild equals live');
