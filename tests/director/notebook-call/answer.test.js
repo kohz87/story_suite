@@ -91,6 +91,9 @@ test('ordinary words (right, that, contractions) are no shared word; a short tel
     assert.deepEqual(of(wenna, 'Wenna', coins, 'Wenna changes the subject, loudly, whenever talk turns to what everyone will do next year.'), [coins], '"next year" tells');
     assert.deepEqual(of(wenna, 'Wenna', 'Wenna hums an old winter song at the trough.'), [], 'a possessive\'s word ("winter\'s") counts');
     assert.deepEqual(of(wenna, 'Wenna', 'Wenna looks at everyone twice before she answers anything.').length, 1, '"everyone" and "anything" are ordinary');
+    const boat = 'SECRET: I sank my own boat for the insurance money, and the old man who drowned in it was my uncle.';
+    const bench = 'Hal keeps to his own end of the bench and sits there with an old cup.';
+    assert.deepEqual(of(boat, 'Hal', bench), [bench], '"own" and "old" are ordinary');
 });
 
 test('SECRET and CLUE lines are hidden in every field, and stored made-up texts too; the request\'s own template line stays', () => {

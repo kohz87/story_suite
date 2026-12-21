@@ -17,7 +17,8 @@ const ORDINARY = new Set(`the and but for nor not yet you your our his her hers 
 these those then than there here with from into onto upon over under out off about after before again still also just only very much more most some any all each every
 both few many such same other one two too can could will would shall should may might must has have had was were are been being does did done get got let say says said
 see saw seen come came take took give gave keep kept know knew think tell told like well back down away way once ever never always now while light right night
-everyone anyone someone nobody something anything nothing everything himself herself without because until since through whenever`.split(/\s+/u));
+everyone anyone someone nobody something anything nothing everything himself herself without because until since through whenever own old new
+first last day time make made`.split(/\s+/u));
 // Name words that cannot lead a clue alone ("Tom of the Mill": "of" and "the").
 const JOINERS = new Set(['the', 'of', 'de', 'du', 'da', 'la', 'le', 'van', 'von', 'al', 'el', 'bin', 'ibn']);
 
