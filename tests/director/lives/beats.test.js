@@ -38,7 +38,7 @@ test('every line keeps to the pulse\'s room, whatever the words and names', () =
     }
 });
 
-test('a run of tension: the last of a fight, a request held back for danger, or five replies each with a request or a word (a quiet moment not one of them)', () => {
+test('a run of tension: the last of a fight, a run of requests one of them held back for danger, or five replies each with a request or a word (a quiet moment not one of them)', () => {
     const r = (kind, skipped) => ({ at: 0, kind, ...(skipped ? { skipped } : {}), text: '' });
     const asked = r('SKIP', 'asked');
     const danger = { rows: { rd_1: { person: 'npc_a', note: 'n', day: 1, turn: 4, out: 'held:danger' }, rd_0: { person: 'npc_a', note: 'n', day: 1, turn: 3, out: 'missed' } } };
@@ -46,6 +46,8 @@ test('a run of tension: the last of a fight, a request held back for danger, or 
         [[r('CALM'), r('SKIP', 'fight')], null, true], [[r('SKIP', 'fight'), r('CALM')], null, false], [[r('CALM'), asked], danger, true], [[r('CALM'), asked], null, false],
         [[asked, asked, r('PERSON_NEWS'), asked, asked], null, true], [[asked, asked, asked, asked], null, false], [[asked, r('BREATHER'), asked, asked, asked], null, false],
         [[r('CALM'), asked, asked, asked, asked, asked], { rows: { rd_1: { ...danger.rows.rd_0 } } }, true], [[], null, false],
+        [[r('CALM'), asked, asked], { rows: { ...danger.rows, rd_2: { ...danger.rows.rd_0, turn: 5, out: 'told' } } }, true], [[r('CALM'), asked], { rows: { ...danger.rows, rd_2: { ...danger.rows.rd_0, turn: 5, out: 'told' } } }, false],
+        [[r('CALM'), asked], { rows: { ...danger.rows, rd_2: { ...danger.rows.rd_0, turn: 5, out: 'told', own: true } } }, true],
     ];
     for (const [before, ready, tense] of cases) assert.equal(tenseBefore(before, isWord, ready), tense, JSON.stringify(before.map(e => e.skipped ?? e.kind)));
 });

@@ -1,12 +1,13 @@
 // The `lives` domain (Story Director's people going on with their lives while you are away): what the latest draws gave, which of it was told, and the slot
 // `now` (the last day drawn, the story's seed, and which reply began which day).
 //
-// lives = { rows: { [lv_id]: { person, day, goal, how } }, told: { [lv_id]: turn }, now: [{ day, seed, marks: [[turn, day, reply?]] }] | null, beats?: { [b_id]: turn } }
+// lives = { rows: { [lv_id]: { person, day, goal, how, since? } }, told: { [lv_id]: turn }, now: [{ day, seed, marks: [[turn, day, reply?]] }] | null, beats?: { [b_id]: turn } }
 // `person` a dossier id; `goal` a hash of the goal it was about (never its text: a goal changed since tells nothing); `how` headway | setback | done;
+// `since` (someone drawn again with the same goal) the day that goal was first drawn;
 // `marks` NPC State's reply count at which each of the last days began, oldest first, so a person's last reply there can be read as a day; with the
 // reply's place in the chat as a third number (marks written since the pulse's beats), so a memory's reply can be read as a day too.
 // `beats` the pulse's other words of people told (beats-marks.js): `c_` something you did comes back, `r_` someone from before, `h_` a change of heart, each
-// keyed by a hash of what it was about; made with the domain (absent in a slice made before).
+// keyed by a hash of what it was about; made at the first draw.
 // A row is written once and never edited; a draw writes `now` whole. Deferred: a chat that never had the switch on stores nothing, and deleting the first
 // draw's reply leaves the later ones.
 
@@ -37,7 +38,7 @@ function validate(slice) {
     const errors = Object.keys(slice).filter(key => !['rows', 'told', 'now', 'beats'].includes(key)).map(key => `lives has an unknown field "${key}".`);
     for (const [key, row] of Object.entries(slice.rows)) {
         if (!ID.test(key) || !isRecord(row) || typeof row.person !== 'string' || !row.person || row.person.length > LIMITS.id || !isInt(row.day) || !/^[0-9a-f]{8}$/.test(row.goal) || !HOWS.includes(row.how)
-            || Object.keys(row).length !== 4) errors.push(`lives.rows.${key} is not { person, day, goal, how }.`);
+            || (row.since !== undefined && !(isInt(row.since) && row.since <= row.day)) || Object.keys(row).length !== (row.since === undefined ? 4 : 5)) errors.push(`lives.rows.${key} is not { person, day, goal, how, since? }.`);
     }
     for (const [key, turn] of Object.entries(slice.told)) if (!ID.test(key) || !isInt(turn)) errors.push(`lives.told.${key} is not a turn.`);
     if (slice.beats !== undefined && (!isRecord(slice.beats) || Object.keys(slice.beats).length > LIMITS.beats)) errors.push('lives.beats is not { [id]: turn }.');

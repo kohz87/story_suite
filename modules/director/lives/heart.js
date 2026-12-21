@@ -1,6 +1,6 @@
 // A change of heart (a beat of the world pulse): one person the lives draw drew, whose goal has stood ten story days or more, lets it go for a reason from
 // inside: wants of their own, someone they are tied to, or the setback they met. The narrator writes the new goal as a change line; nothing here changes it.
-// How long a goal has stood is read from the draw's own rows (a row of that goal drawn that long ago), never guessed. One whose goal is reached is not asked
+// How long a goal has stood is read from the draw's own rows (the day a row of that goal was first drawn), never guessed. One whose goal is reached is not asked
 // (its news asks for the next goal already); people whose news was told come first. Told once for each goal.
 
 import { beatKey } from './beats-marks.js';
@@ -13,7 +13,7 @@ const STOOD_DAYS = 10;
 export function changeOfHeart(view, kind, max) {
     if (!view) return null;
     const { npcs, lives, day } = view;
-    const held = lives.rows.filter(row => row.how !== 'done' && day - row.day >= STOOD_DAYS && view.shown(row.person) && goalKey(npcs[row.person].goal) === row.goal)
+    const held = lives.rows.filter(row => row.how !== 'done' && day - (row.since ?? row.day) >= STOOD_DAYS && view.shown(row.person) && goalKey(npcs[row.person].goal) === row.goal)
         .map(row => ({ row, key: beatKey('h', row.person, row.goal), told: Object.hasOwn(lives.told, row.key) }))
         .filter(one => !view.told(one.key));
     const first = view.inOrder(held, one => one.row.person).sort((a, b) => Number(b.told) - Number(a.told))[0];

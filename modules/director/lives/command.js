@@ -46,14 +46,16 @@ export function drawCommand(ctx, payload = {}) {
     const added = lives.now && day > lives.now.day ? movedOn({ people: peopleOf(query, { npcs, director, persona: typeof payload.persona === 'string' ? payload.persona : '' }), lives, day }) : [];
     const gone = rowsToDrop({ lives, added, day, goalOf: person => goalKey(npcs[person]?.goal) });
     const draft = ctx.draft('lives');
-    for (const name of ['rows', 'told']) draft[name] ??= {};   // (the first write of a deferred domain)
+    for (const name of ['rows', 'told', 'beats']) draft[name] ??= {};   // (the first write of a deferred domain; the beats' marks for a slice made before them)
     dropBeats(ctx, draft, lives, day);
     const kept = new Set(lives.rows.map(row => row.key).filter(key => !gone.includes(key)));
     const remove = (name, key) => { ctx.ifThere('lives', `/${name}/${key}`); delete draft[name][key]; };
     for (const key of gone) remove('rows', key);
     for (const key of Object.keys(draft.told)) if (!kept.has(key)) remove('told', key);
     // (the key is the row's own words, so a reply read again finds its told mark where a later reply put it)
-    for (const row of added) draft.rows[`lv_${sha256(`${day}|${row.person}|${row.goal}|${row.how}`).slice(0, 8)}`] = { person: row.person, day, goal: row.goal, how: row.how };
+    // (someone drawn again with the same goal keeps the day it was first drawn: how long a goal has stood, for a change of heart)
+    const since = row => { const was = lives.rows.findLast(old => old.person === row.person && old.goal === row.goal); return was ? { since: was.since ?? was.day } : {}; };
+    for (const row of added) draft.rows[`lv_${sha256(`${day}|${row.person}|${row.goal}|${row.how}`).slice(0, 8)}`] = { person: row.person, day, goal: row.goal, how: row.how, ...since(row) };
     // This reply is the first of its day: NPC State counts it once the reply is done, so the count it has now is the reply before.
     // (with the reply's place in the chat, so the day of a memory's reply can be read: ages.js)
     const at = isInt(ctx.reply?.index) ? [ctx.reply.index] : [];
