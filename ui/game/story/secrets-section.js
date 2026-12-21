@@ -55,5 +55,7 @@ export function buildSecrets(secrets, { shown = false, command, window: win } = 
   const ctx = { command, window: win };
   const body = secrets.count === 0 ? h('p', { class: 'ghint' }, 'Nobody has a secret you could read yet.')
     : spoilerGate(shown, () => (secrets.items ?? []).map(row => oneSecret(row, ctx)), { count: secrets.count, label: 'The secrets are hidden' });
-  return h('div', { class: 'gbox gevl gsecrets', dataset: { card: 'secrets' } }, body);
+  // (the secrets of people not met yet: a count alone, whether the plan is shown or not)
+  const unmet = secrets.unmet > 0 ? h('p', { class: 'ghint gsecrets-unmet' }, `${secrets.unmet} more for people you have not met yet`) : null;
+  return h('div', { class: 'gbox gevl gsecrets', dataset: { card: 'secrets' } }, body, unmet);
 }

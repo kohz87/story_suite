@@ -4,13 +4,15 @@
 const text = value => (typeof value === 'string' ? value.trim() : '');
 const STATES = new Set(['live', 'waiting', 'told', 'aside']);
 
-/** → null (no section), or `{ shown, count, live, items }`; `items` is empty unless `planShown`. */
+/** → null (no section), or `{ shown, count, live, unmet, items }`; `items` is empty unless `planShown`. Only the people the story has met are rows;
+ * `unmet` counts the secrets of the rest (a row with `met: false`). */
 export function selectGameSecrets(read, { planShown = false } = {}) {
   let rows = null;
   try { rows = read('director.notebook.rows', {}); } catch { rows = null; }
   if (!Array.isArray(rows)) return null;
-  const list = rows.filter(row => row && typeof row === 'object' && text(row.key) && STATES.has(row.state));
-  const base = { shown: planShown === true, count: list.length, live: list.filter(row => row.state === 'live').length };
+  const all = rows.filter(row => row && typeof row === 'object' && text(row.key) && STATES.has(row.state));
+  const list = all.filter(row => row.met !== false);
+  const base = { shown: planShown === true, count: list.length, live: list.filter(row => row.state === 'live').length, unmet: all.length - list.length };
   if (planShown !== true) return { ...base, items: [] };
   return {
     ...base,

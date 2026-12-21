@@ -20,12 +20,28 @@ test('the view-model: no section when the switch is off, counts only while the p
   assert.equal(selectGameSecrets(read(null), { planShown: true }), null);
   assert.equal(selectGameSecrets(() => { throw new Error('no such query'); }, { planShown: true }), null);
   const hidden = selectGameSecrets(read(ROWS), { planShown: false });
-  assert.deepEqual(hidden, { shown: false, count: 3, live: 1, items: [] });
+  assert.deepEqual(hidden, { shown: false, count: 3, live: 1, unmet: 0, items: [] });
   assert.equal(JSON.stringify(hidden).includes('Mara'), false);
   const shown = selectGameSecrets(read(ROWS), { planShown: true });
   assert.deepEqual([shown.count, shown.items.map(row => row.state)], [3, ['live', 'waiting', 'told']]);
   assert.deepEqual(shown.items[0].clues, [{ text: 'Mara hides her left hand.', shown: true }, { text: 'Mara avoids the pawnbroker.', shown: false }]);
   assert.equal(selectGameSecrets(read([{ key: 'x', state: 'odd' }, null]), { planShown: true }).count, 0, 'rows that are not rows are left out');
+});
+
+test('only the people met are rows; the rest are one line of a count, whether the plan is shown or hidden, with no name or secret', () => {
+  installFakeDom();
+  const unmet = [{ key: 'sec_pack_2', person: 'np_4', name: 'Wessel', target: 'Wessel', kind: 'pack', state: 'waiting', text: 'Wessel feeds the river beast.', clues: [], met: false }];
+  const rows = [...ROWS.map(row => ({ ...row, met: true })), ...unmet, { ...unmet[0], key: 'sec_pack_3' }];
+  const shown = selectGameSecrets(read(rows), { planShown: true });
+  assert.deepEqual([shown.count, shown.unmet, shown.items.map(row => row.name)], [3, 2, ['Mara', 'Oren', 'Tess']]);
+  for (const [model, on] of [[shown, true], [selectGameSecrets(read(rows), { planShown: false }), false]]) {
+    const box = buildSecrets(model, { shown: on });
+    assert.equal(box.querySelector('.gsecrets-unmet').textContent, '2 more for people you have not met yet');
+    assert.equal(box.textContent.includes('Wessel') || box.textContent.includes('river beast'), false);
+  }
+  const none = buildSecrets(selectGameSecrets(read(unmet), { planShown: true }), { shown: true });
+  assert.deepEqual([...none.querySelectorAll('p')].map(p => p.textContent), ['Nobody has a secret you could read yet.', '1 more for people you have not met yet']);
+  assert.equal(buildSecrets(selectGameSecrets(read(ROWS), { planShown: true }), { shown: true }).querySelector('.gsecrets-unmet'), null, 'all met: no line');
 });
 
 test('hidden: a lock line with the count, and no name, secret or clue anywhere in the page', () => {

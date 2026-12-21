@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { notebookSuite, person, withBram, BRAM, SECRET } from './helpers/notebook-suite.js';
-import { PAID, RITE, VEIL } from './helpers/ready-suite.js';
+import { PAID, RITE, VEIL, people } from './helpers/ready-suite.js';
 import { readyPeople } from '../../modules/director/ready/pick.js';
 
 // At most three people's next secrets are live; Set aside frees a place. What the Secrets section and NPC State read, and the reader's edits and marks.
@@ -59,7 +59,7 @@ test('lines for a pack request: the asked person\'s next secret; rows and due sh
     assert.deepEqual(lines.asked, { person: 'npc_oren', note: RITE });
     assert.deepEqual(lines.notTold.map(item => [item.person, item.note]), [['npc_oren', PAID], ['npc_temiwa', VEIL]]);
     const [row] = s.q('director.notebook.rows');
-    assert.deepEqual(Object.keys(row), ['key', 'person', 'name', 'target', 'kind', 'state', 'text', 'clues']);
+    assert.deepEqual(Object.keys(row), ['key', 'person', 'name', 'target', 'kind', 'state', 'text', 'clues', 'met']);
     assert.deepEqual([row.key, row.name, row.target, row.kind, row.clues], [RITE, 'Oren', 'npc_oren', 'pack', []]);
     assert.deepEqual(s.q('director.notebook.due'), [{ person: BRAM, name: 'Bram' }]);
     await s.make();
@@ -149,4 +149,13 @@ test('the dossiers read the notebook\'s told secrets from its state (director.no
     s.set('ready.on', false);
     assert.equal(s.q('director.notebook.told'), null);
     assert.deepEqual(opened('Ada'), []);
+});
+
+test('the Secrets rows say whom the story has met: seen in a reply, or here now; a made-up secret\'s person always', async () => {
+    const met = s => Object.fromEntries(s.q('director.notebook.rows').map(row => [row.person.slice(4), row.met]));
+    const s = await notebookSuite({ records: { ...people({ oren: { seenCount: 0, present: false }, temiwa: { seenCount: 0, present: true } }), [BRAM]: person(BRAM, 'Bram') } });
+    await s.say([]);
+    await s.make();
+    assert.deepEqual(met(s), { oren: false, temiwa: true, bram: true });
+    assert.equal(s.q('director.notebook.rows').filter(row => row.person === 'npc_oren').length > 0, true, 'still answered, for the count');
 });

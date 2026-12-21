@@ -62,9 +62,10 @@ function told(state, args = {}, tools = null) {
 const packState = (note, record, live) => (record.unlocked?.includes?.(note) ? 'told' : record.held?.includes?.(note) ? 'aside' : live ? 'live' : 'waiting');
 
 /**
- * director.notebook.rows() → null | [{ key, person, name, target, kind: 'pack' | 'made', state: 'live' | 'waiting' | 'told' | 'aside', text, clues: [{ text, shown }] }]:
- * every secret of the people met (each pack secret with a gate, each made-up one), the live people first. `target`: the name npc.open takes for them (their
+ * director.notebook.rows() → null | [{ key, person, name, target, kind: 'pack' | 'made', state: 'live' | 'waiting' | 'told' | 'aside', text, clues: [{ text, shown }], met }]:
+ * every secret of the people stored (each pack secret with a gate, each made-up one), the live people first. `target`: the name npc.open takes for them (their
  * dossier id); `text` the reader's own words when they gave some; `clues` a made-up secret's, or a pack secret's sign (read live), each `shown` once told.
+ * `met`: the story has met them (seen in a reply at least once, or here now); a made-up secret's person always has. The Secrets section lists the met alone.
  */
 function rows(state, args = {}, tools = null) {
     if (!on(tools)) return null;
@@ -80,16 +81,17 @@ function rows(state, args = {}, tools = null) {
     const live = new Set(best.filter(item => item.live).map(item => `${item.person}|${item.note}`));
     const rank = person => { const at = best.findIndex(item => item.person === person); return at < 0 ? best.length : at; };
     const out = [];
-    for (const { person, name } of ask(tools, 'npc.secrets.open', { met: true })) {
+    for (const { person, name, seen, present } of ask(tools, 'npc.secrets.open', { met: true })) {
+        const met = seen > 0 || present === true;
         for (const note of gated(npcs[person])) {
-            out.push({ key: note.id, person, name, target: person, kind: 'pack', state: packState(note.id, entry(person), live.has(`${person}|${note.id}`)), text: secretText(state, person, note.id), clues: clueRows(person, note.id) });
+            out.push({ key: note.id, person, name, target: person, kind: 'pack', state: packState(note.id, entry(person), live.has(`${person}|${note.id}`)), text: secretText(state, person, note.id), clues: clueRows(person, note.id), met });
         }
     }
     for (const item of madeOf(state)) {
         out.push({
             key: item.key, person: item.person, name: best.find(each => each.person === item.person)?.name || String(npcs[item.person].name ?? ''), target: item.person, kind: 'made',
             state: item.mark ?? (live.has(`${item.person}|${item.key}`) ? 'live' : 'waiting'), text: secretText(state, item.person, item.key),
-            clues: clueRows(item.person, item.key),
+            clues: clueRows(item.person, item.key), met: true,
         });
     }
     return out.map((item, order) => ({ item, order })).sort((a, b) => rank(a.item.person) - rank(b.item.person) || a.order - b.order).map(({ item }) => item);
