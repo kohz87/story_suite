@@ -14,10 +14,11 @@ const NOT_A_SKILL = [
     / (?:the|a|an|his|her|their|my|your|at|from|for|into|past|under|over|with(?! (?:animals|beasts|spirits)$)) /iu,
 ];
 
-const ANY = 'An everyday skill, learned by doing.';
+/** The filler given to a skill no row below names: it says nothing of what the skill covers. */
+export const FILLER_DESCRIPTION = 'An everyday skill, learned by doing.';
 const DESCRIPTIONS = Object.freeze([
     // (special cases first: another skill's word in them would name them wrongly)
-    [/\b(?:magic|magecraft|spell\w*|sorcer\w*)\b/, ANY],
+    [/\b(?:magic|magecraft|spell\w*|sorcer\w*)\b/, FILLER_DESCRIPTION],
     [/\b(?:craft\w*|repair\w*|mend\w*|smith\w*|tinker\w*|tann(?:ing|er))\b/, 'Make and mend things by hand.'],
     [/\b(?:archery|bows?)\b/, 'Hit what you aim at with a bow.'],
     [/\b(?:medicine|heal\w*|first aid|surgery)\b/, 'Tend wounds and illness with ordinary means.'],
@@ -54,5 +55,5 @@ export function ordinaryName(word) {
 /** The short description an ordinary skill of this name is given. */
 export function ordinaryDescription(name) {
     const text = String(name ?? '').toLowerCase();
-    return DESCRIPTIONS.find(([words]) => words.test(text))?.[1] ?? ANY;
+    return DESCRIPTIONS.find(([words]) => words.test(text))?.[1] ?? FILLER_DESCRIPTION;
 }
