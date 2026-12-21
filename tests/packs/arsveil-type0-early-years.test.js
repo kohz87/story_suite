@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 
 import { castPlans } from '../../modules/cast/cast/index.js';
 import { loreGateHolds } from '../../modules/world/chronicle/world-daily/lore-gate.js';
+import { knownAnchors } from '../../modules/world/chronicle/world-daily/learned.js';
 import { buildCard } from '../../packs/card-build.js';
 import { greetingOf, reply } from '../modules/time/start-line/start.helpers.js';
 import { dailyOf, newHost } from '../modules/world/daily/daily-host.helpers.js';
@@ -42,6 +43,9 @@ for (const [year, opening] of YEARS) {
             assert.deepEqual(TROUBLES.filter(event => Number.isInteger(events[event.id]?.fired)).map(event => event.id), []);
             const prompt = h.st.requests.at(-1).chat.map(message => message.content).join('\n');
             assert.doesNotMatch(prompt, /Veil necromancy|empty throne|The Emperor's Chamber/);
+            // (this host's 8k context leaves no room for optional lore lines, so the ledger says it: none of the entries of 611 has opened)
+            const opened = [...knownAnchors(h.head().domains.chronicle)].filter(key => key.startsWith('opened:lore/'));
+            assert.deepEqual(opened.filter(key => /emperors-chamber|crown-keep-closed|late-summer-611|open-muster/.test(key)), []);
         } finally { h.done(); }
     });
 }
