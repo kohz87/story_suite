@@ -1,6 +1,7 @@
 // The made-up secret call on a real testkit host, with a stub notebook part (a domain, `director.notebook.due`, and a `.made` that refuses unless the reply it came for is still
 // the head): the secret is an op on the reply the call ran after, so a swipe or a delete takes it away and a rebuild equals live; a head that moved is refused and stored nowhere.
-// Switch off, the same script of replies with and without the part leaves the same state and the same prompts, and the model is never asked.
+// Switch off, the same script of replies with and without the part leaves the same state and the same prompts, and the model is never asked. One test runs the
+// real notebook instead (its `made` and `due`) over people written to the store as NPC State writes them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
@@ -8,6 +9,8 @@ import { createFakeModel } from '../../../testkit/model.js';
 import { createModule, PARTS } from '../../../modules/director/module.js';
 import { createCallHook } from '../../../modules/director/notebook-call/hook.js';
 import { createPart } from '../../../modules/director/notebook-call/index.js';
+import { notebookDomain } from '../../../modules/director/notebook/domain.js';
+import { seedPeople } from '../../people/helpers/seed-people.js';
 
 const GOOD = 'SECRET: Mara sold her late mother\'s ring to pay a debt and tells everyone it was stolen.\nCLUE: Mara keeps her left hand in her pocket whenever jewellery comes up.';
 const block = story => `${story}\n<Changes>\n~ weather clear\n</Changes>`;
@@ -29,7 +32,15 @@ const notebook = {
     },
 };
 
-async function begin(t, { on, withPart = true, answers = [GOOD] }) {
+// The people as the real notebook reads them (the store's people domain and people.list): Mara has nothing of her own; Pia comes from a pack; Dee has a note of
+// her own.
+const PEOPLE = [
+    { id: 'npc_mara', name: 'Mara', aliases: [], present: true, seenCount: 9 },
+    { id: 'npc_pia', name: 'Pia', aliases: [], present: true, seenCount: 9, castFrom: { pack: 'harbour' } },
+    { id: 'npc_dee', name: 'Dee', aliases: [], present: true, seenCount: 9, secrets: [{ meter: 'trust', at: 20, text: 'She once ran away from the convent school.' }] },
+];
+
+async function begin(t, { on, withPart = true, answers = [GOOD], real = false }) {
     const model = createFakeModel(answers, { fallback: GOOD });
     hook = createCallHook();
     let h = null;
@@ -38,8 +49,10 @@ async function begin(t, { on, withPart = true, answers = [GOOD] }) {
         query: (name, args) => h.sdk.query(name, args), command: (type, payload, options) => h.sdk.command(type, payload, options),
         callModel: request => h.sdk.callModel(request), canCallModel: () => true,
     };
-    const parts = withPart ? [['notebook', notebook], ...BARE, ['notebookCall', createPart(hook)]] : [...BARE];
+    const parts = real ? PARTS.map(([id, part]) => [id, id === 'notebookCall' ? createPart(hook) : part]) : withPart ? [['notebook', notebook], ...BARE, ['notebookCall', createPart(hook)]] : [...BARE];
     h = await createHost({ modules: [createModule({ parts, host: bridge })], callModel: model });
+    // (the real notebook's command reads the host's own setting; the bridge's is the parts')
+    if (real) { await h.settings.set('story-director', 'ready.on', on); await seedPeople(h.sdk, h.store, PEOPLE); }
     t.after(() => h.close());
     return { h, model };
 }
@@ -104,4 +117,38 @@ test('off: the same script (swipe, Continue, a middle delete) leaves the same st
     assert.equal(bare.asked, 0);
     assert.equal(added.state, bare.state);
     assert.equal(added.prompts, bare.prompts);
+});
+
+test('through the real notebook: the call keeps a made-up secret for the one person due; its made refuses a pack person, notes of their own and a reply no longer the newest', async t => {
+    const { h, model } = await begin(t, { on: true, real: true });
+    await h.send('Hello.', block('Mara looks up from the nets.'));
+    await settle();
+    assert.equal(model.calls.length, 1);
+    assert.match(model.calls[0].prompt, /^Person: Mara\n/, 'Pia and Dee are never due');
+    const book = h.head().domains.notebook;
+    assert.deepEqual(notebookDomain.validate(book), []);
+    const [[id, row], ...more] = Object.entries(book.made);
+    assert.equal(more.length, 0);
+    assert.match(id, /^nb_[0-9a-f]{8}$/);
+    assert.deepEqual([row.person, row.text, row.clues], ['npc_mara', GOOD.split('\n')[0].slice(8), [GOOD.split('\n')[1].slice(6)]]);
+    assert.deepEqual(hook.stats(), { calls: 1, stored: 1, failed: 0 });
+    // (the call's own payload for someone it never picks: the command refuses them all the same)
+    const payload = person => ({ sid: h.store.carrierSid(h.store.headIndex()), person, text: 'She sold the ferry tickets twice and kept the money.', clues: [] });
+    const made = (body, sid) => h.sdk.command('director.notebook.made', { ...body, ...(sid ? { sid } : {}) }, { background: true });
+    for (const who of ['npc_pia', 'npc_dee']) assert.match((await made(payload(who))).message, /has secrets of their own/, who);
+    const first = h.store.carrierSid(h.store.headIndex());
+    await h.send('Go on.', block('Mara waits.'));
+    await settle();
+    assert.match((await made(payload('npc_mara'), first)).message, /no longer the newest/);
+    const live = JSON.stringify(h.head());
+    h.store.rebuild();
+    assert.equal(JSON.stringify(h.head()), live, 'rebuild == live');
+
+    const late = await begin(t, { on: true, real: true, answers: [{ text: GOOD, delayMs: 300 }] });
+    await late.h.send('Hello.', block('Mara looks up.'));
+    await tick(20);
+    await late.h.send('Go on.', block('Mara waits.'));
+    await settle();
+    assert.equal(late.h.head().domains.notebook, undefined, 'the head moved while the model thought: refused, and the deferred notebook is never written');
+    assert.deepEqual(hook.stats(), { calls: 1, stored: 0, failed: 1 });
 });

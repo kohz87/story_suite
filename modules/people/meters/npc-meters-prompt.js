@@ -230,6 +230,11 @@ export function createNpcPrompt({
             if (!name || !text || !label || (!directed.asked && label.startsWith('nb_'))) continue;
             notTold.push({ close: at ? closeness(shown[at]) : 0, order: notTold.length, text: `${name} (not yet told, ${label}): ${text}` });
         }
+        // (book) A told made-up secret of someone here with no meters yet is known all the same: the story makes them up for people met, who often have none.
+        for (const person of new Set((book?.known ?? []).map(item => item.person))) {
+            const dossier = state?.domains?.people?.npcs?.[person];
+            if (dossier && typeof dossier.name === 'string' && !metered.has(person) && hereUnmetered(person, dossier)) madeKnown(dossier, person, 0);
+        }
         const lines = [];
         if (moved.length) lines.push(`NPC meters now: ${moved.join('; ')}.`);
         hidden.sort((a, b) => a.distance - b.distance || a.order - b.order);

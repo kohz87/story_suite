@@ -9,6 +9,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Story Director: with Let people tell their secrets on, secrets the story made up for people who matter are told like pack secrets, at most three people's secrets are in play at once, and your own wording of a secret is what the narrator gets.
 - Director: with "Let people tell their secrets" on, someone you have met may be given a made-up secret of their own, written once by a side call after a reply; the Story page's new Secrets section shows them (blurred until tapped) with Edit, Mark revealed and Set aside.
 - NPC State: with Let people tell their secrets on, it keeps back the Director's made-up secrets, shows told ones in the dossier and writes no hidden notes of its own for new people.
+- NPC State: a made-up secret you have heard is now kept in mind by the narrator also for someone here who has no meters yet.
 - World: a pack secret that comes out, by the story or by Mark revealed, now writes its fact and opens the lore that waits on it.
 - World: in an older chat, the next reply opens the lore of secrets that were told earlier; old replies read as they did.
 - NPC State: the automatic Refresh ("Refresh every") runs again in one-pass chats, where only your own Refresh button worked. The later fill of empty backgrounds and personalities is back too, also with Auto scan on.
