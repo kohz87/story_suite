@@ -22,8 +22,8 @@ const { content } = JSON.parse(WORLD);
 const HIDDEN = content.lore.filter(entry => entry.hidden === true);
 const byId = id => content.lore.find(entry => entry.id === id);
 const lead = id => byId(id).text.split('\n')[0];
-// Single-paragraph entries whose end is cut in second place: their first sentence still arrives.
-const ONE_PARAGRAPH = new Set(['open-muster', 'muster-rumour']);
+// A single-paragraph entry whose end is cut in second place: its first sentence still arrives.
+const ONE_PARAGRAPH = new Set(['open-muster']);
 
 // The real formatting function on a view whose ledger has opened `ids`, with the reader's message and the scene's place.
 const linesOf = (ids, lastUser = '', place = '') => openLoreLines({
