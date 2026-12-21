@@ -2097,4 +2097,18 @@
   "tests/modules/inventory/bases-tail.test.js": "Tests the narrator's base line: away from the base and its town, in the same town, at the base, none, cut first, and what three bases cost.",
   "tests/ui/tabs/bag/bag-left-behind.test.js": "Tests the Bag tab with a base marked: people, bases, then Left behind, shut, with Remove all asking once and sending one delete.",
   "tests/ui/rendered/bag-base-left-behind.test.js": "Rendered check of the Bag with a base at 1280 and 390 px, dark and light, by touch: Base tag, Left behind, 44 px Remove all and its answers."
+  "modules/director/notebook-call/answer.js": "Reads the made-up secret call's answer (one SECRET and good CLUE lines, strictly) and hides those lines and the stored made-up secrets in Model calls.",
+  "modules/director/notebook-call/due.js": "Which reply may start the made-up secret call, and which of the people the notebook lists is called for (not tried at this reply, not resting). Pure.",
+  "modules/director/notebook-call/hook.js": "After a reply, with Let people tell their secrets on: asks the background model for one made-up secret for someone the story has met and stores it as an op on that reply, never on the reply path.",
+  "modules/director/notebook-call/index.js": "The Director part notebookCall: the after-reply call, the Model calls redaction and the Diagnostics counts; it keeps no state of its own.",
+  "modules/director/notebook-call/prompt.js": "The made-up secret call's request: the system text and the person's profile, the last two replies and the three lines asked for.",
+  "tests/director/notebook-call/answer.test.js": "Tests the made-up secret call's words: the request wording, the strict answer reading and what Model calls hides.",
+  "tests/director/notebook-call/call.test.js": "Tests the made-up secret call with a stub model and store: good and bad answers, no connection, a swipe, a moved head and the switch off.",
+  "tests/director/notebook-call/module.test.js": "Tests the notebook call inside the Director module: the hook's tools, Model calls redaction, the status counts and that off is byte-identical.",
+  "ui/select/game-secrets.js": "Builds the Story page's Secrets view-model from the notebook's rows: nothing while the switch is off, counts only while the plan is hidden.",
+  "ui/game/story/secrets-section.js": "Builds the Story page's Secrets section: each secret blurred until tapped, with its clues and Edit, Mark revealed and Set aside; a lock line while the plan is hidden.",
+  "tests/ui/game/secrets-section.test.js": "Tests the Secrets section: no section when off, no words while hidden, blur until tapped, and the three actions.",
+  "tests/ui/rendered/secrets-section.test.js": "Rendered check of the Secrets section at 1280 and 390 px: hidden has no words, shown is blurred until tapped, nothing overflows, the actions send.",
+  "tests/ui/select/diagnostics-notebook.test.js": "Tests Diagnostics' made-up secrets counts line.",
+  "tests/director/notebook-call/store.test.js": "Tests the made-up secret call on a testkit host with a stub notebook part: stored on its reply, taken away by a swipe or a delete, refused when the head moved, and off identical."
 }

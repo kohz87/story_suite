@@ -27,6 +27,9 @@ export const LIVE_HOST = Object.freeze({
     feature: id => tryLive(() => liveSdk()?.feature?.(id), undefined),
     // An internal rollout flag (Story Block's `sdk.flag`); off when it cannot be asked.
     flag: name => tryLive(() => liveSdk()?.flag?.(name), false) === true,
+    // Story Block's `sdk.query` and `sdk.command`, for a hook that runs after a reply (the notebook call's); absent without a host.
+    query: (name, args) => liveSdk()?.query?.(name, args),
+    command: (type, payload, options) => liveSdk().command(type, payload, options),
     // A model call for a part that needs one (the cast's planner): Story Block's `sdk.callModel`, when it has one.
     callModel: request => liveSdk().callModel(request),
     canCallModel: () => typeof liveSdk()?.callModel === 'function',

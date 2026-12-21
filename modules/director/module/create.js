@@ -52,6 +52,17 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
     const modelOf = () => (typeof host?.callModel === 'function' && (typeof host.canCallModel !== 'function' || host.canCallModel()) ? Object.freeze({ callModel: request => host.callModel(request), chat: () => (typeof host.chat === 'function' ? host.chat() : []), settings: () => (typeof host.settings === 'function' ? host.settings(null) : null), substitute: text => { try { const out = host.substitute?.(text); return typeof out === 'string' ? out : text; } catch { return text; } } }) : null);
     const storyOf = () => Object.freeze({ chat: () => (typeof host?.chat === 'function' ? host.chat() : []) });
     const shared = ns => ({ defaults, reads: readsByPart[ns] ?? [], env, model: modelOf(), story: storyOf() });
+    // afterReply (the host's, not awaited): each part gets { settings, query, command, model } and then the reply, to ask the store and the model after it (the notebook's call).
+    // Its settings are read without the module's defaults (the calendar's are worked out by queries, on every reply): a switch not stored reads off.
+    const afterReplyOf = entries => async reply => {
+        let out = null;
+        for (const [ns, fn] of entries) {
+            const query = (name, args) => host.query?.(name, args);
+            const tools = { settings: settingsFor(ns, id => host.settings(id), { ...shared(ns), defaults: {}, query }), query, command: (type, payload, options) => (typeof host.command === 'function' ? host.command(type, payload, options) : { ok: false, code: 'REFUSED' }), model: modelOf() };
+            out = (await fn(tools, reply)) ?? out;
+        }
+        return out;
+    };
     const domains = {};
     const commands = {};
     const queries = {};
@@ -215,6 +226,7 @@ export function createModule({ parts = PARTS, host = LIVE_HOST } = {}) {
             ...(staticParts.length || contextParts.length ? { parts: [...staticParts, ...contextParts] } : {}),
         },
         hooks: Object.fromEntries(Object.entries(hooks).map(([name, entries]) => {
+            if (name === 'afterReply') return [name, afterReplyOf(entries)];
             const merged = mergeHook(name, entries, shared, name => (typeof host?.flag === 'function' ? host.flag(name) : false));
             // Before each reply: what the module set is, before the prompt is assembled.
             return [name, name === 'beforeGenerate'
