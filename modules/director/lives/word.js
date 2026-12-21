@@ -3,6 +3,7 @@
 
 import { cutPoints, flat } from '../../time/tracker/scene.js';
 import { goalKey, readLives } from './domain.js';
+import { canTalk } from '../can-talk.js';
 
 const DAY = 1440;
 const GOAL_CHARS = 90;
@@ -41,7 +42,8 @@ export function personNews({ ctx, query, payload, clock, kind, max }) {
     const ties = query('people.ties', {}) ?? [];
     for (const row of old) {
         const others = new Set(ties.flatMap(({ aId, bId }) => (aId === row.person ? [bId] : bId === row.person ? [aId] : [])));
-        const teller = [...people.values()].find(person => person.present && others.has(person.id));
+        // (`talk: 1`, a reply written since: a teller can talk, ../can-talk.js)
+        const teller = [...people.values()].find(person => person.present && others.has(person.id) && (payload.talk !== 1 || canTalk(npcs[person.id])));
         if (teller) return word(row, absentLine, { teller: cutPoints(teller.name, 40) });
     }
     return null;

@@ -6,6 +6,7 @@ import { sceneTargets } from '../../people/core/core-merge-namesakes.js';
 import { ownerTargets } from '../../people/npc-api/dossier-target.js';
 import { ownersOf } from '../../people/meters/npc-meters-parts/owners.js';
 import { readNotebook } from './domain.js';
+import { canTalk } from '../can-talk.js';
 
 const LIVE = 3;
 const isInt = value => Number.isSafeInteger(value);
@@ -52,14 +53,16 @@ export function madeOf(state) {
  * (here) one that could be asked now, travelling with you, the most replies seen, the id. `live`: one of the first three; only a live secret is asked for. `ready`: a pack secret's gate is open;
  * a made-up one has no gate, and waits for its last clue (clue 2, or clue 1 when it kept one) to be shown (clues.js) while it was never asked for and `clues`
  * (the world pulse can tell one; else it waits for none). `present` as
- * npc.secrets.open reads it (the scene's list, else the stored flags); `withYou` and `seen` the dossier's.
+ * npc.secrets.open reads it (the scene's list, else the stored flags); `withYou` and `seen` the dossier's. Someone who cannot talk yet (../can-talk.js: an
+ * infant, an animal) is left out, so they hold no live place, until they grow; `everyone`: kept (a clue of a reply written before, clues.js).
  */
-export function secretsOf(state, query, { clues = true } = {}) {
+export function secretsOf(state, query, { clues = true, everyone = false } = {}) {
     const npcs = state?.domains?.people?.npcs ?? {};
     const where = (person, present) => ({ present, withYou: npcs[person]?.withYou === true, seen: isInt(npcs[person]?.seenCount) && npcs[person].seenCount > 0 ? npcs[person].seenCount : 0 });
-    const pack = ask(query, 'npc.secrets.open', { met: true }).filter(row => typeof row?.note === 'string' && row.note)
+    const talks = person => everyone || canTalk(npcs[person]);
+    const pack = ask(query, 'npc.secrets.open', { met: true }).filter(row => typeof row?.note === 'string' && row.note && talks(row.person))
         .map(row => ({ person: row.person, name: row.name, note: row.note, kind: 'pack', ready: row.ready === true, ...where(row.person, row.present === true) }));
-    const untold = madeOf(state).filter(row => row.mark === null && living(npcs[row.person]) && !pack.some(other => other.person === row.person));
+    const untold = madeOf(state).filter(row => row.mark === null && living(npcs[row.person]) && talks(row.person) && !pack.some(other => other.person === row.person));
     // (who is here, for a made-up secret's person: asked only when there is one)
     const here = untold.length ? hereOf(state?.domains?.people, (() => { try { return query('scene.present', {}); } catch { return null; } })()) : new Set();
     const made = untold.map(row => ({ person: row.person, name: String(npcs[row.person].name ?? ''), note: row.key, kind: 'made', ready: true, ...where(row.person, here.has(row.person)) }));

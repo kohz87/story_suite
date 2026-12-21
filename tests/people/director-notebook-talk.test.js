@@ -1,0 +1,53 @@
+// Someone who cannot talk yet (modules/director/can-talk.js) on the real Director and NPC State: no made-up secret is due for them and none is asked of
+// them, a secret already written stays; once a reply says they grew, both come back. And the owner's whisper across a long dialogue tag (rule mark longTag).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { notebookSuite, person, BRAM } from './helpers/notebook-suite.js';
+
+const YS = 'npc_ys';
+// (the owner's chat, 21 Dec: `~ npc Ys | gender: female | looks: newborn | with you: yes | condition: newly hatched`)
+const infant = () => person(YS, 'Ys', { gender: 'female', apparentAge: '~3', condition: 'newly hatched', withYou: true, appearance: 'Newborn human infant girl with a damp cap of dark hair.' });
+const YS_SECRET = 'She remembers the voice of the one who sealed the egg in the keg.';
+const YS_CLUES = ['Ys turns toward the smell of oak.', 'Ys goes still at the sound of a mallet.'];
+const GROWN = '~ npc Ys | looks: ~8 | look: A small girl with dark braids and a quick, wary look.';
+const told = (id, quote) => `~ told ${id} | quote: "${quote}"`;
+const key = (s, who) => Object.entries(s.book()?.made ?? {}).find(([, row]) => row.person === who)?.[0];
+
+test('a newborn is not due a made-up secret; once a reply says she grew, she is', async () => {
+    const s = await notebookSuite({ records: { [BRAM]: person(BRAM, 'Bram'), [YS]: infant() } });
+    await s.say([]);
+    assert.deepEqual(s.q('director.notebook.due').map(row => row.name), ['Bram'], 'Ys travels with you, but cannot talk yet');
+    await s.say([GROWN]);
+    assert.equal(s.head().people.npcs[YS].apparentAge, '~8');
+    assert.deepEqual(s.q('director.notebook.due').map(row => row.name).sort(), ['Bram', 'Ys']);
+    s.rebuilt('grown');
+});
+
+test('a newborn\'s made-up secret already written stays, and she is never asked for it; grown, she is', async () => {
+    const s = await notebookSuite({ records: { [YS]: infant() } });
+    await s.say([]);
+    assert.equal((await s.make(YS, YS_SECRET, YS_CLUES)).ok, true, 'a secret written before stays');
+    const id = key(s, YS);
+    for (let i = 0; i < 3; i += 1) await s.say([]);
+    assert.equal(s.head().ready, undefined, 'nobody to ask: nothing asked, nothing stored');
+    assert.doesNotMatch(s.tail(), new RegExp(`~ told ${id}`));
+    assert.equal(s.q('director.notebook.rows').find(row => row.key === id).state, 'waiting');
+    await s.say([GROWN]);
+    await s.say([]);
+    assert.deepEqual(s.out(), [['ys', s.now().turn, null]], 'asked once she grew');
+    assert.match(s.tail(), new RegExp(`~ told ${id}`));
+    s.rebuilt('asked once grown');
+});
+
+test('the owner\'s whisper: two pieces across a long one-sentence tag tell it, the comma at the join made a full stop', async () => {
+    const story = 'She stirs in the sling. "Dark round the wood inside the keg," comes a thread-thin whisper against your throat, barely louder than breath through reeds yet formed in clear, halting words that raise the fine hairs along your neck. "Keep your blood-smell on me. The others will not find us then."';
+    const s = await notebookSuite({ records: { [BRAM]: person(BRAM, 'Bram') } });
+    await s.say([]);
+    await s.make();
+    const id = key(s, BRAM);
+    await s.tell(story, [told(id, 'Dark round the wood inside the keg. Keep your blood-smell on me. ...')]);
+    assert.deepEqual(s.out().at(-1).slice(2), ['told']);
+    assert.equal(s.book().marks[id].s, 'told');
+    assert.ok(!s.problems().some(text => /no quote found/.test(text)));
+    s.rebuilt('told across a long tag');
+});
