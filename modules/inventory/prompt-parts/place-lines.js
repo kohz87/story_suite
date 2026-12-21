@@ -28,7 +28,7 @@ export function placeParts(inventory, left, here, asOneEach) {
                 .map(name => `${name}, carrying ${placePhrases(inventory, full.filter(item => item.mount === name), asOneEach).join(' and ')}`);
             out.push({ label: `At ${place} (here)`, phrases: [...placePhrases(inventory, full.filter(item => !item.mount), asOneEach), ...onMounts] });
         }
-        if (near.length) out.push({ label: `At ${place} (same town, out of reach from here)`, phrases: [...new Set(near.map(row => row.name))] });
+        if (near.length) out.push({ label: `At ${place} (same town, not here)`, phrases: [...new Set(near.map(row => row.name))] });
     }
     return out;
 }

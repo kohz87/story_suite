@@ -2120,5 +2120,8 @@
   "tests/ui/select/diagnostics-notebook.test.js": "Tests Diagnostics' made-up secrets counts line.",
   "tests/director/notebook-call/store.test.js": "Tests the made-up secret call on a testkit host with a stub notebook part: stored on its reply, taken away by a swipe or a delete, refused when the head moved, and off identical.",
   "tests/people/npc-notebook-tail.test.js": "Tests: NPC State following the Director's secrets notebook: its not-yet-told and known lines in the tail, made-up secrets only kept back, told ones in the dossier, no event watch for them, and nothing changed with the switch off.",
-  "tests/people/lore-from-secrets.test.js": "Tests: each Arsveil secret that writes a fact, told by Mark revealed or a ~ reveal line, records its learned anchor and fact and opens the lore that waits on it."
+  "tests/people/lore-from-secrets.test.js": "Tests: each Arsveil secret that writes a fact, told by Mark revealed or a ~ reveal line, records its learned anchor and fact and opens the lore that waits on it.",
+  "tests/modules/inventory/item-sibling-spot.test.js": "Tests the itemSibling mark: a thing left at one spot of a town is taken from a sibling spot, another town stays out of reach, an old reply refuses as before; replay equals live.",
+  "modules/inventory/near-spot.js": "Says whether the scene is at another spot of the same town as a place, so a thing left at a sibling spot is near enough to take.",
+  "tests/people/refresh-real-store-host.test.js": "Tests Refresh every = 3 with NPC State's real index.js on the testkit's real host: the store keeps the seen and took marks, a Refresh runs every third reply, a rebuild keeps them."
 }

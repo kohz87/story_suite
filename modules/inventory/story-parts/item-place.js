@@ -7,6 +7,8 @@ import { stacksOf } from '../stacks.js';
 import { storedPlace } from '../place-resolve.js';
 import { contentsOf } from '../container-holder.js';
 import { atPlace } from '../reach.js';
+import { nearSpot } from '../near-spot.js';
+import { marked } from './shared-marked.js';
 
 /** The stored name of the place a line puts things down at or picks them up from, or null. */
 export function linePlace(ctx, inv, line) {
@@ -34,7 +36,8 @@ export function putDown(ctx, inv, held, qty, place, v4 = true) {
 export function pickUpLine(ctx, inv, line, def, qty, holder, v4 = true, opts = {}) {
     const place = opts.place ?? linePlace(ctx, inv, line);
     if (place === null || !leftStacks(inv, place, def.id).length) return null;
-    if (v4 && !atPlace(ctx, place, opts.orStart === true)) ctx.fail('REFUSED', `${def.name} is at ${place}, out of reach: it can be taken only when you are there.`);
+    // (itemSibling) a spot of the same town as the scene's is near enough
+    if (v4 && !atPlace(ctx, place, opts.orStart === true) && !(marked(ctx, 'itemSibling') && nearSpot(ctx, place, opts.orStart === true))) ctx.fail('REFUSED', `${def.name} is at ${place}, out of reach: it can be taken only when you are there.`);
     return { ...pickUpAt(ctx, inv, place, def.id, qty, holder), place };
 }
 

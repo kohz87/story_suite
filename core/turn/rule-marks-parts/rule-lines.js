@@ -280,6 +280,8 @@ export const RULE_LINES = Object.freeze({
     // (owner, 20 Dec) one skill, one name: a `+ skill` line by a name a held skill had before the reader renamed or merged it is refused like one by its present name, and
     // `+ skill X | who: Someone` for anyone but the reader teaches the reader nothing (skills/learn-command.js, skill-line.js). Static: an older reply's line is read as it was.
     oneSkill: () => false,
+    // (owner, 21 Dec) a `+ item X | from: <spot>` takes what was left at another spot of the town the scene is in ("Bluewatch / Stray Oar" from "Bluewatch / Quay"); a reply with no mark refuses it as out of reach (inventory near-spot.js, story-parts/item-place.js pickUpLine). Static: an older reply reads as it did.
+    itemSibling: () => false,
     // (owner, 21 Dec) a pack secret NPC State has opened is found by the id NPC State reads, so it writes its learned anchor and fact and opens its lore
     // (world/chronicle/world-daily/learned.js, read by its hook). Static: an older reply records what it recorded before, on every Re-read.
     learnedIds: () => false,

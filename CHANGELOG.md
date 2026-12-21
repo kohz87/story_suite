@@ -11,6 +11,8 @@ What changed in each release, in short. The full record of every change is in [t
 - NPC State: with Let people tell their secrets on, it keeps back the Director's made-up secrets, shows told ones in the dossier and writes no hidden notes of its own for new people.
 - World: a pack secret that comes out, by the story or by Mark revealed, now writes its fact and opens the lore that waits on it.
 - World: in an older chat, the next reply opens the lore of secrets that were told earlier; old replies read as they did.
+- NPC State: the automatic Refresh ("Refresh every") runs again in one-pass chats, where only your own Refresh button worked. The later fill of empty backgrounds and personalities is back too, also with Auto scan on.
+- Bag: "+ item X | from: <spot>" now takes what was left at another spot of the town you are in ("Bluewatch / Stray Oar" while you stand at "Bluewatch / Quay"); another town is still out of reach.
 - NPC State: a person's goal is now what they are after over the coming days, not the errand at hand, which goes to their status. Hair that falls "like a veil" is no longer read as clothing.
 - Bag: in Edit you can mark a place "| base" as your base (up to 8); away from it the narrator gets one line with a count and a few names, and the Bag tab shows bases first and the other places under a shut "Left behind" with Remove all.
 - Bag: each place has a "Make my base" button (a base has "Not my base"), and a base whose header you rename or delete in Edit is no longer a base.

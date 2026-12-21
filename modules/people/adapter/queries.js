@@ -298,6 +298,8 @@ export function createQueriesPart(session, deps) {
         'npc.next': (state, args) => part.queries['npc.next'](state, args ?? {}),
         /** npc.awayMemory() → the memory of the last absences (the slice's `keyAway`: { [name key]: { name, aliases, away, returnedAt, presentReplies } }), {} when none. */
         'npc.awayMemory': (state, args) => part.queries['npc.awayMemory'](state, args ?? {}),
+        /** npc.replySid({ asOf: index }) → the record ID of the reply at `index`, or null: without it a reply keeps no journal entry, so no automatic Refresh is counted. */
+        'npc.replySid': (state, args, tools) => part.queries['npc.replySid'](state, args ?? {}, tools),
         /** npc.castMade() → the people Delta made a dossier for from the cast (the slice's `cast`: { [castKey]: { name, rungs? } }), {} when none. */
         'npc.castMade': (state, args) => part.queries['npc.castMade'](state, args ?? {}),
         /**

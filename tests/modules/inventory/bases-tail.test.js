@@ -26,7 +26,7 @@ test('at the base the lines are today\'s full ones; in the same town the names l
   assert.deepEqual(tail('Hollin Mill', STACKS, ['Hollin Mill']).optional, tail('Hollin Mill', STACKS, null).optional);
   assert.match(tail('Hollin Mill', STACKS, ['Hollin Mill']).optional[0], /^At Hollin Mill \(here\): Cloak, Flint/);
   const town = tail('Thousand Sails / Square', STACKS, ['Thousand Sails / Cellar']).optional;
-  assert.deepEqual(town, ['At Thousand Sails / Cellar (same town, out of reach from here): Cloak, Rope']);
+  assert.deepEqual(town, ['At Thousand Sails / Cellar (same town, not here): Cloak, Rope']);
   assert.deepEqual(tail('Auvoth / Square', STACKS, ['Nowhere Yet']).optional, [], 'a base with nothing left at it: no line');
   assert.deepEqual(tail('Auvoth / Square', STACKS, []).optional, []);
 });
