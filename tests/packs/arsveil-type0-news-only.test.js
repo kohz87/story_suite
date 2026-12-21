@@ -72,7 +72,7 @@ const rest = ({ state }) => {
     return { events, facts, anchors, ...other };
 };
 
-for (const date of ['593-11-14', '596-11-14', '599-10-01']) {   // (596: the opening of 0.1.22 to 0.1.24, which older cards still have)
+for (const date of ['593-09-01', '596-11-14', '599-10-01']) {   // (596: the opening of 0.1.22 to 0.1.24, which older cards still have)
     test(`from ${date}: the years before are told, the rumour opens, and 1 October 611 is the pack's start`, async () => {
         const at = await setup(date);
         const there = runner(at, { newsOnly: false, holdUntil: null }).to(at.start);
