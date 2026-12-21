@@ -9,6 +9,8 @@ import { newsOffers } from './news-read.js';
 import { givenUp, pickAsk } from './pick.js';
 import { ASKED } from './queries.js';
 import { readReady } from './domain.js';
+import { cluesShow } from '../notebook/clues.js';
+import { readNotebook } from '../notebook/domain.js';
 import { isMade, secretsOf } from '../notebook/read.js';
 import { secretText, toldIn } from './read.js';
 import { clockNow, skipFor } from './skip.js';
@@ -38,7 +40,7 @@ export function askHook(view, info) {
     if (!switches.on && !switches.news) return undefined;
     const { state } = view;
     // (no NPC State: nobody; the people here, each with their next secret not yet told)
-    const open = () => (switches.on ? secretsOf(state, (name, args) => view.query(name, args)).filter(row => row.present) : []);
+    const open = () => (switches.on ? secretsOf(state, (name, args) => view.query(name, args), { clues: cluesShow(view, state) }).filter(row => row.present) : []);
     if (info?.type === 'continue') return askAgain(view, switches, open);
     if (info?.commit === false) return undefined;
     const people = open();
@@ -51,7 +53,9 @@ export function askHook(view, info) {
     const gone = goneMarks(marks, state?.domains?.chronicle?.events);
     const offers = () => (switches.news ? newsOffers(view, { ...marks, ...Object.fromEntries(drop.map(id => [id, true])) }) : []);
     const skip = skipFor(state, before);
-    const pick = skip ? { why: skip } : pickAsk({ people, rows, turn, day: dayOf(clockNow(state)), told: toldIn(state), news: offers, signs });
+    // (a clue counts as a sign: the next request waits three replies after it)
+    const shown = { ...signs, ...readNotebook(state?.domains?.notebook).clues };
+    const pick = skip ? { why: skip } : pickAsk({ people, rows, turn, day: dayOf(clockNow(state)), told: toldIn(state), news: offers, signs: shown });
     if (!slice && !people.length && !pick.event) return undefined;   // (a story with nothing to tell yet stores nothing)
     const lines = pick.event ? kept(newsText(pick.event)) : pick.person ? secretLines(state, pick, pick.name) : [];
     const asked = pick.event ? { event: pick.event.id } : lines.length ? { person: pick.person, note: pick.note } : { why: pick.why ?? 'none' };

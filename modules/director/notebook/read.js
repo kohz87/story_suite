@@ -49,10 +49,11 @@ export function madeOf(state) {
 /**
  * Each person's next secret not yet told, one a person: their first pack secret (npc.secrets.open of everyone met) or their made-up one (neither told nor
  * set aside, the person living and not archived). → [{ person, name, note, kind: 'pack' | 'made', ready, present, withYou, seen, live }], best first: here,
- * (here) one that could be asked now, travelling with you, the most replies seen, the id. `live`: one of the first three; only a live secret is asked for. `ready`: a pack secret's gate is open
- * (a made-up one has none). `present` as npc.secrets.open reads it (the scene's list, else the stored flags); `withYou` and `seen` the dossier's.
+ * (here) one that could be asked now, travelling with you, the most replies seen, the id. `live`: one of the first three; only a live secret is asked for. `ready`: a pack secret's gate is open;
+ * a made-up one has no gate, and waits for its first clue to be shown (clues.js) while it has one and `clues` (the world pulse can tell one). `present` as
+ * npc.secrets.open reads it (the scene's list, else the stored flags); `withYou` and `seen` the dossier's.
  */
-export function secretsOf(state, query) {
+export function secretsOf(state, query, { clues = true } = {}) {
     const npcs = state?.domains?.people?.npcs ?? {};
     const where = (person, present) => ({ present, withYou: npcs[person]?.withYou === true, seen: isInt(npcs[person]?.seenCount) && npcs[person].seenCount > 0 ? npcs[person].seenCount : 0 });
     const pack = ask(query, 'npc.secrets.open', { met: true }).filter(row => typeof row?.note === 'string' && row.note)
@@ -60,7 +61,9 @@ export function secretsOf(state, query) {
     const untold = madeOf(state).filter(row => row.mark === null && living(npcs[row.person]) && !pack.some(other => other.person === row.person));
     // (who is here, for a made-up secret's person: asked only when there is one)
     const here = untold.length ? hereOf(state?.domains?.people, (() => { try { return query('scene.present', {}); } catch { return null; } })()) : new Set();
-    const made = untold.map(row => ({ person: row.person, name: String(npcs[row.person].name ?? ''), note: row.key, kind: 'made', ready: true, ...where(row.person, here.has(row.person)) }));
+    const shown = readNotebook(state?.domains?.notebook).clues;
+    const clued = row => !clues || !row.clues.length || Object.hasOwn(shown, `${row.key}#1`);
+    const made = untold.map(row => ({ person: row.person, name: String(npcs[row.person].name ?? ''), note: row.key, kind: 'made', ready: clued(row), ...where(row.person, here.has(row.person)) }));
     // (one who could be asked now goes before a gate still shut, so a shut gate never holds a place while someone here could tell)
     const rows = [...pack, ...made].sort((a, b) => Number(b.present) - Number(a.present) || Number(b.present && b.ready) - Number(a.present && a.ready) || Number(b.withYou) - Number(a.withYou)
         || b.seen - a.seen || (a.person < b.person ? -1 : a.person > b.person ? 1 : 0));

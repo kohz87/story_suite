@@ -87,7 +87,7 @@ test('120 replies with everything on: the rhythm and the room it takes', { timeo
         replies: REPLIES, days: Math.floor(s.minutes() / 1440) - day,
         requests: { secret: asks.filter(([kind]) => kind === 'secret').length, news: asks.filter(([kind]) => kind === 'news').length },
         secrets: { told: outs(false, 'told'), held: outs(false, 'held:'), missed: outs(false, 'missed') }, news: { told: outs(true, 'told'), held: outs(true, 'held:'), missed: outs(true, 'missed'), dropped: Object.values(s.marks()).filter(mark => mark.s === 'dropped').length },
-        signs: count(kind => kind === 'SMALL_SIGN'), peoplesNews: count(kind => kind === 'PERSON_NEWS'), beats: Object.fromEntries(BEATS.map(kind => [kind, count(one => one === kind)])), draws: draw.length,
+        signs: count(kind => kind === 'SMALL_SIGN' || kind === 'CLUE'), peoplesNews: count(kind => kind === 'PERSON_NEWS'), beats: Object.fromEntries(BEATS.map(kind => [kind, count(one => one === kind)])), draws: draw.length,
         pulseOwnEvents: count(kind => !isWord({ kind }) && !['CALM', 'asked', 'rest', 'jump', 'fight', 'quiet', 'clock'].includes(kind)), pulseCalm: count(kind => kind === 'CALM'), pulseRest: count(kind => ['rest', 'jump', 'clock'].includes(kind)), pulseGaveWay: count(kind => kind === 'asked'),
         storedBytes: { row: rowBytes, requestsPerReply: mean(asked), drawLargest: Math.max(...draw), drawMean: mean(draw), livesPerReply: mean(drawn), perReply: mean(asked) + mean(drawn), stateAtTheEnd: bytes([s.ready(), s.lv()]) },
     };
@@ -102,6 +102,6 @@ test('120 replies with everything on: the rhythm and the room it takes', { timeo
     const words = kinds.flatMap((kind, i) => (isWord({ kind }) ? [[i, kind]] : []));
     for (let n = 1; n < words.length; n += 1) {
         const [[was, before], [now, kind]] = [words[n - 1], words[n]];
-        assert.ok(now - was > 4 || (now - was > 2 && (kind === 'BREATHER' || (kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'BREATHER'].includes(before)))), `${before} then ${kind}, ${now - was} apart`);
+        assert.ok(now - was > 4 || (now - was > 2 && (kind === 'BREATHER' || (kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'CLUE', 'BREATHER'].includes(before)))), `${before} then ${kind}, ${now - was} apart`);
     }
 }));

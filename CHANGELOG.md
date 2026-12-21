@@ -7,6 +7,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Skills: the narrator now reads each skill's short description (up to eight or so, best first), so a check names the skill that really covers the try.
 - Settings: the "Scene spoilers hidden by default" switch is gone from the Story page; nothing used it.
 - Story Director: with Let people tell their secrets on, secrets the story made up for people who matter are told like pack secrets, at most three people's secrets are in play at once, and your own wording of a secret is what the narrator gets.
+- Secrets: before someone's secret comes out, the world pulse may show a small clue about them (up to two for a made-up secret, the pack's sign for a pack one), and the Secrets section ticks each clue once shown.
 - Director: with "Let people tell their secrets" on, someone you have met may be given a made-up secret of their own, written once by a side call after a reply; the Story page's new Secrets section shows them (blurred until tapped) with Edit, Mark revealed and Set aside.
 - NPC State: a person's goal is now what they are after over the coming days, not the errand at hand, which goes to their status. Hair that falls "like a veil" is no longer read as clothing.
 - Bag: in Edit you can mark a place "| base" as your base (up to 8); away from it the narrator gets one line with a count and a few names, and the Bag tab shows bases first and the other places under a shut "Left behind" with Remove all.

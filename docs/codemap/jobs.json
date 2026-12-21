@@ -2118,5 +2118,12 @@
   "tests/ui/game/secrets-section.test.js": "Tests the Secrets section: no section when off, no words while hidden, blur until tapped, and the three actions.",
   "tests/ui/rendered/secrets-section.test.js": "Rendered check of the Secrets section at 1280 and 390 px: hidden has no words, shown is blurred until tapped, nothing overflows, the actions send.",
   "tests/ui/select/diagnostics-notebook.test.js": "Tests Diagnostics' made-up secrets counts line.",
-  "tests/director/notebook-call/store.test.js": "Tests the made-up secret call on a testkit host with a stub notebook part: stored on its reply, taken away by a swipe or a delete, refused when the head moved, and off identical."
+  "tests/director/notebook-call/store.test.js": "Tests the made-up secret call on a testkit host with a stub notebook part: stored on its reply, taken away by a swipe or a delete, refused when the head moved, and off identical.",
+  "modules/director/notebook/clues.js": "Chooses the clue a reply may show in the world pulse's place for someone here whose secret is live (a made-up secret's two, a pack secret's sign read live), and whether the pulse can show one.",
+  "modules/director/notebook/clue-line.js": "A clue's line as the narrator reads it, the `~ clue` check that writes what was seen, the marks kept to their limit, and the clue's words hidden in what was sent and Model calls.",
+  "modules/director/ready/sign-of.js": "Reads the sign a world pack gives one secret of someone, live from the pack's own entry.",
+  "tests/director/notebook/clue-line.test.js": "Tests a clue's line told whole, its marks kept to 48 and its words hidden in what was sent.",
+  "tests/people/director-clues.test.js": "Tests clues on the real host: a made-up secret's two clues and their timing, the request's waits, the `~ clue` line, a pack sign as a clue, and replay equal to live.",
+  "tests/people/director-clues-leaks.test.js": "Tests that clue and sign words stay out of the page while the plan is hidden, Model calls, the Inspector and what was sent; an older reply's sign re-read as it was; the cost per reply.",
+  "tests/people/helpers/clue-suite.js": "Test helper: the signs suite with someone who has no secret of his own, and readers for the notebook, the pulse line and the newest pulse entry."
 }

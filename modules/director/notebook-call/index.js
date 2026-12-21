@@ -3,6 +3,7 @@
 // also hides the SECRET and CLUE lines and the stored made-up secrets not told yet in Diagnostics › Model calls (answer.js), whatever the switch says.
 
 import { hideNotebook } from './answer.js';
+import { hideClue } from '../notebook/clue-line.js';
 import { createCallHook } from './hook.js';
 
 const NOTEBOOK = 'notebook';
@@ -31,7 +32,8 @@ const statusOf = hook => (state, args = {}, tools = null) => {
 /** The part with its own guards (`hook`); tests make one each, the module uses `part`. */
 export const createPart = (hook = createCallHook()) => ({
     queries: { 'director.notebookCall.status': statusOf(hook) },
-    hooks: { afterReply: hook.afterReply, redactCalls: (text, field, state) => hideNotebook(text, untold(state), hook.busy()) },
+    // (Model calls and the Inspector show no clue's or sign's words either: the Story reply's prompt carries them)
+    hooks: { afterReply: hook.afterReply, redactCalls: (text, field, state) => hideClue(hideNotebook(text, untold(state), hook.busy())) },
     settings: { defaults: {}, schema: {}, reads: { on: 'ready.on' } },
 });
 const hook = createCallHook();

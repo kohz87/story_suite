@@ -1,0 +1,93 @@
+// Clues on the real host: a made-up secret's two clues and a pack secret's sign, told in the world pulse's place; the `~ clue` line; the request's waits; and
+// that a swipe, a Re-read, a middle delete and a rebuild show the same. Where the words are kept and shown: director-clues-leaks.test.js.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SIGNS } from './helpers/signs-suite.js';
+import { VEIL } from './helpers/ready-suite.js';
+import { CLUES } from './helpers/notebook-suite.js';
+import { clueSuite } from './helpers/clue-suite.js';
+
+test('a made-up secret: clue 1 at once, clue 2 six replies or more after it, each once; asked only after clue 1, never within three replies of a clue', async () => {
+    const s = await clueSuite({ signs: {} });
+    const key = await s.make();
+    const seen = [];
+    for (let i = 0; i < 24; i += 1) {
+        await s.say([]);
+        seen.push({ i, clue: CLUES.findIndex(clue => s.line().includes(clue)), asked: s.asked() && s.tail().includes(`~ told ${key}`) });
+    }
+    const at = n => seen.filter(item => item.clue === n).map(item => item.i);
+    assert.deepEqual([at(0).length, at(1).length], [1, 1], JSON.stringify(seen));
+    assert.equal(at(0)[0], 0, 'clue 1 on the first reply after it was made: Bram is in his fourth reply and more');
+    assert.ok(at(1)[0] - at(0)[0] >= 6);
+    const asks = seen.filter(item => item.asked).map(item => item.i);
+    assert.ok(asks.length > 0);
+    assert.ok(asks.every(i => i > at(0)[0] + 3 && (i < at(1)[0] || i > at(1)[0] + 3)), asks.join());
+    assert.ok(seen.every(item => !(item.asked && item.clue >= 0)));
+    assert.deepEqual(Object.keys(s.book().clues).sort(), [`${key}#1`, `${key}#2`]);
+    assert.ok(s.same());
+    assert.deepEqual(s.problems(), []);
+});
+
+test('the line as the narrator reads it; the entry keeps the clue\'s id; a ~ clue line writes seen only for this reply\'s clue, with a quote of the reply', async () => {
+    const s = await clueSuite({ signs: {} });
+    const key = await s.make();
+    const id = `${key}#1`;
+    // (the quote is the reader's words: refused)
+    await s.tell('Bram looks away.', [`~ clue ${id} | quote: "watch his old rope burn"`], 'I watch his old rope burn.');
+    assert.equal(s.line(), `World this reply: ${CLUES[0]} Show this in one sentence, in passing, and do not come back to it in this reply, as something you could notice. Nobody explains it, asks about it or gives it weight. Then write: ~ clue ${id} | quote: "that sentence".`);
+    assert.deepEqual([s.entry().kind, s.entry().of, s.entry().text], ['CLUE', id, '']);
+    assert.deepEqual(s.book().seen ?? {}, {});
+    const turn = s.book().clues[id];
+    const swipe = async (text, lines) => { await s.host.swipe(`${text}\n\n<Changes>\n${lines.join('\n')}\n</Changes>`); await s.adapter.ticked(); };
+    await swipe('Bram rubs an old rope burn on his palm and says nothing.', [`~ clue ${id} | quote: "rubs an old rope burn on his palm"`]);
+    assert.deepEqual([s.entry().of, s.book().clues[id]], [id, turn], 'a swipe shows the same clue');
+    assert.deepEqual(s.book().seen, { [id]: turn });
+    // (written again with no quote of its own, or naming the other clue: refused, and seen goes with the first telling)
+    for (const [text, lines] of [['Bram looks away.', [`~ clue ${id} | quote: "rubs an old rope burn"`]], ['Bram rubs an old rope burn on his palm.', [`~ clue ${key}#2 | quote: "rubs an old rope burn"`]]]) {
+        await swipe(text, lines);
+        assert.deepEqual(s.book().seen, {}, lines[0]);
+    }
+    await s.say([`~ clue ${id} | quote: "The story goes on"`]);
+    assert.deepEqual(s.book().seen, {}, 'no clue in this reply');
+    assert.ok(s.same());
+});
+
+test('swipe, Re-read on and off, a middle delete and a rebuild equal live', async () => {
+    const s = await clueSuite();
+    const key = await s.make();
+    for (let i = 0; i < 6; i += 1) await s.say([]);
+    const was = JSON.stringify(s.book().clues);
+    await s.swipe([]);
+    assert.equal(JSON.stringify(s.book().clues), was);
+    for (const on of [true, false]) {
+        s.set('ready.on', on);
+        assert.equal((await s.host.turn.reread(s.host.store.headIndex())).ok, true);
+        assert.equal(JSON.stringify(s.book().clues), was, `Re-read with the switch ${on ? 'on' : 'off'}`);
+    }
+    s.set('ready.on', true);
+    for (let i = 0; i < 8; i += 1) await s.say([]);
+    assert.ok(Object.keys(s.book().clues).includes(`${key}#2`));
+    const live = s.live();
+    await s.host.st.deleteMessage(s.host.store.headIndex() - 4);
+    assert.ok(s.same(), 'a middle delete');
+    assert.notEqual(s.live(), live);
+    await s.say([]);
+    assert.ok(s.same());
+    assert.deepEqual(s.problems(), []);
+});
+
+test('a pack secret: its sign is its one clue, ticked in the rows once shown (a held one has none: director-signs.test.js)', async () => {
+    const s = await clueSuite();
+    let shown = null;
+    for (let i = 0; i < 12 && !shown; i += 1) { await s.say([]); shown = Object.values(SIGNS).find(sign => s.line().includes(sign)) ?? null; }
+    assert.ok(shown);
+    assert.match(s.line(), /Then write: ~ clue sec_[0-9a-z]{8}#1 \| quote: "that sentence"\.$/);
+    const rows = s.host.sdk.query('director.notebook.rows', {});
+    const row = rows.find(item => item.clues.some(clue => clue.text === shown));
+    assert.deepEqual(row.clues, [{ text: shown, shown: true }]);
+    assert.ok(rows.filter(item => item.kind === 'pack' && item !== row).every(item => item.clues.every(clue => clue.shown === false)));
+    assert.equal(JSON.stringify(s.host.head().domains).includes(shown), false, 'never copied into the state');
+    assert.deepEqual(s.book().made, {});
+    assert.ok(Object.keys(s.book().clues).every(id => /#1$/.test(id) && id !== `${VEIL}#2`));
+    assert.ok(s.same());
+});

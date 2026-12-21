@@ -52,6 +52,7 @@ test('status shows counts only: a line for each switch that is on, the signs onl
     assert.deepEqual(page(s), [
         'Director: on. 2 people with secrets met, 0 ready. Asked 0, told 0, held 0, missed 0. Signs shown 1.',
         'World news: on. 2 waiting. Asked 0, told 0, held 0, missed 0, dropped 0.',
+        'Made-up secrets: on. 0 kept, 0 told. Calls 0, kept 0, failed 0.',
         'Background lives: on. 0 people moved on, 0 told.',
     ]);
     for (let i = 0; i < 5; i += 1) await s.say(['~ npc Oren | trust: +1']);
@@ -61,5 +62,5 @@ test('status shows counts only: a line for each switch that is on, the signs onl
     for (const key of ['ready.on', 'ready.news', 'lives.on']) s.set(key, false);
     assert.deepEqual(page(s), []);
     const bare = await signsSuite({ signs: {} });
-    assert.deepEqual(page(bare), ['Director: on. 2 people with secrets met, 2 ready. Asked 1, told 0, held 0, missed 1.']);
+    assert.deepEqual(page(bare), ['Director: on. 2 people with secrets met, 2 ready. Asked 1, told 0, held 0, missed 1.', 'Made-up secrets: on. 0 kept, 0 told. Calls 0, kept 0, failed 0.']);
 });

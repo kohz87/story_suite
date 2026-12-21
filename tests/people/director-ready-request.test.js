@@ -96,7 +96,7 @@ test('Diagnostics reads the counts from the live story while on, and has no line
     const tools = { problems: () => [], sent: () => null, replies: () => [], blocked: () => null };
     const page = () => createSbPort({ sdk: s.host.sdk, writes: { settings: s.host.settings, features: s.host.features }, tools, selectors: buildSelectors(() => s.host.ctx, s.host.sdk, tools) }).view('diagnostics').director;
     await s.say(['~ npc Oren | trust: +1']);
-    assert.deepEqual(page(), ['Director: on. 2 people with secrets met, 2 ready. Asked 1, told 0, held 0, missed 1.']);
+    assert.deepEqual(page(), ['Director: on. 2 people with secrets met, 2 ready. Asked 1, told 0, held 0, missed 1.', 'Made-up secrets: on. 0 kept, 0 told. Calls 0, kept 0, failed 0.']);
     s.set('ready.on', false);
     assert.deepEqual(page(), []);
 });

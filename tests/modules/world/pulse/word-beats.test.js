@@ -65,7 +65,8 @@ test('a quiet moment through the pulse: its line told, kept as its kind alone, l
     assert.equal(out.result.data.shown, 'World this reply: A quiet moment');
     assert.deepEqual([newest(out).kind, newest(out).text], ['BREATHER', '']);
     assert.deepEqual([pulseView(out.state).now.label, pulseView(out.state).now.text], ['A quiet moment', '']);
-    assert.deepEqual(Object.values(WORD_KINDS).slice(2), ['Something you did comes back', 'Someone from before', 'A change of heart', 'A quiet moment']);
+    assert.deepEqual(Object.values(WORD_KINDS).slice(1, 3), ['A small sign', 'A clue']);
+    assert.deepEqual(Object.values(WORD_KINDS).slice(3), ['Something you did comes back', 'Someone from before', 'A change of heart', 'A quiet moment']);
 });
 
 test('switch off, or on with nothing to tell: every roll byte-identical to the two kinds alone', () => {
