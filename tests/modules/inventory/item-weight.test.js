@@ -1,6 +1,6 @@
 // The narrator gives a new item its weight (owner, 21 Dec; rule mark `itemWeight`): `+ item Bathtub | weight: 30` sets the weight of the def the line
 // creates, counted in the carry check the line asks and in the Bag's loads. A pack's item, an item already known (first line wins), the reader's Edit,
-// coins and a weight that is no whole number 0..99 are left as they were; an older reply's label is unused; a swipe, a rebuild and a reload agree.
+// coins, a mount or cart and a weight that is no whole number 0..99 are left as they were; an older reply's label is unused; a swipe, a rebuild and a reload agree.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
@@ -74,7 +74,16 @@ test('with Encumbered off, a new item too heavy to carry is refused, as any item
     await host.send('Inn.', reply('A bathtub and a pebble.', ['+ item Bathtub | weight: 40', '+ item Pebble | weight: 0']));
     assert.deepEqual([qtyOf(host, 'Bathtub'), qtyOf(host, 'Pebble')], [0, 1]);
     assert.ok(host.turn.problems().some(row => /cannot carry/.test(row.reason)), 'the Bathtub line is refused with the Bag\'s reason');
+    await host.send('Later.', reply('A smaller tub.', ['+ item Bathtub | weight: 10']));
+    assert.deepEqual([qtyOf(host, 'Bathtub'), weightOf(host, 'Bathtub')], [1, 10], 'the refused line left no item behind: the next line makes it anew');
     await same(t, host, 'refused');
+});
+
+test('a mount or cart made by an item line takes no weight: it carries, it is not carried', async t => {
+    const host = await open(t, { features: { 'story-block.rpg': true, 'story-block.encumbrance': false } });
+    await host.send('Yard.', reply('A handcart and a mule.', ['+ item Handcart | mount | weight: 40', '+ item Mule | weight: 60']));
+    assert.deepEqual([qtyOf(host, 'Handcart'), qtyOf(host, 'Mule')], [1, 1]);
+    assert.deepEqual([weightOf(host, 'Handcart'), weightOf(host, 'Mule')], [undefined, undefined]);
 });
 
 test('an older reply (no mark) leaves the label unused; a swipe takes the weight away and the new reply\'s stands', async t => {

@@ -160,10 +160,10 @@ piece the reader added shows the same fields.
 - **Soak per piece (rarity never sets it):** an item's soak is its definition's `soak` (default 0): a pack item's `soak` (0 to 2), a story line's `soak: N`, or
   the Bag Edit's Soak (`inventory.edit { stack, soak }`, any time, on the definition; a value over the slot's cap is refused). The caps: **body 2, off-hand 2,
   head 1, cloak 0, feet 0, accessory 0**, a weapon 0. A piece below condition 40 gives none. `inventory.gear` and `gear.view` carry it.
-- **Load weights:** a unit of an item weighs its definition's `weight` (0 to 99): a pack item's `weight`, or the Bag Edit's "Weight each" (`inventory.edit
-  { stack, weight }`). With none it weighs its default: equipment by slot (weapon 3, body 5, off-hand 4, head 2, cloak 2, feet 2, accessory 0, no slot 1; a small blade, named as a knife, dagger, dart, spike, dirk or stiletto, at most 1), a
-  quest item 0, paperwork 0 (goods or material whose head noun is in `GEAR.paperwork`), anything else 1; coins always 0. A story line or a hook never sets or
-  raises a weight.
+- **Load weights:** a unit of an item weighs its definition's `weight` (0 to 99): a pack item's `weight`, the Bag Edit's "Weight each" (`inventory.edit
+  { stack, weight }`), or the `| weight: N` of the `+ item` line that creates a new story item (rule mark `itemWeight`; never an item already known). With none it weighs its default: equipment by slot (weapon 3, body 5, off-hand 4, head 2, cloak 2, feet 2, accessory 0, no slot 1; a small blade, named as a knife, dagger, dart, spike, dirk or stiletto, at most 1), a
+  quest item 0, paperwork 0 (goods or material whose head noun is in `GEAR.paperwork`), anything else 1; coins always 0. A hook never sets or raises a weight,
+  and a story line sets one only on the item it creates.
 
 ## Replay
 

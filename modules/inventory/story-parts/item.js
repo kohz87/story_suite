@@ -120,8 +120,8 @@ export function captureItem(ctx, line, env) {
         const note = bareWorn ? '' : trimText(labelOf(line, 'note') ?? String(line.text ?? '').trim(), MAX_NOTE);
         const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), ammo: marked(ctx, 'cartLoad'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak') } });
         describe(def, line);
-        // (itemWeight: `| weight: 30` on the line that makes a new story item, before the carry check below and a gift's choice of bag)
-        weighNew(ctx, def, created, line);
+        // (itemWeight: `| weight: 30` on the line that makes a new story item, before the carry check below and a gift's choice of bag; never a mount or cart, which carries, not is carried)
+        weighNew(ctx, def, created && !mountSaid.mount, line);
         if (mountSaid.mount && created) def.stack = false;
         // (cartLoad: arrows and bolts are one stacking row, even from a def an older reply made as a weapon; `kind: bag` makes a bag)
         const bagSaid = saysBag(ctx, line);

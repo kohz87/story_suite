@@ -13,7 +13,7 @@ export function lineWeight(line) {
     return weight <= GEAR.weight.max ? weight : null;
 }
 
-/** Gives `def` the line's weight when this line `created` it as a story item (`story/…`, never money), for a reply made with the rule. */
+/** Gives `def` the line's weight when this line `created` it as a story item (`story/…`, never money; item.js leaves out a mount or cart), for a reply made with the rule. */
 export function weighNew(ctx, def, created, line) {
     if (!created || !marked(ctx, 'itemWeight') || typeof def?.id !== 'string' || !def.id.startsWith('story/') || def.kind === 'money') return;
     const weight = lineWeight(line);
