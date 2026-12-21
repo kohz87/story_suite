@@ -50,7 +50,7 @@ export function bagEditAnswer(state, args, env, tools = null) {
         items,
         ...(mounts.length ? { storyMounts: mounts } : {}),
         people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id) })),
-        limits: copy(inv?.limits), caps: copy(inv?.caps), here: String(state?.domains?.scene?.place?.name ?? ''),
+        limits: copy(inv?.limits), caps: copy(inv?.caps), ...(Array.isArray(inv?.bases) ? { bases: [...inv.bases] } : {}), here: String(state?.domains?.scene?.place?.name ?? ''),
         loadLimit: loadLimitOf(settingsOf(env).loadLimit),
         mounts: sceneMounts(readerLoad(state, tools, env)).map(({ name, carry }) => ({ name, carry })),
         purse: Number.isSafeInteger(inv?.wallets?.party?.[WALLET_KEY]) ? inv.wallets.party[WALLET_KEY] : 0,

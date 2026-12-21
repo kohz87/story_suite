@@ -24,7 +24,7 @@ import { isSupply } from './supply.js';
 import { unchangedSupplyNames, upkeepCue } from './upkeep.js';
 import { supplyPhrases } from './supply-line.js';
 import { carriedPhrases, keepsakePhrases } from './tail-groups.js';
-import { placeParts } from './place-lines.js';
+import { placeParts, baseLines } from './place-lines.js';
 import { totalLine } from './bag-total.js';
 import { pileKey } from '../pile-key.js';
 
@@ -168,6 +168,13 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
         if (total) run = bag(chars - size([...others, ...equippedLines, total]));
     }
     optional.push(...run.optional);
+    // (the reader's bases away from here: after the here-lines, last, so they are cut first; in what the Also lines left of the inventory's own room)
+    let room = spare - size(run.optional);
+    for (const line of baseLines(left.filter(item => !supplyRows.includes(item)), here, inventory?.bases, asOneEach)) {
+        if (line.length + 1 > room) break;
+        optional.push(line);
+        room -= line.length + 1;
+    }
     const lines = [...run.lines];
     // (the chat's first reply, with nothing in the bag: the opening's things are asked for once, not "nothing")
     if (!carried.length && !supplyRows.length) lines.push(`Carried${of(loadOf('party'))}: ${first && !items.length ? FIRST_BAG : 'nothing'}`);

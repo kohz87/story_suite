@@ -16,16 +16,20 @@ const example = line => {
   return rest.length ? `${name.trim()} | 1 | ${rest.join(',').trim()}` : `${name.trim()} | 1`;
 };
 
-// A header's inside: its levels and the number after a bar (null for none), or the message of what is wrong.
+// A header's inside: its levels, the number after a bar (null for none) and `base: true` when it ends with the mark "| base" ("My base": a
+// place the reader keeps their things at, [Place > Cottage | base] or [Place > Cottage | 500 | base]), or the message of what is wrong.
 function headerOf(inside) {
   const [path, ...after] = inside.split('|');
   const levels = path.split('>').map(tidy).filter(Boolean);
   if (!levels.length) return { kind: 'bad', message: 'a group header names where things are, like [Inventory > You > Gear].' };
   if (!after.length) return { kind: 'header', levels, number: null };
-  const said = tidy(after.join('|'));
+  const tokens = after.map(tidy);
+  const base = tokens.length > 0 && /^base$/i.test(tokens.at(-1));
+  const said = (base ? tokens.slice(0, -1) : tokens).join('|');
+  if (base && !said) return { kind: 'header', levels, number: null, base };
   const number = /^\d+$/.test(said) ? Number(said) : NaN;
   if (!(number <= CARRY_MAX)) return { kind: 'bad', message: `the number after the bar is a whole number from 0 to ${CARRY_MAX}, like [Inventory > You > ${levels.at(-1)} | 10].` };
-  return { kind: 'header', levels, number };
+  return { kind: 'header', levels, number, ...(base ? { base } : {}) };
 }
 
 /**
@@ -57,8 +61,8 @@ export function readBagLine(raw, { roomy = false } = {}) {
   return { kind: 'item', name, qty, note, rarity };
 }
 
-/** A header's text: `[A > B > C]`, or `[A > B | 10]` with a number. */
-export const headerText = (levels, number = null) => `[${levels.join(' > ')}${number === null || number === undefined ? '' : ` | ${number}`}]`;
+/** A header's text: `[A > B > C]`, or `[A > B | 10]` with a number, `[A > B | base]` or `[A > B | 10 | base]` for a place that is the reader's base. */
+export const headerText = (levels, number = null, base = false) => `[${levels.join(' > ')}${number === null || number === undefined ? '' : ` | ${number}`}${base ? ' | base' : ''}]`;
 
 /**
  * An item's text: `Name | Qty | Note`, or `Name | Qty |` when it has no note (the bar shows where a note goes); a rarity other than common

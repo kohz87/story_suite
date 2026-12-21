@@ -6,9 +6,19 @@ import { CARRY_MAX } from './carry.js';
 
 const whole = value => Number.isSafeInteger(value) && value >= 0 && value <= CARRY_MAX;
 
-/** The errors of `limits` and `caps` ([] when both are fine or absent). */
-export function limitsErrors(limits, caps) {
+export const BASES_MAX = 8;
+
+/** The errors of `limits`, `caps` and `bases` (the places the reader marked "My base": at most BASES_MAX, each named once) ([] when all are fine or absent). */
+export function limitsErrors(limits, caps, bases) {
     const errors = [];
+    if (bases !== undefined) {
+        if (!Array.isArray(bases)) errors.push('The Bag\'s bases are not a list.');
+        else {
+            if (!bases.length || bases.length > BASES_MAX) errors.push(`The Bag keeps from 1 to ${BASES_MAX} bases; it has ${bases.length}.`);
+            if (bases.some(place => typeof place !== 'string' || !place.trim() || place.length > 200)) errors.push('A base is a place name of at most 200 characters.');
+            else if (new Set(bases.map(place => place.trim().toLowerCase())).size !== bases.length) errors.push('A place is a base only once.');
+        }
+    }
     if (limits !== undefined) {
         if (!isPlainObject(limits)) errors.push('The Bag\'s limits are not a record.');
         else for (const [owner, value] of Object.entries(limits)) {

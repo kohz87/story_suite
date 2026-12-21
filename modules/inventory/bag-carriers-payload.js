@@ -16,7 +16,7 @@ export function madeCarrier(ctx, row) {
     };
 }
 
-/** `{ carriers: { set }, limits, caps }` from the payload `edit`, every list present; `list(ctx, value, what)` reads a list as the payload's own. */
+/** `{ carriers: { set }, limits, caps, bases }` from the payload `edit`, every list present; `list(ctx, value, what)` reads a list as the payload's own. */
 export function parseCarriers(ctx, edit, list) {
     const carriers = record(ctx, edit.carriers ?? {}, 'carriers');
     const value = (row, what, min) => (row.value === null ? null : number(ctx, row.value, what, min));
@@ -24,5 +24,7 @@ export function parseCarriers(ctx, edit, list) {
         carriers: { set: list(ctx, carriers.set, 'carriers.set').map(row => ({ stack: text(ctx, record(ctx, row, 'A carrier').stack, 'A carrier'), carry: number(ctx, row.carry, 'What a carrier adds', 0), ...(row.mount === true ? { mount: true } : {}) })) },
         limits: list(ctx, edit.limits, 'limits').map(row => ({ owner: text(ctx, record(ctx, row, 'A limit').owner, 'Whose limit'), value: value(row, 'A limit', 1) })),
         caps: list(ctx, edit.caps, 'caps').map(row => ({ place: text(ctx, record(ctx, row, 'A cap').place, 'The place'), value: value(row, 'A cap', 0) })),
+        // ("My base": a place the reader marks or unmarks, `on` true or false)
+        bases: list(ctx, edit.bases, 'bases').map(row => ({ place: text(ctx, record(ctx, row, 'A base').place, 'The place'), on: typeof row.on === 'boolean' ? row.on : ctx.fail('INVALID', 'A base is on or off.') })),
     };
 }

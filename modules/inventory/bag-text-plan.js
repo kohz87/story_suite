@@ -150,6 +150,7 @@ export function planBagText(model, start, text, ctx = {}) {
   if (carriers.moves.length || lines.moves.length || off.length) payload.moves = [...carriers.moves, ...lines.moves, ...off];
   if (limits.limits.length) payload.limits = limits.limits;
   if (limits.caps.length) payload.caps = limits.caps;
+  if (limits.bases.length) payload.bases = limits.bases;
   if (purse.op) payload.purse = purse.op;
   return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: [...taken.removes, ...withRenames(mountMoves(before, parsed, start.mounts), renamed)] };
 }

@@ -56,7 +56,7 @@ function carrierNames(items, isCarrier, parentOf, travellers = new Set()) {
 }
 
 /**
- * `model` (`{ items, people, limits?, caps?, purse?, currency? }`; items with `owner`, `carrier`, `ownPath`; people `[{ id, name, keepsakes }]`) → `{ text,
+ * `model` (`{ items, people, limits?, caps?, bases?, purse?, currency? }`; items with `owner`, `carrier`, `ownPath`; people `[{ id, name, keepsakes }]`) → `{ text,
  * refs }`. `refs[n]` is what line n + 1 shows: `{ stack }` (an item; with `pile`, `[{ stack }]`, when alike pieces of gear are one line), `{ keep: { person, name } }` (a keepsake), `{ carrier: stack }` (the
  * header that makes a carrier), `{ mount: name }` (a story mount's header) or null (the purse line too: H25, first when `purse` is a
  * number). `reader` names your Equipment group (You when there is none, or when a traveller has that name). With story mounts the answer
@@ -73,9 +73,9 @@ export function bagText(model, { reader = '' } = {}) {
   const names = new Set(people.map(person => low(person.name)));
   const shown = carrierNames(items, isCarrier, parentOf, names);
   const nameOf = item => plain(shown.get(item.stack) ?? item.name);
-  const header = (levels, number, ref = null) => {
+  const header = (levels, number, ref = null, base = false) => {
     if (lines.length) { lines.push(''); refs.push(null); }
-    lines.push(headerText(levels.map(level), number));
+    lines.push(headerText(levels.map(level), number, base));
     refs.push(ref);
   };
   const rows = entries => entries.forEach(entry => { lines.push(itemText(entry)); refs.push(entry.ref); });
@@ -84,9 +84,9 @@ export function bagText(model, { reader = '' } = {}) {
   const row = (item, reserve = null) => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, ref: { stack: item.stack }, path: pathOf(item, reserve), ...(item.piece ? { pile: item.pile, piece: true } : {}) });
   // A group: its own header (when it holds loose things with no path, has a number, or must be written: `always`), each path of its loose
   // things under a header of its own; `holding` then its carriers.
-  const loose = (base, list, { number = null, always = false, ref = null, reserve = null } = {}) => {
+  const loose = (base, list, { number = null, always = false, ref = null, reserve = null, mark = false } = {}) => {
     const parts = byPath(list.filter(item => !isCarrier(item)).map(item => row(item, reserve)));
-    if (parts[0].rows.length || number !== null || always) header(base, number, ref);
+    if (parts[0].rows.length || number !== null || always || mark) header(base, number, ref, mark);
     parts.forEach((part, n) => {
       if (n > 0) header([...base, ...part.path], null);
       rows(joinPiles(part.rows));
@@ -126,13 +126,14 @@ export function bagText(model, { reader = '' } = {}) {
     const keepsakes = (who.keepsakes ?? []).map(entry => ({ name: plain(entry.name), qty: 1, note: plain(entry.description ?? ''), ref: { keep: { person: who.id, name: entry.name } } }));
     person(items.filter(item => item.owner === who.id && item.place === null), levelsOf({ kind: 'keep', person: who, inventory: true }, { kind: 'keep', person: who }), model?.limits?.[who.id] ?? PERSON_BASE, keepsakes, withOwner(who.id));
   }
+  const bases = new Set((model?.bases ?? []).map(low));
   const stabled = mounts.map(mount => mount.place).filter(place => place !== null);
-  const places = [...new Set([...items.filter(item => item.place !== null).map(item => item.place), ...Object.keys(model?.caps ?? {}), ...stabled])].sort();
+  const places = [...new Set([...items.filter(item => item.place !== null).map(item => item.place), ...Object.keys(model?.caps ?? {}), ...stabled, ...(model?.bases ?? []).filter(base => ![...items.map(item => item.place), ...stabled, ...Object.keys(model?.caps ?? {})].some(place => low(place) === low(base)))])].sort();
   // (a place that only holds carriers, a stabled mule, is written by their headers alone)
   for (const place of places) {
     const base = rootLevels({ kind: 'asset', place });
     const here = items.filter(item => item.place === place && top(item));
-    holding(base, here.filter(item => item.owner === 'party'), { number: model?.caps?.[place] ?? null, reserve: names });
+    holding(base, here.filter(item => item.owner === 'party'), { number: model?.caps?.[place] ?? null, reserve: names, mark: bases.has(low(place)) });
     storyMounts(base, mount => mount.place === place);
     // (a companion's own things at the place: [Place > place > Ys], written only when they have something there)
     for (const who of people) {

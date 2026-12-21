@@ -6,7 +6,7 @@
 //   takeBack: [{ ref, person, name, alone?, remove?, owner? }]   (H20: a companion's keepsake back as your item, `new:<ref>`; `remove` lets it go;
 //   `owner`: it is going to that person's Inventory in the same Save, so it is held to no limit of yours)
 //   (H22) containers.add rows may carry `carry` (what the carrier adds) and `mount`; carriers: { set: [{ stack, carry, mount? }] }; limits: [{ owner,
-//   value }] and caps: [{ place, value }] (value null: back to the default); a move may name `owner` (a carrier loose with a companion) and a
+//   value }] and caps: [{ place, value }] (value null: back to the default); bases: [{ place, on }] ("My base" marked or unmarked); a move may name `owner` (a carrier loose with a companion) and a
 //   `container` at a place; a move to `carried` may name a story `mount` (its row key): loaded on it.
 //   (H25) purse: { amount, starting? }   (the purse line: wallet.set for the reader in the same Save; `starting` before the story began)
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.

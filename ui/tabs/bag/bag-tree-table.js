@@ -7,6 +7,8 @@ import { h } from '../../kit/dom.js';
 import { foldBlock, savedFold } from '../../kit/fold-block.js';
 import { bagLine } from './bag-line.js';
 import { keepsakeLine } from './keepsake-line.js';
+import { leftBehind } from './bag-left-behind.js';
+import { baseTap } from './bag-base-tap.js';
 
 const TAG = { base: 'bag-tag base', away: 'bag-tag away', here: 'bag-tag here', car: 'bag-tag car' };
 const tagsOf = node => node.tags.map(tag => h('small', { class: TAG[tag.tone] ?? 'bag-tag' }, tag.text));
@@ -29,17 +31,27 @@ function subOf(node, ctx, asset) {
   return details;
 }
 
-/** → the folds of `tree` (`[top]`); ctx = { prefs, onOpen(row) }. A group with nothing in it is left out. */
-export function bagTreeFolds(tree, ctx = {}) {
-  return (Array.isArray(tree) ? tree : []).filter(top => top.count || top.subs.length).map(top => {
-    const fold = foldBlock({
-      title: top.title, count: top.count, key: `bag.${top.key}`,
-      body: [...top.rows.map(row => rowOf(row, ctx)), ...top.subs.map(node => subOf(node, ctx, top.kind === 'asset'))],
-      ...savedFold(ctx.prefs, `bag.fold.${top.key}`, true),
-    });
-    fold.classList.add('bag-l1', 'bag-tree', `bag-${top.kind}`);
-    const count = fold.querySelector('summary > .su-fold-count');
-    for (const tag of tagsOf(top)) fold.querySelector('summary').insertBefore(tag, count);
-    return fold;
+// One top group's fold: its tags (with a base's "Base"), its rows, then its carriers and categories.
+function topFold(top, ctx, lead = null) {
+  const fold = foldBlock({
+    title: top.title, count: top.count, key: `bag.${top.key}`,
+    body: [...(lead ? [lead] : []), ...(ctx.onBase && top.place ? [baseTap(top, ctx)] : []), ...top.rows.map(row => rowOf(row, ctx)), ...top.subs.map(node => subOf(node, ctx, top.kind === 'asset'))],
+    ...savedFold(ctx.prefs, `bag.fold.${top.key}`, true),
   });
+  fold.classList.add('bag-l1', 'bag-tree', `bag-${top.kind}`);
+  const count = fold.querySelector('summary > .su-fold-count');
+  for (const tag of tagsOf(top)) fold.querySelector('summary').insertBefore(tag, count);
+  return fold;
+}
+
+/**
+ * → the folds of `tree` (`[top]`); ctx = { prefs, onOpen(row), onRemoveAll(stacks)?, onBase(place, on)? }. A group with nothing in it is left out. When the reader has marked
+ * a base (a place's top with `base`): the people first as always, then the bases (open, marked "Base"), then "Left behind" with the other places, folded shut.
+ */
+export function bagTreeFolds(tree, ctx = {}) {
+  const tops = (Array.isArray(tree) ? tree : []).filter(top => top.count || top.subs.length);
+  if (!tops.some(top => top.base !== undefined)) return tops.map(top => topFold(top, ctx));
+  const places = tops.filter(top => top.kind === 'asset');
+  return [...tops.filter(top => top.kind !== 'asset').map(top => topFold(top, ctx)), ...places.filter(top => top.base).map(top => topFold(top, ctx)),
+    leftBehind(places.filter(top => !top.base), (top, lead) => topFold(top, ctx, lead), ctx)].filter(Boolean);
 }
