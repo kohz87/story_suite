@@ -27,11 +27,16 @@ const DIRECTOR_LINES = {
   notebook: n => `Made-up secrets: on. ${n('made')} kept, ${n('told')} told. Calls ${n('calls')}, kept ${n('stored')}, failed ${n('failed')}.`,
   lives: n => `Background lives: on. ${people(n('moved'))} moved on, ${n('told')} told.`,
 };
+// The pulse's beats of background lives whose marks stand, once any was told.
+const beatCount = (counts, name) => (Number.isSafeInteger(counts[name]) ? counts[name] : 0);
+const livesBeats = counts => (['did', 'before', 'heart'].some(name => beatCount(counts, name) > 0)
+  ? ` Also told: ${beatCount(counts, 'did')} of what you did, ${beatCount(counts, 'before')} from before, ${beatCount(counts, 'heart')} ${beatCount(counts, 'heart') === 1 ? 'change' : 'changes'} of heart.` : '');
 function directorLines(answers) {
   return Object.entries(DIRECTOR_LINES).flatMap(([key, line]) => {
     const counts = answers?.[key];
     if (!counts) return [];
     const text = line(name => (Number.isSafeInteger(counts[name]) ? counts[name] : 0));
+    if (key === 'lives') return [`${text}${livesBeats(counts)}`];
     return [key === 'secrets' && Number.isSafeInteger(counts.signs) ? `${text} Signs shown ${counts.signs}.` : text];
   });
 }

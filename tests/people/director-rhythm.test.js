@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { folk, livesSuite, person } from './helpers/lives-suite.js';
 import { castFrom, castSuite } from './helpers/signs-suite.js';
 import { steady } from './helpers/steady-random.js';
+import { isWord } from '../../modules/world/pulse/effects-parts/word.js';
 
 const REPLIES = 120;
 // [name, goal, trust, secrets]: five with pack secrets (gates at 10 and 25), three without.
@@ -16,6 +17,7 @@ const secretsOf = (name, count) => Array.from({ length: count }, (_, n) => ({ id
 const SCENES = [['Oren', 'Kest'], ['Temiwa', 'Bram'], ['Oren', 'Dace', 'Marta'], ['Kest', 'Ilse'], ['Joss', 'Temiwa'], ['Dace', 'Bram'], ['Oren', 'Ilse'], ['Kest', 'Marta', 'Temiwa']];
 const NEWS = ['mill', 'granary', 'tower', 'chapel', 'ferry', 'orchard', 'smithy', 'archive', 'barracks', 'causeway', 'lighthouse', 'stockade'];
 const ANSWERS = ['tell', 'tell', 'hold', 'tell', 'forget', 'hold', 'tell'];
+const BEATS = ['CONSEQUENCE', 'RETURN', 'HEART', 'BREATHER'];
 
 function story(s) {
     const asks = [];
@@ -85,7 +87,8 @@ test('120 replies with everything on: the rhythm and the room it takes', { timeo
         replies: REPLIES, days: Math.floor(s.minutes() / 1440) - day,
         requests: { secret: asks.filter(([kind]) => kind === 'secret').length, news: asks.filter(([kind]) => kind === 'news').length },
         secrets: { told: outs(false, 'told'), held: outs(false, 'held:'), missed: outs(false, 'missed') }, news: { told: outs(true, 'told'), held: outs(true, 'held:'), missed: outs(true, 'missed'), dropped: Object.values(s.marks()).filter(mark => mark.s === 'dropped').length },
-        signs: count(kind => kind === 'SMALL_SIGN'), peoplesNews: count(kind => kind === 'PERSON_NEWS'), draws: draw.length, pulseOwnEvents: count(kind => !['SMALL_SIGN', 'PERSON_NEWS', 'CALM', 'asked', 'rest', 'jump', 'fight', 'quiet', 'clock'].includes(kind)), pulseCalm: count(kind => kind === 'CALM'), pulseRest: count(kind => ['rest', 'jump', 'clock'].includes(kind)), pulseGaveWay: count(kind => kind === 'asked'),
+        signs: count(kind => kind === 'SMALL_SIGN'), peoplesNews: count(kind => kind === 'PERSON_NEWS'), beats: Object.fromEntries(BEATS.map(kind => [kind, count(one => one === kind)])), draws: draw.length,
+        pulseOwnEvents: count(kind => !isWord({ kind }) && !['CALM', 'asked', 'rest', 'jump', 'fight', 'quiet', 'clock'].includes(kind)), pulseCalm: count(kind => kind === 'CALM'), pulseRest: count(kind => ['rest', 'jump', 'clock'].includes(kind)), pulseGaveWay: count(kind => kind === 'asked'),
         storedBytes: { row: rowBytes, requestsPerReply: mean(asked), drawLargest: Math.max(...draw), drawMean: mean(draw), livesPerReply: mean(drawn), perReply: mean(asked) + mean(drawn), stateAtTheEnd: bytes([s.ready(), s.lv()]) },
     };
     t.diagnostic(JSON.stringify(rhythm, null, 1));
@@ -95,5 +98,10 @@ test('120 replies with everything on: the rhythm and the room it takes', { timeo
     assert.equal(rhythm.pulseGaveWay, asks.length, 'the pulse gave way to each and to nothing else');
     assert.ok(rowBytes <= 120 && Math.max(...draw) <= 1200, `${rowBytes}, ${Math.max(...draw)} bytes`);
     assert.ok(Math.max(...pulseLines.map(text => Math.ceil(text.length / 4))) <= 88, 'the pulse\'s line keeps to its room');
-    for (let i = 0; i + 4 < kinds.length; i += 1) assert.ok(kinds.slice(i, i + 5).filter(kind => ['SMALL_SIGN', 'PERSON_NEWS'].includes(kind)).length <= 1, 'four replies between two words');
+    // Four replies between two words; news of someone may come three after a sign or a quiet moment, and a quiet moment after a run of tension.
+    const words = kinds.flatMap((kind, i) => (isWord({ kind }) ? [[i, kind]] : []));
+    for (let n = 1; n < words.length; n += 1) {
+        const [[was, before], [now, kind]] = [words[n - 1], words[n]];
+        assert.ok(now - was > 4 || (now - was > 2 && (kind === 'BREATHER' || (kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'BREATHER'].includes(before)))), `${before} then ${kind}, ${now - was} apart`);
+    }
 }));

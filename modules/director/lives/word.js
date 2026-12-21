@@ -10,8 +10,8 @@ const WORD_DAYS = 3;          // (word travels: an absent person's news is at le
 const HOW = Object.freeze({ headway: 'has come closer', setback: 'has met a setback', done: 'is reached' });
 const ABSENT = new Set(['setback', 'done']);
 
-// `line(goal)` whole within `max` characters: the goal is what gives way.
-function fitted(line, goal, max) {
+/** `line(words)` whole within `max` characters: the quoted words (a goal, a memory) are what gives way. */
+export function fitted(line, goal, max) {
     const words = flat(goal).replace(/"/g, "'").replace(/[\s.,;:!]+$/, '');
     const whole = cutPoints(words, GOAL_CHARS);
     const over = line(whole).length - max;
