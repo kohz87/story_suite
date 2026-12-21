@@ -73,16 +73,20 @@ function fightNow(ctx) {
 
 /**
  * The `at` this reply's own world pulse result is kept under, left out of what a check reads, as the pulse leaves it out: a story line is read
- * after the reply's pulse (a prelude) has run. A new reply's is its place in the chat; a Re-read runs the pulse again with its stored payload, so
- * its `at` is read from that receipt (after a middle delete it is the reply's old place), and none when the reply had no pulse. A pre-roll (no
- * carrier) is made before the pulse runs, so nothing of its reply is there to leave out.
+ * after the reply's pulse (a prelude) has run. The pulse's `at` is the one its stored payload keeps: a Re-read reads it from the receipts the reply
+ * had (none when the reply had no pulse); a live reply from its own stored pulse receipt (a Continue after a middle delete keeps the reply's old
+ * place), else its place in the chat (a new reply, whose pulse was stored at that place). A pre-roll (no carrier) is made before the pulse runs,
+ * so nothing of its reply is there to leave out.
  */
 function pulseAt(ctx) {
     if (Array.isArray(ctx.standingReceipts)) {
         const at = ctx.standingReceipts.find(receipt => receipt?.type === 'director.pulse')?.replan?.payload?.at;
         return Number.isSafeInteger(at) ? at : null;
     }
-    return Number.isSafeInteger(ctx.carrier?.index) ? ctx.carrier.index : null;
+    const index = ctx.carrier?.index;
+    if (!Number.isSafeInteger(index)) return null;
+    const at = ctx.receipts().findLast(entry => entry.index === index && entry.receipt?.type === 'director.pulse')?.receipt?.replan?.payload?.at;
+    return Number.isSafeInteger(at) ? at : index;
 }
 
 /** The person a `who` names, as NPC State knows them: { key: the dossier's id, name }. */

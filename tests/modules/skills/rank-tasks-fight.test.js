@@ -1,7 +1,7 @@
 // The rule mark rankTasks on the real host, with the world pulse on: a check reads a fight as the pulse does, from the replies before its own
 // (the reply's pulse result is stored before its check is captured). A fight that starts on reply 4 and stands unchanged on reply 6 (a round
 // of misses) is still a fight on reply 8, so an Adept's apprentice task there rolls; a slot that stood the same on the two replies before is a
-// leftover, and the task passes without a roll. Live, rebuild, Re-read (after a middle delete too) and swipe agree; a pre-roll, made before its
+// leftover, and the task passes without a roll. Live, rebuild, Re-read and Continue (after a middle delete too) and swipe agree; a pre-roll, made before its
 // reply's pulse, reads every result there is.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -72,6 +72,21 @@ test('after a middle delete a Re-read of reply 8 reads the fight as it was writt
     await host.st.deleteMessage(1);
     assert.equal((await host.turn.reread(host.ctx.chat.length - 1)).ok, true);
     assert.equal(JSON.stringify(host.head().domains.checks), checksBefore, 'the same rolled row');
+});
+
+test('a Continue after a middle delete reads the fight from the reply\'s stored pulse place, as its Re-read does: live == Re-read', async t => {
+    const host = await hostWith(t);
+    await host.send('Cutpurses!', reply('They close in.', MEET));
+    await host.send('I swing.', 'Nobody lands a blow.');
+    await host.send('I shoot.', 'Draw.');
+    await host.st.deleteMessage(1);
+    assert.equal(host.ctx.chat.length - 1, 7, 'the reply now stands at 7');
+    assert.deepEqual(pulseAts(host).at(-1), [8, SEEN], 'its pulse keeps the old place');
+    await host.cont(reply('', CHECK));
+    rolled(checks(host).at(-1), 'Continue');
+    const domains = JSON.stringify(host.head().domains);
+    assert.equal((await host.turn.reread(host.ctx.chat.length - 1)).ok, true);
+    assert.equal(JSON.stringify(host.head().domains), domains, 'Re-read == live');
 });
 
 for (const [label, quietReplies, expected] of [['mid-fight', 1, 'rolls'], ['leftover', 2, 'passes']]) {
