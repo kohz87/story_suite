@@ -90,3 +90,9 @@ test('sayings name no baby; a newborn said otherwise is one', () => {
         assert.equal(canTalk({ name: 'Az', [field]: said }), false, said);
     }
 });
+
+test('a midwife or a mother who delivered a baby talks; a freshly delivered newborn does not', () => {
+    assert.equal(canTalk({ role: 'midwife, delivers newborns' }), true);
+    assert.equal(canTalk({ condition: 'recently delivered a baby' }), true);
+    assert.equal(canTalk({ appearance: 'A freshly delivered newborn, red and squalling.' }), false);
+});

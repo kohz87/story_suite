@@ -22,7 +22,7 @@ const DAYS_OLD = /^\s*(?:an?\s)?(?:(?:only|just|barely|not yet|but)\s)?(?:(?:a f
 const BORN_AGO = /(?<![\p{L}])(?:born|hatched) (?:only |just |barely )?(?:a few|an?|one|two|three|several|some|\d+) (?:hours?|days?|weeks?) ago(?![\p{L}])/u;
 // (a phrase's own words end where it starts on someone or something else: "nursemaid | to the infant prince", "tired, | carries her newborn", "a woman
 // | and a newborn"; "wrinkled and squalling newborn" is one)
-const ELSE = /\s(?:to|of|for|with|at|in|on|(?:and|or)(?=\s(?:an?|the|some|two|twins?)\s)|by|from|near|beside|after|while|whose|who|her|his|their|my|your|our|its|carr(?:y|ies|ied|ying)|hold(?:s|ing)?|held|cradl(?:es|ed|ing)|nurs(?:es|ed|ing)|feed(?:s|ing)?|fed|mind(?:s|ing)|tend(?:s|ing)|watch(?:es|ing))\s.*$/iu;
+const ELSE = /\s(?:to|of|for|with|at|in|on|(?:and|or)(?=\s(?:an?|the|some|two|twins?)\s)|by|from|near|beside|after|while|whose|who|her|his|their|my|your|our|its|carr(?:y|ies|ied|ying)|hold(?:s|ing)?|held|cradl(?:es|ed|ing)|nurs(?:es|ed|ing)|feed(?:s|ing)?|fed|mind(?:s|ing)|tend(?:s|ing)|watch(?:es|ing)|deliver(?:s|ing)|delivered(?=\s(?:an?|the)\s))\s.*$/iu;
 // (a role names an animal by these alone; a species by any: a person may be "the Bull" or "Varn's pet", never of the species "bull")
 const ANIMAL_ROLE = new Set(['animal', 'mount', 'steed', 'dog', 'hound', 'puppy', 'foal', 'horse', 'pony', 'mule', 'donkey']);
 const ANIMAL = new Set([...ANIMAL_ROLE, 'beast', 'pet', 'pup', 'wolf', 'fox', 'cat', 'kitten', 'ox', 'cow', 'bull', 'goat', 'sheep', 'pig', 'boar', 'bird', 'hawk',
