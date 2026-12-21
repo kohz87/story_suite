@@ -88,3 +88,10 @@ test('the domain takes the beats and the marks with a chat place, and a slice ma
     assert.deepEqual(livesDomain.validate({ rows: {}, told: {}, now: null, beats: { x_00000000: 1, c_0000000z: 2, h_00000001: 'a' } }).length, 3);
     assert.equal(livesDomain.validate({ rows: {}, told: {}, now: [{ day: 3, seed: 's', marks: [[1, 1, 2, 3]] }] }).length, 1);
 });
+
+test('Diagnostics: the Background lives line adds the beats told, in counts, once any was', async () => {
+    const { selectDiagnostics } = await import('../../../ui/select/diagnostics.js');
+    const line = lives => selectDiagnostics({ director: { lives } }).director[0];
+    assert.equal(line({ moved: 3, told: 1, did: 0, before: 0, heart: 0 }), 'Background lives: on. 3 people moved on, 1 told.');
+    assert.equal(line({ moved: 3, told: 1, did: 2, before: 1, heart: 1 }), 'Background lives: on. 3 people moved on, 1 told. Also told: 2 of what you did, 1 from before, 1 change of heart.');
+});
