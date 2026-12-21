@@ -35,7 +35,8 @@ function lines(state, args = {}, tools = null) {
     const npcs = state?.domains?.people?.npcs ?? {};
     const entry = entriesOf(state?.domains?.people);
     const notTold = [];
-    for (const item of secretsOf(state, queryOf(tools), { clues: cluesShow(tools, state) }).filter(each => each.present)) {
+    // (everyone, who can talk yet or not: the narrator keeps every untold secret back; only the ask waits for them to talk)
+    for (const item of secretsOf(state, queryOf(tools), { clues: cluesShow(tools, state), everyone: true }).filter(each => each.present)) {
         if (item.kind === 'made') {
             if (asked && !same(asked, item.person, item.note)) notTold.push({ person: item.person, note: item.note, label: item.note, text: secretText(state, item.person, item.note) });
             continue;

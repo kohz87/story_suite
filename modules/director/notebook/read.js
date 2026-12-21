@@ -54,7 +54,8 @@ export function madeOf(state) {
  * a made-up one has no gate, and waits for its last clue (clue 2, or clue 1 when it kept one) to be shown (clues.js) while it was never asked for and `clues`
  * (the world pulse can tell one; else it waits for none). `present` as
  * npc.secrets.open reads it (the scene's list, else the stored flags); `withYou` and `seen` the dossier's. Someone who cannot talk yet (../can-talk.js: an
- * infant, an animal) is left out, so they hold no live place, until they grow; `everyone`: kept (a clue of a reply written before, clues.js).
+ * infant, an animal) is left out, so they hold no live place, until they grow; `everyone`: kept (a clue of a reply written before, clues.js; the
+ * narrator's not-yet-told lines, queries.js lines).
  */
 export function secretsOf(state, query, { clues = true, everyone = false } = {}) {
     const npcs = state?.domains?.people?.npcs ?? {};

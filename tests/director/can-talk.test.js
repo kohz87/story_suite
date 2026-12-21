@@ -50,3 +50,38 @@ test('grown, or someone else\'s baby: they talk', () => {
     assert.equal(canTalk({ name: 'Tib' }), true);
     assert.equal(canTalk(null), true, 'nothing known: nothing held back');
 });
+
+// (the review of 21 Dec: when unsure they talk; a false "cannot talk" is worse than a missed infant)
+test('the form they are in now decides for a shifter; a mythic species talks', () => {
+    const forms = [{ name: 'human', appearance: 'Tall grey-eyed man' }, { name: 'wolf', appearance: 'A huge grey wolf with amber eyes' }];
+    assert.equal(canTalk({ name: 'Garr', species: 'wolf', apparentAge: '~30', appearanceForms: forms, currentForm: 'human' }), true, 'a wolf shifter in a man\'s form');
+    assert.equal(canTalk({ name: 'Garr', species: 'human', apparentAge: '~30', appearanceForms: forms, currentForm: 'wolf' }), false, 'in the wolf\'s form');
+    assert.equal(canTalk({ name: 'Kiyo', species: 'fox (kitsune)', apparentAge: '~25' }), true);
+    assert.equal(canTalk({ name: 'Kiyo', species: 'nine-tailed fox', apparentAge: '~25' }), true);
+    assert.equal(canTalk({ name: 'Mrr', species: 'cat folk', apparentAge: '~25' }), true);
+});
+
+test('a role\'s nickname or someone else\'s animal is no animal', () => {
+    assert.equal(canTalk({ name: 'Sandor', role: 'the Hound' }), true);
+    assert.equal(canTalk({ name: 'Kell', role: 'sellsword, the Dog' }), true);
+    assert.equal(canTalk({ name: 'Ser Aud', role: 'knight who rides a horse' }), true);
+    assert.equal(canTalk({ name: 'Rook', role: 'Kael\'s hound' }), false, 'still an animal');
+});
+
+test('decades, centuries and ages in words past ten are grown; small counts in words are not', () => {
+    for (const age of ['2 centuries', 'about 3 decades', 'one hundred', 'twenty-two', '2,000 years']) assert.equal(canTalk({ name: 'Vey', age }), true, age);
+    for (const age of ['two', 'a few days old']) assert.equal(canTalk({ name: 'Az', age }), false, age);
+});
+
+test('sayings name no baby; a newborn said otherwise is one', () => {
+    for (const [field, said] of [['condition', 'sleeping like a baby'], ['condition', 'drunk, crying like a baby'], ['appearance', 'Round baby face and freckles'],
+        ['appearance', 'Baby blue eyes and blonde curls'], ['appearance', 'A blonde babe in red leather'], ['role', 'baby sitter'], ['role', 'infant school teacher'],
+        ['role', 'the baby of the family'], ['condition', 'a bruise a few days old'], ['condition', 'a woman and a newborn']]) {
+        assert.equal(canTalk({ name: 'Mara', [field]: said }), true, said);
+    }
+    for (const [field, said] of [['appearance', 'A wrinkled and squalling newborn'], ['appearance', 'Small, red-faced and wrinkled newborn girl'], ['condition', 'new born'],
+        ['condition', 'a few days old'], ['appearance', 'Tiny girl, two weeks old, with dark hair.'], ['appearance', 'A one-year-old girl'], ['condition', 'born three days ago'],
+        ['condition', 'a babe in arms']]) {
+        assert.equal(canTalk({ name: 'Az', [field]: said }), false, said);
+    }
+});

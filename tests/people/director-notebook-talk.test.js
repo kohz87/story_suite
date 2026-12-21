@@ -54,6 +54,20 @@ test('a newborn\'s made-up secret already written stays, and she is never asked 
     s.rebuilt('asked once grown');
 });
 
+test('a newborn\'s untold secret stays in the narrator\'s not-yet-told list while someone else is asked: only the ask waits for her', async () => {
+    const s = await notebookSuite({ records: { [BRAM]: person(BRAM, 'Bram'), [YS]: infant() } });
+    await s.say([]);
+    assert.equal((await s.make(YS, YS_SECRET, YS_CLUES)).ok, true);
+    await s.make();
+    const [ys, bram] = [key(s, YS), key(s, BRAM)];
+    for (let i = 0; i < 3 && !s.rows().length; i += 1) await s.say([]);
+    assert.deepEqual(s.out().map(row => row[0]), ['bram'], 'Bram is asked, Ys is not');
+    assert.match(s.tail(), new RegExp(`~ told ${bram}`));
+    assert.match(s.tail(), new RegExp(`Ys \\(not yet told, ${ys}\\)`), 'kept back all the same');
+    assert.doesNotMatch(s.tail(), new RegExp(`~ told ${ys}`));
+    s.rebuilt('kept back');
+});
+
 test('the owner\'s whisper: two pieces across a long one-sentence tag tell it, the comma at the join made a full stop', async () => {
     const story = 'She stirs in the sling. "Dark round the wood inside the keg," comes a thread-thin whisper against your throat, barely louder than breath through reeds yet formed in clear, halting words that raise the fine hairs along your neck. "Keep your blood-smell on me. The others will not find us then."';
     const s = await notebookSuite({ records: { [BRAM]: person(BRAM, 'Bram') } });
