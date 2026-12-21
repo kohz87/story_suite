@@ -10,12 +10,13 @@ import { INSTINCT_KEYS } from './npc-instincts.js';
 import { moodBars, moodWord, normalizeMood, readMoodLog } from './npc-mood.js';
 import { dossierNotes, NOTE_FIELDS } from '../notes/npc-notes-kinds.js';
 import { openSecrets } from './npc-meters-secrets-parts/open-list.js';
+import { normalizeSecrets } from './npc-meters-secrets-parts/notes.js';
 import { FEATURE_SOCIAL, SOCIAL_QUERY, socialModifier, socialSettings, socialSkill } from '../social/social-check.js';
 
 // The switch a pack's gated secrets are read under.
 const WORLD_EVENTS = 'story-director.world-events';
-// Story Director's secrets notebook (Let people tell their secrets on): its rows, null while the switch is off.
-const NOTEBOOK_ROWS = 'director.notebook.rows';
+// Story Director's secrets notebook (Let people tell their secrets on): the secrets it has told, null while the switch is off.
+const NOTEBOOK_TOLD = 'director.notebook.told';
 
 export function createNpcQueries({
     call, hooks, resolve, presentNames, featureOn, storedSettings, defsFrom, setupFor, rungsFor, limitsFor, identify, rulesFor,
@@ -50,19 +51,21 @@ export function createNpcQueries({
             return [{ key: person.id, name: person.name, locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })), opened: notes.opened.map(openedRow) }];
         });
     };
-    // The secrets the story has told, from the notebook's rows: `made`, its made-up ones (kind made, told) as opened rows by person id: the player has heard
-    // them; their words are an opened note's own. `pack`, a told pack secret's words by person id and note (the reader's own words first, as the notebook
-    // reads them), for its opened note's body; the note itself is listed as before. Both empty while the notebook does not answer.
-    const toldRows = tools => {
+    // The secrets the story has told, from the notebook (read from its state, no row built): `made`, its made-up ones told as opened rows by person id: the
+    // player has heard them; their words are an opened note's own. `pack(person, note)`, a pack secret's words where the reader gave their own (an edit of a
+    // gated secret of that person, as the notebook reads it), for its opened note's body; the note itself is listed as before. Both empty while the notebook
+    // does not answer.
+    const toldRows = (state, tools) => {
         const made = new Map();
-        const pack = new Map();
-        let rows = null;
-        try { rows = tools?.hasQuery?.(NOTEBOOK_ROWS) === false ? null : tools?.query?.(NOTEBOOK_ROWS, {}); } catch { rows = null; }
-        for (const row of Array.isArray(rows) ? rows : []) {
-            const body = row?.state === 'told' && typeof row.person === 'string' && typeof row.key === 'string' ? clean(row.text, SECRET_TEXT_MAX) : '';
-            if (body && row.kind === 'made') made.set(row.person, [...(made.get(row.person) ?? []), { id: row.key, title: 'A hidden note', text: 'Opened · with the story', body, untitled: true }]);
-            if (body && row.kind === 'pack') pack.set(`${row.person}|${row.key}`, body);
+        let book = null;
+        try { book = tools?.hasQuery?.(NOTEBOOK_TOLD) === false ? null : tools?.query?.(NOTEBOOK_TOLD, {}); } catch { book = null; }
+        for (const row of Array.isArray(book?.made) ? book.made : []) {
+            const body = typeof row?.person === 'string' && typeof row.key === 'string' ? clean(row.text, SECRET_TEXT_MAX) : '';
+            if (body) made.set(row.person, [...(made.get(row.person) ?? []), { id: row.key, title: 'A hidden note', text: 'Opened · with the story', body, untitled: true }]);
         }
+        const edited = isObject(book?.edited) ? book.edited : {};
+        const gated = (person, note) => normalizeSecrets(state?.domains?.people?.npcs?.[person]?.secrets).some(item => item.id === note && item.gate);
+        const pack = (person, note) => (typeof edited[note] === 'string' && gated(person, note) ? clean(edited[note], SECRET_TEXT_MAX) : '');
         return { made, pack };
     };
     // An opened note with the notebook's words for it as its body, only where they are not the pack's own (the reader's edit; the pack's words stay whole).
@@ -258,7 +261,7 @@ export function createNpcQueries({
             if (args?.departed === true) return departedNotes(state, npcs, defs, owners);
             const here = presentKeys(npcs, owners);
             const head = isObject(args) && Object.hasOwn(args, 'headReply') ? args.headReply : undefined;
-            const { made, pack } = toldRows(tools);
+            const { made, pack } = toldRows(state, tools);
             return castPeople(state, npcs, defs, owners)
                 .map(({ id, key, name, record, asked }) => {
                     const list = bars(record, defs, settings, { headReply: head, reply: tools?.reply ?? null, asked });
@@ -273,7 +276,7 @@ export function createNpcQueries({
                         ...(featureOn(FEATURE_NOTES) ? { notesOn: true } : {}),
                         ...(featureOn(FEATURE_NOTES) && NOTE_FIELDS.some(field => record[field]) ? { notes: dossierNotes(record) } : {}),
                         locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })),
-                        opened: [...notes.opened.map(note => openedRow(reworded(pack.get(`${id}|${note.id}`), note))), ...(made.get(id) ?? [])],
+                        opened: [...notes.opened.map(note => openedRow(reworded(pack(id, note.id), note))), ...(made.get(id) ?? [])],
                     };
                 })
                 .sort((a, b) => Number(b.present) - Number(a.present) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

@@ -132,3 +132,21 @@ test('an edited pack secret, once revealed: the tail\'s known line and the dossi
     assert.equal(body(), first);
     s.rebuilt('edit and open');
 });
+
+test('the dossiers read the notebook\'s told secrets from its state (director.notebook.told): a made-up one told, in the reader\'s words once edited; null while off', async () => {
+    const s = await notebookSuite({ records: four() });
+    await s.say([]);
+    await s.make(ADA, ADA_SAYS, []);
+    const key = madeKey(s, ADA);
+    assert.deepEqual(s.q('director.notebook.told'), { made: [], edited: {} });
+    await s.say([`~ told ${key} | quote: "The story goes on"`]);
+    const words = 'She burned the one letter that could have cleared her sister.';
+    assert.equal((await s.host.sdk.command('director.notebook.edit', { key, person: ADA, text: words })).ok, true);
+    assert.deepEqual(s.q('director.notebook.told'), { made: [{ person: ADA, key, text: words }], edited: {} });
+    const opened = name => s.q('npc.cast').find(row => row.name === name)?.opened.map(note => [note.id, note.body ?? '']);
+    assert.deepEqual(opened('Ada'), [[key, words]]);
+    assert.deepEqual(opened('Bram'), [], 'a made-up secret not told adds nothing');
+    s.set('ready.on', false);
+    assert.equal(s.q('director.notebook.told'), null);
+    assert.deepEqual(opened('Ada'), []);
+});

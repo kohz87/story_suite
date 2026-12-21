@@ -1,5 +1,5 @@
 // What others may ask the notebook; each answers null while Let people tell their secrets is off. `lines` is NPC State's (its tail's secret lines), `rows`
-// the Secrets section's, `due` the notebook call's. These answers carry a secret's text: they are for the one prompt or page that shows it, never stored.
+// the Secrets section's, `told` NPC State's dossiers', `due` the notebook call's. These answers carry a secret's text: they are for the one prompt or page that shows it, never stored.
 
 import { isPersona, personaName } from '../../time/tracker/initiative.js';
 import { normalizeSecrets } from '../../people/meters/npc-meters-secrets-parts/notes.js';
@@ -16,6 +16,8 @@ const queryOf = tools => (name, args) => tools.query(name, args);
 const ask = (tools, name, args) => { try { const out = tools.query(name, args); return Array.isArray(out) ? out : []; } catch { return []; } };
 const gated = npc => normalizeSecrets(npc?.secrets).filter(note => note.gate);
 const same = (asked, person, note) => asked?.person === person && asked.note === note;
+// The reader's own words for pack secrets, by note id.
+const packEdits = state => Object.fromEntries(Object.entries(readNotebook(state?.domains?.notebook).edits).filter(([key, text]) => !isMade(key) && typeof text === 'string' && text));
 
 /**
  * director.notebook.lines({ at?, preview? }) → null | { asked, notTold: [{ person, note, label, text }], known: [{ person, text }], edited: { [note]: text } }.
@@ -43,8 +45,17 @@ function lines(state, args = {}, tools = null) {
         if (text) notTold.push({ person: item.person, note: next.id, label: next.packId ?? next.id, text });
     }
     const known = madeOf(state).filter(item => item.mark === 'told').map(item => ({ person: item.person, text: secretText(state, item.person, item.key) }));
-    const edited = Object.fromEntries(Object.entries(readNotebook(state?.domains?.notebook).edits).filter(([key, text]) => !isMade(key) && typeof text === 'string' && text));
-    return { asked, notTold, known, edited };
+    return { asked, notTold, known, edited: packEdits(state) };
+}
+
+/**
+ * director.notebook.told() → null | { made: [{ person, key, text }], edited: { [note]: text } }: NPC State's dossiers' (npc.cast), read straight from the
+ * notebook's state, no row built. `made`: each made-up secret told, in the order made, its text the reader's words when they gave some; `edited`: as lines'.
+ */
+function told(state, args = {}, tools = null) {
+    if (!on(tools)) return null;
+    const made = madeOf(state).filter(item => item.mark === 'told').map(item => ({ person: item.person, key: item.key, text: secretText(state, item.person, item.key) }));
+    return { made, edited: packEdits(state) };
 }
 
 // A pack secret's chip: told and set aside by NPC State's entry, else live for the person's next one while it is live.
@@ -104,4 +115,4 @@ function due(state, args = {}, tools = null) {
         .map(row => ({ person: row.id, name: row.name }));
 }
 
-export const queries = { 'director.notebook.lines': lines, 'director.notebook.rows': rows, 'director.notebook.due': due };
+export const queries = { 'director.notebook.lines': lines, 'director.notebook.rows': rows, 'director.notebook.told': told, 'director.notebook.due': due };
