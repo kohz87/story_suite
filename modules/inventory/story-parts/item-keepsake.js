@@ -10,7 +10,7 @@ import { knownDef, unbound, stacksOf, take } from '../stacks.js';
 import { itemText } from '../validate.js';
 import { notAway } from '../mount-reach.js';
 import { marked } from './shared-marked.js';
-import { giftTo, takeFromBag } from './item-gift.js';
+import { giftTo, giftWhole, takeFromBag } from './item-gift.js';
 import { withYou } from './gift-kind.js';
 
 const locked = (ctx, person) => {
@@ -71,6 +71,19 @@ export function giveOnGain(ctx, inv, line, def, stackIds, qty = null) {
     if (!stack) return null;
     giveAway(ctx, inv, stack, person);
     return { said: `${person.name} keeps the ${def.name}.` };
+}
+
+/**
+ * How much of a gain of `qty` its `| to:` gives away, as giveOnGain will (rule mark `itemWeight`: only what stays is held to your carry limit):
+ * `{ person, gone }`, all of it to a companion with you who takes it whole, one as a keepsake; null when it all stays with you.
+ */
+export function giftShare(ctx, inv, line, def, qty) {
+    if (!marked(ctx, 'giftOnGain')) return null;
+    const to = labelOf(line, 'to');
+    const person = to === null || !String(to).trim() ? null : personNamed(ctx, to);
+    if (!person) return null;
+    if (marked(ctx, 'cartLoad') && giftWhole(ctx, inv, def, person)) return { person, gone: qty };
+    return person.locked || keepsakeNamed(person, def.name) ? null : { person, gone: 1 };
 }
 
 /**

@@ -25,5 +25,5 @@ export const INVENTORY_PROMPT_BLOCKS = Object.freeze([
         'Add to an item already listed rather than naming it anew; keep one entry for each kind of food or fodder, and change its note when it is restocked. What is stored in a house, loft, larder or stable is "| left at: that place", not only a note. When something listed is handed over, used up, spoiled or thrown away, write - item Name | qty: how many; when a lease, quest, sale or journey ends, do the same for the key, pass or paper that was only for it. When a place is left for good, write - item Name | qty: how many | from: the place for what stays behind. "~ item Frieze cloak | equipped: none" takes a worn thing off; "~ item Frieze cloak | equipped: cloak" puts it on. When new clothes or gear replace old ones, take the old ones off or write them gone in the same reply; a companion\'s old ones, write gone.'),
     // (owner, 21 Dec: a camping kit and a bathtub both weighed 1; the line that makes a new item may give its weight, rule mark itemWeight)
     block('inventory.teach.weight', 'Items: weight of something new', 'wording',
-        'For something new and not small, add its weight: "| weight: 30" for a bathtub, 6 for a camping kit (a knife is 1).'),
+        'For something new and not small, add the weight of one: "| weight: 30" for a bathtub, 6 a camping kit; not animals or carts.'),
 ]);

@@ -24,11 +24,11 @@ const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines
 const fixture = name => JSON.parse(readFileSync(new URL(`../../../fixtures/director/${name}`, import.meta.url), 'utf8'));
 const OWNED_KINDS = ['agenda', 'event', 'clock', 'beat', 'secret', 'world', 'faction', 'route', 'landmark'];
 
-async function newHost({ features = {}, modules = [] } = {}) {
+async function newHost({ features = {}, modules = [], contextSize = null } = {}) {
     let host = null;
     const module = createModule({ host: { settings: id => host?.sdk.settings(id) ?? null, substitute: text => host?.sdk.substitute(text), feature: id => host?.sdk.feature(id) } });
     // The World pulse is left off: the fixtures hold the prompt of the thread features alone.
-    host = await createHost({ modules: [...modules, module, checksModule], settings: { features: { 'story-director.pulse': false, ...features } } });
+    host = await createHost({ modules: [...modules, module, checksModule], settings: { features: { 'story-director.pulse': false, ...features } }, ...(contextSize ? { st: { contextSize } } : {}) });
     return host;
 }
 const tailOf = host => sent(host, TAIL_KEY).at(-1) ?? '';
@@ -177,7 +177,8 @@ test('off after on: all of it is kept, the notes tell nothing of it, and on agai
 
 test('the While away recap leaves out the owned kinds while off, and is made again from what is left', async () => {
     const jump = async (off = false) => {
-        const host = await newHost();
+        // (the recap is an optional tail line: 8,192 tokens left it no room once the item weight sentence of 21 Dec joined the static text)
+        const host = await newHost({ contextSize: 12288 });
         await host.send('Hello.', reply('Dawn.', OPENING));
         if (off) host.features.set(THREADS_FEATURE, false);
         await host.send('Jump.', reply('Days pass.', ['~ time June 12, 1200, 09:00 am']));

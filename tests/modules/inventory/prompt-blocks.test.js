@@ -59,5 +59,5 @@ test('the tidy teaching is a block of its own (a reader who edited the older ite
 
 test('the weight teaching (itemWeight) is one short sentence of its own, last', () => {
     assert.equal(INVENTORY_PROMPT_BLOCKS.at(-1).id, 'inventory.teach.weight');
-    assert.equal(byId('inventory.teach.weight').text, 'For something new and not small, add its weight: "| weight: 30" for a bathtub, 6 for a camping kit (a knife is 1).');
+    assert.equal(byId('inventory.teach.weight').text, 'For something new and not small, add the weight of one: "| weight: 30" for a bathtub, 6 a camping kit; not animals or carts.');
 });

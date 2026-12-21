@@ -22,7 +22,7 @@ import { containerForGain, moveIntoContainer } from './item-container.js';
 import { linePlace, putDown, pickUpLine, alreadyWithYou } from './item-place.js';
 import { hereStacks, cartByName, mountHere, cartLeftAt } from './item-here.js';
 import { storedPlace } from '../place-resolve.js';
-import { giveLine, takeLine, giveOnGain } from './item-keepsake.js';
+import { giveLine, takeLine, giveOnGain, giftShare } from './item-keepsake.js';
 import { mountMark, makeMounts, carrierForGain, loadOnto } from './item-carrier.js';
 import { reachable } from '../reach.js';
 import { onStabled } from '../mount-reach.js';
@@ -35,7 +35,7 @@ import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
 import { loseKeepsake } from './item-keepsake-loss.js';
 import { asMountLine } from './item-mount.js';
 import { wornChange } from './item-worn.js';
-import { weighNew } from './item-weight.js';
+import { weighNew, unweighMount } from './item-weight.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -137,7 +137,12 @@ export function captureItem(ctx, line, env) {
         const leftWord = marked(ctx, 'itemsHere') && owner === 'party' && (!mountSaid.mount || marked(ctx, 'itemsHere2')) ? cleanName(labelOf(line, 'left at') ?? '') : '';
         const leaveAt = leftWord ? storedPlace(ctx, inv, leftWord) : null;
         // Asked before the stacks change: `add` is weight on top of what is carried now (only your own load is held to it).
-        const heavy = leaveAt || (cart && !cart.withParty) ? false : storyCarry(ctx, def, held.qty, owner);
+        // (itemWeight: what a `to:` gives away is not yours to carry: only what stays is held to your limit, what goes to the receiver's, if a carry module gives them one)
+        const away = Boolean(leaveAt) || Boolean(cart && !cart.withParty);
+        const given = !away && owner === 'party' && marked(ctx, 'itemWeight') ? giftShare(ctx, inv, line, def, held.qty) : null;
+        if (given) storyCarry(ctx, def, given.gone, given.person.id);
+        const kept = held.qty - (given?.gone ?? 0);
+        const heavy = away || (given && kept < 1) ? false : storyCarry(ctx, def, kept, owner);
         // (owner, 3 Dec: a reply that packs up and moves on takes what was left where it began; a cart or mount you own there, named again, is that one)
         const reach3 = marked(ctx, 'itemsHere3');
         const cartAt = reach3 && mountSaid.mount && !labelOf(line, 'from') ? cartLeftAt(ctx, inv, def.id) : null;
@@ -148,6 +153,8 @@ export function captureItem(ctx, line, env) {
         const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null, cart?.key ?? null) : [])];
         if (cart) loadOnMount(inv, stacks, cart.key);
         if (owner !== 'party') for (const id of picked?.stacks ?? []) Object.assign(inv.stacks[id], { owner, in: box.id });
+        // (itemWeight: a story item known already and made a cart here weighs as a mount does from now on)
+        if (mountSaid.mount && !created) unweighMount(ctx, inv, def);
         if (mountSaid.mount) makeMounts(inv, stacks, def.name);
         if (bagSaid && !mountSaid.mount) makeBags(inv, stacks, def.name);
         if (leaveAt) {
@@ -209,7 +216,10 @@ export function captureItem(ctx, line, env) {
         const mountWord = marked(ctx, 'itemsHere2') ? mountMark(line) : { mount: false, line };
         line = mountWord.line;
         const said = mountWord.mount ? String(line.text ?? '').trim() : text;
-        if (mountWord.mount) changes.push(mountHere(ctx, inv, def));
+        if (mountWord.mount) {
+            unweighMount(ctx, inv, def);
+            changes.push(mountHere(ctx, inv, def));
+        }
         // (the first description stands: a later line never writes over it)
         if (describe(def, line)) changes.push(`${def.name} is described`);
         const worn = labelOf(line, 'wear');

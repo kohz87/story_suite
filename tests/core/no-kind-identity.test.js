@@ -27,6 +27,7 @@
 // And for the rule mark `learnedIds` of 21 Dec only (two lines of the mark list), checked in the diff.
 // And for the rule mark `itemWeight` of 21 Dec only (two lines of the mark list), checked in the diff.
 // And the item grammar's weight sentence of 21 Dec ("For something new and not small, add its weight: …"), patched by script after the desc sentence.
+// And its rewording of 21 Dec ("…add the weight of one: …; not animals or carts."), patched by script in place.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

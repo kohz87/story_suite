@@ -97,6 +97,11 @@ export function giftTo(ctx, inv, ids, person, qty = null) {
     return { said: `${person.name} puts the ${def.name} in the ${inv.defs[box.stack.def].name}.` };
 }
 
+/** Whether giftTo would give `def` to `person` whole, as theirs: they travel with you and it is a carrier or no weapon or armour (a new lot's carrier as carryOfGift reads it). */
+export function giftWhole(ctx, inv, def, person) {
+    return withYou(ctx, person) && (carryOfGift(inv, { id: '', def: def.id }) !== null || !isGear(def));
+}
+
 /** `+ item X | from: Sai`: takes `qty` of X back from Sai (their things of that def, their bag itself too) → `{ ids }` the stacks now yours, or null when they have fewer. */
 export function takeFromBag(ctx, inv, person, defId, qty) {
     const theirs = Object.values(inv.stacks).filter(stack => stack.def === defId && stack.owner === person.id && stack.place === undefined).sort(byId);

@@ -1,6 +1,7 @@
 // The narrator gives a new item its weight (owner, 21 Dec; rule mark `itemWeight`): `+ item Bathtub | weight: 30` sets the weight of the def the line
 // creates, counted in the carry check the line asks and in the Bag's loads. A pack's item, an item already known (first line wins), the reader's Edit,
-// coins, a mount or cart and a weight that is no whole number 0..99 are left as they were; an older reply's label is unused; a swipe, a rebuild and a reload agree.
+// coins, a mount or cart (by its name too: "Packhorse") and a weight that is no whole number 0..99 are left as they were; a story item made a mount or cart
+// later loses it; an older reply's label is unused; a swipe, a rebuild and a reload agree.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
@@ -84,6 +85,39 @@ test('a mount or cart made by an item line takes no weight: it carries, it is no
     await host.send('Yard.', reply('A handcart and a mule.', ['+ item Handcart | mount | weight: 40', '+ item Mule | weight: 60']));
     assert.deepEqual([qtyOf(host, 'Handcart'), qtyOf(host, 'Mule')], [1, 1]);
     assert.deepEqual([weightOf(host, 'Handcart'), weightOf(host, 'Mule')], [undefined, undefined]);
+});
+
+test('a name that reads as a mount or cart takes no weight, though the line makes no mount of it', async t => {
+    const host = await open(t);
+    await host.send('Yard.', reply('A packhorse and a wheelbarrow.', ['+ item Packhorse | weight: 60', '+ item Wheelbarrow | weight: 40', '+ item Sawhorse | weight: 15', '+ item Horseshoe | weight: 2']));
+    assert.deepEqual(['Packhorse', 'Wheelbarrow', 'Sawhorse', 'Horseshoe'].map(name => weightOf(host, name)), [undefined, undefined, undefined, 2]);
+    assert.equal(load(host).load, 5);
+    await same(t, host, 'mount names');
+});
+
+test('a weighted story item made a mount or cart later weighs as a mount does; a weight the reader sets after that stays', async t => {
+    const host = await open(t);
+    await host.send('Yard.', reply('A trolley and a sled.', ['+ item Trolley | weight: 40', '+ item Sled | weight: 30']));
+    assert.equal(load(host).load, 70);
+    await host.send('Rig.', reply('You rig them to haul.', ['~ item Trolley | mount', '+ item Sled | mount']));
+    assert.deepEqual([weightOf(host, 'Trolley'), weightOf(host, 'Sled')], [undefined, undefined]);
+    assert.equal(load(host).load, 3, 'the trolley and the sleds (the second one gained) weigh 1 each, as any mount does');
+    const trolley = host.sdk.query('inventory.items').find(item => item.name === 'Trolley').stack;
+    assert.equal((await host.sdk.command('inventory.edit', { stack: trolley, weight: 7 })).ok, true);
+    await host.send('Again.', reply('The trolley again.', ['~ item Trolley | mount']));
+    assert.equal(weightOf(host, 'Trolley'), 7, 'already a mount: the reader\'s number stays');
+    await same(t, host, 'made mounts');
+});
+
+test('an older reply (no mark) making a weighted item a mount leaves its weight', async t => {
+    const host = await open(t);
+    withoutMark(host);
+    await host.send('Go.', reply('A crate.', ['+ item Crate']));
+    const crate = host.sdk.query('inventory.items').find(item => item.name === 'Crate').stack;
+    assert.equal((await host.sdk.command('inventory.edit', { stack: crate, weight: 12 })).ok, true);
+    await host.send('Rig.', reply('The crate on wheels.', ['~ item Crate | mount', '+ item Packhorse | weight: 60']));
+    assert.deepEqual([weightOf(host, 'Crate'), weightOf(host, 'Packhorse')], [12, undefined]);
+    await same(t, host, 'older mount');
 });
 
 test('an older reply (no mark) leaves the label unused; a swipe takes the weight away and the new reply\'s stands', async t => {
