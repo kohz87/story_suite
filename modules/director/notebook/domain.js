@@ -3,9 +3,11 @@
 // the dossier, and told and set aside stay NPC State's (`unlocked`, `held`).
 //
 // notebook = { made: { [nb_id]: { person, text, clues: [text], turn } }, edits: { [key]: text }, marks: { [nb_id]: { s: 'told' | 'aside', by, turn } },
-//   clues: { ['<key>#n']: turn }, seen: { ['<key>#n']: turn } }
+//   clues: { ['<key>#n']: turn }, seen: { ['<key>#n']: turn }, skip?: turn }
 // `nb_id` is `nb_` and eight hex of sha256(person|text), so the same answer stored again is the same row. `person` a dossier id; `turn` Story Director's
 // count of replies written with a switch on (ready.now); `key` a secret's id (a pack note's or an `nb_` one); `by` 'story' (a `~ told` line) or 'reader'.
+// `skip` the count at the latest reply that came after a skip of a month or more of story time (../catch-up.js writes it): a made-up secret's clue wait
+// that began before it is over (clues.js).
 // A mark, an edit or a row of `ready` may outlive its made-up secret (the reply that made it deleted): every reader passes over one with no `made` row.
 // Deferred: a chat that never had the switch on stores nothing.
 
@@ -38,8 +40,9 @@ const markOk = (id, mark) => MADE_ID.test(id) && isRecord(mark) && SAYS.includes
 // [] or sentences.
 function validate(slice) {
     if (!isRecord(slice)) return ['notebook is not { made, edits, marks, clues, seen }.'];
-    const errors = Object.keys(slice).filter(key => !FIELDS.includes(key)).map(key => `notebook has an unknown field "${key}".`);
+    const errors = Object.keys(slice).filter(key => !FIELDS.includes(key) && key !== 'skip').map(key => `notebook has an unknown field "${key}".`);
     for (const name of FIELDS) if (slice[name] !== undefined && !isRecord(slice[name])) errors.push(`notebook.${name} is not a table.`);
+    if (slice.skip !== undefined && !isInt(slice.skip)) errors.push('notebook.skip is not a turn.');
     const { made, edits, marks, clues, seen } = readNotebook(slice);
     if (Object.keys(made).length > LIMITS.made) errors.push(`notebook.made holds more than ${LIMITS.made} secrets.`);
     for (const [id, row] of Object.entries(made)) if (!madeOk(id, row)) errors.push(`notebook.made.${id} is not { person, text, clues, turn }.`);

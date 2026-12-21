@@ -12,6 +12,7 @@ import { modeOf, settingsOf } from './settings.js';
 import { RESULTS_MAX, resultsOf } from './results.js';
 import { rollEntry } from './roll.js';
 import { WORD_KINDS, askedFor, isWord, wordEntry } from './word.js';
+import { catchUp } from '../../../director/catch-up.js';
 
 const CLUE_CHARS = 400;
 
@@ -38,11 +39,16 @@ export function pulseCommand(ctx, payload = {}, sources = undefined) {
     // Only a step that carries `age` (every new reply) knows a leftover Foes slot; an older reply re-read keeps the rule it was written under.
     const foes = foesSignature(state);
     const stale = payload?.age === 1 && foesLeftover(state, before, STALE_REPLIES);
+    const fight = fightOn(query, state, { leanOn: !stale });
+    const quiet = slotValue(director.pulseQuiet)?.on === true;
+    const jumpMinutes = isInt(last?.clock) && isInt(clock) ? clock - last.clock : null;
     const skipped = skipReason({
-        fight: fightOn(query, state, { leanOn: !stale }), rested: restedSince(state, last?.clock, clock), quiet: slotValue(director.pulseQuiet)?.on === true, clock,
-        jumpMinutes: isInt(last?.clock) && isInt(clock) ? clock - last.clock : null,
+        fight, rested: restedSince(state, last?.clock, clock), quiet, clock, jumpMinutes,
         asked: payload?.word === 1 && askedFor(read('ready'), { at, sid: ctx.reply?.sid ?? null }),
     });
+    // (`catchup: 1`, a reply written since: a jump of a month or more is caught up in the skip's place, told unless a fight or a quiet scene holds it)
+    const caught = skipped ? catchUp({ ctx, query, payload, at, clock, jump: jumpMinutes, tell: !fight && !quiet, max: CLUE_CHARS }) : null;
+    caught?.mark();
     // A skipped reply still closes the rumours that are over (they would stay in the narrator's chronicle note otherwise).
     if (skipped && ask(query, 'chronicle.events', { open: true }, []).some(event => event?.rumour)) { try { ctx.call('chronicle.rumor', { at, expire: true }); } catch { /* the skip goes on */ } }
     const word = !skipped && payload?.word === 1 ? wordEntry(before, { ctx, state, query, payload, at, clock }, sources) : null;
@@ -54,10 +60,10 @@ export function pulseCommand(ctx, payload = {}, sources = undefined) {
     // A schedule shift happens out of sight: from `unseen: 1` (every new reply) its line is not told, so the narrator does not cut away to show it; the shift itself still applies.
     const unseen = payload?.unseen === 1 && entry.kind === 'TASK_SHIFT';
     // (a clue's line is cut only at the slot's own length, so its `~ clue` ending stays whole)
-    const line = skipped || unseen || entry.kind === 'CALM' ? '' : told ? worldLine(told, entry.of ? CLUE_CHARS : BRIEF_CHARS, { user: true }) : worldLine(entry.brief ?? entry.text, entry.brief ? BRIEF_CHARS : TAIL_CHARS);
+    const line = caught?.line ? worldLine(caught.line, CLUE_CHARS, { user: true }) : skipped || unseen || entry.kind === 'CALM' ? '' : told ? worldLine(told, entry.of ? CLUE_CHARS : BRIEF_CHARS, { user: true }) : worldLine(entry.brief ?? entry.text, entry.brief ? BRIEF_CHARS : TAIL_CHARS);
     // `data.shown`: what the receipt lists (Inspector) when the summary is the narrator's instruction: the kind and intensity of what the narrator invents, never the brief itself; for a word, only that there was one.
     // A chance meeting also carries the cast's cue for the person met: the prelude is previewed on the head state, which has no meeting yet.
-    return { summary: cue && line ? `${line}\n${cue}` : line, narrate: Boolean(line), data: { keep: true, kind: entry.kind, ...(entry.brief && line ? { shown: worldLine(entry.text) } : told ? { shown: worldLine(WORD_KINDS[entry.kind]) } : {}), ...(entry.d20 ? { d20: entry.d20 } : {}), ...(skipped ? { skipped } : {}) } };
+    return { summary: cue && line ? `${line}\n${cue}` : line, narrate: Boolean(line), data: { keep: true, kind: entry.kind, ...(caught?.line ? { shown: worldLine('Catch-up after a long skip') } : entry.brief && line ? { shown: worldLine(entry.text) } : told ? { shown: worldLine(WORD_KINDS[entry.kind]) } : {}), ...(entry.d20 ? { d20: entry.d20 } : {}), ...(skipped ? { skipped } : {}) } };
 }
 
 /** `director.pulse.quiet { on }` (the reader's): the quiet-scene flag, a slot written whole; while it is on every reply is skipped. */

@@ -1,0 +1,106 @@
+// The catch-up after a long skip on the real host (director/catch-up.js): the reply after a jump of a month or more is told, once, in the world pulse's place,
+// to let the time show (someone you know moved on, news of the region, what {{user}}'s life built up); a week is nothing; a swipe, a delete and a rebuild
+// give the same. A made-up secret's clue wait counts the skip (notebook/clues.js).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { livesSuite } from './helpers/lives-suite.js';
+import { clueSuite } from './helpers/clue-suite.js';
+import { CLUES } from './helpers/notebook-suite.js';
+import { clueWord } from '../../modules/director/notebook/clues.js';
+import { catchUp, catchUpLine } from '../../modules/director/catch-up.js';
+
+const WORLD = /World this reply: [^\n]*/;
+const line = s => WORLD.exec(s.tail())?.[0] ?? '';
+const caught = s => /passed\. Let it show in passing/.test(line(s));
+const USER = 'what You built up in that time, only as the story told it.';
+// (everyone met, then nobody here, so the skip's draw has someone to tell of)
+const met = async options => {
+    const s = await livesSuite({ settings: { 'tracker.maxJump': 2000 }, ...options });
+    await s.reply([], ['Oren', 'Temiwa', 'Kest']);
+    await s.reply([], []);
+    return s;
+};
+const deleteLast = async s => { await s.host.st.deleteMessage(s.host.store.headIndex()); };
+
+test('a 3-year skip: the next reply names someone who moved on and news that reached here in it, once; swipe, delete and rebuild equal live', async () => {
+    const s = await met();
+    await s.pass(1095);
+    assert.equal(caught(s), false, 'the skip itself is not told it: its own words wrote the skip');
+    await s.happen('ev_lantern1', { daysAgo: 200 });
+    await s.happen('ev_old00001', { daysAgo: 1200 });
+    await s.reply();
+    const first = line(s);
+    assert.match(first, /^World this reply: About 3 years have passed\. Let it show in passing, nothing explained: (Oren|Temiwa|Kest) has moved on \(their goal, "[^"]+", (has come closer|has met a setback|is reached)\); news of the region \(ev_lantern1 bridge falls\); what You built up in that time, only as the story told it\.$/);
+    const told = JSON.stringify(s.lv().told);
+    assert.equal(Object.keys(s.lv().told).length, 1, 'the person named is marked told');
+    assert.equal(s.pulse().at(-1).kind, 'SKIP');
+    await s.swipe([]);
+    assert.equal(line(s), first, 'a swipe tells the same');
+    assert.equal(JSON.stringify(s.lv().told), told);
+    assert.ok(s.same());
+    await s.reply();
+    assert.equal(caught(s), false, 'once');
+    await deleteLast(s);
+    await deleteLast(s);
+    assert.deepEqual(s.lv().told, {}, 'deleting the reply takes its mark back');
+    assert.ok(s.same());
+    assert.deepEqual(s.problems(), []);
+});
+
+test('a month skip without background lives: the time, news of the region and {{user}}\'s life; a week or 29 days: nothing', async () => {
+    const s = await met({ lives: false });
+    for (const days of [7, 29]) {
+        await s.pass(days);
+        await s.reply();
+        assert.equal(caught(s), false, `${days} days`);
+    }
+    await s.pass(30);
+    await s.reply();
+    assert.equal(line(s), `World this reply: About a month has passed. Let it show in passing, nothing explained: news of the region; ${USER}`);
+    assert.ok(s.same());
+});
+
+test('a quiet scene holds it; a step written before catch-ups (no catchup: 1) tells nothing', async () => {
+    const s = await met({ lives: false });
+    await s.host.sdk.command('director.pulse.quiet', { on: true });
+    await s.pass(60);
+    await s.reply();
+    assert.equal(caught(s), false, 'quiet');
+    await s.host.sdk.command('director.pulse.quiet', { on: false });
+    const ctx = { read: name => s.host.head().domains[name], draft: () => ({}) };
+    const tools = payload => ({ ctx, query: (name, args) => s.host.sdk.query(name, args), payload, at: 0, clock: s.minutes(), jump: 400 * 1440, tell: true, max: 400 });
+    assert.equal(catchUp(tools({})), null, 'a step from before');
+    assert.match(catchUp(tools({ catchup: 1 })).line, /^About a year has passed\./);
+    assert.equal(catchUp({ ...tools({ catchup: 1 }), jump: 30 * 1440 - 1 }), null, 'under a month');
+    assert.equal(catchUpLine({ minutes: 400 * 1440 }, 400).startsWith('About a year has passed.'), true);
+    assert.equal(catchUpLine({ minutes: 70 * 1440 }, 400).startsWith('About 2 months have passed.'), true);
+    const long = catchUpLine({ minutes: 3 * 365 * 1440, person: { name: 'Oren', goal: 'x'.repeat(80).replace(/x{8}/g, 'copy the '), how: 'done' }, news: ['A'.repeat(48), 'B'.repeat(48)] }, 330);
+    assert.ok(long.length <= 330, long);
+});
+
+test('secrets ripen: after a skip of a month or more, a made-up secret\'s clue 2 does not wait six replies; the mark goes with the reply', async () => {
+    const s = await clueSuite({ signs: {} });
+    const key = await s.make();
+    await s.say([]);
+    assert.ok(s.line().includes(CLUES[0]), 'clue 1');
+    const first = s.book().clues[`${key}#1`];
+    await s.say(['~ time +35d']);
+    await s.say([]);
+    assert.equal(s.book().skip, s.now().turn, 'the catch-up reply marks the count');
+    assert.ok(s.line().includes('About a month has passed.'));
+    const head = s.host.head();
+    const now = head.domains.ready.now[0];
+    const ctx = { read: name => head.domains[name], draft: () => ({}), ifThere: () => {} };
+    const tools = payload => ({ ctx, query: (name, args) => s.host.sdk.query(name, args), payload, at: now.at, kind: 'CLUE' });
+    assert.ok(now.turn - first < 6);
+    assert.equal(clueWord(tools({ clues: 1, talk: 1, catchup: 1 }))?.of, `${key}#2`, 'the skip ended the wait');
+    assert.equal(clueWord(tools({ clues: 1, talk: 1 })), null, 'a step from before waits its six replies');
+    const seen = [];
+    for (let i = 0; i < 3; i += 1) { await s.say([]); seen.push(s.line().includes(CLUES[1])); }
+    assert.ok(seen.includes(true), `clue 2 within three replies after the catch-up: ${seen}`);
+    assert.ok(s.same());
+    for (let i = 0; i < 4; i += 1) await s.host.st.deleteMessage(s.host.store.headIndex());
+    assert.equal(s.book().skip, undefined, 'deleting the catch-up reply takes the mark back');
+    assert.ok(s.same());
+    assert.deepEqual(s.problems(), []);
+});

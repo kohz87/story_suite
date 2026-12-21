@@ -4,8 +4,9 @@
 // the pulse's entry keeps it (`of`), so the reply's `~ clue` line can be checked (clue-line.js). Chosen from the state alone: a swipe shows the same one.
 //
 // Clue 1 from the fourth reply the person is in; clue 2 six replies or more after clue 1; each once; none within three replies of a telling, none for a secret
-// held back. A pack sign shown before clues (ready.signs) is that secret's clue 1. The Director's request waits three replies after a clue (ready/pick.js), and
-// for a made-up secret until its last clue was shown (notebook/read.js secretsOf).
+// held back; for a made-up secret, a skip of a month or more of story time ends either wait (../catch-up.js). A pack sign shown before clues (ready.signs) is
+// that secret's clue 1. The Director's request waits three replies after a clue (ready/pick.js), and for a made-up secret until its last clue was shown
+// (notebook/read.js secretsOf).
 
 import { slotValue } from '../../../core/slot.js';
 import { modeOf, pulseOn } from '../../world/pulse/effects-parts/settings.js';
@@ -41,11 +42,12 @@ export function clueTexts(state, person, note, cast) {
 // The turn the clue `n` of `note` was shown at, or undefined: the notebook's mark, or for clue 1 a sign shown before clues.
 const shownAt = (clues, signs, note, n) => clues[`${note}#${n}`] ?? (n === 1 ? signs[note] : undefined);
 
-// Which clue of a secret is due at `turn` (1 or 2), or 0.
-function dueClue({ note, seen }, clues, signs, turn) {
+// Which clue of a secret is due at `turn` (1 or 2), or 0. `ripe(from)`: a skip of a month or more of story time came after the count `from` (a made-up
+// secret's wait counts story time as well as replies: clue 1 is due once the secret was made before it, clue 2 once clue 1 was shown before it).
+function dueClue({ note, seen }, clues, signs, turn, ripe) {
     const first = shownAt(clues, signs, note, 1);
-    if (first === undefined) return seen >= SEEN_BEFORE ? 1 : 0;
-    return shownAt(clues, signs, note, 2) === undefined && turn - first >= SECOND_AFTER ? 2 : 0;
+    if (first === undefined) return seen >= SEEN_BEFORE || ripe(note, 'made') ? 1 : 0;
+    return shownAt(clues, signs, note, 2) === undefined && (turn - first >= SECOND_AFTER || ripe(note, first)) ? 2 : 0;
 }
 
 /** The clue for this reply: `{ kind, of, line, mark() }` or null. `payload.clues`: 1 while the secrets are on; `at`: the reply's place. */
@@ -59,14 +61,20 @@ export function clueWord({ ctx, query, payload, at, kind }) {
     const state = { domains: { people: read('people'), notebook: read('notebook'), ready } };
     const told = toldIn(state);
     if (rows.some(row => now.turn - row.turn <= BETWEEN && toldRow(row, told))) return null;
-    const { clues } = readNotebook(state.domains.notebook);
+    const { clues, made } = readNotebook(state.domains.notebook);
+    // (`catchup: 1`, a reply written since: the notebook's `skip`, the count at the latest reply after a skip of a month or more, ../catch-up.js)
+    const skip = payload.catchup === 1 ? state.domains.notebook?.skip : undefined;
+    const ripe = (note, from) => {
+        const since = from === 'made' ? made[note]?.turn : from;
+        return isMade(note) && Number.isSafeInteger(skip) && Number.isSafeInteger(since) && skip > since;
+    };
     let rowsOfCast = null;
     const cast = () => (rowsOfCast ??= ask(query, 'packs.content', { kind: 'cast' }));
     // (`talk: 1`, a reply written since: someone who cannot talk yet holds no live place, as for the request; before, everyone did. `live`: how many
     // people's secrets were live when it was written, sent only when not three, world/pulse/effects-parts/part.js)
     for (const item of secretsOf(state, query, { everyone: payload.talk !== 1, live: payload.live }).filter(each => each.present && each.live)) {
         if (rows.some(row => row.note === item.note && heldOut(row))) continue;
-        const n = dueClue(item, clues, signs, now.turn);
+        const n = dueClue(item, clues, signs, now.turn, ripe);
         const text = n ? clueTexts(state, item.person, item.note, cast)[n - 1] : '';
         if (!text) continue;
         const id = `${item.note}#${n}`;
