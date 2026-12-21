@@ -171,3 +171,35 @@ for (const edit of ['grown', 'shrunk']) {
         assert.equal(r.replayed, null);
     });
 }
+
+// A fill asked for by reply k can run on a later reply m (one per reply, or a retry). It is kept under reply k, so the replay of m has to ask for k's sid.
+const LATE_FILL = async ({ reply, settings, mockState, sleep, kinds }) => {
+    settings.narrationCaptureCatchUp = 0;
+    mockState.sdk.query = (name, args) => (name === 'npc.replySid' ? (mockState.context.chat[args?.asOf] ? `sid-${args.asOf}` : null) : null);
+    mockState.quietResponder = async (args = {}) => {
+        const system = String(args.systemPrompt || '');
+        if (/isolated dossier scanner\./i.test(system)) { const given = globalThis.SCAN_RESULT; globalThis.SCAN_RESULT = null; return JSON.stringify(given || { npcs: [] }); }
+        return /backfill scanner/i.test(system) ? JSON.stringify({ npcs: [{ name: 'Orsen', present: true, role: 'gate warden', relationshipImpact: 'none', relationshipDelta: ZERO }] }) : '{"npcs":[]}';
+    };
+    await reply('The wind rose over the water.', null);
+    const met = await reply('At the gate stood Orsen, arms folded.', PAYLOAD);
+    const later = await reply('The tide turned.', null);
+    await sleep(800);
+    const api = globalThis.NPCStateDelta;
+    // The state reply m is replayed on, with reply k's fill still in the queue.
+    const copy = api.replay.copy();
+    const orsen = copy.npcs.find(npc => npc.name === 'Orsen');
+    orsen.role = '';
+    copy.pendingBackfills = [{ queueVersion: 1, reason: 'new-admission', npcId: orsen.id, label: 'Orsen', requestedMessageId: met.id, preserveLiveState: true, silent: true, requestedAt: 1, attempts: 0, lastAttemptAt: 0 }];
+    const before = kinds();
+    await api.replay.reply(copy, later.id, { toast() {}, write() {}, hostedWrite() {} }, api.uiStatus().chatKey);
+    return { live: met.all.backfill, asked: kinds().backfill - before.backfill, queued: copy.pendingBackfills.length, role: copy.npcs.find(npc => npc.id === orsen.id).role };
+};
+
+test('a replay of reply m finds the fill kept under an earlier reply k and asks the model for nothing', () => {
+    const r = runCalls('late-fill', true, LATE_FILL);
+    assert.equal(r.live, 1, 'reply k\'s fill ran and was kept');
+    assert.equal(r.asked, 0, 'the replay of the later reply reads the journal');
+    assert.equal(r.queued, 0);
+    assert.equal(r.role, 'gate warden');
+});
