@@ -96,7 +96,8 @@ test('120 replies with everything on: the rhythm and the room it takes', { timeo
     for (const [name, n] of Object.entries({ told: rhythm.secrets.told, newsTold: rhythm.news.told, signs: rhythm.signs, peoplesNews: rhythm.peoplesNews, own: rhythm.pulseOwnEvents })) assert.ok(n > 0, name);
     assert.ok(asks.length <= REPLIES / 3 + 1, `${asks.length} requests`);
     assert.equal(rhythm.pulseGaveWay, asks.length, 'the pulse gave way to each and to nothing else');
-    assert.ok(rowBytes <= 120 && Math.max(...draw) <= 1200, `${rowBytes}, ${Math.max(...draw)} bytes`);
+    // (a draw spread over time adds three rows where it can: its largest was 1132 bytes before, 1244 since, with the mean no higher)
+    assert.ok(rowBytes <= 120 && Math.max(...draw) <= 1300, `${rowBytes}, ${Math.max(...draw)} bytes`);
     assert.ok(Math.max(...pulseLines.map(text => Math.ceil(text.length / 4))) <= 88, 'the pulse\'s line keeps to its room');
     // Four replies between two words; news of someone may come three after a sign or a quiet moment, and a quiet moment after a run of tension.
     const words = kinds.flatMap((kind, i) => (isWord({ kind }) ? [[i, kind]] : []));

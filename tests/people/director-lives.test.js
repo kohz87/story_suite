@@ -26,7 +26,7 @@ test('one draw across 1000 days', async () => {
     await s.pass(1000);
     assert.equal(draws(s).length, 2);
     assert.equal(s.lv().now[0].day, day + 1000);
-    assert.equal(s.drawn().length, 1, 'they were all seen on the same day: one group, one person');
+    assert.equal(s.drawn().length, 3, 'they were all seen on the same day: one group, whose picks the empty groups give it');
     assert.ok(s.same());
     assert.deepEqual(s.problems(), []);
 });
@@ -45,13 +45,14 @@ test('present, left out, with an open agenda, away: never drawn; the others in t
 });
 
 test('first draw\'s reply deleted: later rows stand; swipe and rebuild equal live', async () => {
-    const s = await livesSuite({ settings: { 'tracker.maxJump': 400 } });
-    await s.reply([], ['Oren', 'Temiwa', 'Kest']);
+    const six = folk(['Oren', 'Temiwa', 'Kest', 'Ilse', 'Dace', 'Bram'].map(name => person(name, `the goal of ${name}`)));
+    const s = await livesSuite({ records: six, settings: { 'tracker.maxJump': 400 } });
+    await s.reply([], ['Oren', 'Temiwa', 'Kest', 'Ilse', 'Dace', 'Bram']);
     await s.reply([], []);
     await s.pass(1);
     await s.pass(1);
-    assert.equal(s.drawn().length, 2);
-    for (const left of [2, 1]) {   // the reply that only took the day and the seed, then the first that drew
+    assert.equal(s.drawn().length, 6, 'three a day');
+    for (const left of [6, 3]) {   // the reply that only took the day and the seed, then the first that drew
         await s.host.st.deleteMessage(draws(s)[0].index);
         assert.equal(s.drawn().length, left);
         assert.ok(s.same());
@@ -60,7 +61,7 @@ test('first draw\'s reply deleted: later rows stand; swipe and rebuild equal liv
     assert.equal(s.lv().now[0].day, Math.floor(s.minutes() / 1440), 'the clock went back with the reply, and the draw with it');
     const was = JSON.stringify(s.lv());
     await s.pass(1);
-    assert.equal(s.drawn().length, 1);
+    assert.equal(s.drawn().length, 3);
     assert.notEqual(JSON.stringify(s.lv()), was);
     await s.swipe([]);
     assert.equal(JSON.stringify(s.lv()), was, 'a swipe with no new day takes the draw back');
@@ -77,7 +78,7 @@ test('a jump of 300 days deleted again does not keep everyone still for 300 days
     await s.host.st.deleteMessage(s.host.store.headIndex() - 2);
     await s.reply();
     await s.pass(1);
-    assert.equal(s.drawn().length, 1);
+    assert.equal(s.drawn().length, 3);
     assert.ok(s.same());
     assert.deepEqual(s.problems(), []);
 });

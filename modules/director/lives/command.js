@@ -8,6 +8,7 @@ import { orderedThreads } from '../../time/tracker/convert.js';
 import { ask, namesPerson } from '../../time/tracker/scene.js';
 import { lineKey } from '../../world/changes.js';
 import { sha256 } from '../../world/hash.js';
+import { canTalk } from '../can-talk.js';
 import { movedOn, rowsToDrop } from './choose.js';
 import { beatStands, dropBeats } from './beats-marks.js';
 import { LIMITS, goalKey, readLives } from './domain.js';
@@ -26,12 +27,13 @@ function peopleOf(query, { npcs, director, persona }) {
         return {
             person: row.id, goal: record.goal, seenTurn: record.lastSeenTurn, present: row.present, withYou: row.withYou, leaveOut: record.leaveOut === true,
             away: names.some(name => away.has(lineKey(name))), dead: row.lifeState === 'deceased' || isTerminalNpcDeath(record),
-            player: isPersona({ key: lineKey(row.name), name: row.name, names }, persona), agenda: agendas.some(thread => namesPerson(thread, { names })),
+            player: isPersona({ key: lineKey(row.name), name: row.name, names }, persona), agenda: agendas.some(thread => namesPerson(thread, { names })), talks: canTalk(record),
         };
     });
 }
 
-/** `{ persona, beats?, at? }` (the reader's own character's name; `beats: 1` a draw since the pulse's beats, with `at` its reply's place in the chat): draws who moved on since the last day drawn; nothing on the same day. When the clock went back (a reply
+/** `{ persona, beats?, at?, bands? }` (the reader's own character's name; `beats: 1` a draw since the pulse's beats, with `at` its reply's place in the chat;
+ * `bands: 1` a draw since the picks spread over time, choose.js): draws who moved on since the last day drawn; nothing on the same day. When the clock went back (a reply
  * deleted, or set by hand) it draws nobody and only takes the day as it is now, so the next day that passes counts again. */
 export function drawCommand(ctx, payload = {}) {
     if (ctx.cause !== 'system') return ctx.fail('REFUSED', 'Background lives go on by themselves, after a reply.');
@@ -43,7 +45,7 @@ export function drawCommand(ctx, payload = {}) {
     const lives = readLives(read('lives'));
     if (day === null || lives.now?.day === day) return { summary: '', narrate: false, data: {} };
     const query = (name, args) => ctx.query(name, args);
-    const added = lives.now && day > lives.now.day ? movedOn({ people: peopleOf(query, { npcs, director, persona: typeof payload.persona === 'string' ? payload.persona : '' }), lives, day }) : [];
+    const added = lives.now && day > lives.now.day ? movedOn({ people: peopleOf(query, { npcs, director, persona: typeof payload.persona === 'string' ? payload.persona : '' }), lives, day, bands: payload.bands === 1 }) : [];
     const gone = rowsToDrop({ lives, added, day, goalOf: person => goalKey(npcs[person]?.goal) });
     const draft = ctx.draft('lives');
     const beats = payload.beats === 1;   // (a draw from before the beats makes no table of their marks, and keeps no place)
