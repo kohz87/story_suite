@@ -2096,7 +2096,7 @@
   "tests/modules/inventory/bases-flow.test.js": "Tests \"My base\" through the real pipeline: the Save, Remove all, and swipe, Re-read, middle delete, rewind, rebuild and reload agreeing.",
   "tests/modules/inventory/bases-tail.test.js": "Tests the narrator's base line: away from the base and its town, in the same town, at the base, none, cut first, and what three bases cost.",
   "tests/ui/tabs/bag/bag-left-behind.test.js": "Tests the Bag tab with a base marked: people, bases, then Left behind, shut, with Remove all asking once and sending one delete.",
-  "tests/ui/rendered/bag-base-left-behind.test.js": "Rendered check of the Bag with a base at 1280 and 390 px, dark and light, by touch: Base tag, Left behind, 44 px Remove all and its answers."
+  "tests/ui/rendered/bag-base-left-behind.test.js": "Rendered check of the Bag with a base at 1280 and 390 px, dark and light, by touch: Base tag, Left behind, 44 px Remove all and its answers.",
   "modules/director/notebook-call/answer.js": "Reads the made-up secret call's answer (one SECRET and good CLUE lines, strictly) and hides those lines and the stored made-up secrets in Model calls.",
   "modules/director/notebook-call/due.js": "Which reply may start the made-up secret call, and which of the people the notebook lists is called for (not tried at this reply, not resting). Pure.",
   "modules/director/notebook-call/hook.js": "After a reply, with Let people tell their secrets on: asks the background model for one made-up secret for someone the story has met and stores it as an op on that reply, never on the reply path.",
