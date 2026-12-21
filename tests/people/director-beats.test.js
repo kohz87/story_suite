@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { folk, livesSuite, person } from './helpers/lives-suite.js';
 import { setPersonaReader } from '../../modules/time/tracker/initiative.js';
 import { steady } from './helpers/steady-random.js';
+import { apply, rebaseOps } from '../../core/ops.js';
 
 const WORLD = /World this reply: [^\n]*/;
 const line = s => WORLD.exec(s.tail())?.[0] ?? '';
@@ -145,7 +146,18 @@ test('switch off: nothing told and nothing marked, whatever the story holds', ()
     assert.equal(s.lv(), undefined);
 }));
 
-test('the marks are scratch on the real host: a replay from a base saved without them makes them (beats-pick.test.js replays one)', async () => {
-    const s = await livesSuite();
-    assert.deepEqual(s.host.registry.scratch('lives'), ['beats']);
-});
+test('a mark stored with its reply, replayed over a base saved without the beats (a sealed base, a savepoint from before them), still applies', () => steady(async () => {
+    const s = await livesSuite({ records: folk([person('Oren', 'copy the old rite'), person('Kest', '')]) });
+    await s.reply(['~ npc Kest | trust: down | impact: meaningful | why: You took the ledger from the mill'], ['Kest', 'Oren']);
+    await s.reply([], ['Oren']);
+    await s.pass(1);
+    await s.pass(1, ['Oren']);
+    await until(s, /not forgotten/, ['Kest', 'Oren']);
+    const ops = s.host.ctx.chat.at(-1).extra.storySuite.ops.filter(op => op.path.startsWith('/domains/lives/beats/'));
+    assert.deepEqual(ops.map(op => op.op), ['add']);
+    const base = JSON.parse(JSON.stringify(s.host.head()));
+    delete base.domains.lives.beats;
+    assert.throws(() => apply(base, ops), undefined, 'as stored, it has nowhere to go');
+    const after = apply(base, rebaseOps(base, ops, { scratch: name => s.host.registry.scratch(name), replayed: true }).ops);
+    assert.deepEqual(after.domains.lives.beats, s.lv().beats);
+}));
