@@ -71,6 +71,9 @@ test('something you did: only what the reader\'s character did; a person\'s own 
     for (const did of ['Astra pulled Kest from the river', 'At the ford, Astra waded in for him', '{{user}} paid his debt', 'You broke the lock of the mill', 'Astra\'s lie cost him the mill']) assert.equal(pick(did), did, did);
     assert.equal(pick(null, 'broke the lock of the mill'), 'broke the lock of the mill', 'a sighting is said of its about, the reader\'s character');
     for (const other of ['Kest sold the mill to a stranger', 'Brannock took her on', 'Brannock\'s boy hid the key']) assert.equal(pick(null, other), null, other);
+    // (what another told or confided: another person of the cast named, or a told, confided, confessed, admitted or secret word; the one who holds it may be named)
+    for (const told of ['Astra kept Oren\'s secret about the boat', 'Astra paid what Brannock owed the miller', 'Astra kept quiet about what she was told', 'Astra confided her fear of the dark to him', 'Astra admitted the debt was hers']) assert.equal(pick(told), null, told);
+    for (const did of ['Astra pulled Kest from the river', 'Astra kept the old mill standing']) assert.equal(pick(did), did, `${did}: the holder, or a title ("Old Brannock") alone`);
     assert.equal(pick(null, 'he hid the key from everyone'), 'he hid the key from everyone', 'a pronoun of a fact about the reader is the reader');
 });
 

@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Background lives: "Something you did comes back" no longer brings back what someone told or confided to your character.
 - Secrets: a made-up secret is now about the person alone, no longer a mirror of your own character's story or troubles.
 - Secrets: a made-up secret's clue is no longer dropped for sharing an everyday word with it, and is dropped when it shares a short telling word such as "ear" or "year".
 - Background lives: "Something you did comes back" now brings back only what your character did, never someone's own confession or deed.
