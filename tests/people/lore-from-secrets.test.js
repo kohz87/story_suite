@@ -87,6 +87,7 @@ test('an older reply (no learnedIds mark) records on Re-read what it did before 
         assert.equal((await s.host.turn.reread(index)).ok, true);
         const old = JSON.stringify(s.host.head().domains);
         assert.deepEqual(ledger().filter(key => /^(learned|fact):/.test(key)), [], 'the older reply records no learned anchor and no fact, as before');
+        assert.ok(!s.host.store.receipts().some(entry => entry.index === index && entry.receipt?.type === 'chronicle.world.learned'), 'and runs no learned step (the hook asks with the same flag)');
         assert.equal((await s.host.turn.reread(index)).ok, true);
         assert.ok(JSON.stringify(s.host.head().domains) === old, 'the same on every Re-read');
         await s.say('The road goes on.', []);

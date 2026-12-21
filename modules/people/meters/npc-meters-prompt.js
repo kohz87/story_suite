@@ -206,7 +206,7 @@ export function createNpcPrompt({
             const text = next ? clean(call(hooks.secretTexts, [], person, [next.id])?.[0]?.text, SECRET_TEXT_MAX) : '';
             if (text) notTold.push({ close: 0, order: notTold.length, text: `${name} (not yet told, ${next.packId ?? next.id}): ${text}` });
         }
-        // (book) The notebook's not-yet-told lines in the same form, for people here only (someone with no meters yet by their dossier's own mark);
+        // (book) The notebook's not-yet-told lines in the same form, for people here only (someone with no meters yet as read below);
         // a made-up one (nb_) only under KEEP_BACK, so no line asks for its `~ reveal`. The asked secret is never in the list (the notebook's to leave out).
         const metered = new Set(book ? Object.keys(npcs).map(key => owners.ownerOf(npcs, key)?.id) : []);   // people with meters (here or not)
         // Someone with no meters is here by the same reading as npc.secrets.open (open-list.js): the scene's list first, the stored flags only with

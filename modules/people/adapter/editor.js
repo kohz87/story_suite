@@ -337,7 +337,7 @@ export function createEditorPart(session, deps) {
     // are left to the notebook. The switch on with no notebook keeps the layered notes. False without a host.
     const notebookOn = () => {
         if (session.hosted !== true || directorAsks({ preview: true }) === null) return false;
-        try { return (session.sdkRef?.query?.('director.notebook.lines', { preview: true }) ?? null) !== null; } catch { return false; }
+        try { const book = session.sdkRef?.query?.('director.notebook.lines', { preview: true }); return Boolean(book) && typeof book === 'object'; } catch { return false; }
     };
 
     // The open pack secret of each present person the narrator is offered: the first open one in the pack's order, people by id, two in all → Map(id → note).
