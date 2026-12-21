@@ -37,7 +37,6 @@ const STEER = [
   row('director.autoAccept', 'Accept planned arcs without review', 'sw', false),
   row('director.stallDays', 'An arc has stalled after', 'num', 7, { unit: 'story days' }),
   row('director.lowThreads', 'Running low below', 'num', 2, { unit: 'open threads' }),
-  row('director.sceneSpoilers', 'Scene spoilers hidden by default', 'sw', true),
   row('director.hideBehind', 'Plan spoilers hidden by default', 'sw', true),
   row('director.recent', 'The planner reads the last', 'num', 40, { unit: 'messages' }),
   row('director.maxTokens', 'Longest plan', 'num', 1500, { unit: 'tokens' }),

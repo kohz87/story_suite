@@ -1,11 +1,10 @@
-// The Director rows on the real host and real selectors: a group whose feature is off is gone whole (from the Story and Pulse and checks rows too), and Scene spoilers is the chat's own switch.
+// The Director rows on the real host and real selectors: a group whose feature is off is gone whole (from the Story and Pulse and checks rows too).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHost } from '../../../testkit/index.js';
 import { storyDirectorModule } from '../../../modules/director/module.js';
 import { createSbPort } from '../../../ui/port/sb-port.js';
 import { chatPrefs } from '../../../ui/port/st-chat.js';
-import { PREFS_KEY } from '../../../ui/port/prefs-key.js';
 import { buildSelectors } from '../../../ui/select/build.js';
 import { createSettingsOverlay } from '../../helpers/settings-shell.js';
 import { installFakeDom } from '../../helpers/ui-fake-dom.js';
@@ -57,26 +56,7 @@ test('with every feature on there is no such line', async t => {
   assert.equal(rows(port).some(r => r.type === 'info'), false);
 });
 
-test('Scene spoilers reads this chat, a write through the port stores in the chat prefs, and it follows a chat change', async t => {
-  const { port, chat } = await live(t);
-  const value = () => port.view('settings').story.find(r => r.key === 'director.sceneSpoilers').value;
-  assert.equal(value(), true, 'hidden until shown');
-  assert.equal((await port.command('settings.set', { key: 'director.sceneSpoilers', value: false })).ok, true);
-  assert.equal(chat.chatMetadata[PREFS_KEY].scene, true, 'shown now: written to this chat');
-  assert.equal(value(), false);
-  await port.command('settings.set', { key: 'director.sceneSpoilers', value: true });
-  assert.equal(chat.chatMetadata[PREFS_KEY].scene, false);
-  chat.chatMetadata = { [PREFS_KEY]: { scene: true } };
-  assert.equal(value(), false, 'another chat reads its own choice');
-});
-
 test('the mock rows with no setting behind them (Cast moves read / longest) are not on the page', async t => {
   const { port } = await live(t);
   assert.equal(rows(port).some(r => /^Cast moves/.test(r.label)), false);
-});
-
-test('the port alone answers the Scene spoilers row too (a host without the mounted view): it writes this chat', async t => {
-  const { port, chat } = await live(t);
-  assert.deepEqual(await port.command('settings.set', { key: 'director.sceneSpoilers', value: false }), { ok: true, value: false });
-  assert.equal(chat.chatMetadata[PREFS_KEY].scene, true);
 });

@@ -82,7 +82,7 @@ test('a search takes the page over; back clears it before anything else', () => 
 
 test('a search finds the settings that live on the Story and the Pulse and checks pages too', () => {
   const row = (key, group, label) => ({ key, group, type: 'sw', label, hint: null, value: false, default: false, options: null, unit: null, tags: [], wide: false });
-  const rows = [row('director.tellSecrets', 'Secrets', 'Let people tell their secrets'), row('director.pulseInvents', 'World pulse', 'The pulse may invent events'), row('director.sceneSpoilers', 'Spoilers', 'Scene spoilers hidden')];
+  const rows = [row('director.tellSecrets', 'Secrets', 'Let people tell their secrets'), row('director.pulseInvents', 'World pulse', 'The pulse may invent events')];
   const view = name => (name === 'settings' ? { ...buildSettings(), sections: [{ id: 'director', name: 'Director', rows }] } : null);
   const { ctl } = make({ view });
   const found = words => { ctl.setQuery(words); return ctl.nodes()[0].textContent; };

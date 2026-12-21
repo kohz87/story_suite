@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { createSetupActions } from '../../../ui/settings/setup-actions.js';
 import { DEVELOPER_KEY } from '../../../ui/settings/developer.js';
 import { PANELBG_KEY } from '../../../ui/settings/panel-bg.js';
-import { SCENE_SPOILERS } from '../../../ui/select/director-rows.js';
 
 const make = (extra = {}) => {
   const sent = [];
@@ -34,14 +33,6 @@ test('the developer switch and the panel background stay on this device, not in 
   actions.onChange(PANELBG_KEY, true);
   assert.deepEqual(folds, [[DEVELOPER_KEY, true]]);
   assert.deepEqual(panel, [true]);
-  assert.deepEqual(sent, []);
-});
-
-test('Scene spoilers is this chat’s view preference: it writes the prefs, not a setting', () => {
-  const { actions, spoilers, sent } = make();
-  const answer = actions.onChange(SCENE_SPOILERS.key, true);
-  assert.deepEqual(spoilers, [['scene', false]]);
-  assert.equal(answer.ok, true);
   assert.deepEqual(sent, []);
 });
 

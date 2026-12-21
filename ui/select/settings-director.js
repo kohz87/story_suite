@@ -3,7 +3,7 @@
 // the feature's switch stays on the Start page's Director module card.
 import { BUILTIN_MODULES } from '../../core/modules-list.js';
 import { SETTINGS_SCHEMA as NPC_SCHEMA, SETTINGS_DEFAULTS as NPC_DEFAULTS } from '../../modules/people/meters/npc-meters-schema.js';
-import { DIRECTOR_ROWS, SCENE_SPOILERS } from './director-rows.js';
+import { DIRECTOR_ROWS } from './director-rows.js';
 
 const builtIn = id => BUILTIN_MODULES.find(m => m.id === id)?.settings;
 const SCHEMAS = { 'story-director': builtIn('story-director')?.schema ?? {}, checks: builtIn('checks')?.schema ?? {}, 'npc-state-delta': NPC_SCHEMA };
@@ -25,10 +25,8 @@ function viewRow(spec, field, value, dflt) {
   return null;
 }
 
-const sceneRow = shown => ({ key: SCENE_SPOILERS.key, group: SCENE_SPOILERS.group, label: SCENE_SPOILERS.label, hint: SCENE_SPOILERS.hint, unit: null, tags: SCENE_SPOILERS.tags, wide: false, type: 'sw', value: shown !== true, default: true, options: null });
-
 /**
- * `answers` = { values: { [moduleId]: settings(moduleId) }, features: the feature list, sceneShown: this chat's Scene spoilers choice (true = shown) }.
+ * `answers` = { values: { [moduleId]: settings(moduleId) }, features: the feature list }.
  * Returns the Director section ({ id: 'director', rows }); a module the host holds no settings for shows its defaults (the mock always lists the page),
  * and with no feature list read no row is left out for its feature. A row whose feature is off is left out, so its whole group is gone until the feature is switched on.
  */
@@ -37,7 +35,7 @@ export function selectDirector(answers) {
   const known = Array.isArray(a.features) && a.features.length > 0;
   const byId = new Map((known ? a.features : []).map(f => [f?.id, f]));
   const groups = new Map();
-  const bucket = group => { if (!groups.has(group)) groups.set(group, group === SCENE_SPOILERS.group ? [sceneRow(a.sceneShown)] : []); return groups.get(group); };
+  const bucket = group => { if (!groups.has(group)) groups.set(group, []); return groups.get(group); };
   for (const spec of DIRECTOR_ROWS) {
     const field = fieldOf(spec);
     const dflt = DEFAULTS[spec.module]?.[spec.field];

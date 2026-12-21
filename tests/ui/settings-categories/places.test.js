@@ -8,7 +8,7 @@ import { placeOf, STORY_KEYS, PULSE_KEYS, CAST_KEYS } from '../../../ui/select/s
 import { settingsCategories, featureSections } from '../../../ui/select/settings-nav.js';
 import { SETTINGS_CATEGORIES } from '../../../ui/select/settings-categories.js';
 import { createPages } from '../../../ui/settings/page.js';
-import { DIRECTOR_ROWS, SCENE_SPOILERS } from '../../../ui/select/director-rows.js';
+import { DIRECTOR_ROWS } from '../../../ui/select/director-rows.js';
 import { realSettings } from '../fixtures/real-settings.js';
 
 const INVENTORY = JSON.parse(readFileSync(new URL('./row-inventory.json', import.meta.url), 'utf8'));
@@ -35,7 +35,7 @@ function placesByKey(vm) {
 }
 
 test('every row of the old settings pages has exactly one place', () => {
-  assert.equal(INVENTORY.length, 122, 'the dump holds the rows the design counts, less the removed RPG page');
+  assert.equal(INVENTORY.length, 121, 'the dump holds the rows the design counts, less the removed RPG page');
   const places = placesByKey(real);
   const wrong = INVENTORY.filter(r => !REMOVED.has(r.key) && places.get(r.key)?.length !== 1)
     .map(r => `${r.key} (${r.section}): ${places.get(r.key)?.join('+') ?? 'nowhere'}`);
@@ -63,7 +63,7 @@ test('every row placed in a Settings category is drawn on its page', () => {
 });
 
 test('every Director row the suite can show (a feature may hide one) is on exactly one of Story, Pulse and checks, or Cast and names', () => {
-  const keys = [...DIRECTOR_ROWS, SCENE_SPOILERS].map(r => r.key);
+  const keys = DIRECTOR_ROWS.map(r => r.key);
   const sets = [STORY_KEYS, PULSE_KEYS, CAST_KEYS];
   assert.deepEqual(keys.filter(key => sets.filter(set => set.has(key)).length !== 1), []);
   assert.deepEqual(sets.flatMap(set => [...set]).filter(key => !keys.includes(key)), [], 'every listed key names a real row');
