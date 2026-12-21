@@ -8,6 +8,7 @@ export function scopedAdapter(adapter, index, sink) {
         get(target, name) {
             const value = target[name];
             if (typeof value !== 'function') return value;
+            if (name === 'replySid') return value;   // takes its own index: a fill kept under an earlier reply is looked up by that reply's sid
             if (HOSTED_WRITES.has(name)) return (...args) => { sink.hostedWrite(name, args); return Promise.resolve(null); };
             return (...args) => (typeof target.at === 'function' ? target.at(index, () => value(...args)) : value(...args));
         },

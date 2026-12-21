@@ -13,7 +13,7 @@ const optionalAt = (scene, stacks, defs = {}) => inventoryTail({ domains: { scen
 test('in full where the scene is, names only in the same town, nothing elsewhere', () => {
     const stacks = { a: at('a', 'r', 'Thousand Sails / Oska\'s Cellar'), b: at('b', 'c', 'Thousand Sails / Bark-Kettle House'), d: at('d', 'r', 'Bluewatch Village / Herb-Close') };
     assert.deepEqual(optionalAt('Thousand Sails / Oska\'s Cellar', stacks), [
-        'At Thousand Sails / Bark-Kettle House (same town, out of reach from here): Cloak',
+        'At Thousand Sails / Bark-Kettle House (same town, not here): Cloak',
         'At Thousand Sails / Oska\'s Cellar (here): Rope (a note)',
     ]);
     assert.deepEqual(optionalAt('Auvoth / Square', stacks), [], 'another town: nothing');
@@ -42,5 +42,5 @@ test('each thing is judged by its own place: a cart whose words name the scene i
 test('a cart stabled at another place of the same town is not here, told once and by name', () => {
     const defs = { m: def('m', 'Peat handcart', 'goods'), p: def('p', 'Plums') };
     const rows = [{ stack: 'm', name: 'Peat handcart', qty: 1, owner: 'party', place: 'Harrow / Stable', note: '', mount: 'Peat handcart' }];
-    assert.deepEqual(placeParts({ stacks: {}, defs }, rows, 'Harrow / Inn', list => list).map(part => part.label), ['At Harrow / Stable (same town, out of reach from here)']);
+    assert.deepEqual(placeParts({ stacks: {}, defs }, rows, 'Harrow / Inn', list => list).map(part => part.label), ['At Harrow / Stable (same town, not here)']);
 });

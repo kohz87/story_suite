@@ -2090,5 +2090,8 @@
   "tests/modules/inventory/bases-flow.test.js": "Tests \"My base\" through the real pipeline: the Save, Remove all, and swipe, Re-read, middle delete, rewind, rebuild and reload agreeing.",
   "tests/modules/inventory/bases-tail.test.js": "Tests the narrator's base line: away from the base and its town, in the same town, at the base, none, cut first, and what three bases cost.",
   "tests/ui/tabs/bag/bag-left-behind.test.js": "Tests the Bag tab with a base marked: people, bases, then Left behind, shut, with Remove all asking once and sending one delete.",
-  "tests/ui/rendered/bag-base-left-behind.test.js": "Rendered check of the Bag with a base at 1280 and 390 px, dark and light, by touch: Base tag, Left behind, 44 px Remove all and its answers."
+  "tests/ui/rendered/bag-base-left-behind.test.js": "Rendered check of the Bag with a base at 1280 and 390 px, dark and light, by touch: Base tag, Left behind, 44 px Remove all and its answers.",
+  "tests/modules/inventory/item-sibling-spot.test.js": "Tests the itemSibling mark: a thing left at one spot of a town is taken from a sibling spot, another town stays out of reach, an old reply refuses as before; replay equals live.",
+  "modules/inventory/near-spot.js": "Says whether the scene is at another spot of the same town as a place, so a thing left at a sibling spot is near enough to take.",
+  "tests/people/refresh-real-store-host.test.js": "Tests Refresh every = 3 with NPC State's real index.js on the testkit's real host: the store keeps the seen and took marks, a Refresh runs every third reply, a rebuild keeps them."
 }
