@@ -5,6 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - NPC State: with Let people tell their secrets on, it keeps back the Director's made-up secrets, shows told ones in the dossier and writes no hidden notes of its own for new people.
+- World: a pack secret that comes out, by the story or by Mark revealed, now writes its fact and opens the lore that waits on it (it never did).
 - NPC State: a person's goal is now what they are after over the coming days, not the errand at hand, which goes to their status. Hair that falls "like a veil" is no longer read as clothing.
 - Inventory: a big bag gets more room in the note (up to 1,000 more tokens at a large Notes per reply), and when something is left out a line says how many supplies and other things the party has in all.
 - Inventory: the narrator is now taught to add to an item already listed, keep one entry per food, mark what is stored at a place, write gone the key or paper of an ended lease, and take off replaced clothes.

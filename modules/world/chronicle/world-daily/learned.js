@@ -7,6 +7,7 @@
 // entry whose gate holds is opened for the narrator by lore-open.js, which is not learning it).
 
 import { ownersOf } from '../../../people/meters/npc-meters-parts/owners.js';
+import { normalizeSecrets } from '../../../people/meters/npc-meters-secrets-parts/notes.js';
 import { slotValue } from '../../../../core/slot.js';
 import { ledgerOf, markLedger } from '../conditions/ledger.js';
 import { clockOf } from '../capture/text.js';
@@ -37,7 +38,9 @@ export function learnedAnchors(people, cast, known = new Set()) {
         const record = key ? bonds[key] : null;
         const opened = new Set(Array.isArray(record?.unlocked) ? record.unlocked : []);
         if (!entry || !opened.size) continue;
-        const notes = (Array.isArray(dossier.secrets) ? dossier.secrets : []).filter(note => opened.has(note?.id));
+        // A note as stored, and as NPC State reads it: a pack secret is stored with no id (its id comes from its gate and text), and `unlocked` holds that id.
+        const stored = Array.isArray(dossier.secrets) ? dossier.secrets : [];
+        const notes = [...stored, ...normalizeSecrets(stored)].filter(note => opened.has(note?.id));
         for (const secret of Array.isArray(entry.secrets) ? entry.secrets : []) {
             if (typeof secret?.id !== 'string' || !notes.some(note => note.packId === secret.id || note.id === secret.id || flat(note.text) === flat(secret.text))) continue;
             const key = `learned:${entry.id}/${secret.id}`;

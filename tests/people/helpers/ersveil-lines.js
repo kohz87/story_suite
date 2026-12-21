@@ -11,13 +11,15 @@ import { DEFAULT_RELATIONSHIP_CAPS } from '../../../modules/people/core/core.js'
 const PAIR = ['examples/packs/ersveil/pack.json', 'examples/packs/ersveil-game/pack.json'].map(rel => readFileSync(new URL(`../../../${rel}`, import.meta.url), 'utf8'));
 const block = lines => (lines.length ? `\n\n<Changes>\n${lines.join('\n')}\n</Changes>` : '');
 
-/** `features`: feature switches by id (world events: 'story-director.world-events'); `liveChat`: Story Director's parts read the chat's messages (as in SillyTavern). → { host, adapter, say(story, lines), swipe(story, lines), people(), person(name), bonds() } */
-export async function ersveilLines({ features = {}, settings = {}, liveChat = false, world = null, game = true, director = null } = {}) {
+/** `features`: feature switches by id (world events: 'story-director.world-events'); `liveChat`: Story Director's parts read the chat's messages (as in SillyTavern);
+ * `packs`: other shipped packs to install instead of the pair (their paths from the repository's root, the world pack first). → { host, adapter, say(story, lines), swipe(story, lines), people(), person(name), bonds() } */
+export async function ersveilLines({ features = {}, settings = {}, liveChat = false, world = null, game = true, director = null, packs = null } = {}) {
     const probe = await createHost({ settings: {} });
     // `world(json)` changes the world pack before it is installed; `game(json)` the game pack, and `game: false` installs no game pack (the built-in Gregorian game); `director` is
     // Story Director's own settings.
     const edits = [world, typeof game === 'function' ? game : null];
-    const edited = PAIR.map((text, at) => { if (!edits[at]) return text; const json = JSON.parse(text); edits[at](json); return JSON.stringify(json); });
+    const texts = packs ? packs.map(rel => readFileSync(new URL(`../../../${rel}`, import.meta.url), 'utf8')) : PAIR;
+    const edited = texts.map((text, at) => { if (!edits[at]) return text; const json = JSON.parse(text); edits[at](json); return JSON.stringify(json); });
     for (const text of game ? edited : edited.slice(0, 1)) {
         const done = await probe.packs.packs.install(text, { origin: 'pack.json' });
         if (!done.ok) throw new Error(`pack install failed: ${JSON.stringify(done.errors)}`);
