@@ -54,7 +54,9 @@ function afterCapture(view, info = {}) {
     const holdUntil = prologueDay(view, now);
     if (!state || Math.floor(now / DAY) > state.day || before || settle) commands.push({ type: DAILY, payload: { ...(before ? { before } : {}), ...(settle ? { settle: true } : {}), ...(holdUntil !== null ? { holdUntil, ...(prologueTold(view) ? { newsOnly: true } : {}) } : {}) } });
     if (state && pendingCues(state).length) commands.push({ type: CUE, payload: {} });
-    if (opened(view)) commands.push({ type: LEARNED, payload: {} });
+    // (rule mark learnedIds) a pack note is also found by the id NPC State reads; an older reply reads the stored notes alone, on every Re-read.
+    const ids = Array.isArray(info?.rules) && info.rules.includes('learnedIds');
+    if (opened(view, ids)) commands.push({ type: LEARNED, payload: ids ? { ids: true } : {} });
     if (holdingDue(view)) commands.push({ type: HOLDING, payload: {} });
     if (loreOpenDue(view)) commands.push({ type: LORE_OPEN, payload: {} });
     return commands.length ? { commands } : undefined;
@@ -67,13 +69,13 @@ const answered = (state, ledger) => {
     return (state?.pending ?? []).some(slot => slot.key in results);
 };
 
-/** Whether NPC State holds an opened pack secret the world has not recorded (only read when someone has an opened note). */
-function opened(view) {
+/** Whether NPC State holds an opened pack secret the world has not recorded (only read when someone has an opened note); `ids` as the step's. */
+function opened(view, ids = false) {
     const people = view?.state?.domains?.people;
     const bonds = people?.bonds?.npcs;
     if (!bonds || !Object.values(bonds).some(record => Array.isArray(record?.unlocked) && record.unlocked.length)) return false;
     const query = typeof view.query === 'function' ? (name, args) => view.query(name, args) : () => null;
-    return learnedAnchors(people, readWorld(query).cast, knownAnchors(view.state.domains.chronicle)).length > 0;
+    return learnedAnchors(people, readWorld(query).cast, knownAnchors(view.state.domains.chronicle), { ids }).length > 0;
 }
 
 /** In a Re-read with later messages: `{ fired }`, what the reply's old step fired or had lost, when there is any; else null. */

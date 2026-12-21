@@ -317,7 +317,8 @@ export function createEditorPart(session, deps) {
             const events = notes.filter(note => note.when).slice(0, EVENT_WATCH_EACH).map(note => ({ note, event: note.when }));
             // A pack secret whose gate is open (world-events switch) may come out: the same watch, so the model can write its `~ reveal` line.
             // Only the one the tail offers ("(may come out)": the first open one a person, two in all), so the watch never lists the others (final review M2).
-            const offered = asked?.person === npc.id ? notes.find(note => note.id === asked.note) : open?.get(npc.id);
+            // A made-up secret (the Director's notebook, `nb_`) is no note of the dossier's and has no story event: never watched.
+            const offered = asked?.person === npc.id ? (String(asked.note).startsWith('nb_') ? null : notes.find(note => note.id === asked.note)) : open?.get(npc.id);
             if (offered && events.length < EVENT_WATCH_EACH) events.push({ note: offered, event: secretWatchEvent(offered.text) });
             if (!events.length) continue;
             people += 1;
@@ -327,9 +328,17 @@ export function createEditorPart(session, deps) {
     }
 
     // What the Director asks the head reply for (director.ready.now), null while it asks for nothing (its switch is off, or there is no Director).
-    function directorAsks() {
-        try { return session.sdkRef?.query?.('director.ready.now', {}) ?? null; } catch { return null; }
+    function directorAsks(args = {}) {
+        try { return session.sdkRef?.query?.('director.ready.now', args) ?? null; } catch { return null; }
     }
+
+    // Whether Let people tell their secrets is on (the Director answers director.ready.now at all) and its notebook is there (director.notebook.lines
+    // answers too, as the tail asks it): the scan, the one-pass lines, the backfill and Refresh then write no layered notes, so the people they meet
+    // are left to the notebook. The switch on with no notebook keeps the layered notes. False without a host.
+    const notebookOn = () => {
+        if (session.hosted !== true || directorAsks({ preview: true }) === null) return false;
+        try { const book = session.sdkRef?.query?.('director.notebook.lines', { preview: true }); return Boolean(book) && typeof book === 'object'; } catch { return false; }
+    };
 
     // The open pack secret of each present person the narrator is offered: the first open one in the pack's order, people by id, two in all → Map(id → note).
     function offeredSecrets(npcs, entries, owners) {
@@ -350,6 +359,6 @@ export function createEditorPart(session, deps) {
     }
 
     return {
-        editorHtml, readEditor, dossierMeters, eventWatch,
+        editorHtml, readEditor, dossierMeters, eventWatch, notebookOn,
     };
 }

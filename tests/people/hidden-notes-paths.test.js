@@ -245,6 +245,47 @@ test('a backfill of a dossier that already has notes, and any pass without a hos
     assert.equal(alone.any, false, 'and has no word about hidden notes');
 });
 
+// Let people tell their secrets on: the Director answers director.ready.now and asks for nothing; its notebook answers director.notebook.lines only with `book`.
+const notebookPath = book => runPath(book ? 'notebook-on' : 'switch-without-notebook', { setup: book ? settings => { settings.narrationCaptureCatchUp = 2; globalThis.NOTEBOOK = true; } : settings => { settings.narrationCaptureCatchUp = 2; } }, async ({ reply, mockState }) => {
+        const query = mockState.sdk.query;
+        mockState.sdk.query = (name, args) => (name === 'director.ready.now' ? { on: true, asked: null } : name === 'director.notebook.lines' ? (globalThis.NOTEBOOK ? { notTold: [], known: [] } : null) : query(name, args));
+        const asked = [];
+        mockState.quietResponder = async (args = {}) => {
+            const system = String(args.systemPrompt || '');
+            const prompt = String(args.prompt || '');
+            const kind = /isolated dossier scanner\./i.test(system) ? 'scan' : /backfill scanner/i.test(system) ? 'backfill' : /reconciliation scanner/i.test(system) ? 'refresh' : 'other';
+            asked.push({ kind, layered: /layered hidden notes/.test(prompt) });
+            if (kind === 'scan' && globalThis.SCAN_RESULT) { const given = globalThis.SCAN_RESULT; globalThis.SCAN_RESULT = null; return JSON.stringify(given); }
+            if (kind === 'backfill') {
+                const name = prompt.match(/^(?:Requested|Target) NPC: (.+?)(?: [(].*)?$/m)?.[1] ?? 'Yunyun';
+                return JSON.stringify({ npcs: [{ name, present: true, role: 'adventurer', relationshipImpact: 'none', relationshipDelta: ZERO, secrets: withEvent }] });
+            }
+            return '{"npcs":[]}';
+        };
+        // The scan's answer and the backfill's both carry notes, as a model used to them might write.
+        await reply('Yunyun, a young woman with crimson eyes, waves from the gate.', { npcs: [yunyun({ secrets: withEvent })] });
+        await reply('Yunyun smiles at Kazuma.', { npcs: [yunyun({ relationshipDelta: ZERO })] });
+        await reply('Yunyun walks on.', { npcs: [yunyun()] });
+        const dossier = globalThis.NPCStateDelta.getState().npcs.find(npc => npc.name === 'Yunyun');
+        return { asked, made: Boolean(dossier), secrets: (dossier?.secrets ?? []).length };
+    });
+
+test('Let people tell their secrets on, its notebook there: the scan, the backfill and the Refresh ask for no layered notes, and none a model writes anyway is kept', () => {
+    const out = notebookPath(true);
+    assert.equal(out.made, true);
+    assert.ok(out.asked.some(item => item.kind === 'backfill'), 'the backfill ran');
+    assert.ok(out.asked.some(item => item.kind === 'refresh'), 'a Refresh ran');
+    assert.deepEqual(out.asked.filter(item => item.layered), [], 'no prompt asks for layered notes');
+    assert.equal(out.secrets, 0, 'and the notes the answers carried are not kept: this person is left to the notebook');
+});
+
+test('the switch on with no notebook answering: layered notes are asked for and kept, as with the switch off', () => {
+    const out = notebookPath(false);
+    assert.equal(out.made, true);
+    assert.ok(out.asked.some(item => item.layered), 'a prompt asks for layered notes');
+    assert.ok(out.secrets > 0, 'and the notes are kept');
+});
+
 // ---- strict story events: the event as written, with a quote the code finds ----
 
 const PRESS = 'Sieke: Pressed about Auvoth\'s threats or why she is desperate';

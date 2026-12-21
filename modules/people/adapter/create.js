@@ -189,7 +189,7 @@ export function createPeopleAdapter({
     };
     const { ownPrompt, storyClock, storyClockAt, calendarLink, definition, scenePresentNames } = timelinePart;
     const { poll, unhost, check } = connectPart;
-    const { editorHtml, readEditor, dossierMeters, eventWatch } = editorPart;
+    const { editorHtml, readEditor, dossierMeters, eventWatch, notebookOn } = editorPart;
 
     return Object.freeze({
         definition,
@@ -315,6 +315,8 @@ export function createPeopleAdapter({
         dossierMeters,
         /** The story events of present people's locked notes the scan should look for (see eventWatch); [] when none. */
         eventWatch,
+        /** While hosted: whether Let people tell their secrets is on (then no layered notes are asked for or kept). */
+        notebookOn,
         /** The record ID of the reply at message `index` (null when the host cannot say): what a reply's own work is keyed by. */
         replySid: index => { try { return session.hosted ? session.sdkRef.query('npc.replySid', { asOf: index }) ?? null : null; } catch { return null; } },
         /** While hosted: one call of the host's quick model (sdk.callModel's request and answer), else null. It writes nothing. */
