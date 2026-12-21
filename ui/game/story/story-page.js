@@ -7,6 +7,7 @@ import { pageHead, sectionLabel } from '../page-head.js';
 import { buildPlannerBox } from './planner-box.js';
 import { buildArcsList } from './arcs-list.js';
 import { buildThreads } from './threads-list.js';
+import { buildSecrets } from './secrets-section.js';
 import { buildOffscreen } from './offscreen.js';
 import { buildSteer } from './steer.js';
 import { planEditor } from './plan-editor.js';
@@ -62,7 +63,8 @@ export function buildStoryPage(story = {}, ctx = {}) {
     h('div', { class: 'gcols' },
       h('div', { class: 'gcol' },
         sectionLabel('Arcs'), buildArcsList(story.arcs ?? [], { shown, onEdit: arc => open(shown ? 'arc' : 'hidden', arc.text ?? '', arc) }),
-        sectionLabel('Threads'), buildThreads(story.threads ?? {}, { shown })),
+        sectionLabel('Threads'), buildThreads(story.threads ?? {}, { shown }),
+        story.secrets ? [sectionLabel('Secrets'), buildSecrets(story.secrets, { shown, command: ctx.command, window: ctx.window })] : null),
       h('div', { class: 'gcol' },
         sectionLabel('Steer the story'), buildSteer(story.settings ?? [], { setSetting: ctx.setSetting, command: ctx.command, busy: story.busy }),
         sectionLabel('Off-screen, nearest first'), buildOffscreen(story.offscreen ?? {}, { shown }))),

@@ -18,12 +18,13 @@ function needOf(item) {
   return { text: text(item.message) || 'Something in this chat needs a look', reply: Number.isInteger(item.reply) ? item.reply : null, module: text(item.module) };
 }
 
-// What the Director does by itself, in counts alone (director.ready.status, director.ready.newsStatus, director.lives.status): no name, title or id may stand
+// What the Director does by itself, in counts alone (director.ready.status, director.ready.newsStatus, director.notebookCall.status, director.lives.status): no name, title or id may stand
 // here. One line for each switch that is on.
 const people = n => `${n} ${n === 1 ? 'person' : 'people'}`;
 const DIRECTOR_LINES = {
   secrets: n => `Director: on. ${people(n('met'))} with secrets met, ${n('ready')} ready. Asked ${n('asked')}, told ${n('told')}, held ${n('held')}, missed ${n('missed')}.`,
   news: n => `World news: on. ${n('waiting')} waiting. Asked ${n('asked')}, told ${n('told')}, held ${n('held')}, missed ${n('missed')}, dropped ${n('dropped')}.`,
+  notebook: n => `Made-up secrets: on. ${n('made')} kept, ${n('told')} told. Calls ${n('calls')}, kept ${n('stored')}, failed ${n('failed')}.`,
   lives: n => `Background lives: on. ${people(n('moved'))} moved on, ${n('told')} told.`,
 };
 function directorLines(answers) {
@@ -37,7 +38,7 @@ function directorLines(answers) {
 
 /**
  * `answers`: { problems: selectProblems() output (ui/select/tools.js: { items, rebuild }), sent: selectSent() output or null (its `total` is the prompt size),
- * reply: { changeLines: { read, of } | null, helpers: [names that ran] } | null, director: { secrets, news, lives } (the Director's three status answers, each null while its switch is off) }.
+ * reply: { changeLines: { read, of } | null, helpers: [names that ran] } | null, director: { secrets, news, notebook, lives } (the Director's status answers, each null while its switch is off) }.
  * → { needs: { count, items: [{ text, reply, module, rebuild? }] }, reply: { promptTokens, changeLines, helpers }, director: [lines], tools: DIAGNOSTIC_TOOLS }.
  * `needs.count` is what the "Needs you (n)" heading shows: the problems to look at, the planned-again notes not counted, and a rebuild entry.
  */

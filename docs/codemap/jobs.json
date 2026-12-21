@@ -2089,5 +2089,10 @@
   "modules/director/notebook-call/prompt.js": "The made-up secret call's request: the system text and the person's profile, the last two replies and the three lines asked for.",
   "tests/director/notebook-call/answer.test.js": "Tests the made-up secret call's words: the request wording, the strict answer reading and what Model calls hides.",
   "tests/director/notebook-call/call.test.js": "Tests the made-up secret call with a stub model and store: good and bad answers, no connection, a swipe, a moved head and the switch off.",
-  "tests/director/notebook-call/module.test.js": "Tests the notebook call inside the Director module: the hook's tools, Model calls redaction, the status counts and that off is byte-identical."
+  "tests/director/notebook-call/module.test.js": "Tests the notebook call inside the Director module: the hook's tools, Model calls redaction, the status counts and that off is byte-identical.",
+  "ui/select/game-secrets.js": "Builds the Story page's Secrets view-model from the notebook's rows: nothing while the switch is off, counts only while the plan is hidden.",
+  "ui/game/story/secrets-section.js": "Builds the Story page's Secrets section: each secret blurred until tapped, with its clues and Edit, Mark revealed and Set aside; a lock line while the plan is hidden.",
+  "tests/ui/game/secrets-section.test.js": "Tests the Secrets section: no section when off, no words while hidden, blur until tapped, and the three actions.",
+  "tests/ui/rendered/secrets-section.test.js": "Rendered check of the Secrets section at 1280 and 390 px: hidden has no words, shown is blurred until tapped, nothing overflows, the actions send.",
+  "tests/ui/select/diagnostics-notebook.test.js": "Tests Diagnostics' made-up secrets counts line."
 }

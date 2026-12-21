@@ -2,6 +2,7 @@
 // Everything the Director plans is plan content: while the plan is hidden only counts leave this file, never words.
 import { readPlan } from '../../modules/arc/plan.js';
 import { gameRows } from './game-rows.js';
+import { selectGameSecrets } from './game-secrets.js';
 import { noteHint } from './story-note.js';
 import { selectPlayTrackers } from './tracker-groups.js';
 import { trackersForStory } from './tracker-views.js';
@@ -99,6 +100,7 @@ export function selectGameStory(read, ctx = {}) {
     draft: draftOf(ctx.arcStatus, shown),
     arcs: list(read('director.arcs', {})).map(arcOf(shown, shown ? read('director.arc.text', {}) : null)),
     threads: threadsOf(read, shown),
+    secrets: selectGameSecrets(read, { planShown: shown }),
     offscreen: offscreenOf(read, plan, shown),
     settings: [...steerRows(read, ctx.answers), ...dailyRow(ctx.answers)],
     // Every tracker of the chat with its Show in You switch, and the templates "+ Add from a template" lists.
