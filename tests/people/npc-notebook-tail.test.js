@@ -113,11 +113,15 @@ test('on, with no request: today\'s sentence with the pack lines only, a made-up
     // (set aside: the first is passed over, the tail and the ~ reveal both go on to the next)
     const aside = await readySuite({ trust: { Oren: 12 }, records: cast() });
     await aside.say([]);
-    assert.equal((await aside.host.sdk.command('npc.open', { name: 'npc_oren', close: [RITE] })).ok, true);
+    // (as the Secrets section sends it: the row's own target and key)
+    const rite = aside.host.sdk.query('director.notebook.rows', {}).find(row => row.key === RITE);
+    assert.equal((await aside.host.sdk.command('npc.open', { name: rite.target, close: [rite.key] })).ok, true);
     await aside.say([]);
     assert.match(aside.tail(), /Oren \(not yet told, paid\)/);
     await aside.say([`~ reveal Oren | opened: paid | quote: "The story goes on"`]);
     assert.deepEqual(aside.told(), [PAID]);
+    assert.equal((await aside.host.sdk.command('npc.open', { name: rite.target, open: [rite.key] })).ok, true, 'Mark revealed');
+    assert.deepEqual(aside.told(), [PAID, RITE]);
 });
 
 test('the dossier lists a told made-up secret as an opened note with its text, someone here with no meters too; a live one and the pack rows add nothing; off, nothing', async () => {
@@ -132,8 +136,8 @@ test('the dossier lists a told made-up secret as an opened note with its text, s
     assert.deepEqual(castOpened(s, 'Wren'), [], 'off: nothing');
 });
 
-test('a request for a made-up secret (the Director\'s own, Bram the only one with a secret): the event watch lists nothing, before the reply or after it; What\'s sent hides it', async () => {
-    const s = await readySuite({ records: { [BRAM]: person(BRAM, 'Bram') }, trust: {} });
+test('a request for a made-up secret (the Director\'s own): no not-yet-told line of it, on a Continue too; the event watch lists nothing, before the reply or after it; What\'s sent hides it', async () => {
+    const s = await readySuite({ records: cast() });
     await s.say([]);
     await story(s, [BRAM]);
     assert.deepEqual(watch(s), []);
@@ -141,7 +145,12 @@ test('a request for a made-up secret (the Director\'s own, Bram the only one wit
     assert.deepEqual(s.host.sdk.query('director.ready.asked', {}), { person: BRAM, note: keyOf(s, BRAM) });
     const sent = Object.values(s.sent()).join('\n');
     assert.ok(sent.includes(`Bram lets one true thing slip: ${SECRET}`) && sent.includes(`~ told ${keyOf(s, BRAM)} |`), 'the request tells it');
+    assert.doesNotMatch(sent, /Bram \(not yet told/, 'the asked one has no line of its own');
     assert.deepEqual(watch(s, true), []);
     const redact = redactSentOf(s.host.registry);
     assert.doesNotMatch(redact('npc-state-delta', redact('story-director', sent)), /brother's boat/);
+    await s.cont(' On.');
+    const again = Object.values(s.sent()).join('\n');
+    assert.ok(again.includes(`Bram lets one true thing slip: ${SECRET}`), 'a Continue asks again');
+    assert.doesNotMatch(again, /Bram \(not yet told/);
 });

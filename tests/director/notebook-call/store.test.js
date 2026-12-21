@@ -140,6 +140,7 @@ test('through the real notebook: the call keeps a made-up secret for the one per
     await h.send('Go on.', block('Mara waits.'));
     await settle();
     assert.match((await made(payload('npc_mara'), first)).message, /no longer the newest/);
+    assert.equal(model.calls.length, 1, 'Pia and Dee are never due');
     const live = JSON.stringify(h.head());
     h.store.rebuild();
     assert.equal(JSON.stringify(h.head()), live, 'rebuild == live');
