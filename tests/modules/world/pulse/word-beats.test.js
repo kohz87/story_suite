@@ -22,7 +22,7 @@ const sources = (has = KINDS, marked = []) => KINDS.map(kind => () => (has.inclu
 const pick = (kinds, has, payload = {}) => wordEntry(results(kinds), { payload }, sources(has))?.kind ?? null;
 
 test('the kinds take turns: after one, the next that has a word, round to the one told', () => {
-    const calm = ['CALM', 'CALM', 'CALM', 'CALM'];
+    const calm = Array(8).fill('CALM');
     assert.equal(pick(calm, KINDS), 'PERSON_NEWS', 'none told yet: news of someone first');
     for (const [i, kind] of KINDS.entries()) assert.equal(pick([kind, ...calm], KINDS), KINDS[(i + 1) % KINDS.length], kind);
     assert.equal(pick(['RETURN', ...calm], ['PERSON_NEWS', 'SMALL_SIGN', 'RETURN']), 'PERSON_NEWS', 'round past the kinds with nothing to tell');
@@ -43,6 +43,21 @@ test('spacing: four replies between words; two after a sign or a quiet moment, a
     const marked = [];
     wordEntry(results(['CALM']), { payload: {} }, sources(KINDS, marked));
     assert.deepEqual(marked, ['PERSON_NEWS'], 'one a reply, and only the one told is marked');
+});
+
+test('beats eight replies apart: return, consequence and change of heart pass over each other within eight, news, clues and the quiet moment do not', () => {
+    const beats = ['CONSEQUENCE', 'RETURN', 'HEART'];
+    for (const kind of beats) {
+        assert.equal(pick([kind, ...Array(7).fill('CALM')], beats), null, `${kind}: no beat within eight`);
+        assert.notEqual(pick([kind, ...Array(8).fill('CALM')], beats), null, `${kind}: one after eight`);
+        assert.equal(pick([kind, ...Array(4).fill('CALM')], KINDS), 'PERSON_NEWS', `${kind}: news of someone comes inside the eight`);
+        assert.equal(pick([kind, ...Array(4).fill('CALM')], ['SMALL_SIGN', ...beats]), 'SMALL_SIGN', `${kind}: a clue or a sign too`);
+        assert.equal(pick([kind, 'CALM', 'CALM', 'CALM', 'CALM', 'SKIP:fight'], beats, { lives: 1, beats: 1 }), 'BREATHER', `${kind}: the quiet moment keeps its four`);
+    }
+    assert.equal(pick(['RETURN', 'CALM', 'PERSON_NEWS', ...Array(5).fill('CALM')], beats), null, 'a word between them does not shorten the wait');
+    assert.equal(pick(['BREATHER', ...Array(4).fill('CALM')], beats), 'CONSEQUENCE', 'a quiet moment is not counted in the eight');
+    const late = ['CONSEQUENCE', ...Array(5).fill('CALM'), 'PERSON_NEWS', ...Array(4).fill('CALM')];
+    assert.equal(pick(late, ['PERSON_NEWS', 'CONSEQUENCE', 'RETURN']), 'RETURN', 'after news between them, the beat after the last beat comes first');
 });
 
 test('a quiet moment: right after a fight, before any other kind; never within four replies of a word; once for the run', () => {

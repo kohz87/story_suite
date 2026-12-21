@@ -1,5 +1,5 @@
 // What may stand in the pulse's place: a word of the people you know, when one is due (never on a skipped reply, and never two within four replies, except that
-// news of someone waits only two after a sign or a quiet moment: the moment someone is back is short). The choice is made from the state alone, never from the
+// news of someone waits only two after a sign or a quiet moment: the moment someone is back is short; a beat of background lives never within eight of another). The choice is made from the state alone, never from the
 // roll's draws, so a swipe shows the same one. Also whether the Director asks this reply for something.
 //
 // The kinds take turns: after one, the next in SOURCES is looked for first, round to the one told (news of someone first; a clue next, or a sign for a reply
@@ -23,6 +23,8 @@ export const WORD_KINDS = Object.freeze({
     CONSEQUENCE: 'Something you did comes back', RETURN: 'Someone from before', HEART: 'A change of heart', BREATHER: 'A quiet moment',
 });
 const APART = 4;
+const BEATS_APART = 8;   // (a beat of the people you know, after another: return, consequence, change of heart; the quiet moment keeps APART)
+const BEATS = new Set(['CONSEQUENCE', 'RETURN', 'HEART']);
 const AFTER_SIGN = 2;
 const SHORT = new Set(['SMALL_SIGN', 'CLUE', 'BREATHER']);   // (after these, news of someone may come two replies on)
 const TURNS = Object.freeze(['PERSON_NEWS', 'SMALL_SIGN', 'CONSEQUENCE', 'RETURN', 'HEART']);
@@ -68,7 +70,15 @@ export function wordEntry(before, tools, sources = SOURCES) {
     if (near && (!SHORT.has(near.kind) || soon)) return null;
     // (after one kind, the next is looked for first, so none crowds the others out)
     const last = turnOf(before.findLast(isWord)?.kind);
-    const order = last >= 0 && last < sources.length ? [...sources.slice(last + 1), ...sources.slice(0, last + 1)] : sources;
+    const places = sources.map((source, i) => i);
+    const turned = last >= 0 && last < sources.length ? [...places.slice(last + 1), ...places.slice(0, last + 1)] : places;
+    // (the beats take turns among themselves too, after the last beat told, so news between them never puts the same one first again; and none
+    // within eight replies of another: their sources are passed over, by their place in TURNS)
+    const beats = places.filter(i => BEATS.has(TURNS[i]));
+    const lastBeat = turnOf(before.findLast(entry => BEATS.has(entry?.kind))?.kind);
+    const beatOrder = [...beats.filter(i => i > lastBeat), ...beats.filter(i => i <= lastBeat)];
+    const beatNear = before.slice(-BEATS_APART).some(entry => BEATS.has(entry?.kind));
+    const order = turned.map(i => (BEATS.has(TURNS[i]) ? beatOrder.shift() : i)).filter(i => !(beatNear && BEATS.has(TURNS[i]))).map(i => sources[i]);
     // (two replies after a sign or a quiet moment, only news of someone may come)
     for (const source of near ? sources.slice(0, 1) : order) {
         const word = source(ask);

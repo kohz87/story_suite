@@ -89,8 +89,9 @@ test('160 replies with background lives on: how often each word came and the roo
     };
     t.diagnostic(JSON.stringify(rhythm, null, 1));
 
-    // (a change of heart only once that person's news was told, before a draw takes the row away: rare, none in this story; director-beats.test.js has one)
-    for (const name of Object.values(WORDS).filter(name => !['signs', 'clues', 'changeOfHeart'].includes(name))) assert.ok(rhythm[name] > 0, name);
+    // (a change of heart only once that person's news was told, before a draw takes the row away: rare, none in this story; someone from before is due here
+    // only within eight replies of something you did, so none comes either; director-beats.test.js has both)
+    for (const name of Object.values(WORDS).filter(name => !['signs', 'clues', 'changeOfHeart', 'someoneFromBefore'].includes(name))) assert.ok(rhythm[name] > 0, name);
     assert.ok(bytes(lives.beats) <= 24 * 20 + 2, 'the marks keep to their room');
     // Spacing: never two words within two replies; within four only news of someone after a sign or a quiet moment.
     const at = kinds.flatMap((kind, i) => (isWord({ kind }) ? [[i, kind]] : []));
@@ -99,6 +100,9 @@ test('160 replies with background lives on: how often each word came and the roo
         assert.ok(now - was > 2, `${before} then ${kind} ${now - was} apart`);
         if (now - was <= 4) assert.ok(kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'CLUE', 'BREATHER'].includes(before), `${before} then ${kind} ${now - was} apart`);
     }
+    // The beats of background lives (not the quiet moment) more than eight replies apart.
+    const beats = at.filter(([, kind]) => ['CONSEQUENCE', 'RETURN', 'HEART'].includes(kind));
+    for (let n = 1; n < beats.length; n += 1) assert.ok(beats[n][0] - beats[n - 1][0] > 8, `${beats[n - 1][1]} then ${beats[n][1]} ${beats[n][0] - beats[n - 1][0]} apart`);
 }));
 
 test('what the beats cost on a reply with 62 people, 50 of them with ten memories that moved them', { timeout: 60000 }, t => steady(async () => {
