@@ -77,10 +77,10 @@ test('on: the static part and the kinds are what the fixtures hold, byte for byt
     try {
         const was = fixture('prompt-threads-on.json');
         const now = fixture('prompt-threads-off.json');
-        // The retired `- key` head (people/away), `~ held` and `~ news` (director/ready) and `~ told` (director/notebook), taught only in their own request, have no grammar line and are not in the fixtures.
-        const got = { static: contextOf(on).static(), kinds: contextOf(on).kinds.filter(entry => !['key', 'held', 'news', 'told'].includes(entry.kind)) };
+        // The retired `- key` head (people/away), `~ held` and `~ news` (director/ready) and `~ told` and `~ clue` (director/notebook), taught only in their own request or line, have no grammar line and are not in the fixtures.
+        const got = { static: contextOf(on).static(), kinds: contextOf(on).kinds.filter(entry => !['key', 'held', 'news', 'told', 'clue'].includes(entry.kind)) };
         assert.deepEqual(got, was, 'with the feature on the prompt is unchanged');
-        const gone = { static: contextOf(off).static(), kinds: contextOf(off).kinds.filter(entry => !['key', 'held', 'news', 'told'].includes(entry.kind)) };
+        const gone = { static: contextOf(off).static(), kinds: contextOf(off).kinds.filter(entry => !['key', 'held', 'news', 'told', 'clue'].includes(entry.kind)) };
         assert.deepEqual(gone, now);
         // A fresh story keeps no world event or faction, so the World paragraphs are not taught on either side (the lean diet).
         assert.ok(got.static.includes(pacingText()));

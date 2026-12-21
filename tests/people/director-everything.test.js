@@ -35,7 +35,7 @@ async function lived() {
     assert.ok(Object.values(s.ready().news).length + s.out().filter(([id]) => id === BRIDGE).length > 0, 'news');
     assert.ok(s.out().some(([, , out]) => out === 'told'), 'a secret');
     assert.ok(Object.keys(s.lv().rows).length && Object.keys(s.lv().told).length, 'a draw, and it was told');
-    assert.ok(kinds.has('PERSON_NEWS') && kinds.has('SMALL_SIGN'), [...kinds].join());
+    assert.ok(kinds.has('PERSON_NEWS') && kinds.has('CLUE'), [...kinds].join());
     return s;
 }
 

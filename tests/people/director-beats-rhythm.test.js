@@ -42,7 +42,7 @@ function answer(s, asks) {
     return { text: `"${name}," someone says.`, line: `~ news ${news[1]} | quote: "${name}"` };
 }
 const kindsOf = s => s.host.store.receipts().map(item => item.receipt).filter(receipt => receipt.type === 'director.pulse').map(receipt => receipt.data.skipped ? `SKIP:${receipt.data.skipped}` : receipt.data.kind);
-const WORDS = { PERSON_NEWS: 'peoplesNews', SMALL_SIGN: 'signs', CONSEQUENCE: 'somethingYouDid', RETURN: 'someoneFromBefore', HEART: 'changeOfHeart', BREATHER: 'quietMoment' };
+const WORDS = { PERSON_NEWS: 'peoplesNews', SMALL_SIGN: 'signs', CLUE: 'clues', CONSEQUENCE: 'somethingYouDid', RETURN: 'someoneFromBefore', HEART: 'changeOfHeart', BREATHER: 'quietMoment' };
 
 test('160 replies with background lives on: how often each word came and the room it takes', { timeout: 180000 }, t => steady(async () => {
     const s = await livesSuite({ records: folk(PEOPLE.map(([name, goal]) => person(name, goal))), news: true, settings: { 'tracker.maxJump': 60 } });
@@ -90,14 +90,14 @@ test('160 replies with background lives on: how often each word came and the roo
     t.diagnostic(JSON.stringify(rhythm, null, 1));
 
     // (a change of heart only once that person's news was told, before a draw takes the row away: rare, none in this story; director-beats.test.js has one)
-    for (const name of Object.values(WORDS).filter(name => !['signs', 'changeOfHeart'].includes(name))) assert.ok(rhythm[name] > 0, name);
+    for (const name of Object.values(WORDS).filter(name => !['signs', 'clues', 'changeOfHeart'].includes(name))) assert.ok(rhythm[name] > 0, name);
     assert.ok(bytes(lives.beats) <= 24 * 20 + 2, 'the marks keep to their room');
     // Spacing: never two words within two replies; within four only news of someone after a sign or a quiet moment.
     const at = kinds.flatMap((kind, i) => (isWord({ kind }) ? [[i, kind]] : []));
     for (let n = 1; n < at.length; n += 1) {
         const [[was, before], [now, kind]] = [at[n - 1], at[n]];
         assert.ok(now - was > 2, `${before} then ${kind} ${now - was} apart`);
-        if (now - was <= 4) assert.ok(kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'BREATHER'].includes(before), `${before} then ${kind} ${now - was} apart`);
+        if (now - was <= 4) assert.ok(kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'CLUE', 'BREATHER'].includes(before), `${before} then ${kind} ${now - was} apart`);
     }
 }));
 

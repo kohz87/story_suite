@@ -13,6 +13,8 @@ import { RESULTS_MAX, resultsOf } from './results.js';
 import { rollEntry } from './roll.js';
 import { WORD_KINDS, askedFor, isWord, wordEntry } from './word.js';
 
+const CLUE_CHARS = 400;
+
 /** `director.pulse { at }` (cause `system`, from the hook; refused from a click): the roll for the reply being written, recorded. With `word: 1` it gives way to the Director's own request and to a word of someone you know (word.js; `sources`: a test's). */
 export function pulseCommand(ctx, payload = {}, sources = undefined) {
     if (ctx?.cause === 'ui') return ctx.fail('REFUSED', 'The world pulse is rolled by Story Director itself.');
@@ -51,7 +53,8 @@ export function pulseCommand(ctx, payload = {}, sources = undefined) {
     // a swipe, a regenerate or a delete of the reply takes the roll and its effects back; a CALM or skipped roll tells nothing.
     // A schedule shift happens out of sight: from `unseen: 1` (every new reply) its line is not told, so the narrator does not cut away to show it; the shift itself still applies.
     const unseen = payload?.unseen === 1 && entry.kind === 'TASK_SHIFT';
-    const line = skipped || unseen || entry.kind === 'CALM' ? '' : told ? worldLine(told, BRIEF_CHARS) : worldLine(entry.brief ?? entry.text, entry.brief ? BRIEF_CHARS : TAIL_CHARS);
+    // (a clue's line is cut only at the slot's own length, so its `~ clue` ending stays whole)
+    const line = skipped || unseen || entry.kind === 'CALM' ? '' : told ? worldLine(told, entry.of ? CLUE_CHARS : BRIEF_CHARS) : worldLine(entry.brief ?? entry.text, entry.brief ? BRIEF_CHARS : TAIL_CHARS);
     // `data.shown`: what the receipt lists (Inspector) when the summary is the narrator's instruction: the kind and intensity of what the narrator invents, never the brief itself; for a word, only that there was one.
     // A chance meeting also carries the cast's cue for the person met: the prelude is previewed on the head state, which has no meeting yet.
     return { summary: cue && line ? `${line}\n${cue}` : line, narrate: Boolean(line), data: { keep: true, kind: entry.kind, ...(entry.brief && line ? { shown: worldLine(entry.text) } : told ? { shown: worldLine(WORD_KINDS[entry.kind]) } : {}), ...(entry.d20 ? { d20: entry.d20 } : {}), ...(skipped ? { skipped } : {}) } };

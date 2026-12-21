@@ -11,6 +11,7 @@ import { newsLine } from './news-line.js';
 import { queries } from './queries.js';
 import { SETTLE, settleCommand, settleHook } from './settle.js';
 import { redactRequest } from './wording.js';
+import { hideClue } from '../notebook/clue-line.js';
 
 // The request with a secret at its longest: what the module's own budget grows by while a switch is on.
 const REQUEST_TOKENS = 450;
@@ -21,9 +22,12 @@ export const part = {
     kinds: { held: { grammar: '', heads: ['~ held'], apply: heldLine }, news: { grammar: '', heads: ['~ news'], apply: newsLine } },
     queries,
     context: { budget: 0, budgetOf: settings => (settings?.on === true || settings?.news === true ? REQUEST_TOKENS : 0) },
-    hooks: { beforeGenerate: askHook, afterCapture: settleHook, redactSent: redactRequest },
+    // (what was sent shows neither the asked secret nor the words of a clue or a sign)
+    hooks: { beforeGenerate: askHook, afterCapture: settleHook, redactSent: text => hideClue(redactRequest(text)) },
     settings: {
         defaults: { on: false, news: false },
+        // (the world pulse's mode: a made-up secret waits for its first clue only while the pulse can tell one)
+        reads: { pulse: 'pulse.mode' },
         schema: {
             on: { type: 'bool', label: 'Let people tell their secrets', help: 'On: when someone trusts you enough, the narrator is asked to let one of their pack secrets come out in the reply, one at a time. Needs World events and a pack whose people have secrets. Off: secrets come out only when the narrator thinks of it. Small signs may come first, if the world pack has them and the World pulse is on.' },
             news: { type: 'bool', label: 'Let world news reach you', help: 'Now and then a reply brings in news that has reached this place. Needs World events.' },

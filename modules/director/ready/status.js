@@ -5,6 +5,8 @@ import { newsOffers } from './news-read.js';
 import { readyPeople } from './pick.js';
 import { toldIn } from './read.js';
 import { anySign } from './signs.js';
+import { cluesShow } from '../notebook/clues.js';
+import { readNotebook } from '../notebook/domain.js';
 import { madeOf, secretsOf } from '../notebook/read.js';
 import { heldOut, passedOver } from './told.js';
 
@@ -15,7 +17,7 @@ const missed = (rows, now) => rows.filter(row => row.out === 'missed' || (passed
 /**
  * director.ready.status() → null while Let people tell their secrets is off, else { met, ready, asked, told, held, missed, signs? }. `met`: the people met with
  * pack secrets, and those the story made one up for; `ready`: how many of those here could be asked now, the waits aside; the others count the kept asks (at most 60). A secret the scan after a
- * reply opened counts as told. `signs`: the small signs shown, there only when a pack in use has any.
+ * reply opened counts as told. `signs`: the small signs and clues shown, there only when a pack in use has signs.
  */
 export function readyStatus(state, args = {}, tools = null) {
     if (tools?.settings?.()?.on !== true) return null;
@@ -29,8 +31,9 @@ export function readyStatus(state, args = {}, tools = null) {
     const told = asks.filter(row => row.out === 'told' || scanned(row));
     const left = asks.filter(row => !told.includes(row));
     return {
-        met: met.length + made.size, ready: readyPeople({ people: secretsOf(state, (name, query) => tools.query(name, query)), rows, turn: (now?.turn ?? 0) + 1 }).length, asked: asks.length, told: told.length, held: held(left), missed: missed(left, now),
-        ...(anySign((name, query) => tools.query(name, query)) ? { signs: Object.keys(signs).length } : {}),
+        met: met.length + made.size, ready: readyPeople({ people: secretsOf(state, (name, query) => tools.query(name, query), { clues: cluesShow(tools, state) }), rows, turn: (now?.turn ?? 0) + 1 }).length, asked: asks.length, told: told.length, held: held(left), missed: missed(left, now),
+        // (a clue shown counts as a sign: a pack secret's sign is its first clue now)
+        ...(anySign((name, query) => tools.query(name, query)) ? { signs: Object.keys(signs).length + Object.keys(readNotebook(state?.domains?.notebook).clues).length } : {}),
     };
 }
 
