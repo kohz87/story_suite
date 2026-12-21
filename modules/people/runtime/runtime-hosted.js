@@ -258,17 +258,23 @@ export function createHostedPart(rt, deps) {
     }
 
     // (v2 hidden notes) What a scanner or one-pass prompt is asked about hidden notes while hosted: the layered notes for a new
-    // dossier (setting) and the story events of present people's locked notes; {} when neither (the prompt is then as before).
+    // dossier (setting; none while Let people tell their secrets is on) and the story events of present people's locked notes; {} when neither (the prompt is then as before).
     function hostedNotePromptOptions(state, settings, messageId = null) {
-        if (!adapterMeters()) return {};
+        const adapter = adapterMeters();
+        if (!adapter) return {};
         const eventWatch = hostedEventWatch(state, Number.isInteger(messageId) ? messageId : undefined);
         return {
-            ...(settings.layeredSecrets !== false ? { layeredSecrets: true } : {}),
+            ...(settings.layeredSecrets !== false && !notebookOn(adapter) ? { layeredSecrets: true } : {}),
             ...(eventWatch.length ? { eventWatch } : {}),
         };
     }
 
-    const { hostedTargetNotes, targetNoteOptions } = createTargetNotes({ adapterMeters, hostedEventWatch });
+    // Whether Let people tell their secrets is on: the Director's notebook then makes the secrets of the people met, and no layered notes are asked for.
+    function notebookOn(adapter = adapterMeters()) {
+        try { return adapter?.notebookOn?.() === true; } catch { return false; }
+    }
+
+    const { hostedTargetNotes, targetNoteOptions } = createTargetNotes({ adapterMeters, hostedEventWatch, notebookOn });
 
     // A committed scan's `secretEvents` (the keys of the watched story events the current exchange showed) open those notes
     // as npc.open (cause ui, recorded on the head reply, so a swipe takes them back). Nothing is sent when the chat moved
@@ -309,7 +315,7 @@ export function createHostedPart(rt, deps) {
 
     function attachGeneratedSecrets(state, ids, ...sources) {
         const adapter = adapterMeters();
-        if (!adapter || !Array.isArray(state?.npcs)) return 0;
+        if (!adapter || !Array.isArray(state?.npcs) || notebookOn(adapter)) return 0;   // (switch on: none were asked for, and none are kept)
         const rows = sources.flatMap(source => (Array.isArray(source?.npcs) ? source.npcs : []));
         let count = 0;
         for (const id of ids || []) {

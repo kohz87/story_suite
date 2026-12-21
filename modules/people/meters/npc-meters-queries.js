@@ -1,6 +1,6 @@
 // Read-only NPC meter queries and screen views. A pure part of npc-meters.js (same owner, moved without change);
 // npc-meters.js re-exports every public name it exported before. Never imports npc-meters.js.
-import { MAX_STAGES_PER_METER, SECRET_TITLE_MAX, NAME_MAX, FEATURE_NOTES, isObject, isInt, isReplyId, sameReply, clean, own, bandWord, needMet, thresholdReached, stageAt, clamp, intOr, readLeaf } from './npc-meters-config.js';
+import { MAX_STAGES_PER_METER, SECRET_TEXT_MAX, SECRET_TITLE_MAX, NAME_MAX, FEATURE_NOTES, isObject, isInt, isReplyId, sameReply, clean, own, bandWord, needMet, thresholdReached, stageAt, clamp, intOr, readLeaf } from './npc-meters-config.js';
 import { meterValue, rungMet, conflictOn } from './npc-meters-slice.js';
 import { ownersOf } from './npc-meters-parts/owners.js';
 import { bondsOf } from './npc-meters-parts/fold.js';
@@ -14,6 +14,8 @@ import { FEATURE_SOCIAL, SOCIAL_QUERY, socialModifier, socialSettings, socialSki
 
 // The switch a pack's gated secrets are read under.
 const WORLD_EVENTS = 'story-director.world-events';
+// Story Director's secrets notebook (Let people tell their secrets on): its rows, null while the switch is off.
+const NOTEBOOK_ROWS = 'director.notebook.rows';
 
 export function createNpcQueries({
     call, hooks, resolve, presentNames, featureOn, storedSettings, defsFrom, setupFor, rungsFor, limitsFor, identify, rulesFor,
@@ -47,6 +49,18 @@ export function createNpcQueries({
             if (!notes.opened.length) return [];
             return [{ key: person.id, name: person.name, locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })), opened: notes.opened.map(openedRow) }];
         });
+    };
+    // The made-up secrets the story has told (the notebook's rows of kind made, told), as opened rows by person id: the player has heard them.
+    // The words are an opened note's own; a pack secret is listed by its note as before. An empty map while the notebook does not answer.
+    const madeTold = tools => {
+        const out = new Map();
+        let rows = null;
+        try { rows = tools?.hasQuery?.(NOTEBOOK_ROWS) === false ? null : tools?.query?.(NOTEBOOK_ROWS, {}); } catch { rows = null; }
+        for (const row of Array.isArray(rows) ? rows : []) {
+            const body = row?.kind === 'made' && row.state === 'told' && typeof row.person === 'string' && typeof row.key === 'string' ? clean(row.text, SECRET_TEXT_MAX) : '';
+            if (body) out.set(row.person, [...(out.get(row.person) ?? []), { id: row.key, title: 'A hidden note', text: 'Opened · with the story', body, untitled: true }]);
+        }
+        return out;
     };
     const entryView = (key, record, defs, rungs) => ({
         key,
@@ -239,8 +253,9 @@ export function createNpcQueries({
             if (args?.departed === true) return departedNotes(state, npcs, defs, owners);
             const here = presentKeys(npcs, owners);
             const head = isObject(args) && Object.hasOwn(args, 'headReply') ? args.headReply : undefined;
+            const made = madeTold(tools);
             return castPeople(state, npcs, defs, owners)
-                .map(({ key, name, record, asked }) => {
+                .map(({ id, key, name, record, asked }) => {
                     const list = bars(record, defs, settings, { headReply: head, reply: tools?.reply ?? null, asked });
                     const ladder = ladderView(record, settings, defs, asked);
                     const notes = notesView(record, defs, asked);
@@ -253,7 +268,7 @@ export function createNpcQueries({
                         ...(featureOn(FEATURE_NOTES) ? { notesOn: true } : {}),
                         ...(featureOn(FEATURE_NOTES) && NOTE_FIELDS.some(field => record[field]) ? { notes: dossierNotes(record) } : {}),
                         locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })),
-                        opened: notes.opened.map(openedRow),
+                        opened: [...notes.opened.map(openedRow), ...(made.get(id) ?? [])],
                     };
                 })
                 .sort((a, b) => Number(b.present) - Number(a.present) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

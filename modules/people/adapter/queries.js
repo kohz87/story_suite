@@ -207,9 +207,9 @@ export function createQueriesPart(session, deps) {
             return null;
         }
     };
-    // npc.cast for a host whose ss.meter has no ceiling or delta yet: they go into the bar's text.
-    const castFor = (state, args) => {
-        const list = part.queries['npc.cast'](state, args ?? {});
+    // npc.cast for a host whose ss.meter has no ceiling or delta yet: they go into the bar's text. Of the tools it gets only the queries (the notebook's rows), never `reply`.
+    const castFor = (state, args, tools = null) => {
+        const list = part.queries['npc.cast'](state, args ?? {}, tools ? { query: tools.query, hasQuery: tools.hasQuery } : null);
         const props = meterProps();
         if (!props || ['ceiling', 'ticks', 'delta'].every(prop => props.has(prop))) return list;
         const fold = bar => {
@@ -293,7 +293,7 @@ export function createQueriesPart(session, deps) {
         /** npc.meters({ name }) → { key, name, meters, stages, unlocked, … } | null; no name: every entry. */
         'npc.meters': (state, args) => part.queries['npc.meters'](state, args ?? {}),
         /** npc.cast() → the slice's NPCs with their bars, ladder line and locked-note teasers, present first (the NPC card). */
-        'npc.cast': (state, args) => castFor(state, args),
+        'npc.cast': (state, args, tools) => castFor(state, args, tools),
         /** npc.next({ name }) → the NPC's ladder from here: { rank, step, next, risk, text } ("what's missing"), or null. */
         'npc.next': (state, args) => part.queries['npc.next'](state, args ?? {}),
         /** npc.awayMemory() → the memory of the last absences (the slice's `keyAway`: { [name key]: { name, aliases, away, returnedAt, presentReplies } }), {} when none. */

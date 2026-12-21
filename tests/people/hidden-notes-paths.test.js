@@ -245,6 +245,38 @@ test('a backfill of a dossier that already has notes, and any pass without a hos
     assert.equal(alone.any, false, 'and has no word about hidden notes');
 });
 
+test('Let people tell their secrets on: the scan, the backfill and the Refresh ask for no layered notes, and none a model writes anyway is kept', () => {
+    const out = runPath('notebook-on', { setup: settings => { settings.narrationCaptureCatchUp = 2; } }, async ({ reply, mockState }) => {
+        // The Director answers director.ready.now (the switch is on) and asks for nothing.
+        const query = mockState.sdk.query;
+        mockState.sdk.query = (name, args) => (name === 'director.ready.now' ? { on: true, asked: null } : query(name, args));
+        const asked = [];
+        mockState.quietResponder = async (args = {}) => {
+            const system = String(args.systemPrompt || '');
+            const prompt = String(args.prompt || '');
+            const kind = /isolated dossier scanner\./i.test(system) ? 'scan' : /backfill scanner/i.test(system) ? 'backfill' : /reconciliation scanner/i.test(system) ? 'refresh' : 'other';
+            asked.push({ kind, layered: /layered hidden notes/.test(prompt) });
+            if (kind === 'scan' && globalThis.SCAN_RESULT) { const given = globalThis.SCAN_RESULT; globalThis.SCAN_RESULT = null; return JSON.stringify(given); }
+            if (kind === 'backfill') {
+                const name = prompt.match(/^(?:Requested|Target) NPC: (.+?)(?: [(].*)?$/m)?.[1] ?? 'Yunyun';
+                return JSON.stringify({ npcs: [{ name, present: true, role: 'adventurer', relationshipImpact: 'none', relationshipDelta: ZERO, secrets: withEvent }] });
+            }
+            return '{"npcs":[]}';
+        };
+        // The scan's answer and the backfill's both carry notes, as a model used to them might write.
+        await reply('Yunyun, a young woman with crimson eyes, waves from the gate.', { npcs: [yunyun({ secrets: withEvent })] });
+        await reply('Yunyun smiles at Kazuma.', { npcs: [yunyun({ relationshipDelta: ZERO })] });
+        await reply('Yunyun walks on.', { npcs: [yunyun()] });
+        const dossier = globalThis.NPCStateDelta.getState().npcs.find(npc => npc.name === 'Yunyun');
+        return { asked, made: Boolean(dossier), secrets: (dossier?.secrets ?? []).length };
+    });
+    assert.equal(out.made, true);
+    assert.ok(out.asked.some(item => item.kind === 'backfill'), 'the backfill ran');
+    assert.ok(out.asked.some(item => item.kind === 'refresh'), 'a Refresh ran');
+    assert.deepEqual(out.asked.filter(item => item.layered), [], 'no prompt asks for layered notes');
+    assert.equal(out.secrets, 0, 'and the notes the answers carried are not kept: this person is left to the notebook');
+});
+
 // ---- strict story events: the event as written, with a quote the code finds ----
 
 const PRESS = 'Sieke: Pressed about Auvoth\'s threats or why she is desperate';

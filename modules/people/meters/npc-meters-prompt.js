@@ -113,7 +113,7 @@ export function createNpcPrompt({
      * Present NPCs' meters when they moved lately or travel with the reader (band words where a meter has them), and their notes: an
      * opened one as known to the player (a line), a locked one as hidden (optional lines, nearest to opening
      * first, so the host's budget drops the farthest first).
-     * A pack's gated secrets: the next closed one as not yet told, an open one as may come out; while the Director asks for secrets, see directed-secrets.js.
+     * A pack's gated secrets: the next closed one as not yet told, an open one as may come out; while the Director asks for secrets (and its notebook's lines), see directed-secrets.js.
      */
     function tail(view) {
         const state = view?.state;
@@ -133,6 +133,19 @@ export function createNpcPrompt({
         const cues = [];
         const notTold = [];
         const directed = directedBy(view);
+        // (switch on, the notebook answers) Its lines replace the pack's own not-yet-told ones, and its told made-up secrets are known to the player.
+        const book = directed?.book ?? null;
+        const keyOf = new Map();   // person id → their key here (book only)
+        // Closeness (trust + affection) orders the not-yet-told lines: the person most likely to confide comes first and gets the required line.
+        const closeness = record => ['trust', 'affection'].reduce((sum, id) => sum + (byId.has(id) ? Number(meterValue(record, byId.get(id))) || 0 : 0), 0);
+        // A told made-up secret, after the person's opened pack notes and within the same cap a person.
+        const madeKnown = (record, person, count) => {
+            for (const item of book?.known ?? []) {
+                const text = item.person === person ? clean(item.text, SECRET_TEXT_MAX) : '';
+                const line = `${record.name}, ${KNOWN}: ${text}`;
+                if (text && count < TAIL_SECRETS_PER_NPC && !notes.includes(line)) { notes.push(line); count += 1; }
+            }
+        };
         let order = 0;
         for (const key of Object.keys(npcs).sort()) {
             if (!here.has(key)) continue;
@@ -156,8 +169,10 @@ export function createNpcPrompt({
                 const rank = record.rank !== undefined ? rungsFor(settings, setupFor(asked.name, asked.labels)).find(step => step.key === record.rank)?.name : null;
                 (recent ? moved : along).push(`${record.name}${rank ? ` (${rank})` : ''} ${parts.join(', ')}`);
             }
+            const person = book ? owners.ownerOf(npcs, key)?.id : null;
+            if (person) keyOf.set(person, key);
             const rules = rulesFor(asked.name, asked.labels).filter(rule => rule && typeof rule.id === 'string');
-            if (!rules.length) continue;
+            if (!rules.length) { if (person) madeKnown(record, person, 0); continue; }
             const opened = new Set(Array.isArray(record.unlocked) ? record.unlocked : []);
             const given = call(hooks.secretTexts, [], asked.name, rules.map(rule => rule.id));
             const textOf = new Map((Array.isArray(given) ? given : []).map(item => [item?.id, clean(item?.text, SECRET_TEXT_MAX)]));
@@ -178,17 +193,25 @@ export function createNpcPrompt({
                     hidden.push({ distance: openingDistance(rule, record, byId), order: order += 1, short: `${record.name} (hidden): ${text}` });
                 }
             }
-            const next = directed ? listedSecret(directed, rules, record, owners.ownerOf(npcs, key)?.id) : nextSecret(rules, record, byId, gateIn);
-            // Closeness (trust + affection) orders them: the person most likely to confide comes first and gets the required line.
-            const close = ['trust', 'affection'].reduce((sum, id) => sum + (byId.has(id) ? Number(meterValue(record, byId.get(id))) || 0 : 0), 0);
-            if (next && textOf.get(next.id)) notTold.push({ close, order: notTold.length, text: `${record.name} (not yet told, ${next.packId ?? next.id}): ${textOf.get(next.id)}` });
+            if (person) madeKnown(record, person, known);
+            const next = book ? null : directed ? listedSecret(directed, rules, record, owners.ownerOf(npcs, key)?.id) : nextSecret(rules, record, byId, gateIn);
+            if (next && textOf.get(next.id)) notTold.push({ close: closeness(record), order: notTold.length, text: `${record.name} (not yet told, ${next.packId ?? next.id}): ${textOf.get(next.id)}` });
         }
         // (directed) Someone here whose meters never moved has no entry above; their secret is guarded all the same.
-        const listed = new Set(directed ? Object.keys(npcs).filter(key => here.has(key)).map(key => owners.ownerOf(npcs, key)?.id) : []);
-        for (const { person, name } of directed ? openRows(view).filter(row => !listed.has(row.person)) : []) {
+        const listed = new Set(directed && !book ? Object.keys(npcs).filter(key => here.has(key)).map(key => owners.ownerOf(npcs, key)?.id) : []);
+        for (const { person, name } of directed && !book ? openRows(view).filter(row => !listed.has(row.person)) : []) {
             const next = listedSecret(directed, rulesFor(person, [person]), {}, person);
             const text = next ? clean(call(hooks.secretTexts, [], person, [next.id])?.[0]?.text, SECRET_TEXT_MAX) : '';
             if (text) notTold.push({ close: 0, order: notTold.length, text: `${name} (not yet told, ${next.packId ?? next.id}): ${text}` });
+        }
+        // (book) The notebook's not-yet-told lines in the same form; a made-up one (nb_) only under KEEP_BACK, so no line asks for its `~ reveal`.
+        for (const item of book?.notTold ?? []) {
+            const at = keyOf.get(item.person);
+            const name = at ? shown[at].name : state?.domains?.people?.npcs?.[item.person]?.name;
+            const text = clean(item.text, SECRET_TEXT_MAX);
+            const label = typeof item.label === 'string' ? item.label : '';
+            if (!name || !text || !label || (!directed.asked && label.startsWith('nb_'))) continue;
+            notTold.push({ close: at ? closeness(shown[at]) : 0, order: notTold.length, text: `${name} (not yet told, ${label}): ${text}` });
         }
         const lines = [];
         if (moved.length) lines.push(`NPC meters now: ${moved.join('; ')}.`);

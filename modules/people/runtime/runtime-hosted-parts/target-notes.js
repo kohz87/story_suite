@@ -4,15 +4,15 @@
 import { getSettings } from '../../settings/runtime-settings.js';
 import { storedReads } from '../../core/core-prompts-targeted-parts/stored-reads.js';
 
-export function createTargetNotes({ adapterMeters, hostedEventWatch }) {
+export function createTargetNotes({ adapterMeters, hostedEventWatch, notebookOn = () => false }) {
     // (v2 hidden notes) What a targeted pass (backfill, Refresh) is asked about hidden notes: { layered, watch } or null when
     // nothing is asked (not hosted, or no setting and no event note to look for). `layered`: this dossier is new (a backfill
-    // queued at admission) and has no notes yet. `watch`: this one person's locked event notes, when they are present.
+    // queued at admission) and has no notes yet, and Let people tell their secrets is off (the batch key follows it). `watch`: this one person's locked event notes, when they are present.
     // `tastes` (Refresh only): the pass is also shown this person's recorded tastes and ties to read (NSD11; read-only, nothing is returned or forwarded).
     function hostedTargetNotes(npc, { newDossier = false, messageId = null, tastes = false } = {}) {
         const adapter = adapterMeters();
         if (!adapter || !npc) return null;
-        const layered = newDossier && getSettings().layeredSecrets !== false && !(Array.isArray(npc.secrets) && npc.secrets.length);
+        const layered = newDossier && getSettings().layeredSecrets !== false && !(Array.isArray(npc.secrets) && npc.secrets.length) && !notebookOn(adapter);
         const watch = hostedEventWatch({ npcs: [npc] }, messageId);
         let reads = null;
         if (tastes === true) {

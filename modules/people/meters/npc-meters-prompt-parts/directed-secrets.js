@@ -5,10 +5,22 @@ import { firstUntold } from '../npc-meters-secrets-parts/open-list.js';
 // In a reply with a request the other secrets stay back, whatever the scene earns (owner approved, 20 Dec).
 export const KEEP_BACK = 'Lines marked (not yet told) are a person\'s real past: never contradict them or invent another. Keep them back in this reply.';
 
-/** What the Director asks the reply of `view` for: { asked: { person, note } | null }, or null while it asks for nothing (switch off, no Director). */
+/**
+ * What the Director asks the reply of `view` for: { asked: { person, note } | { event } | null, book? }, or null while it asks for nothing (switch off, no Director).
+ * `book`: the secrets notebook's lines for the same reply (director.notebook.lines: { notTold: [{ person, label, text }], known: [{ person, text }] }), only
+ * while the switch is on and the notebook answers; without it the pack's own secrets are listed as before.
+ */
 export function directedBy(view) {
-    const length = Number.isInteger(view?.chat?.length) ? view.chat.length : 0;
-    try { return view?.query?.('director.ready.now', view.preview ? { preview: true } : view.continued ? {} : { at: length }) ?? null; } catch { return null; }
+    if (typeof view?.query !== 'function') return null;
+    const length = Number.isInteger(view.chat?.length) ? view.chat.length : 0;
+    const args = view.preview ? { preview: true } : view.continued ? {} : { at: length };
+    let now = null;
+    try { now = view.query('director.ready.now', args) ?? null; } catch { return null; }
+    if (!now) return null;
+    let book = null;
+    try { book = view.query('director.notebook.lines', args) ?? null; } catch { book = null; }
+    const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item.person === 'string') : []);
+    return book && typeof book === 'object' ? { ...now, book: { notTold: list(book.notTold), known: list(book.known) } } : now;
 }
 
 /** The note of `rules` to list as not yet told for the person `id`: their first untold one that is not the asked one; null for none. */

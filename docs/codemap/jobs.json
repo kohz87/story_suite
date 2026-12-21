@@ -2081,5 +2081,6 @@
   "tests/people/death-check.test.js": "Tests the death check's parts: the flags, the prompt and answer reader, the questions store and the after-reply hook with a scripted model.",
   "tests/suite/integration/death-check.test.js": "Suite test of the death check with a scripted model: a died line kept on the reply through swipe, delete, Re-read and rebuild; alive, unsure, a failed call and the switch off; no practice from a check line.",
   "tests/ui/game/death-asks.test.js": "Tests the People page's death questions: which stay open, and Mark dead / Not dead at the top of the page.",
-  "modules/world/daily/stored.js": "World events, the daily step: leaves out of the stored step state the event rows that say only dormant and the cooldowns no later day reads, since that state is written whole on every stepped day."
+  "modules/world/daily/stored.js": "World events, the daily step: leaves out of the stored step state the event rows that say only dormant and the cooldowns no later day reads, since that state is written whole on every stepped day.",
+  "tests/people/npc-notebook-tail.test.js": "Tests: NPC State following the Director's secrets notebook: its not-yet-told and known lines in the tail, made-up secrets only kept back, told ones in the dossier, no event watch for them, and nothing changed with the switch off."
 }
