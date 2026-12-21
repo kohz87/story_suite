@@ -136,6 +136,8 @@ export function captureItem(ctx, line, env) {
         // (owner, 3 Dec: `+ item X | left at: <place>` gains it there, not in the Bag; only for a reply made with the rule)
         const leftWord = marked(ctx, 'itemsHere') && owner === 'party' && (!mountSaid.mount || marked(ctx, 'itemsHere2')) ? cleanName(labelOf(line, 'left at') ?? '') : '';
         const leaveAt = leftWord ? storedPlace(ctx, inv, leftWord) : null;
+        // (itemWeight: a story item known already and made a cart here weighs as a mount does from now on, before its load is asked)
+        if (mountSaid.mount && !created) unweighMount(ctx, inv, def);
         // Asked before the stacks change: `add` is weight on top of what is carried now (only your own load is held to it).
         // (itemWeight: what a `to:` gives away is not yours to carry: only what stays is held to your limit, what goes to the receiver's, if a carry module gives them one)
         const away = Boolean(leaveAt) || Boolean(cart && !cart.withParty);
@@ -153,8 +155,6 @@ export function captureItem(ctx, line, env) {
         const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null, cart?.key ?? null) : [])];
         if (cart) loadOnMount(inv, stacks, cart.key);
         if (owner !== 'party') for (const id of picked?.stacks ?? []) Object.assign(inv.stacks[id], { owner, in: box.id });
-        // (itemWeight: a story item known already and made a cart here weighs as a mount does from now on)
-        if (mountSaid.mount && !created) unweighMount(ctx, inv, def);
         if (mountSaid.mount) makeMounts(inv, stacks, def.name);
         if (bagSaid && !mountSaid.mount) makeBags(inv, stacks, def.name);
         if (leaveAt) {

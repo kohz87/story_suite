@@ -1,5 +1,6 @@
 // A new story item's load weight from its `+ item` line (owner, 21 Dec; rule mark `itemWeight`): `+ item Bathtub | weight: 30`. Only the def the
-// line creates takes it; a pack's item, a def the inventory already has (the first line that named it wins) and a weight the reader set in Edit stay.
+// line creates takes it; a pack's item, a def the inventory already has (the first line that named it wins) and a weight the reader set in Edit stay
+// (until a story item is made a mount or cart: then its weight goes, the reader's too).
 // A mount or cart carries rather than is carried: one by its name ("Packhorse", "Wheelbarrow") takes none, and a story item made one later loses it.
 
 import { labelOf } from '../../scene/domains/common.js';
