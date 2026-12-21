@@ -1,13 +1,13 @@
 // A clue's line as the world pulse tells it, the `~ clue` line that says it was shown, and the clue hidden where the reader reads what was sent.
 //
 // `~ clue <key>#<n> | quote: "…"`: the narrator showed the clue the pulse gave this very reply (its entry's `of`), and the quote (eight letters or more)
-// stands in the reply's own text. It writes `notebook.seen`; the line's own change, so a swipe, an edit or a Re-read decides it again. It reads no switch.
+// stands in the reply's own text (or across a dialogue tag: quote.js). It writes `notebook.seen`; the line's own change, so a swipe, an edit or a Re-read decides it again. It reads no switch.
 
-import { secretEventsShown } from '../../people/core/core-prompts-capture.js';
 import { resultsOf } from '../../world/pulse/effects-parts/results.js';
 import { readReady } from '../ready/domain.js';
 import { signLine } from '../ready/signs.js';
 import { LIMITS, readNotebook } from './domain.js';
+import { quoteStands } from './quote.js';
 
 const FIELDS = ['made', 'edits', 'marks', 'clues', 'seen'];
 
@@ -35,7 +35,7 @@ export function clueCheck(ctx, line) {
     if (typeof entry?.of !== 'string') return ctx.fail('REFUSED', '~ clue: no clue was shown in this reply.');
     if (String(line?.name ?? '').trim().toLowerCase() !== entry.of.toLowerCase()) return ctx.fail('REFUSED', '~ clue: that is not the clue shown in this reply.');
     const quote = Object.entries(line?.labels ?? {}).find(([label]) => label.trim().toLowerCase() === 'quote')?.[1];
-    if (!secretEventsShown({ secretEvents: ['clue'], secretEventEvidence: { clue: quote } }, ctx.chat?.reply ?? '').length) return ctx.fail('REFUSED', '~ clue: no quote found in this reply.');
+    if (!quoteStands(quote, ctx.chat?.reply ?? '', 'clue')) return ctx.fail('REFUSED', '~ clue: no quote found in this reply.');
     if (!Object.hasOwn(readNotebook(read('notebook')).seen, entry.of)) markTurn(ctx, 'seen', entry.of, now.turn);
     return { summary: '', narrate: false, data: { clue: entry.of } };
 }

@@ -1,0 +1,39 @@
+// Whether a `~ told` or `~ clue` line's quote stands in the reply's own text: as NPC State's quotes are read (eight letters or more, without case, spacing
+// or punctuation; "..." joins parts that each stand), or as two spoken pieces the narrator joined across a short dialogue tag ("…," he says, "…"): each
+// piece eight letters or more, standing in the reply in that order, with at most TAG_LETTERS letters and two quote marks (one closing, one opening) between them.
+
+import { secretEventsShown } from '../../people/core/core-prompts-capture.js';
+
+const PIECE_MIN = 8;
+const TAG_LETTERS = 50;
+const MARKS = /["'“”‘’«»„]/gu;
+
+// The text's letters and digits, lowercased, and where each stands in the text as lowercased and normalized (`text`).
+function lettersOf(value) {
+    const text = String(value ?? '').toLowerCase().normalize('NFKC');
+    let letters = '';
+    const at = [];
+    for (const { 0: char, index } of text.matchAll(/[\p{L}\p{N}]/gu)) { letters += char; at.push(index); }
+    return { text, letters, at };
+}
+
+// A quote of two pieces with the reply's tag between them: a split whose left piece is followed, a short tag on, by the right one, both spoken.
+function acrossTag(quote, reply) {
+    const { letters: said } = lettersOf(quote);
+    const { text, letters, at } = lettersOf(reply);
+    for (let cut = PIECE_MIN; cut <= said.length - PIECE_MIN; cut += 1) {
+        const [left, right] = [said.slice(0, cut), said.slice(cut)];
+        for (let from = letters.indexOf(left); from >= 0; from = letters.indexOf(left, from + 1)) {
+            const end = from + left.length;
+            const next = letters.indexOf(right, end);
+            if (next > end && next - end <= TAG_LETTERS && (text.slice(at[end - 1] + 1, at[next]).match(MARKS) ?? []).length >= 2) return true;
+        }
+    }
+    return false;
+}
+
+/** Whether `quote` stands in `reply` (the reply's own story text): whole, or across one dialogue tag. `key` names the line in NPC State's debug log. */
+export function quoteStands(quote, reply, key = 'quote') {
+    if (secretEventsShown({ secretEvents: [key], secretEventEvidence: { [key]: quote } }, reply).length) return true;
+    return typeof quote === 'string' && acrossTag(quote, reply);
+}

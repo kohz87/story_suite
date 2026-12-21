@@ -82,6 +82,21 @@ test('asked for with a ~ told line; told by a quote of the reply alone; misses, 
     valid(s);
 });
 
+test('a ~ told quote of two spoken pieces joined across the dialogue tag tells it; two pieces far apart do not', async () => {
+    const story = '"I can\'t see once the light goes," he says, hardly more than breath. The strap tugs, and the wagons roll on past the second shed and the ford. "Past the fire there\'s nothing, it\'s just black."';
+    const s = await notebookSuite({ records: only() });
+    await s.say([]);
+    await s.make();
+    const id = key(s);
+    await s.tell(story, [told(id, 'I can\'t see once the light goes. The strap tugs, and the wagons roll on.')]);
+    assert.deepEqual(s.out(), [['bram', 1, null]], 'speech and narration with no quote mark between: refused');
+    await s.swipe([]);
+    await s.tell(story.replace(' The strap tugs, and the wagons roll on past the second shed and the ford.', ''), [told(id, 'I can\'t see once the light goes. Past the fire there\'s nothing, it\'s just black.')]);
+    assert.deepEqual(s.out().at(-1).slice(2), ['told']);
+    assert.deepEqual(s.book().marks[id], { s: 'told', by: 'story', turn: s.book().marks[id].turn });
+    s.rebuilt('told across a tag');
+});
+
 test('a made-up secret passed over is asked again after the wait; three misses rest it', async () => {
     const s = await notebookSuite({ records: only() });
     await s.say([]);

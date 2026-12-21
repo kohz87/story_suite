@@ -1743,6 +1743,7 @@
   "modules/director/notebook/index.js": "The part `notebook` (behind `ready.on`): every secret the Director may ask for, the story's made-up ones kept here, at most three live, a made-up one told by `~ told`.",
   "modules/director/notebook/queries.js": "What others ask the notebook, null while the switch is off: NPC State's secret lines, the Secrets section's rows, and the people the story may make a secret up for.",
   "modules/director/notebook/read.js": "Reads the notebook's secrets from the state: the made-up ones, a person's NPC State entry, and each person's next secret not yet told, at most three of them live.",
+  "modules/director/notebook/quote.js": "Says whether a `~ told` or `~ clue` quote stands in the reply, whole or as two spoken pieces across a short dialogue tag.",
   "modules/director/notebook/told-line.js": "Reads `~ told` in a reply that was asked for that made-up secret, proves it by a quote of the reply alone and marks it told.",
   "modules/director/ready/ask-command.js": "The prelude command that stores what a reply is asked: the row, the slot `now` and the marks of world events, from the payload alone, so a Re-read asks the same.",
   "modules/director/ready/ask-hook.js": "Before a reply, with a switch on: picks at most one secret or piece of world news, sends its request as one kept line and the step that stores it.",
@@ -2131,6 +2132,7 @@
   "modules/director/notebook/clue-line.js": "A clue's line as the narrator reads it, the `~ clue` check that writes what was seen, the marks kept to their limit, and the clue's words hidden in what was sent and Model calls.",
   "modules/director/ready/sign-of.js": "Reads the sign a world pack gives one secret of someone, live from the pack's own entry.",
   "tests/director/notebook/clue-line.test.js": "Tests a clue's line told whole, its marks kept to 48 and its words hidden in what was sent.",
+  "tests/director/notebook/quote.test.js": "Tests a told or clue quote standing whole or across a dialogue tag, and refused when a piece is short, out of order, far off or not spoken.",
   "tests/people/director-clues.test.js": "Tests clues on the real host: a made-up secret's two clues and their timing, the request's waits, the `~ clue` line, a pack sign as a clue, and replay equal to live.",
   "tests/people/director-clues-leaks.test.js": "Tests that clue and sign words stay out of the page while the plan is hidden, Model calls, the Inspector and what was sent; an older reply's sign re-read as it was; the cost per reply.",
   "tests/people/helpers/clue-suite.js": "Test helper: the signs suite with someone who has no secret of his own, and readers for the notebook, the pulse line and the newest pulse entry."
