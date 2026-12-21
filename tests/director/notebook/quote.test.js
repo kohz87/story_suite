@@ -23,6 +23,8 @@ test('refused: a piece under eight letters, the pieces the wrong way round, too 
     assert.equal(quoteStands('I can\'t see once the light goes. Tib\'s strap tugs on.', '"I can\'t see once the light goes," he says, and Arn\'s ox lows. Tib\'s strap tugs on.'), false, 'apostrophes inside words are no quote marks');
     assert.equal(quoteStands('Somewhere past the second shed. The strap tugs.', 'Somewhere past the second shed, Tib stops talking. The strap tugs.'), false, 'narration, no quote mark between');
     assert.equal(quoteStands('I can\'t see once the light goes. Past the river there is a boat.', REPLY), false);
+    assert.equal(quoteStands('I keep it hidden from them all. She turns beneath the lamp.', '"I keep it hidden from them all," he says. "Yes." She turns beneath the lamp.'), false, 'speech, another quote, then narration');
+    assert.equal(quoteStands('Nobody knows about the boat. I never wanted to tell.', '"Nobody knows about the boat," Tib says. Brannock shakes his head, "I never wanted to tell."'), false, 'two speakers');
     assert.equal(quoteStands(undefined, REPLY), false);
     assert.equal(quoteStands('', REPLY), false);
 });

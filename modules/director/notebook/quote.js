@@ -1,6 +1,7 @@
 // Whether a `~ told` or `~ clue` line's quote stands in the reply's own text: as NPC State's quotes are read (eight letters or more, without case, spacing
 // or punctuation; "..." joins parts that each stand), or as two spoken pieces the narrator joined across a short dialogue tag ("…," he says, "…"): each
-// piece eight letters or more, standing in the reply in that order, with at most TAG_LETTERS letters and two quote marks (one closing, one opening) between them.
+// piece eight letters or more, standing in the reply in that order, with at most TAG_LETTERS letters, exactly two quote marks (one closing, one opening) and no
+// sentence stop between them but one closing the tag (so speech, a new sentence and more speech, or two speakers, are not one quote).
 
 import { secretEventsShown } from '../../people/core/core-prompts-capture.js';
 
@@ -18,6 +19,15 @@ function lettersOf(value) {
     return { text, letters, at };
 }
 
+// The text between two spoken pieces is a dialogue tag: exactly two quote marks and no sentence stop.
+// (one stop may close the tag just before the opening mark: "…," he says, hardly more than breath. "…")
+const tagBetween = gap => {
+    const plain = gap.replace(APOSTROPHE, '');
+    if ((plain.match(MARKS) ?? []).length !== 2) return false;
+    const opening = Math.max(...[...plain.matchAll(MARKS)].map(m => m.index));
+    return !/[.!?…]/u.test(plain.slice(0, opening).trimEnd().replace(/[.!?…]$/u, ''));
+};
+
 // A quote of two pieces with the reply's tag between them: a split whose left piece is followed, a short tag on, by the right one, both spoken.
 function acrossTag(quote, reply) {
     const { letters: said } = lettersOf(quote);
@@ -27,7 +37,7 @@ function acrossTag(quote, reply) {
         for (let from = letters.indexOf(left); from >= 0; from = letters.indexOf(left, from + 1)) {
             const end = from + left.length;
             const next = letters.indexOf(right, end);
-            if (next > end && next - end <= TAG_LETTERS && (text.slice(at[end - 1] + 1, at[next]).replace(APOSTROPHE, '').match(MARKS) ?? []).length >= 2) return true;
+            if (next > end && next - end <= TAG_LETTERS && tagBetween(text.slice(at[end - 1] + 1, at[next]))) return true;
         }
     }
     return false;
