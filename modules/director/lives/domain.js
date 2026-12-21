@@ -7,7 +7,7 @@
 // `marks` NPC State's reply count at which each of the last days began, oldest first, so a person's last reply there can be read as a day; with the
 // reply's place in the chat as a third number (marks written since the pulse's beats), so a memory's reply can be read as a day too.
 // `beats` the pulse's other words of people told (beats-marks.js): `c_` something you did comes back, `r_` someone from before, `h_` a change of heart, each
-// keyed by a hash of what it was about; made at the first draw.
+// keyed by a hash of what it was about; made at the first draw with `beats: 1` (a chat written before the beats has none).
 // A row is written once and never edited; a draw writes `now` whole. Deferred: a chat that never had the switch on stores nothing, and deleting the first
 // draw's reply leaves the later ones. `beats` is scratch (core/ops/rebase.js): a replay from a base saved without it (a sealed base, a savepoint from before
 // the beats) makes it, so a later mark still applies when the reply that made it is deleted.
@@ -51,4 +51,4 @@ function validate(slice) {
 }
 
 /** The domain as the part declares it. */
-export const livesDomain = Object.freeze({ initial: () => ({ rows: {}, told: {}, now: null, beats: {} }), deferred: true, snapshot: 'when-present', scratch: ['beats'], validate });
+export const livesDomain = Object.freeze({ initial: () => ({ rows: {}, told: {}, now: null }), deferred: true, snapshot: 'when-present', scratch: ['beats'], validate });

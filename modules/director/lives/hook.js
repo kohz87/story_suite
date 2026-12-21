@@ -1,5 +1,7 @@
 // After a reply, with the switch on: asks for a draw when the story day is another than at the last one. A Re-read draws again only where the reply had a draw
-// (whatever the switch says now) or is the chat's last, so reading an old reply again never puts a draw in the middle of the story.
+// (whatever the switch says now) or is the chat's last, so reading an old reply again never puts a draw in the middle of the story. The draw carries the reply's
+// place in the chat (`at`) and `beats: 1` (a draw made since the pulse's beats); a Re-read gives back the ones its earlier draw had, so a reply read again
+// after a middle delete keeps the place it was written at, and one written before the beats stays without them.
 
 import { slotValue } from '../../../core/slot.js';
 import { personaName } from '../../time/tracker/initiative.js';
@@ -15,9 +17,9 @@ export function livesHook(view, info = {}) {
     if (!Number.isSafeInteger(minutes)) return undefined;
     const now = slotValue(view.state.domains.lives?.now);
     if (now && Math.floor(minutes / DAY) === now.day) return undefined;
-    if (reread) {
-        const had = (Array.isArray(info.previous) ? info.previous : []).some(receipt => receipt?.type === DRAW);
-        if (!had && !(on && info.index === view.chat.length - 1)) return undefined;
-    }
-    return { commands: [{ type: DRAW, payload: { persona: personaName() } }] };
+    const had = reread ? (Array.isArray(info.previous) ? info.previous : []).find(receipt => receipt?.type === DRAW) : undefined;
+    if (reread && !had && !(on && info.index === view.chat.length - 1)) return undefined;
+    const was = had?.replan?.payload ?? {};
+    const marks = had ? { ...(was.beats === 1 ? { beats: 1 } : {}), ...(Number.isSafeInteger(was.at) ? { at: was.at } : {}) } : { beats: 1, ...(Number.isSafeInteger(info.index) ? { at: info.index } : {}) };
+    return { commands: [{ type: DRAW, payload: { persona: personaName(), ...marks } }] };
 }

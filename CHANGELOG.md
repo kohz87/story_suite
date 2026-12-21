@@ -10,6 +10,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Secrets: a made-up secret is no longer thrown away because its clues name the person or share a common word with it; one whose clues all fail is kept with none.
 - Background lives: someone from before, something you did and a change of heart now come at least eight replies apart, and take turns among themselves.
 - Background lives: a reply written before the background beats no longer gains one when you Re-read it.
+- Background lives: after you delete a reply in the middle, a Re-read of a later reply leaves the people's lives exactly as they were.
 - Skills: the narrator now reads each skill's short description (up to eight or so, best first), so a check names the skill that really covers the try.
 - Settings: the "Scene spoilers hidden by default" switch is gone from the Story page; nothing used it.
 - Story Director: with Let people tell their secrets on, secrets the story made up for people who matter are told like pack secrets, at most three people's secrets are in play at once, and your own wording of a secret is what the narrator gets.
