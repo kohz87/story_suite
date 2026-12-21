@@ -24,7 +24,7 @@ test('a thing left at one spot of a town is taken from a sibling spot of the sam
   await same(t, host, 'sibling spot');
 });
 
-test('another town, or the town itself named as a spot of another, stays out of reach', async t => {
+test('another town stays out of reach', async t => {
   const host = await left(t);
   await host.send('Away.', reply('You ride to Hill Cave.', ['~ place Hill Cave | kind: cave | region: Downs']));
   await host.send('Fetch.', reply('You wish for the blanket.', ['+ item Wool Blanket | from: Bluewatch / Stray Oar']));
