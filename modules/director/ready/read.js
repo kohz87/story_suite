@@ -1,13 +1,19 @@
-// What this part reads of the state: a pack secret's text (for the request alone; never stored here), whether one is out, and what a reply is still asked for.
+// What this part reads of the state: a secret's text (for the request alone; never stored here), whether one is out, and what a reply is still asked for.
+// A secret is a pack one (its text in the dossier, told in NPC State's `unlocked`) or a made-up one (the notebook's `made`, told in its `marks`).
 
 import { isTerminalNpcDeath } from '../../people/core/terminal-lifecycle.js';
 import { ownersOf } from '../../people/meters/npc-meters-parts/owners.js';
 import { normalizeSecrets } from '../../people/meters/npc-meters-secrets-parts/notes.js';
 import { readReady } from './domain.js';
+import { readNotebook } from '../notebook/domain.js';
+import { isMade } from '../notebook/read.js';
 
-/** The text of one pack secret of a person, '' when it is not there. */
+/** The text of one secret of a person, '' when it is not there: the reader's own words for it (the notebook's `edits`), else the made-up or pack text. */
 export function secretText(state, person, note) {
-    return normalizeSecrets(state?.domains?.people?.npcs?.[person]?.secrets).find(item => item.id === note && item.gate)?.text ?? '';
+    const { made, edits } = readNotebook(state?.domains?.notebook);
+    const first = isMade(note) ? (made[note]?.person === person ? made[note].text : '')
+        : normalizeSecrets(state?.domains?.people?.npcs?.[person]?.secrets).find(item => item.id === note && item.gate)?.text ?? '';
+    return first && typeof edits[note] === 'string' && edits[note] ? edits[note] : first;
 }
 
 /** Whether the person can still tell something: their dossier is there, living and not archived. */
@@ -20,8 +26,10 @@ export function canTell(state, person) {
 export function toldIn(state) {
     const people = state?.domains?.people;
     const bonds = people?.bonds?.npcs ?? {};
+    const { made, marks } = readNotebook(state?.domains?.notebook);
     let owners = null;
     return (person, note) => {
+        if (isMade(note)) return made[note]?.person === person && marks[note]?.s === 'told';
         const dossier = people?.npcs?.[person];
         if (!dossier) return false;
         owners ??= ownersOf(people.npcs);

@@ -1,6 +1,6 @@
 // Before a reply, with a switch on: picks at most one secret or piece of world news, sends its request as one kept line and the step that stores it. The text
-// is read from the stored person or the chronicle for this one prompt and goes nowhere else. On a Continue nothing is stored; the same request goes again
-// while that reply has not answered it.
+// is read from the stored person, the notebook or the chronicle for this one prompt and goes nowhere else. On a Continue nothing is stored; the same request
+// goes again while that reply has not answered it. The secrets are the notebook's (notebook/read.js secretsOf): a pack one or a made-up one, the live ones.
 
 import { slotValue } from '../../../core/slot.js';
 import { ASK, dayOf } from './ask-command.js';
@@ -9,6 +9,7 @@ import { newsOffers } from './news-read.js';
 import { givenUp, pickAsk } from './pick.js';
 import { ASKED } from './queries.js';
 import { readReady } from './domain.js';
+import { isMade, secretsOf } from '../notebook/read.js';
 import { secretText, toldIn } from './read.js';
 import { clockNow, skipFor } from './skip.js';
 import { newsText, requestText } from './wording.js';
@@ -16,7 +17,7 @@ import { newsText, requestText } from './wording.js';
 const kept = text => [{ text, keep: true }];
 const secretLines = (state, row, name, continued = false) => {
     const text = secretText(state, row.person, row.note);
-    return text ? kept(requestText({ name, text, id: row.note, continued })) : [];
+    return text ? kept(requestText({ name, text, id: row.note, continued, made: isMade(row.note) })) : [];
 };
 
 // A Continue: the same request again, with its own last line, while the reply it goes on has neither told nor held it.
@@ -36,7 +37,8 @@ export function askHook(view, info) {
     const switches = { on: settings.on === true, news: settings.news === true };
     if (!switches.on && !switches.news) return undefined;
     const { state } = view;
-    const open = () => { if (!switches.on) return []; try { return view.query('npc.secrets.open', {}) ?? []; } catch { return []; } };   // (no NPC State: nobody)
+    // (no NPC State: nobody; the people here, each with their next secret not yet told)
+    const open = () => (switches.on ? secretsOf(state, (name, args) => view.query(name, args)).filter(row => row.present) : []);
     if (info?.type === 'continue') return askAgain(view, switches, open);
     if (info?.commit === false) return undefined;
     const people = open();
