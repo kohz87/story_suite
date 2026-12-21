@@ -26,6 +26,6 @@ export const part = {
     hooks: { afterCapture: livesHook },
     settings: {
         defaults: { on: false },
-        schema: { on: { type: 'bool', label: 'People live on while you are away', help: 'When a story day passes, up to three people you have met get on with their goals. You hear how it went when you meet again. Needs the World pulse.' } },
+        schema: { on: { type: 'bool', label: 'People live on while you are away', help: 'When a story day passes, up to three people you have met get on with their goals. You hear how it went when you meet again, and now and then someone from before turns up, something you did comes back, someone has a change of heart or the scene gets a quiet moment. Needs the World pulse.' } },
     },
 };
