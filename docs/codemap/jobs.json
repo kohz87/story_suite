@@ -2123,7 +2123,7 @@
   "tests/people/lore-from-secrets.test.js": "Tests: each Arsveil secret that writes a fact, told by Mark revealed or a ~ reveal line, records its learned anchor and fact and opens the lore that waits on it.",
   "tests/modules/inventory/item-sibling-spot.test.js": "Tests the itemSibling mark: a thing left at one spot of a town is taken from a sibling spot, another town stays out of reach, an old reply refuses as before; replay equals live.",
   "modules/inventory/near-spot.js": "Says whether the scene is at another spot of the same town as a place, so a thing left at a sibling spot is near enough to take.",
-  "tests/people/refresh-real-store-host.test.js": "Tests Refresh every = 3 with NPC State's real index.js on the testkit's real host: the store keeps the seen and took marks, a Refresh runs every third reply, a rebuild keeps them."
+  "tests/people/refresh-real-store-host.test.js": "Tests Refresh every = 3 with NPC State's real index.js on the testkit's real host: the store keeps the seen and took marks, a Refresh runs every third reply, a rebuild keeps them.",
   "modules/director/notebook/clues.js": "Chooses the clue a reply may show in the world pulse's place for someone here whose secret is live (a made-up secret's two, a pack secret's sign read live), and whether the pulse can show one.",
   "modules/director/notebook/clue-line.js": "A clue's line as the narrator reads it, the `~ clue` check that writes what was seen, the marks kept to their limit, and the clue's words hidden in what was sent and Model calls.",
   "modules/director/ready/sign-of.js": "Reads the sign a world pack gives one secret of someone, live from the pack's own entry.",
