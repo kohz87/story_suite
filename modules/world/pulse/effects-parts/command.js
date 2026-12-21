@@ -54,7 +54,8 @@ export function pulseCommand(ctx, payload = {}, sources = undefined) {
     const word = !skipped && payload?.word === 1 ? wordEntry(before, { ctx, state, query, payload, at, clock }, sources) : null;
     const { cue = '', told = '', ...entry } = skipped ? { kind: 'SKIP', skipped, text: '' } : word ?? rollEntry({ ctx, director, state, query, scene, draw, at, clock, mode, reach: [1, 2, 3].includes(payload?.reach) ? payload.reach : 0, persona: typeof payload?.persona === 'string' ? payload.persona : '', v2, invents: settingsOf(ctx.settings).invents !== false, recent });
     const draft = ctx.draft('director');
-    draft.pulse = toSlot({ results: [...resultsOf(draft).filter(item => item.at !== at), { at, clock, ...entry, ...(payload?.age === 1 && foes ? { foes } : {}) }].slice(-RESULTS_MAX) });
+    // (`caught: 1`: the skip was caught up in a line, for the Director screen)
+    draft.pulse = toSlot({ results: [...resultsOf(draft).filter(item => item.at !== at), { at, clock, ...entry, ...(caught?.line ? { caught: 1 } : {}), ...(payload?.age === 1 && foes ? { foes } : {}) }].slice(-RESULTS_MAX) });
     // The line rides the reply's own receipt as its [Happened] cue (a prelude: previewed for the prompt, stored with the generated reply), so
     // a swipe, a regenerate or a delete of the reply takes the roll and its effects back; a CALM or skipped roll tells nothing.
     // A schedule shift happens out of sight: from `unseen: 1` (every new reply) its line is not told, so the narrator does not cut away to show it; the shift itself still applies.

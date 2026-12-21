@@ -7,9 +7,9 @@ import { BRAM, CLUES, SECRET, person } from './notebook-suite.js';
 const NOTHING = { Oren: 0, 'Sister Temiwa': 0 };
 const WORLD = /World this reply: [^\n]*/;
 
-/** The signs suite with Bram, who has no secret of his own; `make()` stores his made-up one after the newest reply. `signs: {}`: no pack sign. */
-export async function clueSuite({ signs = SIGNS, trust = NOTHING, ...rest } = {}) {
-    const records = { ...people({ oren: castFrom('oren'), temiwa: castFrom('temiwa') }), [BRAM]: person(BRAM, 'Bram') };
+/** The signs suite with Bram, who has no secret of his own; `make()` stores his made-up one after the newest reply. `signs: {}`: no pack sign; `bram`: his dossier's fields. */
+export async function clueSuite({ signs = SIGNS, trust = NOTHING, bram = {}, ...rest } = {}) {
+    const records = { ...people({ oren: castFrom('oren'), temiwa: castFrom('temiwa') }), [BRAM]: person(BRAM, 'Bram', bram) };
     const s = await signsSuite({ signs, trust, records, ...rest });
     const sid = () => s.host.store.carrierSid(s.host.store.headIndex());
     const make = async (clues = CLUES) => {

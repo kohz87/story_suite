@@ -39,7 +39,8 @@ const noHereSpans = value => JSON.parse(JSON.stringify(value ?? null, (key, item
     });
     return { ...item, spans };
 }));
-const plain = value => JSON.parse(JSON.stringify(noHereSpans(value), (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) || (key === 'here' && typeof item === 'string' && /^pl_/.test(item)) ? undefined
+// (and the world pulse step's `catchup: 1` of 21 Dec, on every new reply's payload: a jump of a month or more is caught up, none here)
+const plain = value => JSON.parse(JSON.stringify(noHereSpans(value), (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) || (key === 'catchup' && item === 1) || (key === 'here' && typeof item === 'string' && /^pl_/.test(item)) ? undefined
     : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : Array.isArray(item) && item.some(HERE_OP) ? item.filter(entry => !HERE_OP(entry)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
 // An old chat's greeting that holds a start line: the earlier build sent it, this one hides it. Both builds' sends are compared without it.

@@ -12,7 +12,7 @@
 //   checked: null | [{ minutes, rev, lapsed, overdue, pay, due }],   // the time part's last settle
 //   recap:   null | [{ fromMinutes, toMinutes, lines, threads, rev, at }], // its While away recap
 //   initiative: null | [{ at, round, key, name, recent: [{ key, round }] }], // NPC initiative's last pick (initiative.js)
-//   pulse: null | [{ results: [{ at, clock, kind, d20?, table?, who?, place?, text, effect?, skipped? }] }], // the World pulse (pulse/effects.js)
+//   pulse: null | [{ results: [{ at, clock, kind, d20?, table?, who?, place?, text, effect?, skipped?, caught? }] }], // the World pulse (pulse/effects.js)
 //   pulseQuiet: null | [{ on: bool }],                // the reader's quiet-scene flag
 // }
 // `turn` is this part's own: v1's rules count replies (`n`; a record changed in the last three

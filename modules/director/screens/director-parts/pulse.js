@@ -18,7 +18,7 @@ function pulseRow(entry) {
     const skipped = entry.kind === 'SKIP';
     return {
         at: entry.at, die: skipped ? '—' : String(entry.d20 ?? '—'), skipped, label: skipped ? 'Skipped' : label(entry.kind),
-        text: skipped ? (SKIPS[entry.skipped] ?? 'skipped') : (entry.text || (entry.kind === 'CALM' ? 'nothing happened' : '')),
+        text: skipped ? `${SKIPS[entry.skipped] ?? 'skipped'}${entry.caught === 1 ? ': the time since was told in one line' : ''}` : (entry.text || (entry.kind === 'CALM' ? 'nothing happened' : '')),
         effect: EFFECTS[entry.effect?.type] ?? '',
     };
 }

@@ -33,7 +33,8 @@ test('a 3-year skip: the next reply names someone who moved on and news that rea
     assert.match(first, /^World this reply: About 3 years have passed\. Let it show in passing, nothing explained: (Oren|Temiwa|Kest) has moved on \(their goal, "[^"]+", (has come closer|has met a setback|is reached)\); news of the region \(ev_lantern1 bridge falls\); what You built up in that time, only as the story told it\.$/);
     const told = JSON.stringify(s.lv().told);
     assert.equal(Object.keys(s.lv().told).length, 1, 'the person named is marked told');
-    assert.equal(s.pulse().at(-1).kind, 'SKIP');
+    assert.deepEqual([s.pulse().at(-1).kind, s.pulse().at(-1).caught], ['SKIP', 1]);
+    assert.equal(s.host.sdk.query('pulse.view', {})?.now?.text, 'time jumped ahead: the time since was told in one line');
     await s.swipe([]);
     assert.equal(line(s), first, 'a swipe tells the same');
     assert.equal(JSON.stringify(s.lv().told), told);
@@ -101,6 +102,43 @@ test('secrets ripen: after a skip of a month or more, a made-up secret\'s clue 2
     assert.ok(s.same());
     for (let i = 0; i < 4; i += 1) await s.host.st.deleteMessage(s.host.store.headIndex());
     assert.equal(s.book().skip, undefined, 'deleting the catch-up reply takes the mark back');
+    assert.ok(s.same());
+    assert.deepEqual(s.problems(), []);
+});
+
+test('two skips: deleting the first catch-up from the middle, or the reply the secret was made after, leaves the second\'s mark; rebuild equals live', async () => {
+    for (const drop of ['first', 'made']) {
+        const s = await clueSuite({ signs: {} });
+        await s.make();
+        const made = s.host.store.headIndex();
+        await s.say(['~ time +35d']);
+        await s.say([]);
+        const first = s.host.store.headIndex();
+        await s.say([]);
+        await s.say(['~ time +40d']);
+        await s.say([]);
+        const second = s.now().turn;
+        assert.equal(s.book().skip, second);
+        await s.host.st.deleteMessage(drop === 'first' ? first : made);
+        assert.ok(s.same(), drop);
+        assert.deepEqual(s.problems(), [], drop);
+        if (drop === 'first') assert.equal(s.book().skip, s.now().turn, 'the second catch-up\'s count, as it is read after the delete');
+    }
+});
+
+test('clue 1 of someone seen once comes after a skip; a quiet scene holds the line but the skip still counts', async () => {
+    const s = await clueSuite({ signs: {}, bram: { seenCount: 1 } });
+    await s.make();
+    for (let i = 0; i < 3; i += 1) { await s.say([]); assert.equal(s.line().includes(CLUES[0]), false, 'seen once: clue 1 waits'); }
+    await s.say(['~ time +45d']);
+    await s.host.sdk.command('director.pulse.quiet', { on: true });
+    await s.say([]);
+    assert.equal(caught(s), false, 'quiet');
+    assert.equal(s.book().skip, s.now().turn);
+    await s.host.sdk.command('director.pulse.quiet', { on: false });
+    const seen = [];
+    for (let i = 0; i < 3; i += 1) { await s.say([]); seen.push(s.line().includes(CLUES[0])); }
+    assert.ok(seen.includes(true), `clue 1 after the skip: ${seen}`);
     assert.ok(s.same());
     assert.deepEqual(s.problems(), []);
 });
