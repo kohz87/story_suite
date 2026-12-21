@@ -13,17 +13,13 @@ const PULSE = [
 const featureOf = (answers, id) => (answers?.features ?? []).find(f => f?.id === id) ?? null;
 const switchRow = (key, label, hint, on) => ({ key, type: 'sw', label, hint, value: on, default: null });
 
-// The Checks card: the two switches (features), the difficulty when none is written and the social strength.
-function checkSettings(answers, values) {
+// The Checks card: the two switches (features) and the social strength. (The difficulty when none is written is the adept task level, under Check numbers.)
+function checkSettings(answers) {
   const preroll = featureOf(answers, 'story-block.preroll');
   const social = featureOf(answers, 'npc-state-delta.social');
-  const own = Number.isFinite(values?.defaultDc)
-    ? [{ key: 'game.checks.defaultDc', type: 'num', label: 'Difficulty when none is written', value: values.defaultDc, default: 14 }]
-    : gameRows(answers, [['director.defaultDc', {}]]);
   return [
     ...(preroll ? [switchRow('game.preroll', 'Roll checks before the reply', null, preroll.on === true)] : []),
     ...(social ? [switchRow('game.socialDossier', 'Social checks use the dossier', 'trust and tension shift persuade, charm, intimidate', social.on === true)] : []),
-    ...own,
     ...gameRows(answers, [['director.socialScale', { label: 'Social checks: strength', hint: null }]]),
   ];
 }
@@ -37,7 +33,7 @@ export function selectGamePulse(read, ctx = {}) {
     pulse: { mode: pulse.mode },
     pulseRows: gameRows(ctx.answers, PULSE),
     recentPulses: pulse.recent.slice(0, RECENT_SHOWN),
-    checkRows: checkSettings(ctx.answers, ctx.checkValues),
+    checkRows: checkSettings(ctx.answers),
     numbers: checkNumbers(ctx.checkValues, ctx.answers),
     recentChecks: checkRows(read('checks.recent', { limit: RECENT_SHOWN })),
   };

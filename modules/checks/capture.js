@@ -4,7 +4,8 @@
 // `who` is the reader ("you", or the persona's name stored by Edit; with the mark checkYou, NPC State's player-name rule), a standalone actor, or a
 // person NPC State knows.
 // The check kind is always taught (with or without skills, RPG or not). Under the rule mark rollChain it also reads `- check <number> — not reached`
-// (unreached.js), taught only on the pre-roll's own tail line. Public face: the kind, its apply and the two `who:` lookups.
+// (unreached.js), taught only on the pre-roll's own tail line. Under the rule mark rankTasks the difficulty is a task level (difficulty.js).
+// Public face: the kind, its apply and the two `who:` lookups.
 
 import { blockText } from '../../core/prompt-blocks/block-text.js';
 import { CHECKS_PROMPT_BLOCKS } from './prompt-blocks.js';
@@ -49,7 +50,10 @@ export function applyCheck(ctx, line) {
     if (!skill && !statWord) ctx.fail('INVALID', 'A check needs a skill or a stat.');
     // (static mark skillsPass: the reply's own, or a pre-roll's line made under it)
     const pass = passOn(ctx) || line?.skillsPass === true;
-    const dc = labels.dc === undefined || labels.dc === '' ? undefined : dcOf(labels.dc, checkNumbers(ctx, pass), pass);
+    // (static mark rankTasks: the same; the difficulty names the rank the task takes)
+    const ranked = ctx.carrier?.rules?.includes('rankTasks') === true || line?.rankTasks === true;
+    const dc = labels.dc === undefined || labels.dc === '' ? undefined : dcOf(labels.dc, checkNumbers(ctx, pass, ranked), pass, ranked);
+    if (dc === null && ranked) ctx.fail('INVALID', 'The difficulty is novice, apprentice, adept, expert, master, grandmaster, legend or a number from 1 to 40.');
     if (dc === null) ctx.fail('INVALID', 'The difficulty is easy, fair, normal, hard, very hard, near impossible or a number from 1 to 40.');
     if (!ctx.source?.evidence) ctx.fail('REFUSED', 'A check is rolled on a reply, and there is none yet: send a message first.');
     const payload = { skill: skill || statWord, evidence: ctx.source.evidence };
@@ -64,10 +68,14 @@ export function applyCheck(ctx, line) {
     if (ctx.carrier?.rules?.includes('normalWord') === true || line?.normalWord === true) payload.normalWord = true;
     // (static mark rollTeaches: the same; only for a skill the line names, never a bare stat)
     if (skill && (ctx.carrier?.rules?.includes('rollTeaches') === true || line?.rollTeaches === true)) payload.rollTeaches = true;
+    if (ranked) payload.rankTasks = true;
     if (dc !== undefined) payload.dc = dc;
     // (a pre-rolled list numbers its rolls: precheck-chain.js)
     if (Number.isSafeInteger(line?.chain)) payload.chain = line.chain;
     if (labels.who) Object.assign(payload, rollerOf(ctx, labels.who));
+    // (rankTasks: a `vs:` line, or a pre-roll's `opposed:` (someone works against the try, check-line.js), is contested whether or not NPC
+    // State knows the name: it always rolls, roll-command.js)
+    if (ranked && (labels.vs || labels.opposed)) payload.contested = true;
     if (labels.vs) {
         const identity = ask(ctx, 'npc.identity', { name: labels.vs });
         if (identity.ok && identity.value?.id) payload.targetNpc = identity.value.id;

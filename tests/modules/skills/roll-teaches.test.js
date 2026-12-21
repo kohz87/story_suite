@@ -11,7 +11,7 @@ import { MAX_SKILLS } from '../../../modules/skills/ids.js';
 import { added, begin, checks, reply, skills } from './host-setup.js';
 import { unmarked } from './skills-pass-helpers.js';
 
-const paid = row => (row.band === 'failure' ? 5 : row.band === 'great' || (row.band === 'success' && row.dc > 14) ? 20 : 10);
+const paid = row => (row.band === 'failure' ? 5 : row.band === 'great' || (row.band === 'success' && row.dc > 11) ? 20 : 10);
 const row = (host, name) => host.sdk.query('skills.skill', { name });
 const problems = host => host.turn.problems().filter(item => !item.quiet).map(item => item.message);
 const live = (host, label) => {
@@ -160,7 +160,7 @@ test('an older pre-roll (stored without the rule) adds no skill on Re-read', asy
     const { hookEntries } = host.registry;
     const older = fn => Object.assign(async (...args) => {
         const result = await fn(...args);
-        for (const command of result?.commands ?? []) delete command.payload.rollTeaches;
+        for (const command of result?.commands ?? []) { delete command.payload.rollTeaches; delete command.payload.rankTasks; }
         return result;
     }, { timeoutMs: fn.timeoutMs });
     host.registry.hookEntries = name => (name === 'beforeGenerate' ? hookEntries(name).map(entry => ({ ...entry, fn: older(entry.fn) })) : hookEntries(name));

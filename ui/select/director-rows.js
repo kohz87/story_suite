@@ -10,11 +10,11 @@ const C = 'checks';
 const row = (group, key, module, field, label, extra = {}) => ({ group, key: `director.${key}`, module, field, label, ...extra });
 
 export const DIRECTOR_ROWS = Object.freeze([
-  row(G.checks, 'defaultDc', C, 'defaultDc', 'Difficulty when none is written'),
   row(G.checks, 'social', C, 'social', 'Add how a person feels about you (NPC State)'),
   row(G.checks, 'socialScale', N, 'socialScale', 'Feelings in social checks: strength', { unit: '%', tags: ['merged:D6'] }),
   row(G.checks, 'socialCap', N, 'socialCap', 'Feelings in social checks: most a check moves'),
-  ...Object.entries(NUMBER_SCHEMA).filter(([field]) => field !== 'defaultDc').map(([field, def]) => row(G.numbers, `check.${field}`, C, field, def.label, def.hint ? { hint: def.hint } : undefined)),
+  // (a number only older replies read, `older`, is not shown: the task levels took its place)
+  ...Object.entries(NUMBER_SCHEMA).filter(([, def]) => def.older !== true).map(([field, def]) => row(G.numbers, `check.${field}`, C, field, def.label, def.hint ? { hint: def.hint } : undefined)),
   row(G.spoilers, 'hideBehind', D, 'screens.hideBehind', 'Plan spoilers hidden by default', { hint: 'Agendas, planned beats, clocks and secrets stay hidden on the game screen’s Story page until you show them', tags: ['merged:D12'] }),
   row(G.secrets, 'tellSecrets', D, 'ready.on', 'Let people tell their secrets', { hint: 'When someone trusts you enough, the narrator is asked to let one of their secrets come out, one at a time. Someone you have met with no secret of their own may be given a made-up one, written by a side call after a reply (the Story page’s Secrets section shows it). Small signs may come first, if the world pack has them and the World pulse is on.', tags: ['cost:tokens'] }),
   row(G.secrets, 'liveSecrets', D, 'ready.live', 'Secrets in play at once', { hint: 'How many people’s secrets the Director keeps ready to come out, 3 to 5. It still brings in at most one a reply.' }),

@@ -9,7 +9,8 @@ import { checksModule } from '../../../modules/checks/module.js';
 import { skillsModule } from '../../../modules/skills/module.js';
 import { unmarked } from './skills-pass-helpers.js';
 
-for (const [word, dc, difficulty] of [['very hard', 18, 'very hard'], ['near impossible', 20, 'near impossible'], ['fair', 12, 'fair'], ['normal', 14, 'normal']]) {
+// (rule mark rankTasks: an older word is rolled as its task level, named for it; a level word as itself)
+for (const [word, dc, difficulty] of [['very hard', 17, 'master'], ['near impossible', 20, 'grandmaster'], ['fair', 8, 'apprentice'], ['normal', 11, 'adept'], ['legend', 23, 'legend'], ['expert', 14, 'expert']]) {
     test(`a pre-roll of "${word}" is rolled against ${dc}, and a Re-read keeps it`, async t => {
         let sdk;
         const director = createModule({ host: { settings: id => sdk?.settings(id) ?? {}, substitute: text => text } });
@@ -35,7 +36,7 @@ test('a pre-roll stored without normalWord, on a reply without the mark, keeps n
     // (the pre-roll as a build before the mark stored it)
     const older = fn => Object.assign(async (...args) => {
         const result = await fn(...args);
-        for (const command of result?.commands ?? []) delete command.payload.normalWord;
+        for (const command of result?.commands ?? []) { delete command.payload.normalWord; delete command.payload.rankTasks; }
         return result;
     }, { timeoutMs: fn.timeoutMs });
     const { hookEntries } = host.registry;
@@ -47,7 +48,8 @@ test('a pre-roll stored without normalWord, on a reply without the mark, keeps n
     assert.deepEqual(word(host), [14, null]);
 });
 
-const LINES = [['', true, [14, 'normal']], [' | dc: normal', true, [14, 'normal']], [' | dc: fair', true, [12, 'fair']], ['', false, [14, null]]];
+// (rule mark rankTasks: no dc is the adept task level, and an older word reads as its level)
+const LINES = [['', true, [11, 'adept']], [' | dc: normal', true, [11, 'adept']], [' | dc: fair', true, [8, 'apprentice']], ['', false, [14, null]]];
 
 for (const [label, marked, expected] of LINES) {
     test(`a \`? check\` line${label || ' with no dc'}${marked ? '' : ' on a reply without normalWord'} stores ${expected[1]}, live and on Re-read`, async t => {

@@ -36,9 +36,11 @@ function partsOf(row, rarity, numbers, item = null) {
 /**
  * → { on, parts, practise({ check, band }) → { taught?, told?, spent?, undo?, teaches? } | null } for `skill` (`enabled`: skill-standing.js says whether this check gets a skill
  * part; `spent`: the strain's line for a wound at Spent) as rolled by `roller`: { reader: true } for the reader, { person: { key, name } } for a person NPC State knows (`key`: the dossier's id), or
- * neither (a standalone actor who is not the reader: no skill). `dc`: the check's difficulty; `pass`: the rule mark skillsPass; `teaches`: the rule mark rollTeaches.
+ * neither (a standalone actor who is not the reader: no skill). `dc`: the check's difficulty; `pass`: the rule mark skillsPass; `teaches`: the rule mark rollTeaches;
+ * `ranked`: the rule mark rankTasks, passed on to the practice. With a skill found, `rank` is its rank (0 Novice … 6 Legend); `practise({ unrolled: true })`
+ * is a pass without a roll, practised as a trivial success.
  */
-export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers, dc, pass = false, teaches = false }) {
+export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers, dc, pass = false, teaches = false, ranked = false }) {
     if (enabled !== true) return NONE;
     const person = roller.person ?? null;
     if (!person && !roller.reader) return NONE;
@@ -49,13 +51,15 @@ export function skillUse(ctx, { enabled, skill, tried = '', roller, numbers, dc,
     // (the try as Strain reads it: the difficulty under skillsPass, else the skill's own cost)
     const strain = pass ? { dc } : { cost: row.cost };
     const strained = tryEffects({ strain: 0, ...strain, band: 'success', numbers }).strainSteps > 0;
-    const rule = pass ? { skillsPass: true } : {};
+    const rule = { ...(pass ? { skillsPass: true } : {}), ...(ranked ? { rankTasks: true } : {}) };
     return {
         on: true,
+        rank: row.rank,
         parts: [...partsOf(row, gear?.made === true ? gear.rarity : null, numbers, gear?.item), ...(strained ? spentParts(ctx, person, strain, numbers) : [])],
-        practise: ({ check, band }) => {
+        practise: ({ check, band, unrolled = false }) => {
             const before = marksOf(ctx, person, row);
-            const out = person ? ctx.call('people.practice', { id: person.key, skill: row.name, check, band, dc, ...rule }) : ctx.call('skills.practice', { skill: row.id, check, band, dc, ...rule, ...(teaches ? { takesBack: true } : {}) });
+            const given = { check, band, dc, ...rule, ...(unrolled ? { unrolled: true } : {}) };
+            const out = person ? ctx.call('people.practice', { id: person.key, skill: row.name, ...given }) : ctx.call('skills.practice', { skill: row.id, ...given, ...(teaches ? { takesBack: true } : {}) });
             const result = out?.data?.v2?.result;
             const gained = Number.isSafeInteger(result?.gained) ? result.gained : 0;
             const taught = gained > 0 ? { gained, ...(typeof result.rankUp === 'string' && result.rankUp ? { rankUp: result.rankUp } : {}) } : null;

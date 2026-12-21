@@ -48,7 +48,7 @@ export function parseClassifierAnswer(answer, { readerNames = [], companions = [
         lines.push(line);
     }
     if (lines.length) return { lines };
-    if (bad) return { error: `"${bad}" is not a usable check line (a skill word and dc: easy, fair, normal, hard, very hard, near impossible or a number)` };
+    if (bad) return { error: `"${bad}" is not a usable check line (a skill word and dc: novice, apprentice, adept, expert, master, grandmaster, legend or a number)` };
     const first = body.split(/\r?\n/).map(part => part.replace(/\*\*|`/g, '').trim()).find(Boolean) ?? '';
     if (NONE.test(first)) return { none: true };
     return { error: `"${clip(first, 80)}" is neither a check line nor none` };

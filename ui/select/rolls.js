@@ -35,7 +35,9 @@ function rollOf(raw) {
   const parts = (Array.isArray(raw.parts) ? raw.parts : []).map(partOf).filter(Boolean).slice(0, MAX_PARTS);
   const difficulty = Number.isFinite(raw.difficulty) ? String(Math.round(raw.difficulty)) : text(raw.difficulty, 32) || null;
   const total = Math.round(raw.total);
-  const die = Number.isFinite(raw.die) ? Math.round(raw.die) : null;
+  // (a task below the roller's rank passed without a roll: no die, the rank named before the difficulty)
+  const unrolled = raw.unrolled === true;
+  const die = Number.isFinite(raw.die) && !unrolled ? Math.round(raw.die) : null;
   const sum = [die === null ? null : `d20 ${die}`, ...parts.map(part => `${signed(part.amount)} ${part.label}`)].filter(Boolean).join(' ');
   // (a pre-rolled try the story never got to: its chip says so, uncoloured)
   const unreached = text(raw.note, 120) === 'not reached';
@@ -50,15 +52,16 @@ function rollOf(raw) {
     tone: unreached ? null : BAND[band].tone,
     word: BAND[band].word,
     // the folded chip: "Persuade 12 · success"
-    line: unreached ? `${what} · not reached` : `${what} ${total} · ${BAND[band].word}`,
+    line: unreached ? `${what} · not reached` : unrolled ? `${what} · no roll · ${BAND[band].word}` : `${what} ${total} · ${BAND[band].word}`,
     // the open roll's line, in its parts: "hard (14)", "d20 13 + 3 rank =" (the total and the word follow), then what the roll gave ("practice +5")
     against: [text(raw.rank, 24), difficulty ? against(difficulty) : ''].filter(Boolean).join(' · ') || null,
-    sum: `${sum ? `${sum} ` : ''}=`,
+    sum: unrolled ? 'passes without a roll' : `${sum ? `${sum} ` : ''}=`,
+    unrolled,
     note: text(raw.note, 120) || null,
   };
 }
 
-/** `rows` (the rolls answer for one reply: an array, or anything else for none) → [{ who, what, difficulty, die, parts, total, band, tone, word, line, against, sum, note }] in order. */
+/** `rows` (the rolls answer for one reply: an array, or anything else for none) → [{ who, what, difficulty, die, parts, total, band, tone, word, line, against, sum, unrolled, note }] in order. */
 export function rollsOf(rows) {
   return (Array.isArray(rows) ? rows : []).map(rollOf).filter(Boolean).slice(0, MAX_ROLLS);
 }

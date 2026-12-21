@@ -29,8 +29,11 @@ test('the Director section has the rows of the mock that a real setting backs, w
   const rows = vm.sections.find(s => s.id === 'director').rows;
   assert.deepEqual(rows.map(r => r.key), DIRECTOR_ROWS.filter(r => r.module === D || r.module === 'checks').map(r => r.key));
   const stored = host.sdk.settings(D);
-  assert.equal(rowOf(port, 'director.defaultDc').value, host.sdk.settings('checks').defaultDc);
-  assert.equal(rowOf(port, 'director.check.dcHard').value, 16);
+  // (rule mark rankTasks: the task levels took the place of the difficulty words and the default difficulty, which older replies still read)
+  assert.equal(rowOf(port, 'director.check.levelAdept').value, host.sdk.settings('checks').levelAdept);
+  assert.equal(rowOf(port, 'director.check.levelExpert').value, 14);
+  for (const key of ['director.defaultDc', 'director.check.dcEasy']) assert.equal(rowOf(port, key), undefined, key);
+  assert.deepEqual([rowOf(port, 'director.check.dcHard').label, rowOf(port, 'director.check.dcHard').value], ['Strain: one step from difficulty', 16], 'Strain still counts from it');
   assert.equal(rowOf(port, 'director.pulse').value, 'Lively');
   assert.equal(rowOf(port, 'director.when').value, 'When I ask');
   assert.equal(rowOf(port, 'director.faces').value, '1 a day');
@@ -56,7 +59,7 @@ test('a change writes the same stored value as the old view (settings.set(module
 
 test('the check numbers write the checks module\'s own settings', async t => {
   const { host, port } = await live(t);
-  for (const [key, field, value] of [['director.defaultDc', 'defaultDc', 12], ['director.check.gearRare', 'gearRare', 4], ['director.social', 'social', false]]) {
+  for (const [key, field, value] of [['director.check.levelAdept', 'levelAdept', 12], ['director.check.gearRare', 'gearRare', 4], ['director.social', 'social', false]]) {
     assert.equal((await port.command('settings.set', { key, value })).ok, true, key);
     assert.equal(host.sdk.settings('checks')[field], value);
     assert.equal(rowOf(port, key).value, value);

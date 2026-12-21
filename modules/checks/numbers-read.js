@@ -7,6 +7,7 @@ import { BEFORE_PASS_DEFAULTS, NUMBER_DEFAULTS, NUMBER_SCHEMA, OLD_RANK_DEFAULTS
 export const RANK_NAMES = Object.freeze(['Novice', 'Apprentice', 'Adept', 'Expert', 'Master', 'Grandmaster', 'Legend']);
 
 const RANK_KEYS = Object.freeze(['rankNovice', 'rankApprentice', 'rankAdept', 'rankExpert', 'rankMaster', 'rankGrandmaster', 'rankLegend']);
+const LEVEL_KEYS = Object.freeze(['levelNovice', 'levelApprentice', 'levelAdept', 'levelExpert', 'levelMaster', 'levelGrandmaster', 'levelLegend']);
 const WEIGHT_KEYS = Object.freeze(['weightNovice', 'weightApprentice', 'weightAdept', 'weightExpert', 'weightMaster', 'weightGrandmaster']);
 
 function intOf(source, key, defaults = NUMBER_DEFAULTS) {
@@ -17,7 +18,7 @@ function intOf(source, key, defaults = NUMBER_DEFAULTS) {
 
 /**
  * The check numbers from the settings (`settings` may be null or any object). → {
- *   defaultDc, words: { easy, fair, hard, 'very hard', 'near impossible' }, ranks: [7 bonuses, Novice first],
+ *   defaultDc, words: { easy, fair, hard, 'very hard', 'near impossible' }, levels: [7 task levels, novice first], ranks: [7 bonuses, Novice first],
  *   gear: { common, uncommon, rare, epic, legendary }, practice: { trivial, failure, success, hardSuccess, use: [gain 1, gain 2, gain 3] },
  *   weights: [7 percentages, Novice first; Legend is 0: no practice counts toward it], strain: { spentSteps, badWounds }, woundHealDays }.
  */
@@ -27,6 +28,7 @@ export function numbersOf(settings, defaults = NUMBER_DEFAULTS) {
     return {
         defaultDc: read('defaultDc'),
         words: { easy: read('dcEasy'), fair: read('dcFair'), hard: read('dcHard'), 'very hard': read('dcVeryHard'), 'near impossible': read('dcNearImpossible') },
+        levels: LEVEL_KEYS.map(read),
         ranks: RANK_KEYS.map(read),
         gear: { common: read('gearCommon'), uncommon: read('gearUncommon'), rare: read('gearRare'), epic: read('gearEpic'), legendary: read('gearLegendary') },
         practice: { trivial: read('practiceTrivial'), failure: read('practiceFailure'), success: read('practiceSuccess'), hardSuccess: read('practiceHardSuccess'), use: [read('practiceUse'), read('practiceLesson'), read('practiceBreakthrough')] },
@@ -48,7 +50,9 @@ export function ranksBefore(chosen) {
 /**
  * The numbers a reply reads: with the rule mark skillsPass (`pass`), numbersOf(settings); without it, a value the reader chose wins, else the
  * default from before the mark. `chosen` is only what the reader set (ctx.chosenSettings); null when the host cannot tell, then `settings`.
+ * With the rule mark rankTasks (`ranked`) the default difficulty is the adept task level (the words stay: Strain reads them).
  */
-export function numbersFor(settings, chosen, pass) {
-    return pass ? numbersOf(settings) : numbersOf(chosen ?? settings, { ...NUMBER_DEFAULTS, ...BEFORE_PASS_DEFAULTS });
+export function numbersFor(settings, chosen, pass, ranked = false) {
+    const numbers = pass ? numbersOf(settings) : numbersOf(chosen ?? settings, { ...NUMBER_DEFAULTS, ...BEFORE_PASS_DEFAULTS });
+    return ranked ? { ...numbers, defaultDc: numbers.levels[2] } : numbers;
 }

@@ -19,7 +19,7 @@ test('an untrained roll at hard or above strains the reader and a companion, bel
     const { host, live } = await begin(t);
     await host.send('1.', reply('Up.', '? check Athletics — an ordinary climb | dc: normal', '? check Singing — a tune | who: Sai | dc: fair'));
     assert.deepEqual([mine(host).strain.stage, theirs(host).strain.stage], [0, 0]);
-    await host.send('2.', reply('Leap.', '? check Athletics — the gap | dc: very hard', '? check Swimming — the weir | who: Sai | dc: hard'));
+    await host.send('2.', reply('Leap.', '? check Athletics — the gap | dc: grandmaster', '? check Swimming — the weir | who: Sai | dc: master'));
     assert.deepEqual([mine(host).strain.stage, theirs(host).strain.stage], [2, 1]);
     quiet(host);
     await reread(host, 'untrained');
@@ -28,7 +28,7 @@ test('an untrained roll at hard or above strains the reader and a companion, bel
 
 test('turning Skills off after an untrained strain keeps it on Re-read', async t => {
     const { host } = await begin(t);
-    await host.send('1.', reply('Leap.', '? check Athletics — the gap | dc: very hard'));
+    await host.send('1.', reply('Leap.', '? check Athletics — the gap | dc: grandmaster'));
     const before = JSON.stringify(host.head().domains.skills);
     host.features.set('skills.enabled', false);
     assert.equal((await host.turn.reread(host.ctx.chat.length - 1)).ok, true);
@@ -39,17 +39,17 @@ test('turning Skills off after an untrained strain keeps it on Re-read', async t
 test('a reply without the mark strains nothing for a roll with no matching skill', async t => {
     const { host, live } = await begin(t);
     const restore = unmarked(host, 'skillsPass');
-    await host.send('1.', reply('Leap.', '? check Athletics — the gap | dc: very hard', '? check Swimming — the weir | who: Sai | dc: very hard'));
+    await host.send('1.', reply('Leap.', '? check Athletics — the gap | dc: grandmaster', '? check Swimming — the weir | who: Sai | dc: grandmaster'));
     restore();
     assert.deepEqual([mine(host).strain.stage, theirs(host).strain.stage], [0, 0]);
     await reread(host, 'unmarked');
     live('unmarked');
 });
 
-// Both to Spent (a very hard try twice), then hard tries until one of each has failed.
+// Both to Spent (a grandmaster try twice, two steps each), then hard tries until one of each has failed.
 async function failAtSpent(host, who, name) {
     const call = (text, dc) => reply(text, `? check ${name} — ${text}${who ? ` | ${who}` : ''} | dc: ${dc}`);
-    for (const n of [1, 2]) await host.send(`${n}.`, call(`ready ${n}`, 'very hard'));
+    for (const n of [1, 2]) await host.send(`${n}.`, call(`ready ${n}`, 'grandmaster'));
     for (let n = 0; n < 40; n += 1) {
         await host.send(`try ${n}.`, call(`mark ${n}`, 40));
         if (checks(host).at(-1).band === 'failure') return rolled(host).at(-1);

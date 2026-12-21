@@ -18,7 +18,7 @@ test('a day\'s facts and the [Earlier days] lines carry no practice; the reply\'
     t.after(() => host.close());
     await host.send('Hello.', reply('The yard is dark.', '~ time June 2, 1200, 08:00 am'));
     assert.equal((await sdk.command('skills.apply', { write: 'wr_create01', skills: [{ name: 'Archery', rank: 'Adept' }] }, { cause: 'ui' })).ok, true);
-    await host.send('I shoot.', reply('You draw.', '~ time June 3, 1200, 08:00 am', '? check Archery — the mark | dc: fair'));
+    await host.send('I shoot.', reply('You draw.', '~ time June 3, 1200, 08:00 am', '? check Archery — the mark | dc: adept'));   // (rankTasks: at the roller's own rank it rolls)
     const index = host.ctx.chat.length - 1;
     assert.match(sdk.query('reply.rolls', { index })[0].note, PRACTICE);
     for (const day of [4, 5, 6]) await host.send(`Day ${day}.`, reply('A day passes.', `~ time June ${day}, 1200, 08:00 am`));

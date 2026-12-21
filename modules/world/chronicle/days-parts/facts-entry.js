@@ -9,6 +9,7 @@ import { itemOf, keyOf, pickHappened, pushUnique } from './shared-facts.js';
 import { cut, flat } from './shared-text.js';
 import { isInt, isRecord, text } from './shared-values.js';
 import { MAX_ITEM, MAX_WORLD } from './text-caps.js';
+import { EXPERT_FAILURE } from '../../../checks/rank-pass.js';
 
 // ---- facts out of one day's receipts ----------------------------------------------------------
 
@@ -142,7 +143,8 @@ export function entryOf(receipts, day = null, { lasting = null, present = null }
 /** What a receipt tells under "happened": its summary, or '' for a receipt that is bookkeeping, told elsewhere or the model's own echo. */
 function happenedText(receipt) {
     if (isBookkeeping(receipt) || TOLD_ELSEWHERE.has(receipt.type)) return '';
-    const said = cut(receipt.summary, MAX_ITEM);
+    // (a check's line for the narrator after an Expert's failure is said once, under [Happened]: no fact of the day; it is new with the rule mark rankTasks)
+    const said = cut(typeof receipt.summary === 'string' ? receipt.summary.replaceAll(` ${EXPERT_FAILURE}`, '') : receipt.summary, MAX_ITEM);
     return said && !ECHO.test(said) ? said : '';
 }
 

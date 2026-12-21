@@ -1,6 +1,6 @@
 // What one use teaches, in practice points before the rank's weight (progress.js applies the weight):
 // a check by its band and difficulty (a failure, a trivial success, a success above the default difficulty: a hard one, any other success; trivial
-// is below the easy word's number; the numbers decide the points and what counts as trivial or hard), a lesson by the threat of the foe kind (5 times the lesson factor), and a
+// is below the easy word's number, or under the rule mark rankTasks a pass without a roll; the numbers decide the points and what counts as trivial or hard), a lesson by the threat of the foe kind (5 times the lesson factor), and a
 // training line by its sessions (one point a session, at most the days the clock moved, at least one, at most 60, or less when it shares the skip's 60). Pure.
 
 import { threatFactor } from './threat.js';
@@ -10,11 +10,16 @@ export const MAX_SESSIONS = 60;
 
 const LESSON_BASE = 5;
 
-/** The points of one check: `band` is great, success, at a cost or failure; `dc` the difficulty; `numbers` is numbersOf(settings); `pass` the rule mark skillsPass, under which a great success always pays a hard success. */
-export function practiceGain({ band, dc }, numbers, pass = false) {
+/**
+ * The points of one check: `band` is great, success, at a cost or failure; `dc` the difficulty; `numbers` is numbersOf(settings); `pass` the rule mark
+ * skillsPass, under which a great success always pays a hard success; `ranked` the rule mark rankTasks, under which only a pass without a roll
+ * (`unrolled`) is trivial and a success above the adept task level (numbers.defaultDc then) is a hard one.
+ */
+export function practiceGain({ band, dc, unrolled = false }, numbers, pass = false, ranked = false) {
+    if (ranked && unrolled === true) return numbers.practice.trivial;
     if (band === 'failure') return numbers.practice.failure;
     if (pass && band === 'great') return numbers.practice.hardSuccess;
-    if (dc < numbers.words.easy) return numbers.practice.trivial;
+    if (!ranked && dc < numbers.words.easy) return numbers.practice.trivial;
     if ((band === 'great' || band === 'success') && dc > numbers.defaultDc) return numbers.practice.hardSuccess;
     return numbers.practice.success;
 }

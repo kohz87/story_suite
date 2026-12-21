@@ -1,4 +1,4 @@
-// `reply.rolls`: the checks one reply rolled, as the reply's Rolls fold reads them: [{ who, skill, difficulty, die, parts, total, band }].
+// `reply.rolls`: the checks one reply rolled, as the reply's Rolls fold reads them: [{ who, skill, difficulty, die, parts, total, band, unrolled?, rank? }].
 // Built only from the reply's own receipts (each `? check` names its row in the Checks module's roll history, read on the state asked on), so
 // replay answers as live does. Every receipt read is here.
 
@@ -28,6 +28,8 @@ function checkRow(result, state, aside) {
     band: BANDS[result.band] ?? null,
     // (a pre-rolled try the story never got to shows that instead of its practice)
     note: entry?.reached === false ? 'not reached' : noteOf(aside, entry),
+    // (rule mark rankTasks: a task below the roller's rank passed without a roll; `rank` is their rank's name)
+    ...(text(result.unrolled) ? { unrolled: true, rank: text(result.unrolled) } : {}),
   };
 }
 
@@ -36,7 +38,7 @@ function fromLog(id, state) {
   const entry = typeof id === 'string' ? state?.domains?.checks?.log?.[id] : null;
   if (!isRec(entry) || !Number.isFinite(entry.die)) return null;
   const band = Object.entries(BANDS).find(([, value]) => value === entry.band)?.[0] ?? entry.band;
-  return { check: id, actor: entry.actor ?? null, dc: entry.dc, die: entry.die, total: entry.total, band, modifiers: (Array.isArray(entry.parts) ? entry.parts : []).filter(isRec).map(part => ({ reason: part.reason ?? part.label, amount: part.amount })) };
+  return { check: id, actor: entry.actor ?? null, dc: entry.dc, die: entry.die, total: entry.total, band, modifiers: (Array.isArray(entry.parts) ? entry.parts : []).filter(isRec).map(part => ({ reason: part.reason ?? part.label, amount: part.amount })), ...(text(entry.unrolled) ? { unrolled: entry.unrolled } : {}) };
 }
 
 // Reply `index`'s receipts in order, without those of blocks replay skipped (`problems()`: the store's, each naming its skipped receipts).

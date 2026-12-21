@@ -1,4 +1,5 @@
-// Every number a check uses, as settings (Pulse and checks › Check numbers): the default difficulty, the difficulty words, the rank bonus,
+// Every number a check uses, as settings (Pulse and checks › Check numbers): the default difficulty, the difficulty words, the task levels
+// (rule mark rankTasks: a difficulty named by the rank the task takes; the default difficulty and the words are an older reply's), the rank bonus,
 // the gear bonus by rarity, the practice per result, the practice weight by rank, the Strain effects and how fast wounds heal. Flat keys, so each is one int setting.
 // NPC State's social strength and most a check moves are NOT here (they are NPC State's settings; the social part arrives already scaled and capped).
 // Pure: the defaults and the schema only; reading them is numbers-read.js.
@@ -11,6 +12,13 @@ export const NUMBER_DEFAULTS = Object.freeze({
     dcHard: 16,
     dcVeryHard: 18,
     dcNearImpossible: 20,
+    levelNovice: 5,
+    levelApprentice: 8,
+    levelAdept: 11,
+    levelExpert: 14,
+    levelMaster: 17,
+    levelGrandmaster: 20,
+    levelLegend: 23,
     rankNovice: 2,
     rankApprentice: 4,
     rankAdept: 6,
@@ -52,14 +60,25 @@ export const BEFORE_PASS_DEFAULTS = Object.freeze({
 /** The rank bonus defaults before the rule mark rankFromTwo (Novice 0 … Legend 6): an older reply's check reads these where the reader chose none. */
 export const OLD_RANK_DEFAULTS = Object.freeze({ rankNovice: 0, rankApprentice: 1, rankAdept: 2, rankExpert: 3, rankMaster: 4, rankGrandmaster: 5, rankLegend: 6 });
 
-/** The settings schema: key → { type, label, min, max }. Labels are what the Settings screen shows, in plain words. */
+/**
+ * The settings schema: key → { type, label, hint?, older?, min, max }. Labels are what the Settings screen shows, in plain words. `older`: a number only
+ * a reply made before the rule mark rankTasks reads (the task levels took its place), kept so such a reply reads it as before; Settings no longer shows it.
+ * The hard and very hard words' numbers are not older: Strain counts its steps from them, for every reply (skills/condition-try.js).
+ */
 export const NUMBER_SCHEMA = Object.freeze({
-    defaultDc: { type: 'int', label: 'Difficulty when none is written', min: 1, max: 40 },
-    dcEasy: { type: 'int', label: 'Difficulty word: easy', min: 1, max: 40 },
-    dcFair: { type: 'int', label: 'Difficulty word: fair', min: 1, max: 40 },
-    dcHard: { type: 'int', label: 'Difficulty word: hard', min: 1, max: 40 },
-    dcVeryHard: { type: 'int', label: 'Difficulty word: very hard', min: 1, max: 40 },
-    dcNearImpossible: { type: 'int', label: 'Difficulty word: near impossible', min: 1, max: 40 },
+    defaultDc: { type: 'int', label: 'Difficulty when none is written', older: true, min: 1, max: 40 },
+    dcEasy: { type: 'int', label: 'Difficulty word: easy', older: true, min: 1, max: 40 },
+    dcFair: { type: 'int', label: 'Difficulty word: fair', older: true, min: 1, max: 40 },
+    dcHard: { type: 'int', label: 'Strain: one step from difficulty', hint: 'also the word hard of an older reply', min: 1, max: 40 },
+    dcVeryHard: { type: 'int', label: 'Strain: two steps from difficulty', hint: 'also the words very hard of an older reply', min: 1, max: 40 },
+    dcNearImpossible: { type: 'int', label: 'Difficulty word: near impossible', older: true, min: 1, max: 40 },
+    levelNovice: { type: 'int', label: 'Task level: novice', min: 1, max: 40 },
+    levelApprentice: { type: 'int', label: 'Task level: apprentice', min: 1, max: 40 },
+    levelAdept: { type: 'int', label: 'Task level: adept', hint: 'also the difficulty when none is written', min: 1, max: 40 },
+    levelExpert: { type: 'int', label: 'Task level: expert', min: 1, max: 40 },
+    levelMaster: { type: 'int', label: 'Task level: master', min: 1, max: 40 },
+    levelGrandmaster: { type: 'int', label: 'Task level: grandmaster', min: 1, max: 40 },
+    levelLegend: { type: 'int', label: 'Task level: legend', min: 1, max: 40 },
     rankNovice: { type: 'int', label: 'Rank bonus: Novice', min: 0, max: 15 },
     rankApprentice: { type: 'int', label: 'Rank bonus: Apprentice', min: 0, max: 15 },
     rankAdept: { type: 'int', label: 'Rank bonus: Adept', min: 0, max: 15 },
@@ -75,7 +94,7 @@ export const NUMBER_SCHEMA = Object.freeze({
     practiceTrivial: { type: 'int', label: 'Practice for a trivial success', min: 0, max: 100 },
     practiceFailure: { type: 'int', label: 'Practice for a failure', min: 0, max: 100 },
     practiceSuccess: { type: 'int', label: 'Practice for a success', min: 0, max: 100 },
-    practiceHardSuccess: { type: 'int', label: 'Practice for a hard success', hint: 'a success above the default difficulty', min: 0, max: 100 },
+    practiceHardSuccess: { type: 'int', label: 'Practice for a hard success', hint: 'a success above the adept task level', min: 0, max: 100 },
     practiceUse: { type: 'int', label: 'Practice from use: meaningful use', hint: 'a practice line with gain 1, no roll needed', min: 0, max: 100 },
     practiceLesson: { type: 'int', label: 'Practice from use: a real lesson', hint: 'gain 2', min: 0, max: 100 },
     practiceBreakthrough: { type: 'int', label: 'Practice from use: a breakthrough', hint: 'gain 3', min: 0, max: 100 },

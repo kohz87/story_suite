@@ -21,7 +21,7 @@ const identity = {
     } },
 };
 
-const THREE = ['? check Archery — the shot | dc: hard', '? check Stormcall — the fork | dc: hard | who: Wren', '? check Cudgel — the door | dc: fair | who: Odo'].join('\n');
+const THREE = ['? check Archery — the shot | dc: master', '? check Stormcall — the fork | dc: master | who: Wren', '? check Cudgel — the door | dc: fair | who: Odo'].join('\n');
 
 async function party(t, { answer = THREE } = {}) {
     let sdk;
@@ -84,8 +84,8 @@ test('a reader try and two companion tries roll in order with their own ranks, n
 });
 
 test('the same try twice, and two hard tries of one roller, in one list: all roll, and the Strain adds up', async t => {
-    const line = '? check Archery — the shot | dc: hard';
-    const world = await party(t, { answer: [line, line, '? check Stormcall — a | dc: hard | who: Wren', '? check Stormcall — b | dc: hard | who: Wren'].join('\n') });
+    const line = '? check Archery — the shot | dc: master';
+    const world = await party(t, { answer: [line, line, '? check Stormcall — a | dc: master | who: Wren', '? check Stormcall — b | dc: master | who: Wren'].join('\n') });
     await world.host.send('I loose twice; Wren calls twice.', 'It happens.');
     assert.deepEqual(world.rows().map(row => row.chain), [1, 2, 3, 4], JSON.stringify(world.problems()));
     assert.deepEqual([world.state().strain, world.state().wrenStrain], [2, 2]);

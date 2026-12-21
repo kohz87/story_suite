@@ -13,7 +13,7 @@ export function claimed(state, key) {
 const KEY = /^\d{1,7}-[0-9a-z]{1,7}$/;
 
 /**
- * `assist.precheck { key, line, rankFromTwo?, skillsPass?, normalWord?, rollTeaches? }`, or `{ key, lines, rollChain: true, … }` for a list of tries
+ * `assist.precheck { key, line, rankFromTwo?, skillsPass?, normalWord?, rollTeaches?, rankTasks? }`, or `{ key, lines, rollChain: true, … }` for a list of tries
  * (precheck-chain.js): the command the classifier's answer is committed through (see
  * ../classifier.js; the rule names: the check reads today's numbers and rules, checks/roll-command.js). Synchronous and pure apart from ctx, like every handler (SPEC §3.2).
  */
@@ -30,7 +30,8 @@ export function precheck(ctx, payload = {}) {
     if (payload?.skillsPass !== undefined && payload.skillsPass !== true) ctx.fail('INVALID', 'skillsPass is true or left out.');
     if (payload?.normalWord !== undefined && payload.normalWord !== true) ctx.fail('INVALID', 'normalWord is true or left out.');
     if (payload?.rollTeaches !== undefined && payload.rollTeaches !== true) ctx.fail('INVALID', 'rollTeaches is true or left out.');
-    const rules = { ...(payload?.rankFromTwo === true ? { rankFromTwo: true } : {}), ...(payload?.skillsPass === true ? { skillsPass: true } : {}), ...(payload?.normalWord === true ? { normalWord: true } : {}), ...(payload?.rollTeaches === true ? { rollTeaches: true } : {}) };
+    if (payload?.rankTasks !== undefined && payload.rankTasks !== true) ctx.fail('INVALID', 'rankTasks is true or left out.');
+    const rules = Object.fromEntries(['rankFromTwo', 'skillsPass', 'normalWord', 'rollTeaches', 'rankTasks'].filter(name => payload?.[name] === true).map(name => [name, true]));
     if (chain) return precheckChain(ctx, key, payload.lines, rules);
     const made = ctx.call(`capture.${CHECK_KIND}`, { ...line, index: 0, word: CHECK_KIND, ...rules }) ?? {};
     const result = made.data?.v2?.result ?? made.data ?? {};

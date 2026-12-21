@@ -37,8 +37,10 @@ export function peopleSkill(domain) {
                     const row = record.abilities[at];
                     // (a practice line of the same reply then adds nothing more for this ability)
                     if (pass && ctx.reply?.sid) mayGrow(ctx, usedKey(ctx.reply.sid, payload.id, row));
-                    const numbers = checkNumbers(ctx, pass);
-                    const step = growAbility(ctx, domain, payload.id, row, practiceGain({ band: payload.band, dc: payload.dc }, numbers, pass), numbers);
+                    // (`rankTasks`: the check's rule mark; `unrolled`: a pass without a roll, a trivial success)
+                    const ranked = payload.rankTasks === true;
+                    const numbers = checkNumbers(ctx, pass, ranked);
+                    const step = growAbility(ctx, domain, payload.id, row, practiceGain({ band: payload.band, dc: payload.dc, unrolled: payload.unrolled === true }, numbers, pass, ranked), numbers);
                     if (!step.gained) return { summary: '', narrate: false };
                     const result = { gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
                     return { summary: `${record.name}: ${row.name} +${step.gained}${step.rankUp ? ` (reaches ${step.rankUp})` : ''}.`, narrate: false, data: { v2: { key: `people.practice:${payload.check}`, result } } };
