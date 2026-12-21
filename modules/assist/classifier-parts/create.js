@@ -26,8 +26,9 @@ export const CHAIN_LINE = '[Happened] numbers the rolls made for the reader\'s m
  * timeoutMs, timer }. Returns { beforeGenerate(view, info?) }.
  */
 export function createClassifier({ callModel, settings, chat, chatId, hasKind, log, warn, timeoutMs = TIMEOUT_MS, timer, skip: noDice = { peek: () => false } }) {
-    // Messages already asked about in this session (whatever the answer), by chat, key and the skills the prompt listed, so a
-    // swipe, a regenerate or a failed call never asks again, but a reader who has added a skill since is asked about anew.
+    // Messages already asked about in this session, by chat, key and the skills the prompt listed, so a swipe or a regenerate never asks
+    // again, but a reader who has added a skill since is asked about anew. A call that timed out, failed or came back unreadable is
+    // forgotten (owner, 21 Dec: a rerun after a time-out stopped at the dice every time), so the rerun asks again.
     const asked = new Map();
     // Messages sent with "Send without the RPG for now", by chat and key: their swipes stay quiet whatever the skills are now.
     const quiet = new Set();
@@ -86,6 +87,7 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
         try {
             answer = await withTimeout(() => callModel(prompt, { maxTokens: ANSWER_TOKENS, role: 'quick' }), timeoutMs, timer);
         } catch (error) {
+            asked.delete(memo);
             note(error?.code === 'TIMEOUT' ? 'timeout' : 'failed', { key, message: error?.message ?? String(error) });
             return null;
         }
@@ -95,6 +97,7 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
             return null;
         }
         if (parsed.error) {
+            asked.delete(memo);
             note('unreadable', { key, message: `the model's answer was not used: ${parsed.error}` });
             return null;
         }

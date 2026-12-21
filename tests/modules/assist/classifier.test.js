@@ -147,7 +147,17 @@ test('only a new message: not for swipe, continue, quiet or impersonate, nor whe
     assert.ok(await before(view(), { type: 'regenerate' }), 'a regenerate of the reply to a new message');
 });
 
-test('once per message: a regenerate asks no more, whatever came of it; a claim on the line of history says it is done', async () => {
+test('a rerun after a time-out, a failed call or an unreadable answer asks again; after an answer it does not', async () => {
+    const { before, callModel } = setup({ answers: [new Error('connection refused'), 'gibberish that is no check', CHECK] });
+    assert.equal(await before(), null, 'the failed call');
+    assert.equal(await before(view(), { type: 'regenerate' }), null, 'the unreadable answer');
+    const third = await before(view(), { type: 'regenerate' });
+    assert.ok(third, 'the third try rolls');
+    assert.deepEqual(await before(view(), { type: 'regenerate' }), third, 'then the answer is reused');
+    assert.equal(callModel.calls.length, 3);
+});
+
+test('once per message: a regenerate asks no more after an answer, check or none; a claim on the line of history says it is done', async () => {
     const { before, callModel, state } = setup({ answers: ['none'] });
     assert.equal(await before(), null);
     assert.equal(await before(view(), { type: 'regenerate' }), null);
