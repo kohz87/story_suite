@@ -97,5 +97,5 @@ test('the before-reply step carries the flag only while a switch of the Director
     assert.equal('word' in payload({ secrets: false, news: false, lives: false }), false);
     // (a new reply's step asks for a clue; `signs: 1` is an older reply's, whose step re-reads as it was)
     for (const on of [{ secrets: true }, { news: true }]) assert.deepEqual([payload(on).word, 'lives' in payload(on), payload(on).clues, 'signs' in payload(on)], [1, false, on.secrets ? 1 : undefined, false]);
-    assert.deepEqual([payload({ lives: true }).word, payload({ lives: true }).lives], [1, 1]);
+    assert.deepEqual([payload({ lives: true }).word, payload({ lives: true }).lives, payload({ lives: true }).beats], [1, 1, 1]);
 });

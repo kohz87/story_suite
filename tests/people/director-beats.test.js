@@ -161,3 +161,25 @@ test('a mark stored with its reply, replayed over a base saved without the beats
     const after = apply(base, rebaseOps(base, ops, { scratch: name => s.host.registry.scratch(name), replayed: true }).ops);
     assert.deepEqual(after.domains.lives.beats, s.lv().beats);
 }));
+
+test('a reply written with lives before the beats (its pulse step carries lives: 1 and no beats: 1) re-reads with no beat', () => steady(async () => {
+    const s = await livesSuite({ records: folk([person('Oren', 'copy the old rite'), person('Kest', '')]) });
+    await s.reply(['~ npc Kest | trust: down | impact: meaningful | why: You took the ledger from the mill'], ['Kest', 'Oren']);
+    await s.reply([], ['Oren']);
+    await s.pass(1);
+    await s.pass(1, ['Oren']);
+    await until(s, /not forgotten/, ['Kest', 'Oren']);
+    const at = s.host.store.headIndex();
+    assert.deepEqual(beats(s).map(key => key[0]), ['c']);
+    // (the step as the version without beats stored it)
+    const step = s.host.ctx.chat[at].extra.storySuite.receipts.find(receipt => receipt.type === 'director.pulse');
+    const { beats: flag, ...payload } = step.replan.payload;
+    assert.deepEqual([flag, payload.lives], [1, 1]);
+    step.replan.payload = payload;
+    assert.equal((await s.host.turn.reread(at)).ok, true);
+    const receipt = s.host.store.receipts().findLast(item => item.receipt.type === 'director.pulse').receipt;
+    assert.notEqual(receipt.data.kind, 'CONSEQUENCE');
+    assert.doesNotMatch(receipt.summary, /not forgotten/);
+    assert.deepEqual(beats(s), [], 'no mark');
+    assert.ok(s.same(), 'a rebuild gives the same');
+}));

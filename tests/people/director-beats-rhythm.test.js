@@ -112,7 +112,7 @@ test('what the beats cost on a reply with 62 people, 50 of them with ten memorie
     // All of them worked out on the last state with nothing that stops them early, as the pulse does when no word was told for a while; people.list asked
     // again each time (the pulse asks it once for every source, news of someone's too): at most what they add to a reply.
     const state = s.host.head();
-    const tools = { ctx: { read: name => state.domains[name], draft: () => ({}) }, query: (name, args) => s.host.sdk.query(name, args), payload: { word: 1, lives: 1, persona: 'Astra' }, clock: state.domains.director.time.minutes };
+    const tools = { ctx: { read: name => state.domains[name], draft: () => ({}) }, query: (name, args) => s.host.sdk.query(name, args), payload: { word: 1, lives: 1, beats: 1, persona: 'Astra' }, clock: state.domains.director.time.minutes };
     const results = state.domains.director.pulse[0].results;
     const ROUNDS = 100;
     const started = performance.now();

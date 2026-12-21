@@ -46,12 +46,13 @@ test('spacing: four replies between words; two after a sign or a quiet moment, a
 });
 
 test('a quiet moment: right after a fight, before any other kind; never within four replies of a word; once for the run', () => {
-    const lives = { lives: 1 };
+    const lives = { lives: 1, beats: 1 };
     assert.equal(pick(['CALM', 'SKIP:fight'], KINDS, lives), 'BREATHER');
     assert.equal(pick(['PERSON_NEWS', 'CALM', 'CALM', 'SKIP:fight'], KINDS, lives), null, 'it keeps the four replies\' wait');
     assert.equal(pick(['PERSON_NEWS', 'CALM', 'CALM', 'CALM', 'SKIP:fight'], KINDS, lives), 'BREATHER', 'and comes once the wait is over');
     assert.equal(pick(['CALM', 'PERSON_NEWS', 'SKIP:fight'], KINDS, lives), null, 'a word two replies back');
     assert.equal(pick(['CALM', 'SKIP:fight'], KINDS), 'PERSON_NEWS', 'switch off: no quiet moment');
+    assert.equal(pick(['CALM', 'SKIP:fight'], KINDS, { lives: 1 }), 'PERSON_NEWS', 'a reply from before the beats (lives: 1 alone): no quiet moment');
     assert.equal(pick(['SKIP:fight', 'BREATHER'], KINDS, lives), null, 'told once');
     assert.equal(pick(['PERSON_NEWS', 'SKIP:asked', 'SKIP:asked', 'SKIP:asked', 'SKIP:asked'], [], lives), 'BREATHER', 'five replies with a request or a word');
     assert.equal(pick(['SKIP:asked', 'SKIP:asked', 'PERSON_NEWS', 'SKIP:asked', 'SKIP:asked'], [], lives), null, 'a word within four replies: not yet');
@@ -59,7 +60,7 @@ test('a quiet moment: right after a fight, before any other kind; never within f
 
 test('a quiet moment through the pulse: its line told, kept as its kind alone, labelled in the history', () => {
     const before = results(['CALM', 'SKIP:fight']).map(entry => ({ ...entry, clock: scene().domains.director.time.minutes }));
-    const out = run(withPulse(scene(), before), { word: 1, lives: 1 }, { sources: [] });
+    const out = run(withPulse(scene(), before), { word: 1, lives: 1, beats: 1 }, { sources: [] });
     assert.equal(out.ok, true, out.message);
     assert.match(out.result.summary, /^World this reply: A quiet moment, if the scene allows it: nothing need press for now\./);
     assert.equal(out.result.data.shown, 'World this reply: A quiet moment');
@@ -72,7 +73,7 @@ test('a quiet moment through the pulse: its line told, kept as its kind alone, l
 test('switch off, or on with nothing to tell: every roll byte-identical to the two kinds alone', () => {
     const both = sources(['PERSON_NEWS', 'SMALL_SIGN']).slice(0, 2).map(() => () => null);
     for (let seed = 1; seed <= 40; seed += 1) {
-        for (const payload of [{ word: 1 }, { word: 1, lives: 1 }, { word: 1, lives: 1, signs: 1 }]) {
+        for (const payload of [{ word: 1 }, { word: 1, lives: 1 }, { word: 1, lives: 1, beats: 1 }, { word: 1, lives: 1, signs: 1 }]) {
             const was = run(scene(), payload, { seed, sources: both });
             const now = run(scene(), payload, { seed });
             assert.deepEqual([now.result, now.state.domains], [was.result, was.state.domains], `seed ${seed} ${JSON.stringify(payload)}`);

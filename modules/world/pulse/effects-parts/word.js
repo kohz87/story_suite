@@ -35,8 +35,8 @@ const SOURCES = Object.freeze([
     tools => (tools.payload?.clues === 1 ? clueWord({ ...tools, kind: 'CLUE' }) : smallSign({ ...tools, kind: 'SMALL_SIGN' })),
     tools => comesBack(tools.beats(), 'CONSEQUENCE', BRIEF_CHARS), tools => fromBefore(tools.beats(), 'RETURN'), tools => changeOfHeart(tools.beats(), 'HEART', BRIEF_CHARS),
 ]);
-// The quiet moment: no mark (the pulse's results keep it).
-const quietMoment = (tools, before) => (tools.payload?.lives === 1 && tenseBefore(before, isWord, tools.read?.('ready')) ? { kind: 'BREATHER', line: breatherLine(), mark: () => {} } : null);
+// The quiet moment: no mark (the pulse's results keep it). A beat, so only for a reply that carries `beats: 1`.
+const quietMoment = (tools, before) => (tools.payload?.beats === 1 && tenseBefore(before, isWord, tools.read?.('ready')) ? { kind: 'BREATHER', line: breatherLine(), mark: () => {} } : null);
 
 export const isWord = entry => Object.hasOwn(WORD_KINDS, entry?.kind);
 

@@ -13,11 +13,11 @@ const DAY = 1440;
 const NAME_CHARS = 40;
 
 /**
- * `{ ctx, query, payload, clock }` (the pulse's tools) → null while the switch is off, before the first draw or without a clock; else
+ * `{ ctx, query, payload, clock }` (the pulse's tools) → null while the switch is off (or for a reply written before the beats: no `beats: 1`), before the first draw or without a clock; else
  * `{ lives, npcs, bonds, day, people, byId, alive(id), shown(id), name(id), tellerOf(id), tiedTo(id), inOrder(list, idOf), told(key), word(kind, key, line), persona, query }`.
  */
 export function beatView({ ctx, query, payload, clock }) {
-    if (payload?.lives !== 1 || !query || !Number.isSafeInteger(clock)) return null;
+    if (payload?.lives !== 1 || payload?.beats !== 1 || !query || !Number.isSafeInteger(clock)) return null;
     const read = name => { try { return ctx.read(name) ?? {}; } catch { return {}; } };
     const lives = readLives(read('lives'));
     if (!lives.now) return null;

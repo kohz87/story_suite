@@ -20,7 +20,7 @@ function tools({ npcs, lives, rows, ties = [], place = 'Bluewatch', persona = 'A
         'scene.place': { name: place }, 'director.away': [], 'packs.content': [],
     };
     const slices = { lives, people: { npcs, turn: 9, bonds: { npcs: bonds } } };
-    return { ctx: { read: name => slices[name], draft: () => lives, ifThere: () => {} }, query: name => answers[name] ?? null, payload: { lives: 1, persona }, clock: day * DAY + 60 };
+    return { ctx: { read: name => slices[name], draft: () => lives, ifThere: () => {} }, query: name => answers[name] ?? null, payload: { lives: 1, beats: 1, persona }, clock: day * DAY + 60 };
 }
 const slice = (seed, extra = {}) => ({ ...livesDomain.initial(), now: [{ day: 40, seed, marks: [[1, 1, 2]] }], ...extra });
 const seeds = n => Array.from({ length: n }, (_, i) => `seed${i}`);
