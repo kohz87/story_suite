@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply, rebaseOps } from '../../../core/ops.js';
 import { beatView } from '../../../modules/director/lives/beat-read.js';
-import { comesBack } from '../../../modules/director/lives/consequence.js';
+import { byReader, comesBack } from '../../../modules/director/lives/consequence.js';
 import { goalKey, livesDomain } from '../../../modules/director/lives/domain.js';
 import { fromBefore } from '../../../modules/director/lives/from-before.js';
 import { changeOfHeart } from '../../../modules/director/lives/heart.js';
@@ -59,16 +59,19 @@ test('the same deed held by two people (a memory of one, a sighting of another) 
 test('something you did: only what the reader\'s character did; a person\'s own confession or deed, or someone else\'s, never comes back', () => {
     // (Kest's memories each moved trust by 2, four days ago; Oren saw each fact, about Astra, four days ago)
     const pick = (memory, fact) => {
-        const npcs = { npc_kest: npc('Kest', { memories: memory ? [memory] : [], memoryStamps: memory ? { [normalizeName(memory)]: { m: 5, v: [{ meter: 'trust', amount: 2 }] } } : {} }), npc_oren: npc('Oren') };
+        const npcs = { npc_kest: npc('Kest', { memories: memory ? [memory] : [], memoryStamps: memory ? { [normalizeName(memory)]: { m: 5, v: [{ meter: 'trust', amount: 2 }] } } : {} }), npc_oren: npc('Oren'), npc_bran: npc('Old Brannock') };
         const bonds = fact ? { npc_oren: { knows: JSON.stringify([{ about: 'Astra', fact, how: 'saw', day: 36, r: 'rp_1' }]) } } : {};
         const lives = slice('s', { now: [{ day: 40, seed: 's', marks: [[1, 1, 2], [3, 36, 4]] }] });
-        const rows = [{ id: 'npc_kest', name: 'Kest', present: true }, { id: 'npc_oren', name: 'Oren', present: true }];
+        const rows = [{ id: 'npc_kest', name: 'Kest', present: true }, { id: 'npc_oren', name: 'Oren', present: true }, { id: 'npc_bran', name: 'Old Brannock', present: false }];
         return /"([^"]+)"/.exec(comesBack(beatView(tools({ npcs, lives, rows, bonds })), 'CONSEQUENCE', 330)?.line ?? '')?.[1] ?? null;
     };
     for (const own of ['He told Astra he cannot see after dark', 'Told Astra about the sealed letter', 'Kest let Astra know his hearing is failing']) assert.equal(pick(own), null, own);
+    assert.equal(byReader('Corin waded in at the ford', 'Sir Corin Vale'), true, 'a word of the persona\'s name, not a title');
+    assert.equal(byReader('Sir Kest waded in', 'Sir Corin'), false);
     for (const did of ['Astra pulled Kest from the river', 'At the ford, Astra waded in for him', '{{user}} paid his debt', 'You broke the lock of the mill', 'Astra\'s lie cost him the mill']) assert.equal(pick(did), did, did);
     assert.equal(pick(null, 'broke the lock of the mill'), 'broke the lock of the mill', 'a sighting is said of its about, the reader\'s character');
-    for (const other of ['Kest sold the mill to a stranger', 'he hid the key from everyone']) assert.equal(pick(null, other), null, other);
+    for (const other of ['Kest sold the mill to a stranger', 'Brannock took her on', 'Brannock\'s boy hid the key']) assert.equal(pick(null, other), null, other);
+    assert.equal(pick(null, 'he hid the key from everyone'), 'he hid the key from everyone', 'a pronoun of a fact about the reader is the reader');
 });
 
 test('someone from before turns up only when their home or last known place is in {{user}}\'s town; else word comes that they ask after {{user}}', () => {

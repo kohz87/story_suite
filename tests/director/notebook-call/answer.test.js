@@ -25,6 +25,8 @@ test('the other made-up secrets: one line before the ask, the last five, each qu
     assert.equal(notebookPrompt({ person: { name: 'Mara' }, persona: 'Edda', others: [] }), notebookPrompt({ person: { name: 'Mara' }, persona: 'Edda' }), 'none: the request as it was');
     assert.equal(hideNotebook(`${text}`).split('\n')[2], 'Other secrets already in this story (write something of a different kind): (hidden)');
     assert.equal(hideNotebook(text).includes('Brannock') || hideNotebook(text).includes('Tib'), false);
+    const part = text.split('Write one secret')[0];
+    assert.equal(hideNotebook(part), 'Person: Mara\n\nOther secrets already in this story (write something of a different kind): (hidden)\n', 'a request cut short, with no line asked for: hidden too');
 });
 
 test('a line with an empty field is left out, with no stray full stop, and each field is cut to its length', () => {

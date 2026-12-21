@@ -7,6 +7,7 @@ import { secretEventsShown } from '../../people/core/core-prompts-capture.js';
 const PIECE_MIN = 8;
 const TAG_LETTERS = 50;
 const MARKS = /["'“”‘’«»„]/gu;
+const APOSTROPHE = /(?<=\p{L})['’](?=\p{L})/gu;   // (inside a word, "Tib's": no quote mark)
 
 // The text's letters and digits, lowercased, and where each stands in the text as lowercased and normalized (`text`).
 function lettersOf(value) {
@@ -26,7 +27,7 @@ function acrossTag(quote, reply) {
         for (let from = letters.indexOf(left); from >= 0; from = letters.indexOf(left, from + 1)) {
             const end = from + left.length;
             const next = letters.indexOf(right, end);
-            if (next > end && next - end <= TAG_LETTERS && (text.slice(at[end - 1] + 1, at[next]).match(MARKS) ?? []).length >= 2) return true;
+            if (next > end && next - end <= TAG_LETTERS && (text.slice(at[end - 1] + 1, at[next]).replace(APOSTROPHE, '').match(MARKS) ?? []).length >= 2) return true;
         }
     }
     return false;

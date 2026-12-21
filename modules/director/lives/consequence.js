@@ -3,7 +3,7 @@
 // * a memory whose line moved that person's trust or affection by 2 or more (the memory's stamp keeps the move and its reply; ages.js reads the reply as a day),
 //   whose words have {{user}} as the one who acted ("Corin pulled him from the river"; never "He told Corin he cannot see": that is their own deed);
 // * something that person saw {{user}} do (a `~ know` of theirs, seen, about the reader's own character, not a secret; it keeps its story day), its fact
-//   with no one else as the one who acted (said of its `about` unless it opens with another person's name or he, she, they and the like).
+//   with no one else as the one who acted (said of its `about` unless it opens with another person's name, a word of it or an alias).
 // NPC State keeps no debt, promise, theft or killer: those come back only as the memories and sightings their lines left. Told once for each
 // deed: the mark is keyed by its words alone, so the same deed held by two people (a memory of one, a sighting of another) comes back once.
 
@@ -21,14 +21,15 @@ const MOVED = new Set(['trust', 'affection']);
 const OPENING = 40;   // (a short opening phrase before the one who acted: "At the ford, Corin waded in")
 const TITLES = new Set(['sir', 'lady', 'lord', 'dame', 'old', 'young', 'the', 'master', 'mistress', 'captain', 'brother', 'sister', 'father', 'mother']);
 const LETTER = /[\p{L}\p{N}]/u;
-const PRONOUNS = ['he', 'she', 'they', 'his', 'her', 'their', 'i', 'we', 'it'];
 
-// The ways the words may name the reader's character as the one who acted: {{user}}, you, your, the persona's name and its first word (not a title).
-function readerNames(persona) {
-    const name = String(persona ?? '').trim().toLowerCase().replace(/\s+/gu, ' ');
-    const first = name.split(' ')[0];
-    return [...new Set(['{{user}}', 'you', 'your', name, ...(first !== name && first.length >= 3 && !TITLES.has(first) ? [first] : [])])].filter(Boolean);
+// A name and each word of it of three letters or more that is no title ("Old Brannock": "old brannock", "brannock"), lowercased.
+function nameWords(name) {
+    const whole = String(name ?? '').trim().toLowerCase().replace(/\s+/gu, ' ');
+    return whole ? [whole, ...whole.split(' ').filter(word => word.length >= 3 && !TITLES.has(word) && word !== whole)] : [];
 }
+
+// The ways the words may name the reader's character as the one who acted: {{user}}, you, your, and the persona's name or a word of it.
+const readerNames = persona => [...new Set(['{{user}}', 'you', 'your', ...nameWords(persona)])];
 
 // Whether `words` open with one of `names` (lowercase) as a whole word, after at most a short opening phrase ending in a comma; "Corin's lie" counts.
 function opensWith(words, names) {
@@ -63,10 +64,9 @@ function seen(view, id) {
     const knows = view.bonds[id]?.knows;
     if (!knows || !view.persona) return [];
     const reader = lineKey(view.persona);
-    // (a fact is said of its `about`, the reader's character, unless it opens with someone else: another person's name or a pronoun of someone else)
-    const others = view.people.flatMap(row => { const name = String(row.name ?? '').trim().toLowerCase(); return lineKey(name) === reader ? [] : [name, name.split(/\s+/u)[0]]; })
-        .filter(name => name.length >= 2 && !TITLES.has(name));
-    const theirs = fact => byReader(fact, view.persona) || !opensWith(fact, [...others, ...PRONOUNS]);
+    // (a fact is said of its `about`, the reader's character, unless it opens with another person's name, or a word or alias of it)
+    const others = view.people.filter(row => lineKey(row.name) !== reader).flatMap(row => [row.name, ...(Array.isArray(row.aliases) ? row.aliases : [])].flatMap(nameWords));
+    const theirs = fact => byReader(fact, view.persona) || !opensWith(fact, others);
     return readKnows(knows).filter(item => item.how === 'saw' && item.secret !== true && lineKey(item.about) === reader && Number.isSafeInteger(item.day) && theirs(item.fact))
         .map(item => ({ key: beatKey('c', normalizeName(item.fact)), words: item.fact, days: view.day - item.day, warmth: 0, size: 0 }))
         .filter(one => one.days >= MIN_DAYS && one.days <= MAX_DAYS);

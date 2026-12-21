@@ -20,6 +20,7 @@ test('refused: a piece under eight letters, the pieces the wrong way round, too 
     assert.equal(quoteStands('Past the fire there\'s nothing. I can\'t see once the light goes.', REPLY), false, 'the wrong way round');
     assert.equal(quoteStands('I can\'t see once the light goes. Arn\'s boots are still well back.', REPLY), false, 'a whole sentence and more between them');
     assert.equal(quoteStands('I can\'t see once the light goes. The strap tugs on.', '"I can\'t see once the light goes," he says. The strap tugs on.'), false, 'speech then narration: one quote mark between, not two');
+    assert.equal(quoteStands('I can\'t see once the light goes. Tib\'s strap tugs on.', '"I can\'t see once the light goes," he says, and Arn\'s ox lows. Tib\'s strap tugs on.'), false, 'apostrophes inside words are no quote marks');
     assert.equal(quoteStands('Somewhere past the second shed. The strap tugs.', 'Somewhere past the second shed, Tib stops talking. The strap tugs.'), false, 'narration, no quote mark between');
     assert.equal(quoteStands('I can\'t see once the light goes. Past the river there is a boat.', REPLY), false);
     assert.equal(quoteStands(undefined, REPLY), false);

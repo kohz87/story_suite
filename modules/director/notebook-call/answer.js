@@ -45,19 +45,20 @@ export function readNotebookAnswer(answer, name) {
     return { text: secrets[0], clues: kept.slice(0, 2) };
 }
 
+const OTHERS_LINE = new RegExp(`${escape(OTHERS_LABEL)}[^\\r\\n]*`, 'gu');
 const flex = text => new RegExp(String(text).trim().split(/\s+/u).map(part => part.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('\\s+'), 'giu');
 
 /**
  * `text` with every stored text in `hidden` (the made-up secrets and clues not told yet) replaced by "(hidden)", and, when `lines` (the call is running, or the text is the
- * request's own), the value of each SECRET and CLUE line too, and the request's line of the other made-up secrets. Other modules' SECRET lines (the arc plan's) are left as logged.
+ * request's own), the value of each SECRET and CLUE line too; and always the request's line of the other made-up secrets. Other modules' SECRET lines (the arc plan's) are left as logged.
  */
 export function hideNotebook(text, hidden = [], lines = false) {
     if (typeof text !== 'string' || !text) return text;
     let out = !lines && !ASKED.test(text) ? text : text.split(/(\r?\n)/u).map(part => {
-        if (part.startsWith(OTHERS_LABEL)) return `${OTHERS_LABEL} (hidden)`;   // (the request's line of the other made-up secrets, told ones too)
         const match = LINE.exec(plain(part));
         return match && !TEMPLATE.test(match[2].trim()) ? `${match[1].toUpperCase()}: (hidden)` : part;
     }).join('');
     for (const secret of hidden) if (typeof secret === 'string' && secret.trim().length >= CLUE_MIN) out = out.replace(flex(secret), '(hidden)');
-    return out;
+    // (the request's line of the other made-up secrets, told ones too, wherever it shows: its words are cut, so the whole texts above may miss them)
+    return out.includes(OTHERS_LABEL) ? out.replace(OTHERS_LINE, `${OTHERS_LABEL} (hidden)`) : out;
 }
