@@ -8,6 +8,7 @@ import { foldBlock, savedFold } from '../../kit/fold-block.js';
 import { bagLine } from './bag-line.js';
 import { keepsakeLine } from './keepsake-line.js';
 import { leftBehind } from './bag-left-behind.js';
+import { baseTap } from './bag-base-tap.js';
 
 const TAG = { base: 'bag-tag base', away: 'bag-tag away', here: 'bag-tag here', car: 'bag-tag car' };
 const tagsOf = node => node.tags.map(tag => h('small', { class: TAG[tag.tone] ?? 'bag-tag' }, tag.text));
@@ -34,7 +35,7 @@ function subOf(node, ctx, asset) {
 function topFold(top, ctx, lead = null) {
   const fold = foldBlock({
     title: top.title, count: top.count, key: `bag.${top.key}`,
-    body: [...(lead ? [lead] : []), ...top.rows.map(row => rowOf(row, ctx)), ...top.subs.map(node => subOf(node, ctx, top.kind === 'asset'))],
+    body: [...(lead ? [lead] : []), ...(ctx.onBase && top.place ? [baseTap(top, ctx)] : []), ...top.rows.map(row => rowOf(row, ctx)), ...top.subs.map(node => subOf(node, ctx, top.kind === 'asset'))],
     ...savedFold(ctx.prefs, `bag.fold.${top.key}`, true),
   });
   fold.classList.add('bag-l1', 'bag-tree', `bag-${top.kind}`);
@@ -44,7 +45,7 @@ function topFold(top, ctx, lead = null) {
 }
 
 /**
- * → the folds of `tree` (`[top]`); ctx = { prefs, onOpen(row), onRemoveAll(stacks)? }. A group with nothing in it is left out. When the reader has marked
+ * → the folds of `tree` (`[top]`); ctx = { prefs, onOpen(row), onRemoveAll(stacks)?, onBase(place, on)? }. A group with nothing in it is left out. When the reader has marked
  * a base (a place's top with `base`): the people first as always, then the bases (open, marked "Base"), then "Left behind" with the other places, folded shut.
  */
 export function bagTreeFolds(tree, ctx = {}) {

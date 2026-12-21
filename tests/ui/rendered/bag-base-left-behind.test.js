@@ -80,6 +80,16 @@ for (const [width, height, theme] of SIZES) {
       await behind.locator('summary').first().tap();
       await settle(page);
       assert.equal(await behind.evaluate(el => el.open), true);
+      const tapBase = base.locator('.bag-bt-btn');
+      assert.equal((await tapBase.textContent()).trim(), 'Not my base');
+      assert.ok((await tapBase.boundingBox()).height >= 44, 'a 44 px Not my base');
+      const tapOther = behind.locator('.bag-bt-btn');
+      await tapOther.scrollIntoViewIfNeeded();
+      assert.equal((await tapOther.textContent()).trim(), 'Make my base');
+      assert.ok((await tapOther.boundingBox()).height >= 44, 'a 44 px Make my base');
+      await tapOther.tap();
+      await settle(page);
+      assert.deepEqual(await page.evaluate(() => globalThis.__sent.splice(0)), [['inventory.bagEdit', { bases: [{ place: 'Bluewatch cottage', on: true }] }]]);
       const ask = behind.locator('.bag-removeall');
       await ask.locator('.bag-ra-btn').scrollIntoViewIfNeeded();
       assert.ok((await ask.locator('.bag-ra-btn').boundingBox()).height >= 44, 'a 44 px Remove all');

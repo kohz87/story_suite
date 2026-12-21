@@ -59,7 +59,9 @@ export function createTabViews(ctx) {
       // (owner, 3 Dec: a row opens nothing; the Bag's Edit is the one window)
       // ("Left behind"'s Remove all: those stacks as one Bag Edit table delete, so it replays like any Save)
       const onRemoveAll = vm.edit ? stacks => saveBagText(port, { table: { delete: stacks } }, [], () => ctx.refresh?.()) : null;
-      Object.assign(own, { onBagEdit, onRemoveAll });
+      // (a place fold's "Make my base" / "Not my base": the same guarded Save, so it replays)
+      const onBase = vm.edit ? (place, on) => saveBagText(port, { bases: [{ place, on }] }, [], () => ctx.refresh?.()) : null;
+      Object.assign(own, { onBagEdit, onRemoveAll, onBase });
     }
     if (tab === 'you') {
       const command = (type, payload) => port.command(type, payload);

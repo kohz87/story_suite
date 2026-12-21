@@ -2084,6 +2084,7 @@
   "modules/world/daily/stored.js": "World events, the daily step: leaves out of the stored step state the event rows that say only dormant and the cooldowns no later day reads, since that state is written whole on every stepped day.",
   "modules/inventory/bag-bases-edit.js": "Applies a Bag Edit's \"My base\" marks: a place marked or unmarked as the reader's base, at most eight, each once.",
   "ui/select/bag-left-stacks.js": "Works out the stacks \"Remove all\" takes from one place of the Bag tab: what is left there and what lies on a mount stabled there.",
+  "ui/tabs/bag/bag-base-tap.js": "Draws the Make my base / Not my base button on a Bag place fold and says a refusal (a ninth base) in the same line.",
   "ui/tabs/bag/bag-left-behind.js": "Draws the Bag tab's \"Left behind\" fold (the places that are not a base, shut by default) and each place's Remove all that asks once.",
   "tests/modules/inventory/bases-edit.test.js": "Tests \"My base\": the header mark, the Save's payload and command, the limit of eight, the guard's witness, and the text read and written back.",
   "tests/modules/inventory/bases-flow.test.js": "Tests \"My base\" through the real pipeline: the Save, Remove all, and swipe, Re-read, middle delete, rewind, rebuild and reload agreeing.",

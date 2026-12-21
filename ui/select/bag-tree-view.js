@@ -26,7 +26,7 @@ function joined(rows, pileOf) {
 
 /**
  * `edit` (the inventory.bagEdit answer), `reader` (your name), `newStacks` (the stacks the head reply changed) → `[top]` as bagTree gives
- * them (a place's top, when a base is marked, with `place`, `base` and `stacks`), each row with `stack` (or `keep: { person, name }`), `desc`, `isNew`, its `rarity` (null when common), `role` and `where`; null
+ * them (a place's top with `place`, and when a base is marked `base` and `stacks`), each row with `stack` (or `keep: { person, name }`), `desc`, `isNew`, its `rarity` (null when common), `role` and `where`; null
  * without a model.
  */
 export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
@@ -54,5 +54,5 @@ export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
     return node;
   };
   // (with a base marked, each place's top also carries the stacks Remove all takes: `stacks`)
-  return bagTree(parsed, { reader, people: edit.people ?? [], here: edit.here ?? '' }).map(shape).map(top => (top.place === undefined ? top : { ...top, stacks: stacksLeftAt(edit, top) }));
+  return bagTree(parsed, { reader, people: edit.people ?? [], here: edit.here ?? '' }).map(shape).map(top => (top.base === undefined ? top : { ...top, stacks: stacksLeftAt(edit, top) }));
 }

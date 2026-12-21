@@ -5,6 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - Bag: in Edit you can mark a place "| base" as your base (up to 8); away from it the narrator gets one line with a count and a few names, and the Bag tab shows bases first and the other places under a shut "Left behind" with Remove all.
+- Bag: each place has a "Make my base" button (a base has "Not my base"), and a base whose header you rename or delete in Edit is no longer a base.
 - Inventory: a big bag gets more room in the note (up to 1,000 more tokens at a large Notes per reply), and when something is left out a line says how many supplies and other things the party has in all.
 - Inventory: the narrator is now taught to add to an item already listed, keep one entry per food, mark what is stored at a place, write gone the key or paper of an ended lease, and take off replaced clothes.
 - Inventory: the story can now take a worn thing off (| equipped: none) or put a held one on (| equipped), yours before a companion's, so old clothes no longer pile up under new ones.

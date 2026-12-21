@@ -14,7 +14,7 @@ const folds = el => el.querySelectorAll('details.su-fold').filter(fold => !fold.
 test('no base: no Left behind, no Base tag, and the tree has no extra fields', () => {
   installFakeDom();
   const tree = treeOf(null);
-  assert.ok(tree.every(top => top.place === undefined && top.stacks === undefined && top.base === undefined));
+  assert.ok(tree.every(top => top.stacks === undefined && top.base === undefined), 'a place top has its name only');
   const el = bagTable({ tree }, makeCtx());
   assert.equal(el.querySelectorAll('.bag-left-behind').length, 0);
   assert.deepEqual(el.querySelectorAll('details.bag-tree').map(fold => fold.querySelector('.su-fold-title').textContent), ['Rav', 'Ys', 'Place › Bluewatch cottage', 'Place › North-Mire stable']);
@@ -67,4 +67,26 @@ test('the tab\'s worn row (withWorn) keeps what Left behind needs: each place\'s
   const { withWorn } = await import('../../../../ui/select/bag-worn.js');
   const tree = withWorn(treeOf(['North-Mire stable']), 'a patched cloak', { reader: 'Rav', people: [] });
   assert.deepEqual(tree.filter(top => top.kind === 'asset').map(top => [top.place, top.base, top.stacks]), [['Bluewatch cottage', false, ['strings', 'cloak']], ['North-Mire stable', true, ['mule', 'net']]]);
+});
+
+test('each place fold has a Make my base tap, a base\'s says Not my base; both send one guarded bases edit and a refusal shows in the line', async () => {
+  installFakeDom();
+  const ctx = makeCtx();
+  const onBase = (place, on) => ctx.port.command('inventory.bagEdit', { bases: [{ place, on }] });
+  const none = bagTable({ tree: treeOf(null) }, { ...ctx, onBase });
+  assert.deepEqual(none.querySelectorAll('.bag-bt-btn').map(b => b.textContent), ['Make my base', 'Make my base'], 'with no base, every place has one');
+  none.querySelectorAll('.bag-bt-btn')[0].click();
+  await Promise.resolve();
+  assert.deepEqual(ctx.sent, [['inventory.bagEdit', { bases: [{ place: 'Bluewatch cottage', on: true }] }]]);
+  const some = bagTable({ tree: treeOf(['North-Mire stable']) }, { ...ctx, onBase });
+  assert.deepEqual(some.querySelectorAll('.bag-bt-btn').map(b => b.textContent), ['Not my base', 'Make my base']);
+  some.querySelectorAll('.bag-bt-btn')[0].click();
+  await Promise.resolve();
+  assert.deepEqual(ctx.sent[1], ['inventory.bagEdit', { bases: [{ place: 'North-Mire stable', on: false }] }]);
+  const full = bagTable({ tree: treeOf(['North-Mire stable']) }, { ...ctx, onBase: async () => ({ ok: false, message: 'Eight bases at most.' }) });
+  full.querySelectorAll('.bag-bt-btn')[1].click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(full.querySelectorAll('.bag-bt-say')[1].textContent, /Eight bases/);
+  assert.equal(full.querySelectorAll('.bag-bt-btn')[1].disabled, false);
+  assert.equal(bagTable({ tree: treeOf(null) }, ctx).querySelectorAll('.bag-basetap').length, 0, 'no handler, no tap');
 });
