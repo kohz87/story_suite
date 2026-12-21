@@ -4,7 +4,8 @@
 // the pulse's entry keeps it (`of`), so the reply's `~ clue` line can be checked (clue-line.js). Chosen from the state alone: a swipe shows the same one.
 //
 // Clue 1 from the fourth reply the person is in; clue 2 six replies or more after clue 1; each once; none within three replies of a telling, none for a secret
-// held back. A pack sign shown before clues (ready.signs) is that secret's clue 1. The Director's request waits three replies after a clue (ready/pick.js).
+// held back. A pack sign shown before clues (ready.signs) is that secret's clue 1. The Director's request waits three replies after a clue (ready/pick.js), and
+// for a made-up secret until its last clue was shown (notebook/read.js secretsOf).
 
 import { slotValue } from '../../../core/slot.js';
 import { modeOf, pulseOn } from '../../world/pulse/effects-parts/settings.js';

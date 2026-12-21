@@ -7,7 +7,7 @@ import { VEIL } from './helpers/ready-suite.js';
 import { CLUES } from './helpers/notebook-suite.js';
 import { clueSuite } from './helpers/clue-suite.js';
 
-test('a made-up secret: clue 1 at once, clue 2 six replies or more after it, each once; asked only after clue 1, never within three replies of a clue', async () => {
+test('a made-up secret: clue 1 at once, clue 2 six replies or more after it, each once; asked only after clue 2, never within three replies of a clue', async () => {
     const s = await clueSuite({ signs: {} });
     const key = await s.make();
     const seen = [];
@@ -21,7 +21,7 @@ test('a made-up secret: clue 1 at once, clue 2 six replies or more after it, eac
     assert.ok(at(1)[0] - at(0)[0] >= 6);
     const asks = seen.filter(item => item.asked).map(item => item.i);
     assert.ok(asks.length > 0);
-    assert.ok(asks.every(i => i > at(0)[0] + 3 && (i < at(1)[0] || i > at(1)[0] + 3)), asks.join());
+    assert.ok(asks.every(i => i > at(1)[0] + 3), `asks ${asks.join()}, clue 2 at ${at(1)[0]}`);
     assert.ok(seen.every(item => !(item.asked && item.clue >= 0)));
     assert.deepEqual(Object.keys(s.book().clues).sort(), [`${key}#1`, `${key}#2`]);
     assert.ok(s.same());
@@ -116,7 +116,7 @@ test('seen goes with its reply: kept by a rebuild, a Re-read on and off and a la
     assert.deepEqual(s.problems(), []);
 });
 
-test('a made-up secret asked once and held, its clue gone with a deleted reply, is still asked again; it waits for its clue without leaving the three live', async () => {
+test('a made-up secret asked once and held, its clue gone with a deleted reply, is still asked again; it waits for its clues without leaving the three live', async () => {
     const s = await clueSuite({ signs: {}, trust: { Oren: 12, 'Sister Temiwa': 12 } });
     const key = await s.make();
     const live = () => s.host.sdk.query('director.notebook.rows', {}).filter(row => row.state === 'live').map(row => row.kind);
@@ -127,14 +127,31 @@ test('a made-up secret asked once and held, its clue gone with a deleted reply, 
         if (s.asked() && s.tail().includes(`~ told ${key}`)) { await s.swipe(['~ held Bram | why: danger']); held = s.host.store.headIndex(); }
     }
     assert.ok(held !== null);
-    const clueAt = s.host.store.receipts().find(item => item.index < held && item.receipt.data?.kind === 'CLUE')?.index;
-    assert.ok(clueAt > 0);
-    await s.host.st.deleteMessage(clueAt);
-    assert.deepEqual(s.book().clues, {}, 'its clue gone');
+    // (asked after both its clues: the replies of both deleted, the later first)
+    const clueAts = s.host.store.receipts().filter(item => item.index < held && item.receipt.data?.kind === 'CLUE').map(item => item.index);
+    assert.equal(clueAts.length, 2);
+    for (const at of clueAts.sort((a, b) => b - a)) await s.host.st.deleteMessage(at);
+    assert.deepEqual(s.book().clues, {}, 'its clues gone');
     assert.ok(s.same());
     let again = false;
     for (let i = 0; i < 30 && !again; i += 1) { await s.say([]); again = s.asked() && s.tail().includes(`~ told ${key}`); }
     assert.ok(again, 'asked again after its hold');
+});
+
+test('a made-up secret that kept one clue is asked after it; with the pulse off, a secret of two clues waits for none', async () => {
+    const one = await clueSuite({ signs: {} });
+    const key = await one.make([CLUES[0]]);
+    let asked = -1;
+    for (let i = 0; i < 12 && asked < 0; i += 1) { await one.say([]); if (one.asked() && one.tail().includes(`~ told ${key}`)) asked = i; }
+    assert.ok(asked > 3, `asked at ${asked}: three replies after its one clue`);
+    assert.deepEqual(Object.keys(one.book().clues), [`${key}#1`]);
+    const off = await clueSuite({ signs: {}, settings: { 'pulse.mode': 'off' } });
+    const made = await off.make();
+    let told = -1;
+    for (let i = 0; i < 12 && told < 0; i += 1) { await off.say([]); if (off.asked() && off.tail().includes(`~ told ${made}`)) told = i; }
+    assert.ok(told >= 0, 'asked with no clue shown');
+    assert.deepEqual(off.book().clues ?? {}, {});
+    assert.ok(one.same() && off.same());
 });
 
 test('a made-up secret kept with no clue (every clue of the answer dropped) shows none and is still asked for', async () => {

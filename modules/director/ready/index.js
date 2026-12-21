@@ -26,7 +26,7 @@ export const part = {
     hooks: { beforeGenerate: askHook, afterCapture: settleHook, redactSent: text => hideClue(redactRequest(text)) },
     settings: {
         defaults: { on: false, news: false },
-        // (the world pulse's mode: a made-up secret waits for its first clue only while the pulse can tell one)
+        // (the world pulse's mode: a made-up secret waits for its clues only while the pulse can tell one)
         reads: { pulse: 'pulse.mode' },
         schema: {
             on: { type: 'bool', label: 'Let people tell their secrets', help: 'On: when someone trusts you enough, the narrator is asked to let one of their pack secrets come out in the reply, one at a time. Needs World events and a pack whose people have secrets. Off: secrets come out only when the narrator thinks of it. Small signs may come first, if the world pack has them and the World pulse is on.' },
