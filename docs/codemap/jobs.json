@@ -2140,9 +2140,9 @@
   "tests/people/director-clues.test.js": "Tests clues on the real host: a made-up secret's two clues and their timing, the request's waits, the `~ clue` line, a pack sign as a clue, and replay equal to live.",
   "tests/people/director-clues-leaks.test.js": "Tests that clue and sign words stay out of the page while the plan is hidden, Model calls, the Inspector and what was sent; an older reply's sign re-read as it was; the cost per reply.",
   "tests/people/helpers/clue-suite.js": "Test helper: the signs suite with someone who has no secret of his own, and readers for the notebook, the pulse line and the newest pulse entry.",
-  "modules/director/can-talk.js": "Says whether someone NPC State keeps can talk yet: no newborn, infant, baby, toddler, hatchling, age under 3 or animal; read from their age, condition, role and current look, so they talk again once grown. Pure.",
-  "tests/director/can-talk.test.js": "Tests who can talk yet: the owner's newborn Ys and other babies, ages under 3 and animals cannot; grown people, a dragon in a person's form and someone else's baby can.",
+  "modules/director/can-talk.js": "Says whether someone NPC State keeps can talk yet: no newborn, infant, baby, toddler, hatchling, age of 3 or under (NPC State keeps a newborn as ~3) or animal; read from their age, condition, role and current look, so they talk again once grown. Pure.",
+  "tests/director/can-talk.test.js": "Tests who can talk yet: the owner's newborn Ys and other babies, ages of 3 or under and animals cannot; grown people, a dragon in a person's form and someone else's baby can.",
   "tests/director/lives/talk.test.js": "Tests that a beat's teller can talk once the pulse step carries `talk: 1`, while an older step chooses its teller as before.",
-  "tests/people/director-notebook-talk.test.js": "Tests on the real host that a newborn is not due a made-up secret and is never asked for one until a reply says she grew, and that the owner's whisper across a long tag tells a made-up secret.",
+  "tests/people/director-notebook-talk.test.js": "Tests on the real host that a newborn (the owner's Ys from her own line, her condition and look written anew) is not due a made-up secret and is never asked for one until a reply says she grew, and that the owner's whisper across a long tag tells a made-up secret.",
   "tests/people/director-talk-pulse.test.js": "Tests on the real host that a pulse step with `talk: 1` gives no clue to someone newly hatched, while an older step would still give one."
 }

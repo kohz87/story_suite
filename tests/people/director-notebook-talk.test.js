@@ -23,6 +23,21 @@ test('a newborn is not due a made-up secret; once a reply says she grew, she is'
     s.rebuilt('grown');
 });
 
+test('Ys as the owner\'s line made her: never due, though her condition and look are written anew; due once she looks ~8', async () => {
+    const s = await notebookSuite({ records: { [BRAM]: person(BRAM, 'Bram') } });
+    await s.say(['+ npc Ys']);
+    await s.say(['~ npc Ys | gender: female | looks: newborn | with you: yes | condition: newly hatched']);
+    const ys = () => Object.values(s.head().people.npcs).find(npc => npc.name === 'Ys');
+    assert.equal(ys()?.apparentAge, '~3', 'NPC State keeps looks: newborn as ~3');
+    for (let i = 0; i < 7; i += 1) await s.say([]);
+    await s.say(['~ npc Ys | condition: asleep, fed', '~ npc Ys | look: Tiny, red-faced girl swaddled in grey wool.']);
+    assert.equal(ys().condition, 'asleep, fed');
+    assert.deepEqual(s.q('director.notebook.due').map(row => row.name), ['Bram']);
+    await s.say([GROWN]);
+    assert.deepEqual(s.q('director.notebook.due').map(row => row.name).sort(), ['Bram', 'Ys']);
+    s.rebuilt('the owner\'s Ys');
+});
+
 test('a newborn\'s made-up secret already written stays, and she is never asked for it; grown, she is', async () => {
     const s = await notebookSuite({ records: { [YS]: infant() } });
     await s.say([]);
