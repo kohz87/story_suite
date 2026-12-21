@@ -1,6 +1,8 @@
 // The shipped Arsveil-Type0 world's hidden lore as the narrator gets it: at most two open entries, each line cut to 600 characters with its heading and
-// 1000 in all (lore-open.js). Each long entry's first paragraph holds its truths and open questions and arrives whole, alone or behind any other;
-// the public notes of 611 (Crown Keep Closed, Late Summer 611) come after the rarer entries and are not lifted by the everyday Thinning or Auvoth;
+// 1000 in all (lore-open.js). Every hidden entry arrives complete alone, and both of a pair in 52 of the 72 ordered pairs (the rest are two long
+// entries); each long entry's first paragraph holds its truths and open questions and arrives whole behind any other. The public notes of 611
+// (Crown Keep Closed, Late Summer 611) come after the rarer entries and are not lifted by the everyday Thinning or Auvoth; the Crown Keep, Elwin or
+// the succession named puts Crown Keep Closed first (behind the Emperor's Chamber, the Keep's own secret), Fenwald or the northern tap the tap;
 // and on a real host a chat that starts on 1 October 611 with the Northern Tap and the Shared Root open carries both leads in its prompt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,12 +34,15 @@ const linesOf = (ids, lastUser = '', place = '') => openLoreLines({
 });
 const lineOf = (lines, id) => lines.find(line => line.startsWith(`Lore (now open) — ${byId(id).title}: `));
 
-test('each hidden entry\'s first paragraph arrives whole, alone and second behind every other hidden entry', () => {
+const whole = (line, id) => line === `Lore (now open) — ${byId(id).title}: ${byId(id).text.replace(/\s+/g, ' ').trim()}`;
+
+test('each hidden entry arrives complete alone; its first paragraph arrives whole second behind every other hidden entry; 52 of 72 pairs arrive complete', () => {
+    let complete = 0;
     for (const { id } of HIDDEN) {
         const wanted = ONE_PARAGRAPH.has(id) ? lead(id).split(/(?<=\.)\s/)[0] : lead(id);
         const alone = linesOf([id]);
         assert.equal(alone.length, 1, id);
-        assert.ok(alone[0].length <= 600 && alone[0].includes(wanted), `${id} alone`);
+        assert.ok(alone[0].length <= 600 && whole(alone[0], id), `${id} alone`);
         for (const other of HIDDEN.filter(entry => entry.id !== id)) {
             // The reader names the other entry by a key that does not name this one, so the other goes first.
             const key = other.keys.find(text => !byId(id).keys.some(mine => text.toLowerCase().includes(mine.toLowerCase())));
@@ -45,18 +50,38 @@ test('each hidden entry\'s first paragraph arrives whole, alone and second behin
             assert.equal(lineOf(both, other.id), both[0], `${other.id} first`);
             assert.ok(lineOf(both, id)?.includes(wanted), `${id} behind ${other.id}`);
             assert.ok(both.join('').length <= 1000);
+            if (whole(both[0], other.id) && whole(both[1], id)) complete += 1;
         }
+    }
+    assert.equal(HIDDEN.length, 9);
+    assert.equal(complete, 52);
+});
+
+const heads = lines => lines.map(line => line.slice(18, 40));
+
+test('the public notes of 611 come last: the Thinning or Auvoth in a message or a place do not put them before a rarer entry', () => {
+    assert.deepEqual(HIDDEN.slice(-2).map(entry => entry.id), ['crown-keep-closed', 'late-summer-611']);
+    const open = ['shared-root', 'northern-tap', 'crown-keep-closed', 'late-summer-611'];
+    for (const place of ['Auvoth', 'Bluewatch Village', '']) {
+        const lines = linesOf(open, 'We wait out the Thinning at Auvoth, then ride north.', place);
+        assert.deepEqual(heads(lines), ['The Shared Root of Chu', "Startrace's Northern T"], place);
     }
 });
 
-test('the public notes of 611 come last: the Thinning, Auvoth or the Crown Keep in a message or a place do not put them before a rarer entry', () => {
-    assert.deepEqual(HIDDEN.slice(-2).map(entry => entry.id), ['crown-keep-closed', 'late-summer-611']);
+test('named, an entry goes first: the Crown Keep, Elwin or the succession for Crown Keep Closed, behind the Emperor\'s Chamber in the Keep; Fenwald or the northern tap for the tap', () => {
     const open = ['shared-root', 'northern-tap', 'crown-keep-closed', 'late-summer-611'];
-    for (const place of ['Auvoth', 'Highmark Capital / Crown Keep', '']) {
-        const lines = linesOf(open, 'We wait out the Thinning at Auvoth, then ride for the Crown Keep.', place);
-        assert.deepEqual(lines.map(line => line.slice(18, 40)), ['The Shared Root of Chu', "Startrace's Northern T"], place);
+    for (const said of ['Where is Elwin?', 'Where is Prince Elwin?', "What's happening with Highmark's succession?", 'Why is Crown Keep closed?', 'Is Reinmar well?']) {
+        assert.equal(heads(linesOf(open, said))[0], 'Crown Keep Closed: On ', said);
     }
-    assert.ok(lineOf(linesOf(open, 'Where is Prince Elwin?'), 'crown-keep-closed'), 'named, it goes first');
+    for (const said of ['What about Fenwald?', 'How do we close the northern tap?', 'We take the Hollow Aurora route.', 'Veyr’s sealing records are in Auvoth.']) {
+        assert.deepEqual(heads(linesOf(['iron-archive', 'shared-root', 'northern-tap'], said)).slice(0, 1), ["Startrace's Northern T"], said);
+    }
+    // In the Keep, or with Reinmar named, the Chamber comes first by pack order, the closed Keep second; both whole (561 and 200 characters).
+    for (const [said, place] of [['We wait in the hall.', 'Highmark Capital / Crown Keep'], ['Can we see Reinmar?', 'Highmark Capital / Crown Keep'], ['Ride for the Crown Keep.', '']]) {
+        const lines = linesOf(['northern-tap', 'emperors-chamber', 'crown-keep-closed'], said, place);
+        assert.deepEqual(heads(lines), ["The Emperor's Chamber:", 'Crown Keep Closed: On '], said);
+        assert.ok(whole(lines[0], 'emperors-chamber') && whole(lines[1], 'crown-keep-closed'), said);
+    }
 });
 
 test('the public heir and the closed Keep: Highmark Succession names Crown Prince Elwin; the closed Keep tells only the public news', () => {
@@ -88,8 +113,8 @@ test('a real host, a chat from 1 October 611: with the Northern Tap and the Shar
         const say = async (lines, text) => { castPlans.clear(); await host.send(text, reply('Time passes.', lines)); };
         await say(['~ place Holy City of Aurelion / Silent Cloisters'], 'Go on.');
         const from = host.st.promptLog.length;
-        // The Thinning and Auvoth (everyday words) and the Crown Keep in the message do not put the open notes of 611 first.
-        await say([], 'We talk of the Thinning at Auvoth and the Crown Keep.');
+        // The Thinning and Auvoth (everyday words) in the message do not put the open notes of 611 first.
+        await say([], 'We talk of the Thinning at Auvoth.');
         const prompt = host.st.promptLog.slice(from).map(entry => String(entry.value ?? '')).join('\n');
         const lines = prompt.split('\n').filter(line => line.startsWith('Lore (now open)'));
         assert.deepEqual(lines.map(line => line.slice(18, 40)), ['The Shared Root of Chu', "Startrace's Northern T"]);
