@@ -1,0 +1,62 @@
+// The made-up secret call's words: the request's wording, the strict answer reading, and what Diagnostics › Model calls hides.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { hideNotebook, readNotebookAnswer } from '../../../modules/director/notebook-call/answer.js';
+import { NOTEBOOK_SYSTEM, notebookPrompt } from '../../../modules/director/notebook-call/prompt.js';
+
+const SECRET = 'SECRET: Mara sold her late mother\'s ring to pay a debt and tells everyone it was stolen.';
+const C1 = 'CLUE: Mara keeps her left hand in her pocket whenever jewellery comes up.';
+const C2 = 'CLUE: Mara never walks past the pawnbroker\'s window without looking away.';
+const read = (...lines) => readNotebookAnswer(lines.join('\n'), 'Mara');
+
+test('the system text and the request are the design\'s words', () => {
+    assert.equal(NOTEBOOK_SYSTEM, 'You help run a story. You write one secret for one person in it: something true about them that they keep to themselves and that the player does not know yet. Answer only with the lines asked for.');
+    const text = notebookPrompt({ person: { name: 'Mara' }, persona: 'Edda' });
+    assert.ok(text.startsWith('Person: Mara\n\nWrite one secret for Mara.\n- It fits everything above'));
+    assert.ok(text.includes('that would matter to Edda if it came out. No hidden royalty, magic or villainy unless the story points there.\n'));
+    assert.ok(text.endsWith('Answer with exactly these three lines:\nSECRET: one or two sentences, at most 300 characters\nCLUE: one sentence, at most 120 characters\nCLUE: one sentence, at most 120 characters'));
+});
+
+test('a line with an empty field is left out, with no stray full stop, and each field is cut to its length', () => {
+    const only = notebookPrompt({ person: { name: 'Mara', background: 'Raised on the quay.' } });
+    assert.ok(only.includes('Who they are: Raised on the quay.\n'));
+    assert.equal(/Personality|What they want|Between them|What happened/.test(only), false);
+    const role = notebookPrompt({ person: { name: 'Mara', role: 'a broker.' } });
+    assert.ok(role.includes('Who they are: a broker\n'));
+    const cut = notebookPrompt({ person: { name: 'Mara', role: 'r', background: 'b'.repeat(900), personality: 'p'.repeat(400), goal: 'g'.repeat(400), relationshipSummary: 'x'.repeat(900) }, story: 's'.repeat(5000) });
+    assert.ok(cut.includes(`Who they are: r. ${'b'.repeat(600)}\nPersonality: ${'p'.repeat(200)}\nWhat they want now: ${'g'.repeat(160)}\nBetween them and the player: ${'x'.repeat(300)}\nWhat happened lately:\n${'s'.repeat(2000)}\n`));
+});
+
+test('exactly one SECRET of 20–300 characters and at least one good clue are needed', () => {
+    const ok = read(SECRET, C1, C2);
+    assert.equal(ok.clues.length, 2);
+    assert.equal(read(SECRET, C1).clues.length, 1);
+    assert.equal(read(SECRET), null, 'no clue');
+    assert.equal(read(SECRET, SECRET, C1), null, 'two secrets');
+    assert.equal(read('SECRET: Too short.', C1), null);
+    assert.equal(read(`SECRET: ${'a '.repeat(160)}`, C1), null, 'over 300');
+    assert.equal(read(C1, C2), null);
+});
+
+test('bullets, bold marks, reasoning and other lines around the three are tolerated', () => {
+    const out = read('<think>SECRET: not this one, reasoning only</think>', 'Here you go:', `- **SECRET:** ${SECRET.slice(8)}`, `* ${C1}`, `1. **CLUE:** ${C2.slice(6)}`);
+    assert.equal(out.text, SECRET.slice(8));
+    assert.equal(out.clues.length, 2);
+});
+
+test('a clue must start with the name, be 12–120 long and share no five-letter word with the secret', () => {
+    assert.equal(read(SECRET, 'CLUE: She keeps her left hand in her pocket whenever she can.'), null, 'no name');
+    assert.equal(read(SECRET, 'CLUE: Mara keeps her mother\'s thing close.'), null, '"mother" is in the secret');
+    assert.equal(read(SECRET, 'CLUE: Mara.'), null, 'too short');
+    assert.equal(read(SECRET, `CLUE: Mara ${'waits '.repeat(30)}`), null, 'too long');
+    assert.equal(read(SECRET, C1, C1).clues.length, 1, 'the same clue twice is one');
+});
+
+test('SECRET and CLUE lines are hidden in every field, and stored made-up texts too; the request\'s own template line stays', () => {
+    const logged = `Answer:\n${SECRET}\n**CLUE:** ${C1.slice(6)}\n- clue: another\nSECRET: one or two sentences, at most 300 characters\nplain line`;
+    assert.equal(hideNotebook(logged), 'Answer:\nSECRET: (hidden)\nCLUE: (hidden)\nCLUE: (hidden)\nSECRET: one or two sentences, at most 300 characters\nplain line');
+    const stored = 'Mara   sold her\nlate mother\'s ring to pay a debt';
+    assert.equal(hideNotebook(`The note said: ${stored}.`, ['Mara sold her late mother\'s ring to pay a debt']), 'The note said: (hidden).');
+    assert.equal(hideNotebook('nothing here', ['short']), 'nothing here');
+    assert.equal(hideNotebook(7), 7);
+});

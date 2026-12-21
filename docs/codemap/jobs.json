@@ -2081,5 +2081,13 @@
   "tests/people/death-check.test.js": "Tests the death check's parts: the flags, the prompt and answer reader, the questions store and the after-reply hook with a scripted model.",
   "tests/suite/integration/death-check.test.js": "Suite test of the death check with a scripted model: a died line kept on the reply through swipe, delete, Re-read and rebuild; alive, unsure, a failed call and the switch off; no practice from a check line.",
   "tests/ui/game/death-asks.test.js": "Tests the People page's death questions: which stay open, and Mark dead / Not dead at the top of the page.",
-  "modules/world/daily/stored.js": "World events, the daily step: leaves out of the stored step state the event rows that say only dormant and the cooldowns no later day reads, since that state is written whole on every stepped day."
+  "modules/world/daily/stored.js": "World events, the daily step: leaves out of the stored step state the event rows that say only dormant and the cooldowns no later day reads, since that state is written whole on every stepped day.",
+  "modules/director/notebook-call/answer.js": "Reads the made-up secret call's answer (one SECRET and good CLUE lines, strictly) and hides those lines and the stored made-up secrets in Model calls.",
+  "modules/director/notebook-call/due.js": "Which reply may start the made-up secret call, and which of the people the notebook lists is called for (not tried at this reply, not resting). Pure.",
+  "modules/director/notebook-call/hook.js": "After a reply, with Let people tell their secrets on: asks the background model for one made-up secret for someone the story has met and stores it as an op on that reply, never on the reply path.",
+  "modules/director/notebook-call/index.js": "The Director part notebookCall: the after-reply call, the Model calls redaction and the Diagnostics counts; it keeps no state of its own.",
+  "modules/director/notebook-call/prompt.js": "The made-up secret call's request: the system text and the person's profile, the last two replies and the three lines asked for.",
+  "tests/director/notebook-call/answer.test.js": "Tests the made-up secret call's words: the request wording, the strict answer reading and what Model calls hides.",
+  "tests/director/notebook-call/call.test.js": "Tests the made-up secret call with a stub model and store: good and bad answers, no connection, a swipe, a moved head and the switch off.",
+  "tests/director/notebook-call/module.test.js": "Tests the notebook call inside the Director module: the hook's tools, Model calls redaction, the status counts and that off is byte-identical."
 }
