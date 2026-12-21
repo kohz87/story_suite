@@ -3,7 +3,7 @@
 // roll's draws, so a swipe shows the same one. Also whether the Director asks this reply for something.
 //
 // The kinds take turns: after one, the next in SOURCES is looked for first, round to the one told (news of someone first; signs next; then the beats of
-// background lives). A quiet moment (lives/breather.js) is looked for before all of them, right after a run of tension, two replies after any word.
+// background lives). A quiet moment (lives/breather.js) is looked for before all of them, right after a run of tension, and keeps the four replies' wait.
 
 import { slotValue } from '../../../../core/slot.js';
 import { beatView } from '../../../director/lives/beat-read.js';
@@ -57,7 +57,7 @@ export function wordEntry(before, tools, sources = SOURCES) {
     const soon = before.slice(-AFTER_SIGN).some(isWord);
     const ask = shared(tools);
     const told = word => { word.mark(); return { kind: word.kind, text: '', told: word.line }; };   // (its words are told in the receipt alone)
-    const quiet = !soon && quietMoment(ask, before);
+    const quiet = !near && quietMoment(ask, before);
     if (quiet) return told(quiet);
     if (near && (!SHORT.has(near.kind) || soon)) return null;
     // (after one kind, the next is looked for first, so none crowds the others out)

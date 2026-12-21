@@ -31,7 +31,7 @@ test('after a hold for danger and the request again: one quiet moment, told once
         kinds.push(s.pulse().at(-1).skipped ?? s.pulse().at(-1).kind);
     }
     assert.deepEqual(answers, [], `the news was asked for twice: ${kinds.join(' ')}`);
-    assert.equal(line(s), 'World this reply: A quiet moment, if the scene allows it: nothing need press for now. The scene may rest with one small calm thing of the place, a sound, a smell, the light or the weather; nothing new needs to begin.');
+    assert.equal(line(s), 'World this reply: A quiet moment, if the scene allows it: nothing need press for now. The scene may rest with one small calm thing of the place, a sound, a smell or the light; nothing new needs to begin.');
     assert.deepEqual(kinds.slice(-3), ['asked', 'asked', 'BREATHER']);
     const kept = () => JSON.stringify([s.pulse(), s.lv()]);   // (a swipe is another reply: the other domains keep its own id)
     const was = kept();

@@ -89,14 +89,15 @@ test('160 replies with background lives on: how often each word came and the roo
     };
     t.diagnostic(JSON.stringify(rhythm, null, 1));
 
-    for (const name of Object.values(WORDS).filter(name => name !== 'signs')) assert.ok(rhythm[name] > 0, name);
+    // (a change of heart only once that person's news was told, before a draw takes the row away: rare, none in this story; director-beats.test.js has one)
+    for (const name of Object.values(WORDS).filter(name => !['signs', 'changeOfHeart'].includes(name))) assert.ok(rhythm[name] > 0, name);
     assert.ok(bytes(lives.beats) <= 24 * 20 + 2, 'the marks keep to their room');
-    // Spacing: never two words within two replies; within four only a quiet moment after tension, or news of someone after a sign or a quiet moment.
+    // Spacing: never two words within two replies; within four only news of someone after a sign or a quiet moment.
     const at = kinds.flatMap((kind, i) => (isWord({ kind }) ? [[i, kind]] : []));
     for (let n = 1; n < at.length; n += 1) {
         const [[was, before], [now, kind]] = [at[n - 1], at[n]];
         assert.ok(now - was > 2, `${before} then ${kind} ${now - was} apart`);
-        if (now - was <= 4) assert.ok(kind === 'BREATHER' || (kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'BREATHER'].includes(before)), `${before} then ${kind} ${now - was} apart`);
+        if (now - was <= 4) assert.ok(kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'BREATHER'].includes(before), `${before} then ${kind} ${now - was} apart`);
     }
 }));
 

@@ -104,7 +104,7 @@ test('someone from before: twenty days unseen, once for the time away; seen agai
     assert.deepEqual(s.problems(), []);
 }));
 
-test('a change of heart: a drawn goal that has stood ten days, once for that goal; the narrator\'s new goal is never asked about again so soon', () => steady(async () => {
+test('a change of heart: a drawn goal that has stood ten days, its news told, once for that goal; the narrator\'s new goal is never asked about again so soon', () => steady(async () => {
     const s = await livesSuite({ records: folk([person('Oren', ''), person('Kest', 'buy back the mill')]) });
     await s.pass(1);   // (the steady random source draws Kest with the goal not reached from here)
     await s.reply([], ['Kest', 'Oren']);
@@ -119,8 +119,10 @@ test('a change of heart: a drawn goal that has stood ten days, once for that goa
     await s.pass(9 - (day() - row.day));
     await never(s, /change of heart/, 4);
     await s.pass(1);
-    const heart = await until(s, /change of heart/);
-    assert.match(heart, /^World this reply: Away from here, Kest has had a change of heart: their goal, "buy back the mill", no longer holds them, (from wants of their own|after the setback they met)\. Kest does not appear; only write their new goal as a change line\.$/);
+    await never(s, /change of heart/, 4);   // (ten days, but his news not told: a new goal would take it away)
+    const heart = await until(s, /change of heart/, ['Kest', 'Oren'], 30);   // (back: his news told first, then the change of heart)
+    assert.ok(Object.entries(s.lv().rows).some(([key, one]) => one.person === 'npc_kest' && Object.hasOwn(s.lv().told, key)), 'his news told');
+    assert.match(heart, /^World this reply: Kest has had a change of heart: their goal, "buy back the mill", no longer holds them, (from wants of their own|after the setback they met)\. Show it in passing, in one thing they say or do; nobody explains it at length\. Then write their new goal as a change line\.$/);
     assert.deepEqual(beats(s).map(key => key[0]), ['h']);
     const at = s.host.store.headIndex();
     await replays(s, heart);
@@ -142,3 +144,8 @@ test('switch off: nothing told and nothing marked, whatever the story holds', ()
     for (let i = 0; i < 8; i += 1) { await s.reply([], ['Kest', 'Oren']); assert.doesNotMatch(line(s), /forgotten|last saw|change of heart|quiet moment/); }
     assert.equal(s.lv(), undefined);
 }));
+
+test('the marks are scratch on the real host: a replay from a base saved without them makes them (beats-pick.test.js replays one)', async () => {
+    const s = await livesSuite();
+    assert.deepEqual(s.host.registry.scratch('lives'), ['beats']);
+});

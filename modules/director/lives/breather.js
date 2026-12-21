@@ -6,7 +6,7 @@ const RUN = 5;
 const QUIET = 'BREATHER';   // (the kind a quiet moment is kept under)
 
 /** The line of a quiet moment. */
-export const breatherLine = () => 'A quiet moment, if the scene allows it: nothing need press for now. The scene may rest with one small calm thing of the place, a sound, a smell, the light or the weather; nothing new needs to begin.';
+export const breatherLine = () => 'A quiet moment, if the scene allows it: nothing need press for now. The scene may rest with one small calm thing of the place, a sound, a smell or the light; nothing new needs to begin.';
 
 // Whether one of the Director's `count` newest requests (by its count; a telling nobody asked for is no request) was held back for danger.
 function heldForDanger(ready, count) {

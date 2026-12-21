@@ -2,7 +2,8 @@
 // the person it touched or by someone here tied to them. What it reads, all of it NPC State's own (no store of its own):
 // * a memory whose line moved that person's trust or affection by 2 or more (the memory's stamp keeps the move and its reply; ages.js reads the reply as a day);
 // * something that person saw {{user}} do (a `~ know` of theirs, seen, about the reader's own character, not a secret; it keeps its story day).
-// NPC State keeps no debt, promise, theft or killer: those come back only as the memories and sightings their lines left. Told once for each.
+// NPC State keeps no debt, promise, theft or killer: those come back only as the memories and sightings their lines left. Told once for each
+// deed: the mark is keyed by its words alone, so the same deed held by two people (a memory of one, a sighting of another) comes back once.
 
 import { normalizeName } from '../../people/core/core-text.js';
 import { readKnows } from '../../people/notes/npc-notes-knows.js';
@@ -29,7 +30,7 @@ function moved(view, id) {
         const words = memories.find(text => typeof text === 'string' && normalizeName(text) === norm);
         if (!words) return [];
         const warmth = moves.reduce((sum, move) => sum + move.amount, 0);
-        return [{ key: beatKey('c', id, stamp.m, norm), words, days: ago.days, warmth, size: Math.max(...moves.map(move => Math.abs(move.amount))) }];
+        return [{ key: beatKey('c', norm), words, days: ago.days, warmth, size: Math.max(...moves.map(move => Math.abs(move.amount))) }];
     });
 }
 
@@ -39,7 +40,7 @@ function seen(view, id) {
     if (!knows || !view.persona) return [];
     const reader = lineKey(view.persona);
     return readKnows(knows).filter(item => item.how === 'saw' && item.secret !== true && lineKey(item.about) === reader && Number.isSafeInteger(item.day))
-        .map(item => ({ key: beatKey('c', id, item.r, item.fact), words: item.fact, days: view.day - item.day, warmth: 0, size: 0 }))
+        .map(item => ({ key: beatKey('c', normalizeName(item.fact)), words: item.fact, days: view.day - item.day, warmth: 0, size: 0 }))
         .filter(one => one.days >= MIN_DAYS && one.days <= MAX_DAYS);
 }
 

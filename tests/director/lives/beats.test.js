@@ -27,7 +27,7 @@ test('the approved words of each beat', () => {
     assert.equal(heartLine({ name: 'Kest', goal: 'Buy back the mill.', why: 'tie', other: 'Oren', present: true }, 330), 'Kest has had a change of heart: their goal, "Buy back the mill", no longer holds them, because of Oren. Show it in passing, in one thing they say or do; nobody explains it at length. Then write their new goal as a change line.');
     assert.equal(heartLine({ name: 'Kest', goal: 'buy back the mill', why: 'lived', present: false }, 330), 'Away from here, Kest has had a change of heart: their goal, "buy back the mill", no longer holds them, after the setback they met. Kest does not appear; only write their new goal as a change line.');
     assert.match(heartLine({ name: 'Kest', goal: 'x', why: 'wants', present: false }, 330), /, from wants of their own\. /);
-    assert.equal(breatherLine(), 'A quiet moment, if the scene allows it: nothing need press for now. The scene may rest with one small calm thing of the place, a sound, a smell, the light or the weather; nothing new needs to begin.');
+    assert.equal(breatherLine(), 'A quiet moment, if the scene allows it: nothing need press for now. The scene may rest with one small calm thing of the place, a sound, a smell or the light; nothing new needs to begin.');
 });
 
 test('every line keeps to the pulse\'s room, whatever the words and names', () => {

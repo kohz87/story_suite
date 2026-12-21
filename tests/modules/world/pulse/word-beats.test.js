@@ -45,14 +45,16 @@ test('spacing: four replies between words; two after a sign or a quiet moment, a
     assert.deepEqual(marked, ['PERSON_NEWS'], 'one a reply, and only the one told is marked');
 });
 
-test('a quiet moment: right after a fight, before any other kind; never within two replies of a word; once for the run', () => {
+test('a quiet moment: right after a fight, before any other kind; never within four replies of a word; once for the run', () => {
     const lives = { lives: 1 };
     assert.equal(pick(['CALM', 'SKIP:fight'], KINDS, lives), 'BREATHER');
-    assert.equal(pick(['PERSON_NEWS', 'CALM', 'CALM', 'SKIP:fight'], KINDS, lives), 'BREATHER', 'the four replies\' wait gives way to it');
+    assert.equal(pick(['PERSON_NEWS', 'CALM', 'CALM', 'SKIP:fight'], KINDS, lives), null, 'it keeps the four replies\' wait');
+    assert.equal(pick(['PERSON_NEWS', 'CALM', 'CALM', 'CALM', 'SKIP:fight'], KINDS, lives), 'BREATHER', 'and comes once the wait is over');
     assert.equal(pick(['CALM', 'PERSON_NEWS', 'SKIP:fight'], KINDS, lives), null, 'a word two replies back');
     assert.equal(pick(['CALM', 'SKIP:fight'], KINDS), 'PERSON_NEWS', 'switch off: no quiet moment');
     assert.equal(pick(['SKIP:fight', 'BREATHER'], KINDS, lives), null, 'told once');
-    assert.equal(pick(['SKIP:asked', 'SKIP:asked', 'PERSON_NEWS', 'SKIP:asked', 'SKIP:asked'], [], lives), 'BREATHER', 'five replies with a request or a word');
+    assert.equal(pick(['PERSON_NEWS', 'SKIP:asked', 'SKIP:asked', 'SKIP:asked', 'SKIP:asked'], [], lives), 'BREATHER', 'five replies with a request or a word');
+    assert.equal(pick(['SKIP:asked', 'SKIP:asked', 'PERSON_NEWS', 'SKIP:asked', 'SKIP:asked'], [], lives), null, 'a word within four replies: not yet');
 });
 
 test('a quiet moment through the pulse: its line told, kept as its kind alone, labelled in the history', () => {
