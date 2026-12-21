@@ -1777,7 +1777,7 @@
   "ui/game/setup-pages.js": "The game screen's Settings, Diagnostics and Packs page builders: each draws the Setup controller's body under its page id.",
   "tests/ui/theme/contrast.test.js": "Tests the colour arithmetic: parsing computed colours, compositing translucent layers and the WCAG ratio.",
   "tests/ui/game/setup-controller.test.js": "Tests the Setup controller: the page and category picks, the phone list and back steps, the search, Explain and the redraw after a write that moved a row.",
-  "tests/ui/game/setup-actions.test.js": "Tests the Setup writes: device switches to the prefs, Scene spoilers as a view pref, settings to the port, and the trackers, people and packs actions.",
+  "tests/ui/game/setup-actions.test.js": "Tests the Setup writes: device switches to the prefs, settings to the port, and the trackers, people and packs actions.",
   "tests/ui/game/setup-pages.test.js": "Tests the game screen's Setup page builders: each draws its page's body tagged with the page, and a redraw keeps the chosen category.",
   "tests/ui/rendered/light-readability.test.js": "Rendered audit of the suite's text in light and dark with SillyTavern's glow added: no text-shadow anywhere, and WCAG AA in light for the card, tabs, Bag, game screen and Setup pages.",
   "tests/ui/rendered/game-entry.test.js": "Rendered check that the card's game-screen button opens the one game screen, with Settings, Diagnostics and Packs as its pages (right column or phone pages) and no pop-up.",

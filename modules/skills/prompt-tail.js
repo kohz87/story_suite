@@ -5,6 +5,7 @@
 import { RANK_NAMES } from './ranks.js';
 import { skillsOf } from './state.js';
 import { standingOf } from './row.js';
+import { FILLER_DESCRIPTION } from './ordinary.js';
 import { peopleConditionLine } from './condition-tail-people.js';
 import { estimateTokens } from '../../core/prompt.js';
 
@@ -15,7 +16,7 @@ const MAX_LINE_TOKENS = 140;
 /** The most characters of one skill's description the narrator is told, and the most tokens of the line that tells them. */
 const MAX_DESC_CHARS = 90;
 const MAX_DESC_TOKENS = 120;
-/** The section's budget (module.js): the cover line gives way before the wounds line does. */
+/** The section's budget (module.js): the cover line is optional, so it gives way before the wounds line does. */
 const SECTION_TOKENS = 240;
 const RULE = 'In a check, use one of these names when it covers the try; write + skill only for what none of them covers.';
 
@@ -37,31 +38,36 @@ function skillsLine(slice) {
     return build(count);
 }
 
-/** A description cut at a word to at most MAX_DESC_CHARS characters (an ellipsis marks the cut). */
+/** A description on one line, without the full stop or semicolon that would double the line's own. */
+const bare = text => String(text ?? '').replace(/\s+/gu, ' ').trim().replace(/[\s.;]+$/u, '');
+
+/** A description cut at a word to at most MAX_DESC_CHARS code points (an ellipsis marks the cut). */
 function shortDesc(text) {
-    const one = String(text ?? '').replace(/\s+/gu, ' ').trim();
-    if (one.length <= MAX_DESC_CHARS) return one;
-    const cut = one.slice(0, MAX_DESC_CHARS - 1);
+    const one = bare(text);
+    const points = Array.from(one);
+    if (points.length <= MAX_DESC_CHARS) return one;
+    const cut = points.slice(0, MAX_DESC_CHARS - 1).join('');
     const space = cut.lastIndexOf(' ');
     return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/u, '')}…`;
 }
 
-/** What the reader wrote for their skills, the highest ranked first, as many as keep the line within `room` tokens ('' when none has a description). */
+/** What the skills' descriptions say they cover (the built-in filler is skipped), the highest ranked first, as many as keep the line within `room` tokens ('' when none has one). */
 function coverLine(slice, room) {
     const rows = [...skillsOf(slice)].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
-        .map(row => ({ name: row.name, text: shortDesc(row.description) })).filter(row => row.text);
+        .map(row => ({ name: row.name, text: shortDesc(row.description) })).filter(row => row.text && row.text !== bare(FILLER_DESCRIPTION));
     const build = count => `What your skills cover: ${rows.slice(0, count).map(row => `${row.name}: ${row.text}`).join('; ')}.`;
     let count = rows.length;
     while (count > 0 && estimateTokens(build(count)) > room) count -= 1;
     return count ? build(count) : '';
 }
 
-/** `context.tail(view)` → `{ lines, optional }`: the skills line (none before the reader has a skill), what the reader's own descriptions say they cover (none when no skill has one), then the condition line (none when all are well). */
+/** `context.tail(view)` → `{ lines, optional, optionalBefore? }`: the skills line (none before the reader has a skill) and the condition line (none when all are well); the descriptions line is optional, told before the condition line (none when no skill has a description). */
 export function skillsTail(view) {
     const slice = view?.state?.domains?.skills;
     const skills = skillsLine(slice);
     const condition = peopleConditionLine(view);
     const room = Math.min(MAX_DESC_TOKENS, SECTION_TOKENS - estimateTokens(skills) - estimateTokens(condition) - 1);
-    const lines = [skills, coverLine(slice, room), condition].filter(Boolean);
-    return { lines, optional: [] };
+    const cover = coverLine(slice, room);
+    const lines = [skills, condition].filter(Boolean);
+    return { lines, optional: cover ? [cover] : [], ...(cover && condition ? { optionalBefore: condition } : {}) };
 }
