@@ -285,4 +285,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 21 Dec) a pack secret NPC State has opened is found by the id NPC State reads, so it writes its learned anchor and fact and opens its lore
     // (world/chronicle/world-daily/learned.js, read by its hook). Static: an older reply records what it recorded before, on every Re-read.
     learnedIds: () => false,
+    // (owner, 21 Dec) `+ item Bathtub | weight: 30` gives a new story item its load weight, a whole number 0..99, only when the line creates the item
+    // (inventory story-parts/item-weight.js). Static: an older reply's `weight:` label stays unused and the item keeps the default.
+    itemWeight: () => false,
 });

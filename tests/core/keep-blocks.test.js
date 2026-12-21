@@ -52,6 +52,7 @@
 // And for the new rule mark `oneSkill` of 20 Dec (state hashes only, by script; every other field matched).
 // And for the new rule mark `itemSibling` of 21 Dec (state hashes only, by script; every other field matched).
 // And for the new rule mark `learnedIds` of 21 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
+// And for the new rule mark `itemWeight` of 21 Dec (state hashes only, by script; every other field matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
