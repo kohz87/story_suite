@@ -55,6 +55,7 @@
 // And for the new rule mark `itemWeight` of 21 Dec (state hashes only, by script; every other field matched).
 // And the item grammar's weight sentence of 21 Dec ("For something new and not small, add its weight: …"), patched by script after the desc sentence.
 // And its rewording of 21 Dec ("…add the weight of one: …; not animals or carts."), patched by script in place.
+// And for the new rule mark `longTag` of 21 Dec (state hashes only, by script; every other field matched).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

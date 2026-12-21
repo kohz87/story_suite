@@ -35,7 +35,7 @@ export function clueCheck(ctx, line) {
     if (typeof entry?.of !== 'string') return ctx.fail('REFUSED', '~ clue: no clue was shown in this reply.');
     if (String(line?.name ?? '').trim().toLowerCase() !== entry.of.toLowerCase()) return ctx.fail('REFUSED', '~ clue: that is not the clue shown in this reply.');
     const quote = Object.entries(line?.labels ?? {}).find(([label]) => label.trim().toLowerCase() === 'quote')?.[1];
-    if (!quoteStands(quote, ctx.chat?.reply ?? '', 'clue')) return ctx.fail('REFUSED', '~ clue: no quote found in this reply.');
+    if (!quoteStands(quote, ctx.chat?.reply ?? '', 'clue', { long: ctx.carrier?.rules?.includes('longTag') === true })) return ctx.fail('REFUSED', '~ clue: no quote found in this reply.');
     if (!Object.hasOwn(readNotebook(read('notebook')).seen, entry.of)) markTurn(ctx, 'seen', entry.of, now.turn);
     return { summary: '', narrate: false, data: { clue: entry.of } };
 }
