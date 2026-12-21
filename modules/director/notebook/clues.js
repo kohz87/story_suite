@@ -21,10 +21,11 @@ const SECOND_AFTER = 6;
 const ask = (query, name, args) => { try { const rows = query(name, args); return Array.isArray(rows) ? rows : []; } catch { return []; } };
 
 /**
- * Whether the world pulse can tell a clue in `state`: its feature on, its mode not off, the story clock set (it skips every reply without one). `tools`: a
+ * Whether the world pulse can tell a clue in `state`: its feature on, its mode not off, the story clock set and no quiet scene (it skips every reply else). `tools`: a
  * view's or a query's, whose settings read `pulse` (pulse.mode). Else a made-up secret does not wait for a clue that cannot come.
  */
-export const cluesShow = (tools, state) => pulseOn(tools) && modeOf({ mode: tools?.settings?.()?.pulse }) !== 'off' && Number.isSafeInteger(state?.domains?.director?.time?.minutes);
+export const cluesShow = (tools, state) => pulseOn(tools) && modeOf({ mode: tools?.settings?.()?.pulse }) !== 'off' && Number.isSafeInteger(state?.domains?.director?.time?.minutes)
+    && slotValue(state?.domains?.director?.pulseQuiet)?.on !== true;
 
 /** The clues of one secret of a person, in order: a made-up one's (the notebook's), a pack one's sign (`cast()`: packs.content's cast rows), [] for none. */
 export function clueTexts(state, person, note, cast) {
@@ -54,7 +55,7 @@ export function clueWord({ ctx, query, payload, at, kind }) {
     const now = slotValue(ready?.now);
     if (now?.at !== at || now.row) return null;   // (the Director's own step ran for this reply, and asked for nothing)
     const { rows, signs } = readReady(ready);
-    const state = { domains: { people: read('people'), notebook: read('notebook') } };
+    const state = { domains: { people: read('people'), notebook: read('notebook'), ready } };
     const told = toldIn(state);
     if (rows.some(row => now.turn - row.turn <= BETWEEN && toldRow(row, told))) return null;
     const { clues } = readNotebook(state.domains.notebook);

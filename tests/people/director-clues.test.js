@@ -91,3 +91,48 @@ test('a pack secret: its sign is its one clue, ticked in the rows once shown (a 
     assert.ok(Object.keys(s.book().clues).every(id => /#1$/.test(id) && id !== `${VEIL}#2`));
     assert.ok(s.same());
 });
+
+test('seen goes with its reply: kept by a rebuild, a Re-read on and off and a later reply deleted; the clue\'s reply deleted takes the clue and seen away', async () => {
+    const s = await clueSuite({ signs: {} });
+    const key = await s.make();
+    const id = `${key}#1`;
+    await s.tell('Bram rubs an old rope burn on his palm and says nothing.', [`~ clue ${id} | quote: "rubs an old rope burn on his palm"`]);
+    const at = s.host.store.headIndex();
+    const turn = s.book().clues[id];
+    for (let i = 0; i < 4; i += 1) await s.say([]);
+    assert.deepEqual(s.book().seen, { [id]: turn });
+    assert.ok(s.same());
+    for (const on of [false, true]) {
+        s.set('ready.on', on);
+        assert.equal((await s.host.turn.reread(at)).ok, true);
+        assert.deepEqual([s.book().clues[id], s.book().seen], [turn, { [id]: turn }], `Re-read with the switch ${on ? 'on' : 'off'}`);
+    }
+    await s.host.st.deleteMessage(at + 4);   // (a later reply)
+    assert.ok(s.same(), 'a later reply deleted');
+    assert.deepEqual(s.book().seen, { [id]: turn });
+    await s.host.st.deleteMessage(at);
+    assert.ok(s.same(), 'the clue\'s reply deleted');
+    assert.deepEqual([Object.hasOwn(s.book().clues ?? {}, id), s.book().seen ?? {}], [false, {}]);
+    assert.deepEqual(s.problems(), []);
+});
+
+test('a made-up secret asked once and held, its clue gone with a deleted reply, is still asked again; it waits for its clue without leaving the three live', async () => {
+    const s = await clueSuite({ signs: {}, trust: { Oren: 12, 'Sister Temiwa': 12 } });
+    const key = await s.make();
+    const live = () => s.host.sdk.query('director.notebook.rows', {}).filter(row => row.state === 'live').map(row => row.kind);
+    assert.deepEqual(live().sort(), ['made', 'pack', 'pack'], 'waiting for its clue, still live');
+    let held = null;
+    for (let i = 0; i < 30 && held === null; i += 1) {
+        await s.say([]);
+        if (s.asked() && s.tail().includes(`~ told ${key}`)) { await s.swipe(['~ held Bram | why: danger']); held = s.host.store.headIndex(); }
+    }
+    assert.ok(held !== null);
+    const clueAt = s.host.store.receipts().find(item => item.index < held && item.receipt.data?.kind === 'CLUE')?.index;
+    assert.ok(clueAt > 0);
+    await s.host.st.deleteMessage(clueAt);
+    assert.deepEqual(s.book().clues, {}, 'its clue gone');
+    assert.ok(s.same());
+    let again = false;
+    for (let i = 0; i < 30 && !again; i += 1) { await s.say([]); again = s.asked() && s.tail().includes(`~ told ${key}`); }
+    assert.ok(again, 'asked again after its hold');
+});
