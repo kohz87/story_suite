@@ -2094,5 +2094,6 @@
   "ui/game/story/secrets-section.js": "Builds the Story page's Secrets section: each secret blurred until tapped, with its clues and Edit, Mark revealed and Set aside; a lock line while the plan is hidden.",
   "tests/ui/game/secrets-section.test.js": "Tests the Secrets section: no section when off, no words while hidden, blur until tapped, and the three actions.",
   "tests/ui/rendered/secrets-section.test.js": "Rendered check of the Secrets section at 1280 and 390 px: hidden has no words, shown is blurred until tapped, nothing overflows, the actions send.",
-  "tests/ui/select/diagnostics-notebook.test.js": "Tests Diagnostics' made-up secrets counts line."
+  "tests/ui/select/diagnostics-notebook.test.js": "Tests Diagnostics' made-up secrets counts line.",
+  "tests/director/notebook-call/store.test.js": "Tests the made-up secret call on a testkit host with a stub notebook part: stored on its reply, taken away by a swipe or a delete, refused when the head moved, and off identical."
 }

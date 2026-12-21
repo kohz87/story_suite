@@ -26,7 +26,7 @@ function rig({ on = true, due = [{ person: 'np_1', name: 'Mara' }], answers = [G
     };
     return { seen, tools, hook: createCallHook() };
 }
-const go = async (r, rep) => { const out = r.hook.afterReply(rep, r.tools); await r.hook.idle(); return out; };
+const go = async (r, rep) => { const out = r.hook.afterReply(r.tools, rep); await r.hook.idle(); return out; };
 
 test('a good answer is stored as one background op on the reply it ran after, with its clues', async () => {
     const r = rig();
@@ -55,10 +55,10 @@ test('never on the reply path: the hook answers at once, before the model has', 
     let release;
     const r = rig({ answers: [new Promise(resolve => { release = () => resolve({ ok: true, text: GOOD }); })] });
     r.tools.model.callModel = request => { r.seen.calls.push(request); return new Promise(resolve => { release = () => resolve({ ok: true, text: GOOD }); }); };
-    assert.equal(await r.hook.afterReply(reply(2), r.tools), null);
+    assert.equal(await r.hook.afterReply(r.tools, reply(2)), null);
     assert.equal(r.seen.commands.length, 0, 'nothing stored while the model is still thinking');
     assert.equal(r.seen.calls.length, 1);
-    assert.equal(await r.hook.afterReply(reply(3), r.tools), null);
+    assert.equal(await r.hook.afterReply(r.tools, reply(3)), null);
     assert.equal(r.seen.calls.length, 1, 'one call at a time: the next reply does not ask beside it');
     release();
     await r.hook.idle();

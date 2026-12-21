@@ -24,7 +24,7 @@ function recentStory(reply, chat) {
 }
 
 /**
- * `{ afterReply(reply, tools), idle(), stats() }`. `tools`: { settings(), query(name, args), command(type, payload, options), model: { callModel, chat, substitute } } (the Director's,
+ * `{ afterReply(tools, reply), idle(), busy(), stats() }`. `tools`: { settings(), query(name, args), command(type, payload, options), model: { callModel, chat, substitute } } (the Director's,
  * module/create.js). `afterReply` resolves null at once; `idle()` waits for the call it started (tests); `stats()` → { calls, stored, failed } (Diagnostics counts).
  */
 export function createCallHook() {
@@ -56,7 +56,7 @@ export function createCallHook() {
         return undefined;
     }
 
-    function afterReply(reply, tools) {
+    function afterReply(tools, reply) {
         try {
             if (!tools?.model || typeof tools.model.callModel !== 'function' || tools.settings?.()?.on !== true || !replyEligible(reply) || running) return Promise.resolve(null);
             tick += 1;
@@ -68,5 +68,5 @@ export function createCallHook() {
         } catch { /* nothing is asked of this reply */ }
         return Promise.resolve(null);
     }
-    return { afterReply, idle: () => running ?? Promise.resolve(), stats: () => ({ ...counts }) };
+    return { afterReply, idle: () => running ?? Promise.resolve(), busy: () => running !== null, stats: () => ({ ...counts }) };
 }

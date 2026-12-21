@@ -7,6 +7,7 @@ const SECRET_MAX = 300;
 const CLUE_MIN = 12;
 const CLUE_MAX = 120;
 const LINE = /^(SECRET|CLUE)\s*:\s*(.*)$/iu;
+const ASKED = /Answer with exactly these three lines:|^\s*(?:[-*•]\s*)?(?:\*\*)?CLUE\s*:/imu;   // (the call's own request, or an answer with a clue line)
 const TEMPLATE = /^one (?:or two )?sentences?\b.*\bcharacters$/iu;   // (the request's own "SECRET: one or two sentences, at most 300 characters")
 
 // A line without bullets and bold marks, as the lines are matched.
@@ -31,10 +32,13 @@ export function readNotebookAnswer(answer, name) {
 
 const flex = text => new RegExp(String(text).trim().split(/\s+/u).map(part => part.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('\\s+'), 'giu');
 
-/** `text` with the value of each SECRET and CLUE line, and every stored text in `hidden` (the made-up secrets and clues not told yet), replaced by "(hidden)". */
-export function hideNotebook(text, hidden = []) {
+/**
+ * `text` with every stored text in `hidden` (the made-up secrets and clues not told yet) replaced by "(hidden)", and, when `lines` (the call is running, or the text is the
+ * request's own), the value of each SECRET and CLUE line too. Other modules' SECRET lines (the arc plan's) are left as logged.
+ */
+export function hideNotebook(text, hidden = [], lines = false) {
     if (typeof text !== 'string' || !text) return text;
-    let out = text.split(/(\r?\n)/u).map(part => {
+    let out = !lines && !ASKED.test(text) ? text : text.split(/(\r?\n)/u).map(part => {
         const match = LINE.exec(plain(part));
         return match && !TEMPLATE.test(match[2].trim()) ? `${match[1].toUpperCase()}: (hidden)` : part;
     }).join('');

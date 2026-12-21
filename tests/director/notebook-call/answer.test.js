@@ -54,9 +54,14 @@ test('a clue must start with the name, be 12–120 long and share no five-letter
 
 test('SECRET and CLUE lines are hidden in every field, and stored made-up texts too; the request\'s own template line stays', () => {
     const logged = `Answer:\n${SECRET}\n**CLUE:** ${C1.slice(6)}\n- clue: another\nSECRET: one or two sentences, at most 300 characters\nplain line`;
-    assert.equal(hideNotebook(logged), 'Answer:\nSECRET: (hidden)\nCLUE: (hidden)\nCLUE: (hidden)\nSECRET: one or two sentences, at most 300 characters\nplain line');
+    assert.equal(hideNotebook(logged, [], true), 'Answer:\nSECRET: (hidden)\nCLUE: (hidden)\nCLUE: (hidden)\nSECRET: one or two sentences, at most 300 characters\nplain line');
     const stored = 'Mara   sold her\nlate mother\'s ring to pay a debt';
     assert.equal(hideNotebook(`The note said: ${stored}.`, ['Mara sold her late mother\'s ring to pay a debt']), 'The note said: (hidden).');
     assert.equal(hideNotebook('nothing here', ['short']), 'nothing here');
     assert.equal(hideNotebook(7), 7);
+    // another module's SECRET lines (the arc plan's) stay as logged unless the notebook call is running
+    const plan = 'ARC: The flood\nBEAT: The gate — it opens\nSECRET: The reeve is bribed by the miller';
+    assert.equal(hideNotebook(plan), plan);
+    assert.equal(hideNotebook(plan, [], true).endsWith('SECRET: (hidden)'), true);
+    assert.equal(hideNotebook(`${plan}\nCLUE: Mara hums`).endsWith('CLUE: (hidden)'), true, 'an answer with a clue line is the notebook\'s whatever is running');
 });

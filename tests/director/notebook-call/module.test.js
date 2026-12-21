@@ -42,10 +42,12 @@ test('with it off the hook asks nothing: no query, no call, no command', async (
 
 test('Model calls: SECRET and CLUE lines and the made-up secrets not told yet are hidden, a told one is shown', () => {
     const def = createModule({ parts: WITH, host: host(true) });
-    const state = { domains: { notebook: { made: { nb_a: { person: 'np_1', text: 'Mara sold her mother\'s ring to pay a debt', clues: ['Mara hides her left hand when rings come up'] }, nb_b: { person: 'np_2', text: 'Oren once burned the mill down by accident', clues: [] } }, marks: { nb_b: { s: 'told', by: 'reader', turn: 3 } } } } };
+    const state = { domains: { notebook: { made: { nb_a: { person: 'np_1', text: 'Mara sold her mother\'s ring to pay a debt', clues: ['Mara hides her left hand when rings come up'] }, nb_b: { person: 'np_2', text: 'Oren once burned the mill down by accident', clues: [] } }, marks: { nb_b: { s: 'told', by: 'reader', turn: 3 } }, edits: { sec_pack_1: 'Oren keeps the ledger in the vestry' } } } };
     const hide = text => def.hooks.redactCalls(text, 'prompt', state);
     assert.equal(hide(`Notes: Mara sold her mother's ring to pay a debt; Oren once burned the mill down by accident; ${'Mara hides her left hand when rings come up'}.`), 'Notes: (hidden); Oren once burned the mill down by accident; (hidden).');
     assert.equal(hide(GOOD), 'SECRET: (hidden)\nCLUE: (hidden)');
+    assert.equal(hide('ARC: A\nSECRET: the reeve is bribed'), 'ARC: A\nSECRET: the reeve is bribed', 'the arc plan\'s lines are not the notebook\'s');
+    assert.equal(hide('He says: Oren keeps the ledger in the vestry'), 'He says: (hidden)', 'an edited text');
     assert.equal(hide('plain', 'answer'), 'plain');
     assert.equal(def.hooks.redactCalls('plain', 'answer', null), 'plain', 'a state with no notebook yet');
 });
