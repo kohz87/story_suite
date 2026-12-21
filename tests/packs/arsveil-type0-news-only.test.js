@@ -113,6 +113,10 @@ for (const date of ['593-11-14', '599-10-01']) {
         }
         assert.deepEqual([rest(run), run.table], [rest(there), there.table]);
         assert.equal(run.told.filter(entry => entry.by === RUMOUR).length, 1);
+        for (const [id, facts] of LATE) {
+            assert.deepEqual([there.state.events[id].state, Object.keys(there.state.anchors).filter(key => key.endsWith(`:${id}`))], ['eligible', []], `${id} never comes`);
+            for (const fact of facts) assert.equal(there.state.facts[fact].text, '', `${fact}: no news text`);
+        }
     });
 }
 
