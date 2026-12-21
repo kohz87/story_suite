@@ -5,6 +5,6 @@ import { selectDiagnostics } from '../../../ui/select/diagnostics.js';
 
 test('made-up secrets: one line of counts while the switch is on, nothing while it is off', () => {
   assert.deepEqual(selectDiagnostics({ director: { notebook: null } }).director, []);
-  assert.deepEqual(selectDiagnostics({ director: { notebook: { made: 2, told: 1, calls: 3, stored: 2, failed: 1 } } }).director, ['Made-up secrets: on. 2 kept, 1 told. Calls 3, kept 2, failed 1.']);
-  assert.deepEqual(selectDiagnostics({ director: { notebook: {} } }).director, ['Made-up secrets: on. 0 kept, 0 told. Calls 0, kept 0, failed 0.']);
+  assert.deepEqual(selectDiagnostics({ director: { notebook: { made: 2, told: 1, calls: 3, stored: 2, failed: 1 } } }).director, ['Made-up secrets: on. 2 written, 1 told. This session: 3 calls, 2 saved, 1 failed.']);
+  assert.deepEqual(selectDiagnostics({ director: { notebook: {} } }).director, ['Made-up secrets: on. 0 written, 0 told. This session: 0 calls, 0 saved, 0 failed.']);
 });

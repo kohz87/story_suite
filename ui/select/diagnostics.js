@@ -24,7 +24,7 @@ const people = n => `${n} ${n === 1 ? 'person' : 'people'}`;
 const DIRECTOR_LINES = {
   secrets: n => `Director: on. ${people(n('met'))} with secrets met, ${n('ready')} ready. Asked ${n('asked')}, told ${n('told')}, held ${n('held')}, missed ${n('missed')}.`,
   news: n => `World news: on. ${n('waiting')} waiting. Asked ${n('asked')}, told ${n('told')}, held ${n('held')}, missed ${n('missed')}, dropped ${n('dropped')}.`,
-  notebook: n => `Made-up secrets: on. ${n('made')} kept, ${n('told')} told. Calls ${n('calls')}, kept ${n('stored')}, failed ${n('failed')}.`,
+  notebook: n => `Made-up secrets: on. ${n('made')} written, ${n('told')} told. This session: ${n('calls')} calls, ${n('stored')} saved, ${n('failed')} failed.`,
   lives: n => `Background lives: on. ${people(n('moved'))} moved on, ${n('told')} told.`,
 };
 // The pulse's beats of background lives whose marks stand, once any was told.

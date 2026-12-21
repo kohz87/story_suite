@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Diagnostics: the made-up secrets line now reads "N written, M told. This session: X calls, Y saved, Z failed."
 - Secrets: when a new reply arrives while a made-up secret is being written, that person is tried again later and is no longer given up on for the session.
 - Secrets: a made-up secret is no longer thrown away because its clues name the person or share a common word with it; one whose clues all fail is kept with none.
 - Background lives: someone from before, something you did and a change of heart now come at least eight replies apart, and take turns among themselves.
