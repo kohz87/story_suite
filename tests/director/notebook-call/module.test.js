@@ -6,7 +6,9 @@ import { createModule, PARTS } from '../../../modules/director/module.js';
 import { part, notebookCallHook } from '../../../modules/director/notebook-call/index.js';
 
 const GOOD = 'SECRET: Mara sold her late mother\'s ring to pay a debt and tells everyone it was stolen.\nCLUE: Mara keeps her left hand in her pocket whenever jewellery comes up.';
-const WITH = [...PARTS, ['notebookCall', part]];
+// (the parts without this one: PARTS carries it now)
+const BARE = PARTS.filter(([id]) => id !== 'notebookCall');
+const WITH = [...BARE, ['notebookCall', part]];
 const reply = { index: 4, swipe: 0, sid: 'r4', type: 'normal', mes: 'Mara nods.', missing: false };
 
 function host(on) {
@@ -53,7 +55,7 @@ test('Model calls: SECRET and CLUE lines and the made-up secrets not told yet ar
 });
 
 test('off is byte-identical: the static text, the tail, the settings, the domains, the commands and the kinds are the module\'s without the part', () => {
-    const [bare, added] = [PARTS, WITH].map(parts => createModule({ parts, host: host(false) }));
+    const [bare, added] = [BARE, WITH].map(parts => createModule({ parts, host: host(false) }));
     assert.equal(bare.context.static({}), added.context.static({}));
     const view = { state: { domains: {} }, chat: [], query: () => null, settings: () => ({}) };
     const tail = def => { try { return JSON.stringify(def.context.tail(view)); } catch (error) { return `threw: ${error.message}`; } };

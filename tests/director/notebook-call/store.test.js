@@ -13,6 +13,8 @@ const GOOD = 'SECRET: Mara sold her late mother\'s ring to pay a debt and tells 
 const block = story => `${story}\n<Changes>\n~ weather clear\n</Changes>`;
 const tick = (ms = 60) => new Promise(resolve => setTimeout(resolve, ms));
 
+// (the real notebook and this part are in PARTS now: this file keeps its stand-in notebook, so both leave)
+const BARE = PARTS.filter(([id]) => id !== 'notebook' && id !== 'notebookCall');
 const notebook = {
     domains: { notebook: { initial: () => ({ made: {}, marks: {}, edits: {} }), deferred: true, snapshot: 'when-present', validate: () => [] } },
     queries: { 'director.notebook.due': state => (Object.keys(state?.domains?.notebook?.made ?? {}).length ? [] : [{ person: 'np_1', name: 'Mara' }]) },
@@ -36,7 +38,7 @@ async function begin(t, { on, withPart = true, answers = [GOOD] }) {
         query: (name, args) => h.sdk.query(name, args), command: (type, payload, options) => h.sdk.command(type, payload, options),
         callModel: request => h.sdk.callModel(request), canCallModel: () => true,
     };
-    const parts = withPart ? [['notebook', notebook], ...PARTS, ['notebookCall', createPart(hook)]] : [...PARTS];
+    const parts = withPart ? [['notebook', notebook], ...BARE, ['notebookCall', createPart(hook)]] : [...BARE];
     h = await createHost({ modules: [createModule({ parts, host: bridge })], callModel: model });
     t.after(() => h.close());
     return { h, model };
