@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readySuite, RITE } from './helpers/ready-suite.js';
+import { readySuite, people, RITE } from './helpers/ready-suite.js';
 import { redactSentOf } from '../../core/sent/sent.js';
 
 // NPC State follows the Director's secrets notebook (Let people tell their secrets on): its not-yet-told lines come from director.notebook.lines,
@@ -74,6 +74,17 @@ test('on, with a request: the notebook\'s lines under the keep-back sentence, a 
     const shown = redact('npc-state-delta', redact('story-director', tail));
     assert.doesNotMatch(shown, /letter to her mother|steward paid/);
     assert.ok(shown.includes('Sister Temiwa: 1 hidden note'));
+});
+
+test('on: only people here get a line; someone here with no meters yet by their dossier\'s mark, someone away not at all', async () => {
+    const away = await readySuite({ records: people({ temiwa: { present: false } }), parts: [notebook([])] });
+    await away.say([]);
+    assert.doesNotMatch(away.tail(), /letter to her mother|Sister Temiwa \(not yet told/);
+    assert.match(away.tail(), /Oren \(not yet told, paid\)/);
+    const unmetered = await readySuite({ trust: { Oren: 12 }, parts: [notebook([])] });
+    await unmetered.say([]);
+    assert.equal(unmetered.host.sdk.query('npc.meters', { name: 'Sister Temiwa' }), null, 'she has no meters');
+    assert.ok(unmetered.tail().includes(`Sister Temiwa (not yet told, ${MADE}): ${LETTER}`));
 });
 
 test('on, with no request: today\'s sentence with the pack lines only; a made-up secret is never offered for a ~ reveal', async () => {

@@ -204,10 +204,13 @@ export function createNpcPrompt({
             const text = next ? clean(call(hooks.secretTexts, [], person, [next.id])?.[0]?.text, SECRET_TEXT_MAX) : '';
             if (text) notTold.push({ close: 0, order: notTold.length, text: `${name} (not yet told, ${next.packId ?? next.id}): ${text}` });
         }
-        // (book) The notebook's not-yet-told lines in the same form; a made-up one (nb_) only under KEEP_BACK, so no line asks for its `~ reveal`.
+        // (book) The notebook's not-yet-told lines in the same form, for people here only (someone with no meters yet by their dossier's own mark);
+        // a made-up one (nb_) only under KEEP_BACK, so no line asks for its `~ reveal`. The asked secret is never in the list (the notebook's to leave out).
+        const metered = new Set(book ? Object.keys(npcs).map(key => owners.ownerOf(npcs, key)?.id) : []);   // people with meters (here or not)
         for (const item of book?.notTold ?? []) {
             const at = keyOf.get(item.person);
-            const name = at ? shown[at].name : state?.domains?.people?.npcs?.[item.person]?.name;
+            const dossier = state?.domains?.people?.npcs?.[item.person];
+            const name = at ? shown[at].name : !metered.has(item.person) && dossier?.present === true ? dossier.name : '';
             const text = clean(item.text, SECRET_TEXT_MAX);
             const label = typeof item.label === 'string' ? item.label : '';
             if (!name || !text || !label || (!directed.asked && label.startsWith('nb_'))) continue;

@@ -152,7 +152,7 @@ export function createDossierListPart(session, deps) {
         if (entry.next) nodes.push(elementOf(doc, 'p', 'ppl-next', entry.next));
         const texts = entry.opened?.length ? normalizeSecrets(dossierOf(entry.name)?.secrets) : [];
         for (const note of entry.opened ?? []) {
-            const text = texts.find(secret => secret.id === note.id)?.text ?? '';
+            const text = texts.find(secret => secret.id === note.id)?.text ?? note.body ?? '';   // (a told made-up secret is no note of the dossier's: its text comes as `body`)
             const p = elementOf(doc, 'p', 'ppl-note ppl-note-open');
             p.append(elementOf(doc, 'b', '', note.title ?? ''));
             if (text) p.append(doc.createTextNode(`: ${text}`));
