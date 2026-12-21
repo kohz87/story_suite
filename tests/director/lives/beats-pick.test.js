@@ -10,6 +10,7 @@ import { goalKey, livesDomain } from '../../../modules/director/lives/domain.js'
 import { fromBefore } from '../../../modules/director/lives/from-before.js';
 import { changeOfHeart } from '../../../modules/director/lives/heart.js';
 import { normalizeName } from '../../../modules/people/core/core-text.js';
+import { wordEntry } from '../../../modules/world/pulse/effects-parts/word.js';
 
 const DAY = 1440;
 const npc = (name, extra = {}) => ({ name, goal: '', memories: [], memoryStamps: {}, ...extra });
@@ -77,4 +78,16 @@ test('a mark laid on a base saved without the beats (a sealed base, a savepoint 
     const after = apply(base, ops);
     assert.deepEqual(after.domains.lives.beats, { h_0000000a: 7 });
     assert.deepEqual(livesDomain.validate(after.domains.lives), []);
+});
+
+test('beats more than eight replies apart by their own marks, past the few results the pulse keeps; news of someone is not held', () => {
+    const KINDS = ['PERSON_NEWS', 'SMALL_SIGN', 'CONSEQUENCE', 'RETURN', 'HEART'];
+    const sources = has => KINDS.map(kind => () => (has.includes(kind) ? { kind, line: `${kind} line.`, mark: () => {} } : null));
+    const calm = Array.from({ length: 6 }, (_, at) => ({ at, kind: 'CALM', text: '' }));
+    // (NPC State's count is 9 before this reply: it is reply 10)
+    const pick = (beats, has = ['RETURN']) => wordEntry(calm, tools({ npcs: {}, lives: slice('s', { beats }), rows: [] }), sources(has))?.kind ?? null;
+    assert.equal(pick({ c_00000001: 2 }), null, 'a beat told at reply 2: eight replies back');
+    assert.equal(pick({ c_00000001: 1 }), 'RETURN', 'told at reply 1: nine back');
+    assert.equal(pick({ c_00000001: 2 }, ['PERSON_NEWS', 'RETURN']), 'PERSON_NEWS');
+    assert.equal(pick({}), 'RETURN');
 });

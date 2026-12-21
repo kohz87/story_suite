@@ -48,6 +48,14 @@ export function askedFor(ready, { at, sid }) {
     return now !== null && now.at === at && (now.sid ?? null) === sid && typeof now.row === 'string';
 }
 
+// A beat's source, passed over while the beats' own marks (lives.beats: NPC State's reply count) hold one told within eight replies: the pulse keeps only a
+// few results, so they alone cannot see that far back. Read only when a beat's turn comes (the view is read once for the reply).
+const apart = source => tools => {
+    const view = tools.beats?.();
+    const soon = Boolean(view) && Number.isSafeInteger(view.turn) && Object.values(view.lives?.beats ?? {}).some(at => Number.isSafeInteger(at) && view.turn + 1 - at <= BEATS_APART);
+    return soon ? null : source(tools);
+};
+
 // The tools with the questions they ask answered once for the reply (people.list is asked by more than one source), and the beats' reading.
 function shared(tools) {
     const answers = new Map();
@@ -78,7 +86,8 @@ export function wordEntry(before, tools, sources = SOURCES) {
     const lastBeat = turnOf(before.findLast(entry => BEATS.has(entry?.kind))?.kind);
     const beatOrder = [...beats.filter(i => i > lastBeat), ...beats.filter(i => i <= lastBeat)];
     const beatNear = before.slice(-BEATS_APART).some(entry => BEATS.has(entry?.kind));
-    const order = turned.map(i => (BEATS.has(TURNS[i]) ? beatOrder.shift() : i)).filter(i => !(beatNear && BEATS.has(TURNS[i]))).map(i => sources[i]);
+    const order = turned.map(i => (BEATS.has(TURNS[i]) ? beatOrder.shift() : i)).filter(i => !(beatNear && BEATS.has(TURNS[i])))
+        .map(i => (BEATS.has(TURNS[i]) ? apart(sources[i]) : sources[i]));
     // (two replies after a sign or a quiet moment, only news of someone may come)
     for (const source of near ? sources.slice(0, 1) : order) {
         const word = source(ask);

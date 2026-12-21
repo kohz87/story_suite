@@ -101,7 +101,7 @@ test('no connection: a refused, failed or throwing call stores nothing and lets 
     assert.deepEqual([none.seen.due, none.hook.stats()], [0, { calls: 0, stored: 0, failed: 0 }]);
 });
 
-test('the head moved (the reply was swiped or deleted while the model thought): the store refuses, nothing is kept, the person rests', async () => {
+test('the store refuses for another reason (not a newer reply): nothing is kept, the person rests, and it counts as a failure', async () => {
     const r = rig({ store: () => ({ ok: false, code: 'REFUSED', message: 'That person has a made-up secret already.' }) });
     await go(r, reply(5));
     assert.equal(r.seen.commands.length, 1);

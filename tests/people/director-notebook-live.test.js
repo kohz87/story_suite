@@ -124,6 +124,8 @@ test('an edited pack secret, once revealed: the tail\'s known line and the dossi
     assert.ok(s.tail().includes(known(words)), s.tail());
     assert.equal(s.tail().includes(first), false, 'never both versions');
     assert.equal(body(), words);
+    assert.equal((await s.host.sdk.command('npc.open', { name: 'npc_oren', open: [PAID] })).ok, true);
+    assert.equal(body(), words, 'every secret of his told: still the reader\'s words');
     s.set('ready.on', false);
     await s.say([]);
     assert.ok(s.tail().includes(known(first)), s.tail());

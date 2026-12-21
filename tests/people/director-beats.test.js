@@ -65,7 +65,8 @@ test('through someone tied to them; and what someone saw you do', t => steady(as
     await s.pass(3, ['Oren']);
     const heard = await until(s, /heard from|not forgotten/, ['Oren']);
     const at = s.host.store.headIndex();
-    const other = await until(s, /heard from|not forgotten/, ['Oren']);
+    const other = await until(s, /heard from|not forgotten/, ['Oren'], 12);   // (beats more than eight replies apart)
+    assert.ok(s.host.store.headIndex() - at > 8 * 2, 'more than eight replies after the first (a reply and the reader\'s message each)');
     const both = [heard, other].sort();
     assert.match(both[0], /^World this reply: Oren has heard from Kest what happened 3 days ago: "Astra pulled Kest from the river"\. It shows in one thing they say or do toward .+, warmer for it; Kest does not appear/);
     assert.match(both[1], /^World this reply: Oren has not forgotten what happened 3 days ago: "Astra broke the lock of the mill"\. It shows in one thing they say or do toward [^,]+; nobody/);

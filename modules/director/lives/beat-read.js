@@ -14,7 +14,8 @@ const NAME_CHARS = 40;
 
 /**
  * `{ ctx, query, payload, clock }` (the pulse's tools) → null while the switch is off (or for a reply written before the beats: no `beats: 1`), before the first draw or without a clock; else
- * `{ lives, npcs, bonds, day, people, byId, alive(id), shown(id), name(id), tellerOf(id), tiedTo(id), inOrder(list, idOf), told(key), word(kind, key, line), persona, query }`.
+ * `{ lives, npcs, bonds, day, turn, people, byId, alive(id), shown(id), name(id), tellerOf(id), tiedTo(id), inOrder(list, idOf), told(key), word(kind, key, line), persona, query }`
+ * (`turn`: NPC State's count of replies before the one being written, as the marks count them).
  */
 export function beatView({ ctx, query, payload, clock }) {
     if (payload?.lives !== 1 || payload?.beats !== 1 || !query || !Number.isSafeInteger(clock)) return null;
@@ -36,5 +37,5 @@ export function beatView({ ctx, query, payload, clock }) {
     const hash = id => sha256(`${lives.now.seed}|${day}|${id}`);
     const inOrder = (list, idOf) => list.map(item => [hash(idOf(item)), item]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([key, item]) => ({ ...item, hash: key }));
     const word = (kind, key, line) => ({ kind, line, mark: () => markBeat(ctx, key, turn + 1, beatStands({ npcs, lives, day })) });
-    return { lives, npcs, bonds: bonds?.npcs ?? {}, day, people, byId, alive, shown, name, tellerOf, tiedTo, inOrder, told: key => Object.hasOwn(lives.beats, key), word, persona, query };
+    return { lives, npcs, bonds: bonds?.npcs ?? {}, day, turn, people, byId, alive, shown, name, tellerOf, tiedTo, inOrder, told: key => Object.hasOwn(lives.beats, key), word, persona, query };
 }
