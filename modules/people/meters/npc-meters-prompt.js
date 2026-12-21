@@ -185,7 +185,9 @@ export function createNpcPrompt({
                 const text = textOf.get(rule.id);
                 if (!text) continue;
                 if (opened.has(rule.id)) {
-                    if (known < TAIL_SECRETS_PER_NPC) { notes.push(`${record.name}, ${KNOWN}: ${text}`); known += 1; }
+                    // (book) A pack secret the reader worded anew is known in their words, as the notebook's requests send it.
+                    const own = book && rule.gate ? clean(book.edited?.[rule.id], SECRET_TEXT_MAX) : '';
+                    if (known < TAIL_SECRETS_PER_NPC) { notes.push(`${record.name}, ${KNOWN}: ${own || text}`); known += 1; }
                 } else if (rule.gate) {
                     if (!directed && readyHere < READY_PER_NPC && ready.length < READY_IN_ALL && gateOpen(rule, record, byId, gateIn)) {
                         ready.push(`${record.name} (may come out, ${rule.packId ?? rule.id}): ${text}`);

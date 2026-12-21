@@ -7,7 +7,7 @@ export const KEEP_BACK = 'Lines marked (not yet told) are a person\'s real past:
 
 /**
  * What the Director asks the reply of `view` for: { asked: { person, note } | { event } | null, book? }, or null while it asks for nothing (switch off, no Director).
- * `book`: the secrets notebook's lines for the same reply (director.notebook.lines: { notTold: [{ person, label, text }], known: [{ person, text }] }), only
+ * `book`: the secrets notebook's lines for the same reply (director.notebook.lines: { notTold: [{ person, label, text }], known: [{ person, text }], edited: { [note]: text } }), only
  * while the switch is on and the notebook answers; without it the pack's own secrets are listed as before.
  */
 export function directedBy(view) {
@@ -20,7 +20,8 @@ export function directedBy(view) {
     let book = null;
     try { book = view.query('director.notebook.lines', args) ?? null; } catch { book = null; }
     const list = value => (Array.isArray(value) ? value.filter(item => item && typeof item.person === 'string') : []);
-    return book && typeof book === 'object' ? { ...now, book: { notTold: list(book.notTold), known: list(book.known) } } : now;
+    const edited = book?.edited && typeof book.edited === 'object' ? Object.fromEntries(Object.entries(book.edited).filter(([, text]) => typeof text === 'string' && text)) : {};
+    return book && typeof book === 'object' ? { ...now, book: { notTold: list(book.notTold), known: list(book.known), edited } } : now;
 }
 
 /** The note of `rules` to list as not yet told for the person `id`: their first untold one that is not the asked one; null for none. */

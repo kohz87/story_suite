@@ -110,3 +110,23 @@ test('lines as NPC State\'s tail asks them, while the prompt is built ({ at }): 
     assert.equal(seen.at(-1).asked, null);
     assert.equal(seen.at(-1).notTold.some(item => item.note.startsWith('nb_')), false, 'nothing asked: no made-up line');
 });
+
+test('an edited pack secret, once revealed: the tail\'s known line and the dossier carry the reader\'s words while the notebook answers; off, the pack\'s own', async () => {
+    const s = await notebookSuite();
+    await s.say([]);
+    const first = s.q('director.notebook.rows').find(row => row.key === RITE).text;
+    const words = 'He copied the old prior\'s rite and signed it as his own.';
+    assert.equal((await s.host.sdk.command('director.notebook.edit', { key: RITE, person: 'npc_oren', text: words })).ok, true);
+    assert.equal((await s.host.sdk.command('npc.open', { name: 'npc_oren', open: [RITE] })).ok, true);
+    const known = text => `Oren, known to the player now; may come out: ${text}`;
+    const body = () => s.q('npc.cast').find(row => row.name === 'Oren').opened.find(note => note.id === RITE).body;
+    await s.say([]);
+    assert.ok(s.tail().includes(known(words)), s.tail());
+    assert.equal(s.tail().includes(first), false, 'never both versions');
+    assert.equal(body(), words);
+    s.set('ready.on', false);
+    await s.say([]);
+    assert.ok(s.tail().includes(known(first)), s.tail());
+    assert.equal(body(), first);
+    s.rebuilt('edit and open');
+});

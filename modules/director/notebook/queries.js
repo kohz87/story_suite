@@ -8,7 +8,7 @@ import { canTell, openAsk, secretText } from '../ready/read.js';
 import { readReady } from '../ready/domain.js';
 import { clueTexts, cluesShow } from './clues.js';
 import { LIMITS, readNotebook } from './domain.js';
-import { entriesOf, madeOf, secretsOf } from './read.js';
+import { entriesOf, isMade, madeOf, secretsOf } from './read.js';
 
 const SEEN_DUE = 7;
 const on = tools => tools?.settings?.()?.on === true;
@@ -18,11 +18,12 @@ const gated = npc => normalizeSecrets(npc?.secrets).filter(note => note.gate);
 const same = (asked, person, note) => asked?.person === person && asked.note === note;
 
 /**
- * director.notebook.lines({ at?, preview? }) → null | { asked, notTold: [{ person, note, label, text }], known: [{ person, text }] }.
+ * director.notebook.lines({ at?, preview? }) → null | { asked, notTold: [{ person, note, label, text }], known: [{ person, text }], edited: { [note]: text } }.
  * `asked`: what the reply is asked for and has neither told nor held, as director.ready.now says it ({ person, note } | { event } | null; `at` and
  * `preview` as there). `notTold`: each person here with a secret not yet told, the one asked aside (for its person, their next pack one): `label` the id the
  * tail prints (a pack secret's own, `nb_…` for a made-up one). A made-up secret is listed only while the reply is asked for something, so its line always
- * stands under "Keep them back", never under a sentence that asks for a `~ reveal`. `known`: every made-up secret told, for everyone.
+ * stands under "Keep them back", never under a sentence that asks for a `~ reveal`. `known`: every made-up secret told, for everyone. `edited`: the reader's
+ * own words for pack secrets, by note id, which the tail reads for an opened note with a gate (as secretText does: the edit first).
  */
 function lines(state, args = {}, tools = null) {
     if (!on(tools)) return null;
@@ -42,7 +43,8 @@ function lines(state, args = {}, tools = null) {
         if (text) notTold.push({ person: item.person, note: next.id, label: next.packId ?? next.id, text });
     }
     const known = madeOf(state).filter(item => item.mark === 'told').map(item => ({ person: item.person, text: secretText(state, item.person, item.key) }));
-    return { asked, notTold, known };
+    const edited = Object.fromEntries(Object.entries(readNotebook(state?.domains?.notebook).edits).filter(([key, text]) => !isMade(key) && typeof text === 'string' && text));
+    return { asked, notTold, known, edited };
 }
 
 // A pack secret's chip: told and set aside by NPC State's entry, else live for the person's next one while it is live.

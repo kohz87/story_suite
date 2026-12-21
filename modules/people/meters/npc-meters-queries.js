@@ -50,18 +50,23 @@ export function createNpcQueries({
             return [{ key: person.id, name: person.name, locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })), opened: notes.opened.map(openedRow) }];
         });
     };
-    // The made-up secrets the story has told (the notebook's rows of kind made, told), as opened rows by person id: the player has heard them.
-    // The words are an opened note's own; a pack secret is listed by its note as before. An empty map while the notebook does not answer.
-    const madeTold = tools => {
-        const out = new Map();
+    // The secrets the story has told, from the notebook's rows: `made`, its made-up ones (kind made, told) as opened rows by person id: the player has heard
+    // them; their words are an opened note's own. `pack`, a told pack secret's words by person id and note (the reader's own words first, as the notebook
+    // reads them), for its opened note's body; the note itself is listed as before. Both empty while the notebook does not answer.
+    const toldRows = tools => {
+        const made = new Map();
+        const pack = new Map();
         let rows = null;
         try { rows = tools?.hasQuery?.(NOTEBOOK_ROWS) === false ? null : tools?.query?.(NOTEBOOK_ROWS, {}); } catch { rows = null; }
         for (const row of Array.isArray(rows) ? rows : []) {
-            const body = row?.kind === 'made' && row.state === 'told' && typeof row.person === 'string' && typeof row.key === 'string' ? clean(row.text, SECRET_TEXT_MAX) : '';
-            if (body) out.set(row.person, [...(out.get(row.person) ?? []), { id: row.key, title: 'A hidden note', text: 'Opened · with the story', body, untitled: true }]);
+            const body = row?.state === 'told' && typeof row.person === 'string' && typeof row.key === 'string' ? clean(row.text, SECRET_TEXT_MAX) : '';
+            if (body && row.kind === 'made') made.set(row.person, [...(made.get(row.person) ?? []), { id: row.key, title: 'A hidden note', text: 'Opened · with the story', body, untitled: true }]);
+            if (body && row.kind === 'pack') pack.set(`${row.person}|${row.key}`, body);
         }
-        return out;
+        return { made, pack };
     };
+    // An opened note with the notebook's words for it as its body, only where they are not the pack's own (the reader's edit; the pack's words stay whole).
+    const reworded = (words, note) => (words && words !== clean(note.body, SECRET_TEXT_MAX) ? { ...note, body: words } : note);
     const entryView = (key, record, defs, rungs) => ({
         key,
         name: record.name,
@@ -253,7 +258,7 @@ export function createNpcQueries({
             if (args?.departed === true) return departedNotes(state, npcs, defs, owners);
             const here = presentKeys(npcs, owners);
             const head = isObject(args) && Object.hasOwn(args, 'headReply') ? args.headReply : undefined;
-            const made = madeTold(tools);
+            const { made, pack } = toldRows(tools);
             return castPeople(state, npcs, defs, owners)
                 .map(({ id, key, name, record, asked }) => {
                     const list = bars(record, defs, settings, { headReply: head, reply: tools?.reply ?? null, asked });
@@ -268,7 +273,7 @@ export function createNpcQueries({
                         ...(featureOn(FEATURE_NOTES) ? { notesOn: true } : {}),
                         ...(featureOn(FEATURE_NOTES) && NOTE_FIELDS.some(field => record[field]) ? { notes: dossierNotes(record) } : {}),
                         locked: notes.locked.map(({ id, meter, at, event, opens, text }) => ({ id, ...(meter ? { meter, at } : {}), event, opens, text })),
-                        opened: [...notes.opened.map(openedRow), ...(made.get(id) ?? [])],
+                        opened: [...notes.opened.map(note => openedRow(reworded(pack.get(`${id}|${note.id}`), note))), ...(made.get(id) ?? [])],
                     };
                 })
                 .sort((a, b) => Number(b.present) - Number(a.present) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

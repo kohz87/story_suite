@@ -1,4 +1,5 @@
 {
+  "tests/people/cast-dossier-note-text.test.js": "Tests that the Cast's dossier list shows an opened note's body first (the reader's own words for a told pack secret, a told made-up secret), else the dossier's own words.",
   "modules/people/core/core-injection-parts-parts/also-present.js": "Present people the dossier limit leaves out: one short look line each (kind, hair, eyes, their kind's marks), so the narrator keeps them as written.",
   "tests/people/injection-also-present.test.js": "Look lines for present people beyond the dossier limit: the short look, who gets one, and the room they take.",
   "packs/pack-bodies.js": "Installed packs' text kept as SillyTavern user files instead of inside the settings: written and read back, read before a chat uses it, a failure held as failed.",
