@@ -36,7 +36,7 @@ test('off: thirty replies with swipes, a Continue, a middle delete and an edit s
     assert.doesNotMatch(now.state, /"notebook"/);
     const s = await notebookSuite({ on: false });
     await s.say([]);
-    for (const name of ['lines', 'rows', 'due']) assert.equal(s.q(`director.notebook.${name}`), null, `${name} while off`);
+    for (const name of ['lines', 'rows', 'told', 'due']) assert.equal(s.q(`director.notebook.${name}`), null, `${name} while off`);
     assert.equal((await s.make()).ok, false, 'nothing is made while off');
     assert.equal(s.book(), undefined);
 });

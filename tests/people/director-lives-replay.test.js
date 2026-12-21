@@ -74,3 +74,21 @@ test('the first draw\'s reply deleted in a chat with the beats: rebuild equals l
     assert.deepEqual(s.lv().beats, {}, 'the next draw makes the table again');
     assert.ok(s.same());
 }));
+
+test('the first draw\'s reply deleted while a later beat\'s mark stands: the mark stays, rebuild equals live, and after the next draw too', () => steady(async () => {
+    const s = await livesSuite({ records: folk([person('Oren', 'copy the old rite'), person('Kest', '')]) });
+    await s.reply(['~ npc Kest | trust: down | impact: meaningful | why: You took the ledger from the mill'], ['Kest', 'Oren']);
+    await s.reply([], ['Oren']);
+    await s.pass(1);
+    await s.pass(1, ['Oren']);
+    for (let i = 0; i < 8 && !Object.keys(s.lv().beats ?? {}).length; i += 1) await s.reply([], ['Kest', 'Oren']);
+    const marks = Object.keys(s.lv().beats);
+    assert.deepEqual(marks.map(key => key[0]), ['c'], 'something you did came back');
+    await s.host.st.deleteMessage(draws(s)[0]);
+    assert.deepEqual(Object.keys(s.lv().beats), marks, 'its mark stands');
+    assert.ok(s.same(), 'rebuild equals live');
+    await s.pass(1, ['Oren']);
+    assert.deepEqual(Object.keys(s.lv().beats), marks);
+    assert.ok(s.same(), 'after the next draw too');
+    assert.deepEqual(s.problems(), []);
+}));
