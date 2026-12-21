@@ -20,6 +20,7 @@ What changed in each release, in short. The full record of every change is in [t
 - Background lives: someone from before, something you did and a change of heart now come at least eight replies apart, and take turns among themselves.
 - Background lives: a reply written before the background beats no longer gains one when you Re-read it.
 - Background lives: after you delete a reply in the middle, a Re-read of a later reply leaves the people's lives exactly as they were.
+- Arsveil-Type0 0.1.25: a 593 prologue, Clover picks a favourite in play, companions get on (or don't), Prince Elwin is the known heir, and the narrator gets each secret it learns whole when it comes alone; import the pack again, remake the card, start a new chat.
 - Skills: the narrator now reads each skill's short description (up to eight or so, best first), so a check names the skill that really covers the try.
 - Settings: the "Scene spoilers hidden by default" switch is gone from the Story page; nothing used it.
 - Story Director: with Let people tell their secrets on, secrets the story made up for people who matter are told like pack secrets, at most three people's secrets are in play at once, and your own wording of a secret is what the narrator gets.

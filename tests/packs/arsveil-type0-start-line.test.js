@@ -46,7 +46,8 @@ test('a CY 599 Hulkrow greeting on the shipped pack, from the first reply to the
         const today = () => Math.floor(host.sdk.query('director.time').minutes / 1440);
         while (startDay - today() > 0) await say(host, [`! time +${Math.min(3650, startDay - today())}d`]);
         assert.deepEqual(startWorld(), written.start.world.facts);
-        assert.equal(dailyOf(host).facts['early-flood-611'].day, startDay, 'as of the start date');
+        assert.equal(dailyOf(host).facts['thinning-open'].day, startDay, 'as of the start date');
+        assert.equal(dailyOf(host).facts['early-flood-611'].day, startDay - 47, 'on 15 August 611, by the late summer of 611');
         for (const key of ['wildzone-pushing@bluewatch-reach', 'guild-stretched@bluewatch-reach', 'festival@Bluewatch Village']) assert.ok(chronicle(host).conditions[key], key);
         const now = host.sdk.query('director.time').parts;
         assert.deepEqual([now.year, now.month, now.day], [611, 10, 1]);

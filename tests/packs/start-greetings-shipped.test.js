@@ -15,7 +15,7 @@ const GAME = validatePack(read('ersveil-game')).pack;
 
 const OFFICE = { greeting: { year: 611, month: 10, day: 1, hour: 7, minute: 0 }, place: 'Bluewatch Village / Guild Office' };
 const GATE = { greeting: { year: 611, month: 10, day: 1, hour: 15, minute: 0 }, place: 'Bluewatch Village' };
-const HOLLOW = { greeting: { year: 596, month: 11, day: 14, hour: 2, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
+const HOLLOW = { greeting: { year: 593, month: 9, day: 1, hour: 2, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
 const SHIPPED = { 'arsveil-type0': [GATE, HOLLOW], arsveil: [OFFICE], ersveil: [OFFICE] };
 
 for (const [folder, starts] of Object.entries(SHIPPED)) {
@@ -60,10 +60,13 @@ for (const [folder, starts] of Object.entries(SHIPPED)) {
 
 test('arsveil-type0: the cast waits for the start date of the pack in an earlier story, and nobody in it is born after the earliest opening', () => {
     const world = JSON.parse(read('arsveil-type0'));
-    const prologue = Math.min(...world.content.start.greetings.filter(each => each.date).map(each => each.date.year));
-    const years = world.content.cast.map(person => Number(/(\d+)\s*$/.exec(person.birthday ?? '')?.[1]));
-    assert.equal(years.length, 11);
-    assert.deepEqual(years.filter(year => !(year < prologue)), []);
+    // Whole dates, year then month then day: someone born earlier in the opening's own year is already alive on it.
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const order = (year, month, day) => (year * 100 + month) * 100 + day;
+    const prologue = Math.min(...world.content.start.greetings.filter(each => each.date).map(({ date }) => order(date.year, date.month, date.day)));
+    const born = world.content.cast.map(person => /^(\w+) (\d+), (\d+)$/.exec(person.birthday ?? '')).map(m => m && order(Number(m[3]), MONTHS.indexOf(m[1]) + 1, Number(m[2])));
+    assert.equal(born.length, 11);
+    assert.deepEqual(world.content.cast.filter((person, i) => !(born[i] > 10000 && born[i] < prologue)).map(person => person.id), []);
     const { year, month, day } = world.content.start.date;
     assert.deepEqual(new Set(world.content.cast.map(person => person.appears)), new Set([`${month} ${day}, ${year}`]));
 });

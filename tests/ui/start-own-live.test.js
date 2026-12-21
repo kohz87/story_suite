@@ -1,5 +1,5 @@
 // Before the first reply the Bag and its Edit show the purse and clothes (the greeting's card the purse) the greeting's start line gives (the shipped Arsveil-Type0's
-// 596 opening), each greeting its own, and the same after the first reply; a purse the reader set stays.
+// 593 opening), each greeting its own, and the same after the first reply; a purse the reader set stays.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

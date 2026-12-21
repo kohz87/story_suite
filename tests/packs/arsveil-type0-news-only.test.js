@@ -1,5 +1,6 @@
-// Arsveil-Type0 in a story that starts in 596 or 599: until 1 October 611 its events are news. On that day every score, power and condition is what a chat that starts
-// there has, and the two go on the same; the rumour of the Open Muster, which the pack dates before the start, still opens its lore. A chat from before the rule mark
+// Arsveil-Type0 in a story that starts in 593 or 599: until 1 October 611 its events are news. On that day every score, power and condition is what a chat that starts
+// there has, and the two go on the same; the rumour of the Open Muster, which the pack dates before the start, still opens its lore, and the late summer of 611 and the
+// sealing of the Crown Keep come as news on their own days, writing facts a chat that starts on 1 October has from its first day. A chat from before the rule mark
 // `prologueNews` keeps the old way. The world is read through a real host; the years are stepped by `runDays`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,6 +22,8 @@ const { content } = JSON.parse(WORLD);
 const RUMOUR = 't0-muster-rumour';
 const FACT = 'open-muster-rumoured';
 const SEED = 'told-years';
+// The two notes dated in the late summer of 611, each with its facts and its day before the start (15 August, 1 September).
+const LATE = [['t0-late-summer-611', ['early-flood-611', 'depths-surge-611'], 47], ['t0-crown-keep-sealed', ['crown-keep-sealed-611'], 30]];
 
 // The days are stepped with the places the events, templates, powers and cast name, and one of every region, so that they take seconds and not minutes.
 function slim(world) {
@@ -61,14 +64,15 @@ function runner({ world, calendar, start }, { newsOnly = true, holdUntil = start
     return run;
 }
 const numbers = run => ({ standings: run.state.standings, conditions: run.table });
-// The step's whole state but what the rumour left and the two marks of a prologue.
+// The step's whole state but what the rumour and the two late-summer notes left (their facts' days) and the two marks of a prologue.
 const rest = ({ state }) => {
     const { prologue: _p, newsOnly: _n, events, facts, anchors, ...other } = structuredClone(state);
-    for (const [record, keys] of [[events, [RUMOUR]], [facts, [FACT]], [anchors, [`fact:${FACT}`, `fired:${RUMOUR}`, `ended:${RUMOUR}`]]]) for (const key of keys) delete record[key];
+    const dated = [RUMOUR, ...LATE.map(([id]) => id)], late = LATE.flatMap(([, ids]) => ids);
+    for (const [record, keys] of [[events, dated], [facts, [FACT, ...late]], [anchors, [`fact:${FACT}`, ...late.map(id => `fact:${id}`), ...dated.flatMap(id => [`fired:${id}`, `ended:${id}`])]]]) for (const key of keys) delete record[key];
     return { events, facts, anchors, ...other };
 };
 
-for (const date of ['596-11-14', '599-10-01']) {
+for (const date of ['593-09-01', '596-11-14', '599-10-01']) {   // (596: the opening of 0.1.22 to 0.1.24, which older cards still have)
     test(`from ${date}: the years before are told, the rumour opens, and 1 October 611 is the pack's start`, async () => {
         const at = await setup(date);
         const there = runner(at, { newsOnly: false, holdUntil: null }).to(at.start);
@@ -96,6 +100,11 @@ for (const date of ['596-11-14', '599-10-01']) {
         assert.equal(run.state.facts[FACT].day, rumour.day);
         const { gate } = content.lore.find(entry => entry.id === 'muster-rumour');
         assert.deepEqual([run, there].map(each => loreGateHolds(gate, { anchors: new Set(Object.keys(each.state.anchors)), places: content.places })), [true, false]);
+        for (const [id, facts, before] of LATE) {
+            assert.deepEqual(run.told.filter(entry => entry.by === id).map(entry => entry.day), [at.start - before], id);
+            for (const fact of facts) assert.deepEqual([run.state.facts[fact].day, there.state.facts[fact].day], [at.start - before, at.start], fact);
+            assert.equal(there.state.events[id].state, 'eligible', `${id}: a chat that starts on the start date has its facts and never hears it`);
+        }
 
         // From here the two are one story.
         for (const days of [1, 45, 120]) {
@@ -104,6 +113,10 @@ for (const date of ['596-11-14', '599-10-01']) {
         }
         assert.deepEqual([rest(run), run.table], [rest(there), there.table]);
         assert.equal(run.told.filter(entry => entry.by === RUMOUR).length, 1);
+        for (const [id, facts] of LATE) {
+            assert.deepEqual([there.state.events[id].state, Object.keys(there.state.anchors).filter(key => key.endsWith(`:${id}`))], ['eligible', []], `${id} never comes`);
+            for (const fact of facts) assert.equal(there.state.facts[fact].text, '', `${fact}: no news text`);
+        }
     });
 }
 
