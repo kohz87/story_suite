@@ -6,7 +6,7 @@ import { isPersona } from '../../time/tracker/initiative.js';
 import { cutPoints } from '../../time/tracker/scene.js';
 import { lineKey } from '../../world/changes.js';
 import { sha256 } from '../../world/hash.js';
-import { markBeat } from './beats-marks.js';
+import { beatStands, markBeat } from './beats-marks.js';
 import { readLives } from './domain.js';
 
 const DAY = 1440;
@@ -35,6 +35,6 @@ export function beatView({ ctx, query, payload, clock }) {
     const tellerOf = id => { const others = tiedTo(id); return people.find(row => row.present && row.id !== id && others.has(row.id) && shown(row.id))?.id ?? null; };
     const hash = id => sha256(`${lives.now.seed}|${day}|${id}`);
     const inOrder = (list, idOf) => list.map(item => [hash(idOf(item)), item]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([key, item]) => ({ ...item, hash: key }));
-    const word = (kind, key, line) => ({ kind, line, mark: () => markBeat(ctx, key, turn + 1) });
+    const word = (kind, key, line) => ({ kind, line, mark: () => markBeat(ctx, key, turn + 1, beatStands({ npcs, lives, day })) });
     return { lives, npcs, bonds: bonds?.npcs ?? {}, day, people, byId, alive, shown, name, tellerOf, tiedTo, inOrder, told: key => Object.hasOwn(lives.beats, key), word, persona, query };
 }

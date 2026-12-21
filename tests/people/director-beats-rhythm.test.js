@@ -1,7 +1,7 @@
 // One long made-up story with background lives on: 160 replies over some two months, twelve people who come and go (some for weeks), deeds that move trust or
 // affection, things seen, world news now and then (the narrator tells some, holds some back for danger and forgets some), and a narrator who writes a new
 // goal when asked. It prints how often each word of the people you know came, what
-// the beats cost to work out on a reply and what they store, and holds the spacing.
+// they store, and holds the spacing. Then what the beats cost to work out on a reply in a larger story.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { folk, livesSuite, person } from './helpers/lives-suite.js';
@@ -13,8 +13,15 @@ import { fromBefore } from '../../modules/director/lives/from-before.js';
 import { changeOfHeart } from '../../modules/director/lives/heart.js';
 import { tenseBefore } from '../../modules/director/lives/breather.js';
 import { isWord } from '../../modules/world/pulse/effects-parts/word.js';
+import { normalizeName } from '../../modules/people/core/core-text.js';
 
 const REPLIES = 160;
+// Fifty more met at the start and never seen again, each with ten memories that moved them: what the beats read on every reply in a larger story.
+const CROWD = Array.from({ length: 50 }, (_, n) => `Folk${String(n).padStart(2, '0')}`);
+const remembered = name => {
+    const memories = Array.from({ length: 10 }, (_, k) => `Astra and ${name} met at the fair number ${k}`);
+    return { memories, memoryStamps: Object.fromEntries(memories.map((text, k) => [normalizeName(text), { m: 2 + k, v: [{ meter: 'trust', amount: 2 }] }])) };
+};
 const PEOPLE = [['Oren', 'copy the old rite'], ['Kest', 'buy back the mill'], ['Temiwa', 'find her sister'], ['Dace', 'win the river race'], ['Ilse', 'cure the fever'],
     ['Bram', 'sell the boat'], ['Marta', 'bury her brother'], ['Joss', 'learn to read'], ['Wren', 'map the marsh'], ['Hale', ''], ['Pell', 'keep the toll'], ['Sorrel', '']];
 // Who is there, five replies each: some come round often, some once in a long while.
@@ -37,7 +44,7 @@ function answer(s, asks) {
 const kindsOf = s => s.host.store.receipts().map(item => item.receipt).filter(receipt => receipt.type === 'director.pulse').map(receipt => receipt.data.skipped ? `SKIP:${receipt.data.skipped}` : receipt.data.kind);
 const WORDS = { PERSON_NEWS: 'peoplesNews', SMALL_SIGN: 'signs', CONSEQUENCE: 'somethingYouDid', RETURN: 'someoneFromBefore', HEART: 'changeOfHeart', BREATHER: 'quietMoment' };
 
-test('160 replies with background lives on: how often each word came, its cost and its room', { timeout: 180000 }, t => steady(async () => {
+test('160 replies with background lives on: how often each word came and the room it takes', { timeout: 180000 }, t => steady(async () => {
     const s = await livesSuite({ records: folk(PEOPLE.map(([name, goal]) => person(name, goal))), news: true, settings: { 'tracker.maxJump': 60 } });
     const asks = [];
     setPersonaReader(() => 'Astra');
@@ -69,17 +76,6 @@ test('160 replies with background lives on: how often each word came, its cost a
 
     const kinds = kindsOf(s);
     const count = kind => kinds.filter(one => one === kind).length;
-    // What the beats cost on a reply: the three sources and the run of tension read on the last state, as the pulse reads them.
-    const state = s.host.head();
-    const tools = { ctx: { read: name => state.domains[name], draft: () => ({}) }, query: (name, args) => s.host.sdk.query(name, args), payload: { lives: 1, persona: 'Astra' }, clock: state.domains.director.time.minutes };
-    const results = state.domains.director.pulse[0].results;
-    const started = performance.now();
-    const ROUNDS = 200;
-    for (let n = 0; n < ROUNDS; n += 1) {
-        const view = beatView(tools);
-        comesBack(view, 'CONSEQUENCE', 330); fromBefore(view, 'RETURN'); changeOfHeart(view, 'HEART', 330); tenseBefore(results, isWord, state.domains.ready);
-    }
-    const msPerReply = (performance.now() - started) / ROUNDS;
     const bytes = value => Buffer.byteLength(JSON.stringify(value ?? null));
     const lives = s.lv();
     // What each reply writes in the lives domain (the draws and the marks of what was told), as stored with the replies.
@@ -89,13 +85,11 @@ test('160 replies with background lives on: how often each word came, its cost a
         replies: REPLIES, days: Math.floor(s.minutes() / 1440) - day, newsAsked: asks.length, newsHeldForDanger: asks.filter(how => how === 'hold').length,
         ...Object.fromEntries(Object.entries(WORDS).map(([kind, name]) => [name, count(kind)])),
         pulseOwnEvents: kinds.filter(kind => !kind.startsWith('SKIP:') && !isWord({ kind }) && kind !== 'CALM').length, pulseCalm: count('CALM'), pulseSkipped: kinds.filter(kind => kind.startsWith('SKIP:')).length,
-        beatsWorkedOutMs: Number(msPerReply.toFixed(3)),
         stored: { livesPerReply: Math.round(livesOps.reduce((sum, n) => sum + n, 0) / Math.max(1, livesOps.length)), livesAtTheEnd: bytes(lives), beats: bytes(lives.beats), marks: bytes(lives.now) },
     };
     t.diagnostic(JSON.stringify(rhythm, null, 1));
 
     for (const name of Object.values(WORDS).filter(name => name !== 'signs')) assert.ok(rhythm[name] > 0, name);
-    assert.ok(msPerReply < 5, `${msPerReply} ms`);
     assert.ok(bytes(lives.beats) <= 24 * 20 + 2, 'the marks keep to their room');
     // Spacing: never two words within two replies; within four only a quiet moment after tension, or news of someone after a sign or a quiet moment.
     const at = kinds.flatMap((kind, i) => (isWord({ kind }) ? [[i, kind]] : []));
@@ -104,4 +98,28 @@ test('160 replies with background lives on: how often each word came, its cost a
         assert.ok(now - was > 2, `${before} then ${kind} ${now - was} apart`);
         if (now - was <= 4) assert.ok(kind === 'BREATHER' || (kind === 'PERSON_NEWS' && ['SMALL_SIGN', 'BREATHER'].includes(before)), `${before} then ${kind} ${now - was} apart`);
     }
+}));
+
+test('what the beats cost on a reply with 62 people, 50 of them with ten memories that moved them', { timeout: 60000 }, t => steady(async () => {
+    const s = await livesSuite({ records: folk([...PEOPLE.map(([name, goal]) => person(name, goal)), ...CROWD.map(name => person(name, 'see the sea', remembered(name)))]) });
+    setPersonaReader(() => 'Astra');
+    t.after(() => setPersonaReader(null));
+    await s.write({ graph: { version: 1, edges: CROWD.slice(1).map((name, n) => ({ aId: `npc_${CROWD[n].toLowerCase()}`, bId: `npc_${name.toLowerCase()}`, aToB: 'cousin', bToA: 'cousin' })), unresolved: [] }, count: 0 });
+    await s.reply([], ['Oren', 'Kest', ...CROWD]);
+    await s.pass(3, ['Oren', 'Kest']);
+    for (let i = 0; i < 3; i += 1) await s.reply();
+    // All of them worked out on the last state with nothing that stops them early, as the pulse does when no word was told for a while; people.list asked
+    // again each time (the pulse asks it once for every source, news of someone's too): at most what they add to a reply.
+    const state = s.host.head();
+    const tools = { ctx: { read: name => state.domains[name], draft: () => ({}) }, query: (name, args) => s.host.sdk.query(name, args), payload: { word: 1, lives: 1, persona: 'Astra' }, clock: state.domains.director.time.minutes };
+    const results = state.domains.director.pulse[0].results;
+    const ROUNDS = 100;
+    const started = performance.now();
+    for (let n = 0; n < ROUNDS; n += 1) {
+        const view = beatView(tools);
+        comesBack(view, 'CONSEQUENCE', 330); fromBefore(view, 'RETURN'); changeOfHeart(view, 'HEART', 330); tenseBefore(results, isWord, state.domains.ready);
+    }
+    const ms = (performance.now() - started) / ROUNDS;
+    t.diagnostic(`the beats worked out: ${ms.toFixed(3)} ms a reply`);
+    assert.ok(ms < 5, `${ms} ms`);
 }));

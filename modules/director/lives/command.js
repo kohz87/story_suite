@@ -9,7 +9,7 @@ import { ask, namesPerson } from '../../time/tracker/scene.js';
 import { lineKey } from '../../world/changes.js';
 import { sha256 } from '../../world/hash.js';
 import { movedOn, rowsToDrop } from './choose.js';
-import { dropBeats } from './beats-marks.js';
+import { beatStands, dropBeats } from './beats-marks.js';
 import { LIMITS, goalKey, readLives } from './domain.js';
 
 export const DRAW = 'director.lives.draw';
@@ -47,7 +47,7 @@ export function drawCommand(ctx, payload = {}) {
     const gone = rowsToDrop({ lives, added, day, goalOf: person => goalKey(npcs[person]?.goal) });
     const draft = ctx.draft('lives');
     for (const name of ['rows', 'told', 'beats']) draft[name] ??= {};   // (the first write of a deferred domain; the beats' marks for a slice made before them)
-    dropBeats(ctx, draft, lives, day);
+    dropBeats(ctx, draft, lives, beatStands({ npcs, lives, day }));
     const kept = new Set(lives.rows.map(row => row.key).filter(key => !gone.includes(key)));
     const remove = (name, key) => { ctx.ifThere('lives', `/${name}/${key}`); delete draft[name][key]; };
     for (const key of gone) remove('rows', key);

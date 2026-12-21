@@ -59,7 +59,7 @@ test('a quiet moment through the pulse: its line told, kept as its kind alone, l
     const before = results(['CALM', 'SKIP:fight']).map(entry => ({ ...entry, clock: scene().domains.director.time.minutes }));
     const out = run(withPulse(scene(), before), { word: 1, lives: 1 }, { sources: [] });
     assert.equal(out.ok, true, out.message);
-    assert.match(out.result.summary, /^World this reply: A quiet moment: nothing presses for now\./);
+    assert.match(out.result.summary, /^World this reply: A quiet moment, if the scene allows it: nothing need press for now\./);
     assert.equal(out.result.data.shown, 'World this reply: A quiet moment');
     assert.deepEqual([newest(out).kind, newest(out).text], ['BREATHER', '']);
     assert.deepEqual([pulseView(out.state).now.label, pulseView(out.state).now.text], ['A quiet moment', '']);

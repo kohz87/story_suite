@@ -3,9 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { agoByReply, agoByTurn } from '../../../modules/director/lives/ages.js';
 import { consequenceLine, heartLine, returnLine } from '../../../modules/director/lives/beats-lines.js';
-import { beatKey, dropBeats, markBeat } from '../../../modules/director/lives/beats-marks.js';
+import { beatKey, beatStands, dropBeats, markBeat } from '../../../modules/director/lives/beats-marks.js';
 import { breatherLine, tenseBefore } from '../../../modules/director/lives/breather.js';
-import { LIMITS, livesDomain, readLives } from '../../../modules/director/lives/domain.js';
+import { LIMITS, goalKey, livesDomain, readLives } from '../../../modules/director/lives/domain.js';
 import { isWord } from '../../../modules/world/pulse/effects-parts/word.js';
 
 // Reply 1 (chat place 2) began day 1, reply 10 (place 20) day 30, reply 20 (place 40) day 49; the first mark is from before the chat places were kept.
@@ -27,7 +27,7 @@ test('the approved words of each beat', () => {
     assert.equal(heartLine({ name: 'Kest', goal: 'Buy back the mill.', why: 'tie', other: 'Oren', present: true }, 330), 'Kest has had a change of heart: their goal, "Buy back the mill", no longer holds them, because of Oren. Show it in passing, in one thing they say or do; nobody explains it at length. Then write their new goal as a change line.');
     assert.equal(heartLine({ name: 'Kest', goal: 'buy back the mill', why: 'lived', present: false }, 330), 'Away from here, Kest has had a change of heart: their goal, "buy back the mill", no longer holds them, after the setback they met. Kest does not appear; only write their new goal as a change line.');
     assert.match(heartLine({ name: 'Kest', goal: 'x', why: 'wants', present: false }, 330), /, from wants of their own\. /);
-    assert.match(breatherLine(), /^A quiet moment: .* nobody is asked for anything and nothing new begins\.$/);
+    assert.equal(breatherLine(), 'A quiet moment, if the scene allows it: nothing need press for now. The scene may rest with one small calm thing of the place, a sound, a smell, the light or the weather; nothing new needs to begin.');
 });
 
 test('every line keeps to the pulse\'s room, whatever the words and names', () => {
@@ -55,7 +55,7 @@ test('a run of tension: the last of a fight, a run of requests one of them held 
 // A ctx over a lives draft: the paths marked `within` are kept.
 const draftCtx = slice => { const within = []; return { within, ctx: { draft: () => slice, ifThere: (domain, path) => within.push(`${domain}${path}`) } }; };
 
-test('marks: a hash of what it was about, ids alone; the oldest go over the room, and at a draw those past thirty days', () => {
+test('marks: a hash of what it was about, ids alone; over the room the ones that no longer stand go first, then the oldest', () => {
     assert.match(beatKey('c', 'npc_kest', 4, 'you took the ledger'), /^c_[0-9a-f]{8}$/);
     assert.equal(beatKey('r', 'npc_kest', 4), beatKey('r', 'npc_kest', 4));
     const slice = { ...livesDomain.initial(), now: [{ day: 50, seed: 's', marks }] };
@@ -65,10 +65,22 @@ test('marks: a hash of what it was about, ids alone; the oldest go over the room
     assert.deepEqual(Object.values(slice.beats).sort((a, b) => a - b).slice(0, 2), [2, 3]);
     assert.equal(within.length, 2);
     assert.deepEqual(livesDomain.validate(slice), []);
-    const old = { ...livesDomain.initial(), beats: { r_00000001: 12, c_00000002: 21 } };
-    const { ctx: at } = draftCtx(old);
-    dropBeats(at, old, readLives({ ...old, now: [{ day: 50, seed: 's', marks }] }), 61);
-    assert.deepEqual(old.beats, { c_00000002: 21 }, 'counted 12 began day 30: 31 days old on day 61');
+    const gone = beatKey('h', 20);
+    markBeat(ctx, beatKey('h', 'new'), 99, key => key !== gone);
+    assert.equal(Object.hasOwn(slice.beats, gone), false, 'the one that no longer stands went, not the oldest');
+    assert.equal(Object.hasOwn(slice.beats, beatKey('h', 2)), true);
+});
+
+test('at a draw: someone from before stands until seen again, a change of heart while the goal and its row hold, something you did thirty days', () => {
+    const npcs = { npc_kest: { lastSeenTurn: 4, goal: 'buy back the mill' }, npc_oren: { lastSeenTurn: 30, goal: 'copy the rite' } };
+    const rows = { lv_00000001: { person: 'npc_kest', day: 20, goal: goalKey('buy back the mill'), how: 'headway' }, lv_00000002: { person: 'npc_oren', day: 21, goal: goalKey('mend the roof'), how: 'setback' } };
+    const kest = beatKey('r', 'npc_kest', 4), oren = beatKey('r', 'npc_oren', 12), heart = beatKey('h', 'npc_kest', goalKey('buy back the mill')), changed = beatKey('h', 'npc_oren', goalKey('mend the roof'));
+    const beats = { [kest]: 1, [oren]: 13, [heart]: 14, [changed]: 15, c_00000001: 12, c_00000002: 21 };
+    const slice = { rows, told: {}, now: [{ day: 50, seed: 's', marks }], beats: { ...beats } };
+    const { ctx } = draftCtx(slice);
+    const lives = readLives(slice);
+    dropBeats(ctx, slice, lives, beatStands({ npcs, lives, day: 61 }));
+    assert.deepEqual(Object.keys(slice.beats).sort(), [kest, heart, 'c_00000002'].sort(), 'Kest still away, his goal held; Oren seen since, his goal changed; counted 12 began day 30: 31 days old on day 61');
 });
 
 test('the domain takes the beats and the marks with a chat place, and a slice made before either', () => {

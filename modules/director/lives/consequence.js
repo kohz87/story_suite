@@ -24,9 +24,10 @@ function moved(view, id) {
     return Object.entries(stamps).flatMap(([norm, stamp]) => {
         const moves = (Array.isArray(stamp?.v) ? stamp.v : []).filter(move => MOVED.has(move?.meter) && Number.isInteger(move.amount) && Math.abs(move.amount) >= MOVE);
         if (!moves.length || !Number.isSafeInteger(stamp.m)) return [];
-        const words = memories.find(text => typeof text === 'string' && normalizeName(text) === norm);
         const ago = agoByReply(stamp.m, view.lives.now.marks, view.day);
-        if (!words || !ago.exact || ago.days < MIN_DAYS || ago.days > MAX_DAYS) return [];
+        if (!ago.exact || ago.days < MIN_DAYS || ago.days > MAX_DAYS) return [];
+        const words = memories.find(text => typeof text === 'string' && normalizeName(text) === norm);
+        if (!words) return [];
         const warmth = moves.reduce((sum, move) => sum + move.amount, 0);
         return [{ key: beatKey('c', id, stamp.m, norm), words, days: ago.days, warmth, size: Math.max(...moves.map(move => Math.abs(move.amount))) }];
     });

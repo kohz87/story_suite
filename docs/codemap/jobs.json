@@ -1724,7 +1724,7 @@
   "modules/director/lives/ages.js": "How many story days ago a reply was, read from the draws' day marks, by NPC State's count or by the reply's place in the chat.",
   "modules/director/lives/beat-read.js": "What the pulse's beats of the people you know read, once for a reply: the lives slice, the dossiers, the people, the day and the draw's order.",
   "modules/director/lives/beats-lines.js": "The approved lines the world pulse tells for something you did coming back, someone from before and a change of heart.",
-  "modules/director/lives/beats-marks.js": "The marks of the pulse's beats told (`lives.beats`): their keys, writing one, and dropping the old ones at a draw.",
+  "modules/director/lives/beats-marks.js": "The marks of the pulse's beats told (`lives.beats`): their keys, whether one still stands, writing one, and dropping those that no longer stand at a draw.",
   "modules/director/lives/breather.js": "A quiet moment after a run of tension (a fight, a request held for danger, five busy replies), read from the pulse's results alone, and its line.",
   "modules/director/lives/consequence.js": "Something you did comes back: a memory that moved someone's trust or affection, or what they saw you do, 2 to 30 days old, shown once.",
   "modules/director/lives/from-before.js": "Someone from before: a person not seen for twenty story days turns up in passing or asks after you, in the draw's order, once each time away.",
