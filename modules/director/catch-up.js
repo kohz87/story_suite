@@ -23,8 +23,8 @@ const HOW = Object.freeze({ headway: 'has come closer', setback: 'has met a setb
 const isInt = value => Number.isSafeInteger(value);
 const ask = (query, name, args) => { try { const rows = query(name, args); return Array.isArray(rows) ? rows : []; } catch { return []; } };
 
-// "About 3 years have passed": whole years from a year on, else whole months, counted on the chat's calendar from `from` to `to` (a month at least: the
-// jump is thirty days or more); without a calendar, years of 365 days and months of 30.
+// "About 3 years have passed": whole years on the chat's calendar from `from` to `to` (365 days without one); under a year, months of thirty days
+// (one at least, eleven at most: the jump is thirty days or more).
 function spanText(calendar, from, to) {
     let months = Math.floor((to - from) / DAY / 30);
     let years = Math.floor((to - from) / DAY / 365);
@@ -34,7 +34,8 @@ function spanText(calendar, from, to) {
         months = (b.year - a.year) * count + b.month - a.month - (b.day * DAY + b.minutes < a.day * DAY + a.minutes ? 1 : 0);
         years = Math.floor(months / count);
     } catch { /* the plain count above */ }
-    months = Math.max(1, months);
+    // (under a year, months of thirty days: a calendar's short festival months would count as months of their own)
+    months = Math.min(11, Math.max(1, Math.floor((to - from) / DAY / 30)));
     return years ? `About ${years === 1 ? 'a year has' : `${years} years have`} passed.` : `About ${months === 1 ? 'a month has' : `${months} months have`} passed.`;
 }
 
