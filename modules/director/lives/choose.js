@@ -1,6 +1,6 @@
 // Who moved on with their goal when a story day passed, and how it went. Pure: the same seed, day and people give the same answer, whatever order they come in.
 //
-// * At most one of each group, by days since you last saw them: 1 to 3, 4 to 20, 21 or more (and anyone last seen before the marks begin). In a group the
+// * A draw written before `bands` (below): at most one of each group, by days since you last saw them: 1 to 3, 4 to 20, 21 or more (and anyone last seen before the marks begin). In a group the
 //   lowest sha256(seed|day|person).
 // * Never: someone present, travelling with you, away on an errand of the story's, dead, the reader's own character, left out by the reader, with
 //   no goal, with an open agenda (the story moves them itself), never met, or drawn in the last seven story days.
