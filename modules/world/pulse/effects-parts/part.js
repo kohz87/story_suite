@@ -19,9 +19,11 @@ export function pulseHook(view, info = {}) {
     if (info?.commit === false || !['normal', 'swipe', 'regenerate'].includes(type) || !isInt(length)) return undefined;
     // The chat holds the reply being swiped, so the reply's place is one below its length. `unseen: 1` (new replies): a schedule shift out of sight tells the narrator nothing.
     // `word: 1`, only while one of the Director's own switches is on (read from its parts): the pulse gives way to its request, with `lives: 1` to news of someone you know, with `clues: 1` to a clue
-    // (a reply from before clues carries `signs: 1`: a small sign), with `beats: 1` to the beats of the people you know (a reply written with lives before the beats has no beat when re-read).
+    // (a reply from before clues carries `signs: 1`: a small sign), with `beats: 1` to the beats of the people you know (a reply written with lives before the beats has no beat when re-read),
+    // and `talk: 1` with either: someone who cannot talk yet (director/can-talk.js) is given no clue's place, no news to pass on and no word from before (a reply from before is re-read as it was).
     const { secrets, news, lives } = settingsOf(view.settings);
-    const word = secrets === true || news === true || lives === true ? { word: 1, ...(lives === true ? { lives: 1, beats: 1 } : {}), ...(secrets === true ? { clues: 1 } : {}) } : {};
+    const talk = secrets === true || lives === true ? { talk: 1 } : {};
+    const word = secrets === true || news === true || lives === true ? { word: 1, ...(lives === true ? { lives: 1, beats: 1 } : {}), ...(secrets === true ? { clues: 1 } : {}), ...talk } : {};
     return { commands: [{ type: PULSE, payload: { at: Math.max(0, length - (type === 'swipe' ? 1 : 0)), age: 1, reach: 3, pulse: 2, unseen: 1, persona: personaName(), ...word } }] };
 }
 

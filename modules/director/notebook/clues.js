@@ -62,7 +62,8 @@ export function clueWord({ ctx, query, payload, at, kind }) {
     const { clues } = readNotebook(state.domains.notebook);
     let rowsOfCast = null;
     const cast = () => (rowsOfCast ??= ask(query, 'packs.content', { kind: 'cast' }));
-    for (const item of secretsOf(state, query).filter(each => each.present && each.live)) {
+    // (`talk: 1`, a reply written since: someone who cannot talk yet holds no live place, as for the request; before, everyone did)
+    for (const item of secretsOf(state, query, { everyone: payload.talk !== 1 }).filter(each => each.present && each.live)) {
         if (rows.some(row => row.note === item.note && heldOut(row))) continue;
         const n = dueClue(item, clues, signs, now.turn);
         const text = n ? clueTexts(state, item.person, item.note, cast)[n - 1] : '';

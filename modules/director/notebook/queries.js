@@ -5,6 +5,7 @@ import { isPersona, personaName } from '../../time/tracker/initiative.js';
 import { normalizeSecrets } from '../../people/meters/npc-meters-secrets-parts/notes.js';
 import { firstUntold } from '../../people/meters/npc-meters-secrets-parts/open-list.js';
 import { canTell, openAsk, secretText } from '../ready/read.js';
+import { canTalk } from '../can-talk.js';
 import { readReady } from '../ready/domain.js';
 import { clueTexts, cluesShow } from './clues.js';
 import { LIMITS, readNotebook } from './domain.js';
@@ -34,7 +35,8 @@ function lines(state, args = {}, tools = null) {
     const npcs = state?.domains?.people?.npcs ?? {};
     const entry = entriesOf(state?.domains?.people);
     const notTold = [];
-    for (const item of secretsOf(state, queryOf(tools), { clues: cluesShow(tools, state) }).filter(each => each.present)) {
+    // (everyone, who can talk yet or not: the narrator keeps every untold secret back; only the ask waits for them to talk)
+    for (const item of secretsOf(state, queryOf(tools), { clues: cluesShow(tools, state), everyone: true }).filter(each => each.present)) {
         if (item.kind === 'made') {
             if (asked && !same(asked, item.person, item.note)) notTold.push({ person: item.person, note: item.note, label: item.note, text: secretText(state, item.person, item.note) });
             continue;
@@ -108,7 +110,8 @@ function rows(state, args = {}, tools = null) {
 
 /**
  * director.notebook.due() → null | [{ person, name }]: the people the story may make a secret up for, best first: living, not archived, not {{user}}, not
- * from a pack, with no secret of their own and none made up yet, here and in seven replies or more, or travelling with you. [] once twelve are made.
+ * from a pack, able to talk (../can-talk.js: no infant, no animal; once grown they are), with no secret of their own and none made up yet, here and in seven
+ * replies or more, or travelling with you. [] once twelve are made.
  */
 function due(state, args = {}, tools = null) {
     if (!on(tools)) return null;
@@ -119,7 +122,7 @@ function due(state, args = {}, tools = null) {
     const me = personaName();
     const seen = id => (Number.isSafeInteger(npcs[id]?.seenCount) ? npcs[id].seenCount : 0);
     return ask(tools, 'people.list', {})
-        .filter(row => npcs[row?.id] && !taken.has(row.id) && row.lifeState !== 'deceased' && canTell(state, row.id) && !npcs[row.id].castFrom
+        .filter(row => npcs[row?.id] && !taken.has(row.id) && row.lifeState !== 'deceased' && canTell(state, row.id) && canTalk(npcs[row.id]) && !npcs[row.id].castFrom
             && !normalizeSecrets(npcs[row.id].secrets).length && !isPersona({ name: row.name, names: [row.name, ...(row.aliases ?? [])] }, me)
             && ((row.present && seen(row.id) >= SEEN_DUE) || row.withYou === true))
         .sort((a, b) => Number(b.present) - Number(a.present) || Number(b.withYou) - Number(a.withYou) || seen(b.id) - seen(a.id) || (a.id < b.id ? -1 : 1))

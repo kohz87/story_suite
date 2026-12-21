@@ -288,4 +288,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 21 Dec) `+ item Bathtub | weight: 30` gives a new story item its load weight, a whole number 0..99, only when the line creates the item
     // (inventory story-parts/item-weight.js). Static: an older reply's `weight:` label stays unused and the item keeps the default.
     itemWeight: () => false,
+    // (owner's chat, 21 Dec) a `~ told` or `~ clue` quote of two spoken pieces may join them across a dialogue tag of up to 200 letters, one sentence long, not 50
+    // ("…," comes a thread-thin whisper against your throat, … along your neck. "…"; director/notebook/quote.js). Static: an older reply's quote is read as it was.
+    longTag: () => false,
 });

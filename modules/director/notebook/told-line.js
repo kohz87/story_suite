@@ -17,7 +17,7 @@ export function toldLine(ctx, line) {
     const { made, marks } = readNotebook(read('notebook'));
     if (made[row.note]?.person !== row.person) return ctx.fail('REFUSED', '~ told: that secret is not in the notebook.');
     const quote = Object.entries(line?.labels ?? {}).find(([label]) => label.trim().toLowerCase() === 'quote')?.[1];
-    if (!quoteStands(quote, ctx.chat?.reply ?? '', 'told')) return ctx.fail('REFUSED', '~ told: no quote found in this reply; the secret stays untold.');
+    if (!quoteStands(quote, ctx.chat?.reply ?? '', 'told', { long: ctx.carrier?.rules?.includes('longTag') === true })) return ctx.fail('REFUSED', '~ told: no quote found in this reply; the secret stays untold.');
     if (marks[row.note]?.s !== 'told') {
         const draft = ctx.draft('notebook');
         for (const name of ['made', 'edits', 'marks', 'clues', 'seen']) draft[name] ??= {};
