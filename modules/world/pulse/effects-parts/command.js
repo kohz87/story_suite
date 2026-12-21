@@ -15,6 +15,7 @@ import { WORD_KINDS, askedFor, isWord, wordEntry } from './word.js';
 import { catchUp } from '../../../director/catch-up.js';
 
 const CLUE_CHARS = 400;
+const CATCH_UP_GAP = 4;
 
 /** `director.pulse { at }` (cause `system`, from the hook; refused from a click): the roll for the reply being written, recorded. With `word: 1` it gives way to the Director's own request and to a word of someone you know (word.js; `sources`: a test's). */
 export function pulseCommand(ctx, payload = {}, sources = undefined) {
@@ -46,8 +47,10 @@ export function pulseCommand(ctx, payload = {}, sources = undefined) {
         fight, rested: restedSince(state, last?.clock, clock), quiet, clock, jumpMinutes,
         asked: payload?.word === 1 && askedFor(read('ready'), { at, sid: ctx.reply?.sid ?? null }),
     });
-    // (`catchup: 1`, a reply written since: a jump of a month or more is caught up in the skip's place, told unless a fight or a quiet scene holds it)
-    const caught = skipped ? catchUp({ ctx, query, payload, at, clock, jump: jumpMinutes, tell: !fight && !quiet, max: CLUE_CHARS }) : null;
+    // (`catchup: 1`, a reply written since: a jump of a month or more is caught up in the skip's place, told unless a fight or a quiet scene holds it; only
+    // the clock's move since a step at most CATCH_UP_GAP messages back, the reply just before, never the time a pulse switched off let go by)
+    const own = isInt(last?.at) && at - last.at <= CATCH_UP_GAP ? jumpMinutes : null;
+    const caught = skipped ? catchUp({ ctx, query, payload, at, clock, jump: own, tell: !fight && !quiet, max: CLUE_CHARS }) : null;
     caught?.mark();
     // A skipped reply still closes the rumours that are over (they would stay in the narrator's chronicle note otherwise).
     if (skipped && ask(query, 'chronicle.events', { open: true }, []).some(event => event?.rumour)) { try { ctx.call('chronicle.rumor', { at, expire: true }); } catch { /* the skip goes on */ } }
