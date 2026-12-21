@@ -79,7 +79,8 @@ test('a chat begun before the pack had its dates: nobody comes looking before th
     const old = JSON.parse(WORLD);
     old.version = '0.1.19';
     for (const one of old.content.cast) { delete one.appears; delete one.drawnTo; }
-    const n = CARD.alternate_greetings.findIndex(text => /596/.test(text)) + 1;
+    const n = content.start.greetings.findIndex(greeting => greeting.label === '593 prologue');   // greeting n is the chat's swipe n
+    assert.ok(n > 0);
     const { host, say, person } = await story(t, n, PULL, JSON.stringify(old));
     await say(['~ time October 1, 608, 08:00 am', CAPITAL]);
     assert.equal((await host.packs.packs.install(WORLD, { origin: 'pack.json' })).ok, true);

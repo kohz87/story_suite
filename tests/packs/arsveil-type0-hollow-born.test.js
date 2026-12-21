@@ -1,4 +1,4 @@
-// The shipped Arsveil-Type0 world with the Ersveil game on a real host, a chat opened with the built card's second greeting (the 596 prologue, Hollow-born): the first prompt already has
+// The shipped Arsveil-Type0 world with the Ersveil game on a real host, a chat opened with the built card's second greeting (the 593 prologue, Hollow-born): the first prompt already has
 // the reader's age, lasting note and rags with an empty purse, and fifteen years later the note still stands. The first greeting starts as the game says.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ const read = folder => readFileSync(new URL(`../../examples/packs/${folder}/pack
 const WORLD = read('arsveil-type0');
 const CARD = JSON.parse(buildCard(JSON.parse(WORLD)).json).data;
 const GREETINGS = [CARD.first_mes, ...CARD.alternate_greetings];
-const NOTE = 'always has looked 35 since November 596 and does not age';
+const NOTE = 'always has looked 35 since November 593 and does not age';
 
 const say = async (h, lines = []) => { castPlans.clear(); await h.send('Go on.', reply('Time passes.', lines)); };
 const prompt = h => h.st.requests.at(-1).chat.map(message => message.content).join('\n');
@@ -40,7 +40,7 @@ test('Hollow-born: 35, the note, rags and an empty purse from the first prompt t
         assert.doesNotMatch(prompt(h), /~ start/);
         assert.equal(purse(h), 0);
         assert.deepEqual(h.turn.problems().filter(item => item.code.startsWith('START_')), []);
-        assert.deepEqual(h.sdk.query('scene.age').born, { year: 561, month: 11, day: 14 });
+        assert.deepEqual(h.sdk.query('scene.age').born, { year: 558, month: 11, day: 14 });
         await h.swipe(reply('Again.'));
         assert.match(youLine(h), /^You: age 35; .*does not age; wears filthy rags/, 'a swipe of the first reply');
         assert.equal(purse(h), 0);
@@ -52,11 +52,11 @@ test('Hollow-born: 35, the note, rags and an empty purse from the first prompt t
         assert.deepEqual([h.head().domains.scene.you.body, purse(h)], ['a bite scar and a burnt palm', 0]);
         await sound(h, 'swiped, read again and deleted');
         const today = () => h.sdk.query('director.time');
-        for (const days of [3650, 1800]) await say(h, [`! time +${days}d`]);
+        for (const days of [3650, 2892]) await say(h, [`! time +${days}d`]);
         assert.deepEqual([today().parts.year, today().parts.month], [611, 10], JSON.stringify(today().parts));
         await say(h);
-        assert.match(youLine(h), new RegExp(`^You: age (?:49|50); body a bite scar and a burnt palm; ${NOTE}; wears filthy rags`));
-        await sound(h, 'fifteen years later');
+        assert.match(youLine(h), new RegExp(`^You: age (?:52|53); body a bite scar and a burnt palm; ${NOTE}; wears filthy rags`));
+        await sound(h, 'eighteen years later');
         const before = snapshot(h);
         await h.st.loadChat(structuredClone(h.ctx.chat));
         assert.equal(snapshot(h), before, 'reload');

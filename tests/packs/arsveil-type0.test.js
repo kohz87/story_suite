@@ -30,9 +30,10 @@ test('the world step reads every event and template', () => {
 test('no dated plot: only the opening, the first frost and the southern war come on near-set days from the start, and no template waits for a date', () => {
     const dated = written.content.worldEvents.filter(event => event.on || (/^(start|date:)/.test(event.window?.after ?? '') && !/^\d years$/.test(event.window.within))).map(event => event.id);
     assert.deepEqual(dated.sort(), ['ard-ashkaran-front', 'bg-first-frost', 'bw-first-week-tallies', 'bw-thinning-opens']);
-    // Two events require a date: the Open Muster rumour, which only a chat that starts earlier can hear (arsveil-type0-muster.test.js),
-    // and the Depths seals straining (the Depths shortage), which the owner allows only from December 611 on.
-    assert.deepEqual(written.content.worldEvents.filter(event => (event.requires ?? []).some(text => text.startsWith('date:'))).map(event => event.id).sort(), ['auv-depths-scratching', 't0-muster-rumour']);
+    // Four events require a date: the Open Muster rumour and the two notes of late summer 611 (the early flood and the sealed Crown Keep), which only a chat that starts
+    // earlier can hear (arsveil-type0-muster.test.js, arsveil-type0-news-only.test.js), and the Depths seals straining (the Depths shortage), which the owner allows only
+    // from December 611 on.
+    assert.deepEqual(written.content.worldEvents.filter(event => (event.requires ?? []).some(text => text.startsWith('date:'))).map(event => event.id).sort(), ['auv-depths-scratching', 't0-crown-keep-sealed', 't0-late-summer-611', 't0-muster-rumour']);
     assert.ok(!written.content.worldEvents.some(event => event.id.startsWith('late-')));
     assert.ok(!JSON.stringify(written.content.templates).includes('date:'));
 });

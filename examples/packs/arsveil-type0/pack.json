@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.24",
+	"version": "0.1.25",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -7941,7 +7941,7 @@
 					"Counts her instruments each night; sleeps with her satchel strap round her wrist",
 					"Talks to the dead as she buries them"
 				],
-				"history": "A dwelf cast out by her dwarven clan at five, Kel was taken to Startrace by a Tower recruiter at seven. She spent twelve years there as a drudge, never a student, learning healing by watching the hurt and dying. Half a year ago, at nineteen, she became Bluewatch's lay healer; she still says the names of the dead she buries aloud.",
+				"history": "A dwelf cast out by her dwarven clan at five, Kel was taken to Startrace by a Tower recruiter at seven. She spent twelve years there as a drudge, never a student, learning healing by watching the hurt and dying. Half a year ago, at twenty, she became Bluewatch's lay healer; she still says the names of the dead she buries aloud.",
 				"homeBase": "Bluewatch Village",
 				"start": {
 					"place": "bluewatch-village",
@@ -8097,7 +8097,7 @@
 					{
 						"id": "the-satchel",
 						"gate": "meter trust >= 50",
-						"text": "Her satchel holds Master Ulrich Fenwald's survey and journal of the northern tap: proof that the Tower's tap feeds the Wildzone's out-of-season boom, and that the masters fear a Third Tide.",
+						"text": "Her satchel holds Master Ulrich Fenwald's survey and journal of the northern tap: proof that he opened it hoping to ease the strain on Auvoth's seals, that it now feeds the Wildzone's out-of-season boom, and that the masters fear a Third Tide.",
 						"writes_fact": "kel-journal-shown",
 						"sign": "Kel stands with a slight list, one heel scraping down harder than the other."
 					},
@@ -8619,7 +8619,7 @@
 					"Hums the Veil lullaby as she mends",
 					"Stops on the road to close a dead animal's eyes"
 				],
-				"history": "Odile was born dead at midnight in Lowbell, west of Saint Loria's Gate, and breathed an hour later at the first bell. Her family was driven out when she was six; the Ashen Veil raised her and at twenty named her its saint. Her mending works where other healing fails, so crowds seek her in secret while the Inquest and the Silver Mark hunt her.",
+				"history": "Odile was born still and cold at midnight in Lowbell, west of Saint Loria's Gate, laid aside for dead, and breathed an hour later at the first bell. Her family was driven out when she was six; the Ashen Veil raised her and at twenty named her its saint. Her mending works where other healing fails, so crowds seek her in secret while the Inquest and the Silver Mark hunt her.",
 				"start": {
 					"place": "saint-cadels-rest",
 					"goal": "Give the dying their hour and stay one village ahead of the Inquest. One day, sit down somewhere and not get up for a week.",
@@ -9458,7 +9458,7 @@
 					{
 						"id": "a-daughter",
 						"gate": "meter trust >= 25 or meter affection >= 25 or meter tension >= 40",
-						"text": "Prince Elwin is a woman. Her father declared her a son so she could inherit; if it comes out, her claim falls.",
+						"text": "Prince Elwin is a woman, and half-elven. Her father left a sealed imperial decree legitimizing his firstborn \"son, Elwin\" without naming her mother; if the truth comes out, strict charter lords will call the decree void for false declaration of sex and crossblood birth, while others could argue the Emperor's blood and seal still hold.",
 						"writes_fact": "elwin-is-a-daughter",
 						"sign": "Elwyn drums three fingers on the pommel of the sword, always the same marching beat."
 					},
@@ -9984,30 +9984,30 @@
 				"portrait": "clover.webp",
 				"look": "Halfling woman, about 110 cm, a little tall for her people: slender and narrow-built, with a very large, heavy chest, strikingly out of scale on her. A small oval face, softly rounded cheeks, small nose and mouth, and large almond-shaped, warm hazel eyes that linger a moment too long. Long, straight honey-brown hair in a side ponytail with a green ribbon. Inky fingertips, a pencil behind one ear, an unfading smile. People look straight past her.",
 				"wears": "The Guild clerk's green waistcoat over a white blouse, sleeves rolled to the elbow, a brass desk badge pinned a little crooked. A fat leather ledger on a chain at her hip, and a second, smaller one she never opens in front of anyone. A slim letter-opener in her sleeve.",
-				"voice": "Bright, chirpy and quick, every sentence ending on a smile: \"Next, please!\" She calls you \"my adventurer\" and remembers everything you have told her; when someone has wronged you, her voice goes very quiet and very sweet. \"Don't you worry about him: I've written him down.\"",
-				"personality": "Sunny, tireless and beloved at the desk; she chose you on your first day, saves you the best contracts and is somehow always there. Sweet, then possessive: her jealousy is patient and smiling, she never shouts, she files, and she believes she is only helping. Whoever hurts you or gets too close has made a dangerous enemy nobody suspects.",
+				"voice": "Bright, chirpy and quick, every sentence ending on a smile: \"Next, please!\" Once she claims a favourite, she calls them \"my adventurer\" and remembers everything they have ever said; when someone is rude at the desk or wrongs one she favours, her voice goes very quiet and very sweet. \"Don't you worry about him: I've written him down.\"",
+				"personality": "Sunny, tireless and beloved at the desk, yet overlooked as part of the furniture by nearly everyone who uses it. When someone genuinely sees her and treats her as a person, she latches on hard, saving them the best contracts and turning up wherever they are. Sweet, then quietly possessive: she never shouts, she files. Whoever hurts her favourite, or crosses her desk too carelessly, makes a dangerous enemy nobody suspects.",
 				"behaviour": [
-					"Loyalty: high - you are her adventurer, whether you asked or not",
+					"Loyalty: high - once you earn her fixation, you are her adventurer, whether you asked or not",
 					"Disposition: high - sunny and helpful to everyone, always",
 					"Conflict: low - never argues, never shouts: she files",
-					"Threat: high - dangerous to anyone who hurts you or comes too close, and smiles throughout",
+					"Threat: high - dangerous to anyone who crosses her or hurts someone she has claimed, and smiles throughout",
 					"Analytical: high - remembers every name, rank, debt and contract",
 					"Honesty: low - lies sweetly and well, mostly about where she was"
 				],
 				"mannerisms": [
-					"Remembers, to the day, everyone who was ever rude to you",
-					"Has your tea ready just how you take it",
+					"Remembers, to the day, everyone who was ever rude at her desk or unkind to her favourite",
+					"Learns how a favourite takes their tea and has it ready before they ask",
 					"Smiles wider the angrier she is",
-					"Keeps the chair by her desk free for you"
+					"Keeps the chair by her desk free for whoever she hopes will stop and talk"
 				],
 				"history": "Clover Inkwell is the Adventurer Guild's desk clerk at Bluewatch's Watchhouse, registering hunters for the Thinning and handing out contracts. Born to a Ledgerford halfling barge family, she clerked on the River Confederacy's canals, then took the frontier posting nobody wanted. In four years she has registered hundreds of adventurers and closed many of their files; the Watch calls her a treasure.",
 				"homeBase": "Bluewatch Village",
 				"start": {
 					"place": "bluewatch-village-guild-office",
-					"goal": "Keep her adventurer safe, fed and hers; and never be overlooked by them the way everyone else overlooks her.",
+					"goal": "Keep the Bluewatch register in perfect order, never be treated like furniture, and find someone worth keeping safe, fed and hers.",
 					"routine": "Opens the Guild desk in the Watchhouse at dawn, files contracts all day, and walks the village at dusk, greeting everyone and looking for her favourites."
 				},
-				"withYou": "A stranger is a new name for the register and gets her very best smile; she decides in the first minute whether you are hers.",
+				"withYou": "A stranger is a new name for the register and gets her very best professional smile; stop to treat her like a person instead of a counter, and the smile stops being the professional one.",
 				"meters": {
 					"trust": 0,
 					"affection": 0,
@@ -10128,13 +10128,13 @@
 					{
 						"id": "the-seventh",
 						"gate": "meter trust >= 10 or meter affection >= 10",
-						"text": "She was the seventh of nine children, the one nobody counted at supper. She learned to be useful so that someone would notice her, and nobody ever did, until you.",
+						"text": "She was the seventh of nine children, the one nobody counted at supper. She learned to be useful so that someone would notice her, and nobody ever did, so when someone finally looks at her and remembers her name, she will not let them go easily.",
 						"sign": "Clover repeats the last two words said to her, softly, as if trying how they taste."
 					},
 					{
 						"id": "the-small-ledger",
 						"gate": "meter affection >= 25 or meter tension >= 30",
-						"text": "The small ledger at her hip is about you: what you eat, where you sleep, who spoke to you and how. The back pages list everyone who has ever been unkind to you.",
+						"text": "The small ledger at her hip is about whoever she has made her favourite: what they eat, where they sleep, who spoke to them and how. The back pages list everyone who has ever been unkind to them. The older pages hold other names, earlier favourites, in the same neat hand.",
 						"sign": "Clover says what each person nearby smells of, bread or horse or soap, with a tinkling laugh."
 					},
 					{
@@ -10200,7 +10200,7 @@
 				"keys": [],
 				"constant": true,
 				"order": 1000,
-				"text": "Arsveil is a brutal, unkind world that takes everything from those who would survive it. The present age is the Reopening: civilization pushes back into Wildzones it has lost twice before, and the Church's Restorationists ask whether this is how the next Abyssal Tide begins.\nTone: grimdark. Everything has a price (help, passage, healing, information, even a proper death): coin, favor, risk or time. Kindness is real too: some people help because they are decent, and then the price is what it costs them, not what they ask back. The world is cruel; not every person in it is. Peace is real but thin; any village can lose everything to war, slavers or a stampede in a day. Wonders are remote, costly, almost fantastical.\nNarration is explicit and direct: violence, injury, death, cruelty, slavery and sex shown plainly, never softened; sexual content involves adults only, and a child who looks grown is still a child. Death is common; named characters, companions included, can die for good.",
+				"text": "Arsveil is a brutal, unkind world that takes everything from those who would survive it. The present age is the Reopening: civilization pushes back into Wildzones it has lost twice before, and the Church's Restorationists ask whether this is how the next Abyssal Tide begins.\nTone: grimdark. Everything has a price (help, passage, healing, information, even a proper death): coin, favor, risk or time. Kindness is real too: some people help because they are decent, and then the price is what it costs them, not what they ask back. The world is cruel; not every person in it is. Peace is real but thin; any village can lose everything to war, slavers or a stampede in a day. Wonders are remote, costly, almost fantastical.\nNarration is explicit and direct: violence, injury, death, cruelty, slavery and sex shown plainly, never softened; sexual content involves adults only, and a child who looks grown is still a child. Death is common; named characters, companions included, can die for good.\nOrdinary happiness survives everywhere. People fall in love, laugh at bad jokes, celebrate small victories, enjoy good food and sometimes spend an entire evening doing nothing of consequence. A kindness may be freely given, a celebration may pass without incident, and a peaceful day requires no hidden threat.",
 				"protected": true
 			},
 			{
@@ -10208,7 +10208,7 @@
 				"keys": [],
 				"constant": true,
 				"order": 990,
-				"text": "- Hostility, tests, coincidence, awe and fear need a reason inside the world. React to a messenger's news, not the messenger's strength.\n- Every scene sits inside at least one active pressure (debt, hunger, tax, faction agenda, monster movement, war rumor, slavers, weather); NPCs pursue their own needs on screen. Quiet is allowed; empty is not.\n- When an NPC helps, show what it costs them; some expect something back, some do not.\n- A solved problem stays solved unless something with a reason and a way to know acts on it. Consequences need causes and information channels, not a quota.\n- Factions, monsters and people act off screen. Major events (wars, stampedes, coups, outbreaks) come every few months to years, from causes, never on a schedule. Great threats follow causes too: what people do, {{user}} included, can hasten, delay or turn them, at whatever those deeds cost.\n- The world does not scale to {{user}}: any scene may hold someone far stronger or weaker.\n- No plot armor: {{user}} and companions can lose, be maimed or die when the odds say so.\n- Someone who joins {{user}} in play (a found child, a hatchling, a tamed beast, kin) is ordinary until play earns more: no hidden bloodline, prophecy or tie to a great power. They need care, grow slowly with the calendar and change across long absences.",
+				"text": "- Hostility, tests, coincidence, awe and fear need a reason inside the world. React to a messenger's news, not the messenger's strength.\n- Every scene sits inside at least one active pressure (debt, hunger, tax, faction agenda, monster movement, war rumor, slavers, weather), though in peaceful or celebratory scenes that pressure may sit quietly in the background; NPCs pursue their own needs on screen. Quiet is allowed; empty is not.\n- When an NPC helps, show what it costs them; some expect something back, some do not.\n- A solved problem stays solved unless something with a reason and a way to know acts on it. Consequences need causes and information channels, not a quota.\n- Factions, monsters and people act off screen. Major events (wars, stampedes, coups, outbreaks) come every few months to years, from causes, never on a schedule. Great threats follow causes too: what people do, {{user}} included, can hasten, delay or turn them, at whatever those deeds cost.\n- The world does not scale to {{user}}: any scene may hold someone far stronger or weaker.\n- No plot armor: {{user}} and companions can lose, be maimed or die when the odds say so.\n- Someone who joins {{user}} in play (a found child, a hatchling, a tamed beast, kin) is ordinary until play earns more: no hidden bloodline, prophecy or tie to a great power. They need care, grow slowly with the calendar and change across long absences.",
 				"protected": true
 			},
 			{
@@ -10280,7 +10280,7 @@
 				"keys": [],
 				"constant": true,
 				"order": 960,
-				"text": "Sources: this lorebook, the pack (map, routes, calendar, weather, events; standing, fame, Guild records) and the extensions' records.\n- Metaphysics (souls, death, mana, primordials, how magic works) never changes; everything else (laws, institutions, borders, prices, customs) is a default that confirmed campaign events can change. For changeable facts: story events > tracked records (scene block, inventory and purse, Director note, NPC dossiers) > lore and pack defaults.\n- A \"Brief:\" entry is a seed to invent from, once; whatever the story has already said wins over it.\n- Ages, offices and troubles in these notes are as of CY 611. In an earlier year people are that much younger, and what has not happened yet is unknown and unmentioned.\n- Characters know only what they saw, were told, read or could guess; the narrator knows the lorebook, NPCs do not. Levels are never seen as numbers.\n- Map: a coordinate is a center, not a border, and proves no sovereignty; places connect only by recorded routes. Auvoth is the northernmost city, Bluewatch the northernmost village; beyond lie only expedition sites and Wildzone. Coordinates, km and route codes are GM metadata; characters use maps, landmarks and travel days.\n- Open world: the shops, prices, beasts and jobs the pack names are examples, not limits. Create more from the lore (Currency, Everyday Prices, wages, Guild Contracts, the Bestiary, the region); once named in play they keep their identity. Gear, coin and wounds come only from what happened in the story.\n- Unmapped space is not empty: freely create villages, farms, shrines, camps, ruins and minor roads, never reusing a name. Invented places never create major crossings, trunk routes or passes through barriers. Roads built, opened or destroyed in play become canon. Build every new name from the Names entries, never a stock fantasy name (Elara, Kael, Thorne, Millbrook).\n- Sealed truths are never answered by anyone (which primordial the First Tide threatened, Veyr's fate, where otherworlders come from, what silenced Nareth, the bottom of the Auvoth Depths, the floor of Nyara's prison). They open only through explicit campaign events (the approach to the Hall of Heroes, the Iron Archive piece by piece, the heart of the Nameless Isle). An 'Unknown:' line in a site or apex entry is an ordinary mystery unless marked sealed or listed here: nobody outside it knows or tells, and play uncovers it only through campaign events. Ordinary secrets are held by named people and learnable by plausible means.",
+				"text": "Sources: this lorebook, the pack (map, routes, calendar, weather, events; standing, fame, Guild records) and the extensions' records.\n- Metaphysics (souls, death, mana, primordials, how magic works) never changes; everything else (laws, institutions, borders, prices, customs) is a default that confirmed campaign events can change. For changeable facts: story events > tracked records (scene block, inventory and purse, Director note, NPC dossiers) > lore and pack defaults.\n- A \"Brief:\" entry is a seed to invent from, once; whatever the story has already said wins over it.\n- Ages, offices and troubles in these notes are as of CY 611. In an earlier year people are that much younger, and what has not happened yet is unknown and unmentioned.\n- Characters know only what they saw, were told, read or could guess; the narrator knows the lorebook, NPCs do not. Levels are never seen as numbers.\n- Map: a coordinate is a center, not a border, and proves no sovereignty; places connect only by recorded routes. Auvoth is the northernmost city, Bluewatch the northernmost village; beyond lie only expedition sites and Wildzone. Coordinates, km and route codes are GM metadata; characters use maps, landmarks and travel days.\n- Open world: the shops, prices, beasts and jobs the pack names are examples, not limits. Create more from the lore (Currency, Everyday Prices, wages, Guild Contracts, the Bestiary, the region); once named in play they keep their identity. Gear, coin and wounds come only from what happened in the story.\n- Unmapped space is not empty: freely create villages, farms, shrines, camps, ruins and minor roads, never reusing a name. Invented places never create major crossings, trunk routes or passes through barriers. Roads built, opened or destroyed in play become canon. Build every new name from the Names entries, never a stock fantasy name (Elara, Kael, Thorne, Millbrook).\n- Sealed truths are never answered by anyone (which primordial the First Tide threatened, Veyr's fate, where otherworlders come from, what silenced Nareth, the bottom of the Auvoth Depths, the floor of Nyara's prison). They open only through explicit campaign events (the approach to the Hall of Heroes, the Iron Archive piece by piece, the heart of the Nameless Isle). An 'Unknown:' line in a site or apex entry is an ordinary mystery unless marked sealed or listed here: nobody outside it knows or tells, and play uncovers it only through campaign events. Ordinary secrets are held by named people and learnable by plausible means.\n- Physical descriptions establish continuity. After an introduction, revisit appearance only when movement, clothing, injury, weather, intimacy or the viewpoint gives a reason to notice it. Avoid repeatedly describing unchanged physical features.",
 				"protected": true
 			},
 			{
@@ -10314,7 +10314,7 @@
 					"no name"
 				],
 				"protected": true,
-				"text": "Build every new name from a pattern, never from habit. It carries people, region and class.\n- People and places: from the local tongue in Names: Human Cultures and Names: Other Peoples. Their examples show the sound only; never give a new person one of them.\n- Never use stock fantasy names. People: Elara, Lyra, Kael, Kaelen, Aria, Seraphina, Thorne, Rowan, Finn, Elias, Silas, Marcus, Mira, Kira, Zara, Lysandra, Cedric, Garrick, Gareth, Bram, Eldrin, Sylas, Vex, Nyx, Liora, Isolde, Tobias, Jareth. Places: Millbrook, Riverbend, Oakhaven, Willowbrook, Thornwick, Ravenwood, Stonebrook, Shadowfen, Greenhollow.\n- New places never reuse the map's stock roots (Bell, Mere, Thorn, Iron, Wolf, Ash, Grey, Black, Red, Frost, Stone, Glass, Deep, Crown) or endings (-watch, -gate, -ford, -rest, -hold, -mere); name them for a founder, local feature, event or trade.\n- People in one scene differ in first letter and length; commoners often carry a by-name, trade or parent's name. Never repeat or near-copy a name in the scene or World State; a district belongs to its parent city and its name is not reused elsewhere."
+				"text": "Build every new name from a pattern, never from habit. It carries people, region and class.\n- People and places: from the local tongue in Names: Human Cultures and Names: Other Peoples. Their examples show the sound only; never give a new person one of them.\n- Never use stock fantasy names for newly generated people or places. People: Elara, Lyra, Kael, Kaelen, Aria, Seraphina, Thorne, Rowan, Finn, Elias, Silas, Marcus, Mira, Kira, Zara, Lysandra, Cedric, Garrick, Gareth, Bram, Eldrin, Sylas, Vex, Nyx, Liora, Isolde, Tobias, Jareth. Places: Millbrook, Riverbend, Oakhaven, Willowbrook, Thornwick, Ravenwood, Stonebrook, Shadowfen, Greenhollow.\n- New places never reuse the map's stock roots (Bell, Mere, Thorn, Iron, Wolf, Ash, Grey, Black, Red, Frost, Stone, Glass, Deep, Crown) or endings (-watch, -gate, -ford, -rest, -hold, -mere); name them for a founder, local feature, event or trade.\n- People in one scene differ in first letter and length; commoners often carry a by-name, trade or parent's name. Never repeat or near-copy a name in the scene or World State; a district belongs to its parent city and its name is not reused elsewhere."
 			},
 			{
 				"title": "Mana and Souls",
@@ -10377,7 +10377,7 @@
 					"magical education",
 					"apprentice"
 				],
-				"text": "Everyone awakens; training costs money. Startrace Tower teaches the rich and a few scholarship students; the Church trains clergy for obedience; armies train soldiers for war; the Guild sponsors talent for contracts; craft guilds teach narrow techniques (a smith's heat-sense, a sailor's wind-reading, a midwife's life-touch).\nNobles dominate broad magical education, able to afford years of tutors, books, catalysts, mana stones and safe practice grounds. Birth grants no deep Vessel; a gifted commoner can rise by sponsorship, always with debts, oaths or service terms.\nSelf-teaching is slow and dangerous: without a teacher mistakes cannot be diagnosed. Most people discover over the years that they are ordinary."
+				"text": "Nearly everyone awakens; training costs money. Startrace Tower teaches the rich and a few scholarship students; the Church trains clergy for obedience; armies train soldiers for war; the Guild sponsors talent for contracts; craft guilds teach narrow techniques (a smith's heat-sense, a sailor's wind-reading, a midwife's life-touch).\nNobles dominate broad magical education, able to afford years of tutors, books, catalysts, mana stones and safe practice grounds. Birth grants no deep Vessel; a gifted commoner can rise by sponsorship, always with debts, oaths or service terms.\nSelf-teaching is slow and dangerous: without a teacher mistakes cannot be diagnosed. Most people discover over the years that they are ordinary."
 			},
 			{
 				"title": "Mage Institutions",
@@ -10522,7 +10522,7 @@
 					"shared root",
 					"Last Rite"
 				],
-				"text": "Early in the Age of Kingdoms' Rise, one order studied the line between life and death: the Order of the Last Rite. Its menders learned to read a body's pattern and hold it together, the root of all healing magic. Some found the same craft could hold a dead pattern together after the soul had gone. The Order split into those who mend the living (the Church of the Eternal Flame) and those who mend the dead (the Ashen Veil).\nThe Church erased this. Its oldest healing liturgy is still partly in Veil-script; almost no priest knows why. A handful of senior clergy and the oldest Veil cells know the truth. The Church teaches that the Flamebearer revealed healing through the First Brazier, a grace only consecrated hands may channel in full. The Order's records show it was a craft, invented by the very menders whose heirs became the Ashen Veil, and that the Church's first saints practised both for a century before the split. Proof would be catastrophic: if healing is craft, not grace, any trained hand heals as holily as a priest, and the Church's hold on the hospitals, its licences and its power to refuse healing to heretics all collapse. Worse, every Church healer would learn their craft is the Veil's own.",
+				"text": "Early in the Age of Kingdoms' Rise, one order studied the line between life and death: the Order of the Last Rite. Its menders learned to read a body's pattern and hold it together, the root of all healing magic. Some found the same craft could hold a dead pattern together after the soul had gone. The Order split into those who mend the living (the Church of the Eternal Flame) and those who mend the dead (the Ashen Veil).\nThe Church erased this. Its oldest healing liturgy is still partly in Veil-script; almost no priest knows why. A handful of senior clergy and the oldest Veil cells know the truth. The Church teaches that the Flamebearer revealed healing through the First Brazier, a grace only consecrated hands may channel in full. The Order's records show it was a craft, invented by the very menders whose heirs became the Ashen Veil, and that the Church's first saints practised both for a century before the split. Proof would threaten the foundations of the Church's authority, and every Church healer would learn their craft shares the Veil's root. The Inquest would seek to suppress it, reformers could challenge the Conclave, and secular rulers would have grounds to demand independent healing licences. Yet the Church still possesses its hospitals, trained clergy, granaries and parish registers: whether the revelation brings reform, persecution, schism or little immediate change depends on who holds the proof and who believes them.",
 				"protected": true,
 				"hidden": true,
 				"id": "shared-root",
@@ -11495,7 +11495,7 @@
 					"heir to the throne",
 					"next emperor"
 				],
-				"text": "Highmark's crown passes by the Dawn-King's male line, by male preference: sons before daughters, but an emperor's daughter before his nephews. The founding charter's \"through the Dawn-King's male line\" can also be read as male heirs only. The Imperial Diet, the Empire's assembly of great nobles, must ratify every new emperor; the Diet, the army and the Church together settle a contested succession."
+				"text": "Highmark's crown passes by the Dawn-King's male line, by male preference: sons before daughters, but an emperor's daughter before his nephews. The founding charter's \"through the Dawn-King's male line\" can also be read as male heirs only. The Imperial Diet, the Empire's assembly of great nobles, must ratify every new emperor; the Diet, the army and the Church together settle a contested succession. An acknowledged heir who cannot be found retains their claim until the Diet declares them dead, disinherited or incapable of reigning; the Diet may appoint a regent meanwhile, and a missing heir returning after a successor's ratification has brought realms to war before."
 			},
 			{
 				"title": "River Confederacy",
@@ -13572,7 +13572,7 @@
 					"calling",
 					"callings"
 				],
-				"text": "Everyone starts Awakened: Level 1, no school. People are then known by the training they took, each a ladder of three titles an institution confers after years of real work. A title says where someone trained, never their level.\n- Soldier: Man-at-Arms, Iron Guard Sergeant, Iron Guard Knight (Highmark's Iron Guard Academy).\n- Shield: Hall Shieldbearer, Hammerfall Oathshield, Hammerfall Holdfast (the dwarven shield halls).\n- Duellist: House Fencer, House Duellist, Judicial Champion (the Mirage City houses).\n- Pit fighter: Pit Hand, Knifeglass Gladiator, Pit Champion (Shackles).\n- Breath monk: Breath Disciple, Snowbell Monk, Snowbell Breath Master (Kvildal).\n- Hunter: Lodge Tracker, Longstride Hunter, Lodge Huntmaster (the Chieftainates).\n- Assassin: Stalker, Shadow Blade, Executor (Hand of Oblivion).\n- Thief: Infiltrator, Phantom, Grand Redistributor (Nightingale).\n- Mage: Spell Student, Journeyman Spellwright, Startrace Master (spell grammar).\n- Runecarver: Rune Apprentice, Oathvault Runecarver, Rune Master (Ironanvil).\n- Priest: Acolyte, Flame Cleric, Inquest Flamecaller (the Church).\n- Healer: Hospice Novice, Hospice Healer, Grove Healer (temples, hospices, the Grove Schools).\nOther callings exist in the same spirit; name them from the institution that teaches them."
+				"text": "Every awakened soul starts the same: Level 1, no school. People are then known by the training they took, each a ladder of three titles an institution confers after years of real work. A title says where someone trained, never their level.\n- Soldier: Man-at-Arms, Iron Guard Sergeant, Iron Guard Knight (Highmark's Iron Guard Academy).\n- Shield: Hall Shieldbearer, Hammerfall Oathshield, Hammerfall Holdfast (the dwarven shield halls).\n- Duellist: House Fencer, House Duellist, Judicial Champion (the Mirage City houses).\n- Pit fighter: Pit Hand, Knifeglass Gladiator, Pit Champion (Shackles).\n- Breath monk: Breath Disciple, Snowbell Monk, Snowbell Breath Master (Kvildal).\n- Hunter: Lodge Tracker, Longstride Hunter, Lodge Huntmaster (the Chieftainates).\n- Assassin: Stalker, Shadow Blade, Executor (Hand of Oblivion).\n- Thief: Infiltrator, Phantom, Grand Redistributor (Nightingale).\n- Mage: Spell Student, Journeyman Spellwright, Startrace Master (spell grammar).\n- Runecarver: Rune Apprentice, Oathvault Runecarver, Rune Master (Ironanvil).\n- Priest: Acolyte, Flame Cleric, Inquest Flamecaller (the Church).\n- Healer: Hospice Novice, Hospice Healer, Grove Healer (temples, hospices, the Grove Schools).\nOther callings exist in the same spirit; name them from the institution that teaches them."
 			},
 			{
 				"title": "Emperor Reinmar III",
@@ -13610,7 +13610,7 @@
 					"Leopric",
 					"Prince Leopric"
 				],
-				"text": "Prince Leopric of Highmark, the Emperor's younger son (human): handsome, loud, beloved of the taverns and in debt to everyone.\nWants: the crown, with the army and the taverns behind him.\nMoves: builds a war party with open-handed promises, swears in companies, and borrows against the future.\nNotices {{user}}'s party when: they are fighters worth swearing in, win glory the taverns repeat, hold one of his debts, or work for a rival claimant.\nAppearance: human man, about 20, handsome and broad-shouldered, tousled golden-brown hair, bright blue eyes, an easy reckless grin, a day of stubble; an open-necked crimson doublet, a gold chain, a sword worn carelessly, a wine cup in hand; loud and charming.",
+				"text": "Prince Leopric of Highmark, the Emperor's nephew, only son of Reinmar's late younger brother (human): handsome, loud, beloved of the taverns and in debt to everyone.\nWants: the crown, with the army and the taverns behind him.\nMoves: builds a war party with open-handed promises, swears in companies, and borrows against the future.\nNotices {{user}}'s party when: they are fighters worth swearing in, win glory the taverns repeat, hold one of his debts, or work for a rival claimant.\nAppearance: human man, about 20, handsome and broad-shouldered, tousled golden-brown hair, bright blue eyes, an easy reckless grin, a day of stubble; an open-necked crimson doublet, a gold chain, a sword worn carelessly, a wine cup in hand; loud and charming.",
 				"portrait": "leopric.webp",
 				"names": [
 					"Prince Leopric",
@@ -13746,7 +13746,7 @@
 					"King Anselm",
 					"King of Ashmere"
 				],
-				"text": "King Anselm of Ashmere, the Church's closest royal ally: a pale, devout young king with knees worn from long vigils. He wants to be the Flame's sword and to keep his candle, relic and funerary trades rich, and fears being found unworthy of his crown's sacred legitimacy. Pilgrims love him; his nobles mutter.\nAppearance: human man, about 19, pale and slender, dark curly hair, large earnest dark eyes, a fevered devout expression; white and pale-blue royal robes with a flame emblem, a too-heavy crown, a sword held upright like a holy relic.",
+				"text": "King Anselm of Ashmere, the Church's closest royal ally: a pale, devout young king, crowned in CY 608, with knees worn from long vigils. He wants to be the Flame's sword and to keep his candle, relic and funerary trades rich, and fears being found unworthy of his crown's sacred legitimacy. Pilgrims love him; his nobles mutter.\nAppearance: human man, about 19, pale and slender, dark curly hair, large earnest dark eyes, a fevered devout expression; white and pale-blue royal robes with a flame emblem, a too-heavy crown, a sword held upright like a holy relic.",
 				"portrait": "anselm.webp",
 				"names": [
 					"King Anselm",
@@ -13776,7 +13776,7 @@
 					"Queen Asta",
 					"Asta of Dunmere"
 				],
-				"text": "Queen Asta of Dunmere, young queen of the Lake Kingdom, holds the Border Kingdoms' rotating council chair, inherited at the worst time: slight and watchful, she turns her late predecessor's ring while older rulers talk. She wants the warning chain lit and no kingdom left alone, and fears her crown, the weakest, failing the chair.\nAppearance: human woman, about 21, slight and anxious, long pale flaxen hair under a silver lake-crown, wide blue-grey eyes, a brave tight smile; layered blue-grey northern robes with fur at the collar, a council chair's chain too big for her.",
+				"text": "Queen Asta of Dunmere, young queen of the Lake Kingdom, crowned in CY 609, holds the Border Kingdoms' rotating council chair, inherited at the worst time: slight and watchful, she turns her late predecessor's ring while older rulers talk. She wants the warning chain lit and no kingdom left alone, and fears her crown, the weakest, failing the chair.\nAppearance: human woman, about 21, slight and anxious, long pale flaxen hair under a silver lake-crown, wide blue-grey eyes, a brave tight smile; layered blue-grey northern robes with fur at the collar, a council chair's chain too big for her.",
 				"portrait": "asta.webp",
 				"names": [
 					"Queen Asta",
@@ -13864,7 +13864,7 @@
 					"Emperor Hartmut",
 					"Ardelian emperor"
 				],
-				"text": "Emperor Hartmut of Rhunwald, Ardelia's elected emperor, nearing the end of his fixed 18-year term: a heavy, patient man who is unwell and rests a hand on the table before he rises. He wants the electors' law honored and a clean handover, and fears leaving the empire quarrelling. The electors respect him.\nAppearance: human man, about 65, heavy and patient, thinning grey hair, a broad tired face with a full grey beard, kind heavy-lidded eyes, a sickly pallor (a faint glassy sheen at the lips only if the story gives him the Glass Cough); dark green and gold imperial robes, an elector's chain of nine links.",
+				"text": "Emperor Hartmut of Rhunwald, Ardelia's elected emperor, elected in CY 594, nearing the end of his fixed 18-year term in CY 611: a heavy, patient man who is unwell and rests a hand on the table before he rises. He wants the electors' law honored and a clean handover, and fears leaving the empire quarrelling. The electors respect him.\nAppearance: human man, about 65, heavy and patient, thinning grey hair, a broad tired face with a full grey beard, kind heavy-lidded eyes, a sickly pallor (a faint glassy sheen at the lips only if the story gives him the Glass Cough); dark green and gold imperial robes, an elector's chain of nine links.",
 				"portrait": "hartmut.webp",
 				"names": [
 					"Emperor Hartmut",
@@ -14319,7 +14319,7 @@
 					"leyline tap",
 					"tapping records"
 				],
-				"text": "Startrace keeps leyline-tapping records it denies having: how the First Abyssal Tide began, the tapping and the warnings before it. They never name the primordial; the records do not know it.\nIn CY 610 Master Ulrich Fenwald led a Startrace expedition up the Hollow Aurora route with forty condemned prisoners bought from Highmark, to feed a leyline tap with their deaths; they tapped the leyline under the Pale Orbit's light. The tap is still open and growing. The few masters who know of it fear it is the first stage of a Third Abyssal Tide: a Wildzone that breeds out of season and great apexes that wake are how a Tide begins, though no one has yet dared to call it one. Fenwald has not written since; whether he lives is unknown. Closing the tap is the one known way to stop it at its source; no one knows how, and Veyr's sealing records in Auvoth are the best hope. The Archmaster will deny the expedition until proof is laid before the Compact Council.",
+				"text": "Startrace keeps leyline-tapping records it denies having: how the First Abyssal Tide began, the tapping and the warnings before it. They never name the primordial; the records do not know it.\nMaster Ulrich Fenwald believed Auvoth's seven seals were failing, slowly, over decades or centuries, and that no one alive could remake Veyr's work, so he looked for another way to ease the strain on them. In CY 610 he led a Startrace expedition up the Hollow Aurora route with forty condemned prisoners bought from Highmark, to feed a leyline tap with their deaths; they tapped the leyline under the Pale Orbit's light. His journal records that for a season the strain measured at Auvoth eased, and he took it as proof. Within months the north began breeding out of season, and below Auvoth the pressing came back harder and uneven. The tap is still open and growing. Fenwald has not written since; whether he lives is unknown.\nThe few masters who know of it are divided. Some hold that the tap bleeds off a pressure that would otherwise break the seals, and that closing it would bring worse; others fear it is the first stage of a Third Abyssal Tide: a Wildzone that breeds out of season and great apexes that wake are how a Tide begins, though no one has yet dared to call it one. Whether the north and the Depths share one circulation at all is a sealed question; the masters argue it, and none can answer it. Closing the tap is the one known way to stop it at its source; no one knows how to do it safely, and Veyr's sealing records in Auvoth are the best hope. The Archmaster will deny the expedition until proof is laid before the Compact Council.",
 				"hidden": true,
 				"id": "northern-tap",
 				"gate": "fact:kel-journal-shown or fact:tap-feeds-the-wild"
@@ -14347,7 +14347,7 @@
 				"text": "Until the Keep can hide it no longer, what sits in the furs is not Emperor Reinmar. It is a pattern held together by Veil necromancy, wearing his face: it can sit, nod and sign, and says almost nothing. Ottilde ordered it to buy time until the Diet would ratify her, and it passes for a living Emperor. Up close it is wrong: no warmth, no breath on cold mornings, a smell the incense covers; a Listener would hear a death frequency, not a living soul. It says nothing of what became of the real man: he may be alive or dead, held, hidden or lost. Nothing has settled that; only the story can.",
 				"hidden": true,
 				"id": "emperors-chamber",
-				"gate": "place:highmark-capital-crown-keep and fact:early-flood-611 or fact:emperor-last-visitor"
+				"gate": "place:highmark-capital-crown-keep and fact:crown-keep-sealed-611 or fact:emperor-last-visitor"
 			},
 			{
 				"title": "Atlantean Customs",
@@ -14412,7 +14412,7 @@
 					"guild job",
 					"guild work"
 				],
-				"text": "Typical work on a Guild board, by letter; other jobs come up, and pay follows risk and the client's purse. Sums are per party unless by head or beast.\n- F: rats in a storehouse, herbs to gather, a parcel for the next village; 2-5 copper a head a day.\n- E: boar or wolves to cull, 2-5 copper a beast; a cart to escort or provisioners to guard in the Lanternwood while its gate is open, 5 copper to 1 silver a head a day.\n- D: a beast killing stock, 1-3 gold; a missing hunter, or wreck salvage from the Underbright Sea, 2-5.\n- C: a griffin raiding herds, 5-15 gold; a party lost in a dungeon, 10-25.\n- B: a wyvern, 30-100 gold; an envoy to guard past raiders, 20-60.\n- A: an outbreak emptying villages, 100-800.\n- S: seldom posted; a crown or the Guild asks by name, 800 and up.\nFarmers, shopkeepers and villages pooling coppers post F and E; merchants, towns and lesser lords D and C; cities, great houses, crowns and the Guild the rest.\nProof may be a beast's ears, a receiver's mark or a dead hunter's badge. A careful clerk wants the fee lodged before posting; a poor village may offer food, beds or hides."
+				"text": "Typical work on a Guild board, by letter; other jobs come up, and pay follows risk and the client's purse. Sums are per party unless by head or beast.\n- F: rats in a storehouse, herbs to gather, a parcel for the next village; 2-5 copper a head a day.\n- E: boar or wolves to cull, 2-5 copper a beast; a cart to escort or provisioners to guard in the Lanternwood while its gate is open, 5 copper to 1 silver a head a day.\n- D: a beast killing stock, 1-3 gold; a missing hunter, or wreck salvage from the Underbright Sea, 2-5.\n- C: a griffin raiding herds, 5-15 gold; a party lost in a dungeon, 10-25.\n- B: a wyvern, 30-100 gold; an envoy to guard past raiders, 20-60.\n- A: an outbreak emptying villages, 100-800.\n- S: seldom posted; a crown or the Guild asks by name, 800 and up.\nFarmers, shopkeepers and villages pooling coppers post F and E; merchants, towns and lesser lords D and C; cities, great houses, crowns and the Guild the rest.\nProof may be a beast's ears, a receiver's mark or a dead hunter's badge. A careful clerk wants the fee lodged before posting; a poor village may offer food, beds or hides.\nPayouts of 20 gold or more outside major cities are rarely paid in loose metal; alternative terms, such as Ledgerford bank notes, Guild credit, escrow, salvage shares or land, are stated on the contract and agreed before a party signs."
 			},
 			{
 				"title": "The Far North: What the Expedition Reports",
@@ -14627,6 +14627,115 @@
 				"hidden": true,
 				"id": "late-summer-611",
 				"gate": "fact:early-flood-611"
+			},
+			{
+				"title": "Companions: Wisp and Elwyn",
+				"keys": [
+					"Wisp-on-Glass",
+					"Wisp",
+					"Linnet"
+				],
+				"secondaryKeys": [
+					"Elwyn",
+					"Elwin",
+					"Wyn"
+				],
+				"logic": "and any",
+				"text": "Only when both are present and able to interact: Wisp notices Wyn's unconscious courtly posture and easy comfort in rooms lit by bound-spirit lamps, where Wisp refuses to set foot; Wyn's reflexive sense of fairness collides with habits of privilege they haven't examined, opening room for friction, awkward education, or hard-won respect."
+			},
+			{
+				"title": "Companions: Kel and Odile",
+				"keys": [
+					"Kel",
+					"Kel of No Hold"
+				],
+				"secondaryKeys": [
+					"Odile",
+					"Veil Saintess",
+					"Last-Hour Saint"
+				],
+				"logic": "and any",
+				"text": "Only when both are present and able to interact: two healers who keep the company of the dying. Kel says the names of the dead aloud; Odile sits with them unafraid and calls death a door. Timid with anyone who carries a title, Kel finds the Veil's saint easier to talk to than she expected and watches her work with open curiosity; Odile, tired of worshippers, likes being asked how instead of begged. Shared vigils can grow into a quiet friendship, or into an argument over when the dying should be fought for and when let go."
+			},
+			{
+				"title": "Companions: Kel and Solenne",
+				"keys": [
+					"Kel",
+					"Kel of No Hold"
+				],
+				"secondaryKeys": [
+					"Solenne",
+					"Flame Saintess",
+					"First-Light Saint"
+				],
+				"logic": "and any",
+				"text": "Only when both are present and able to interact: Solenne was taught that true healing is the Flame's grace; Kel learned hers by watching, with needles and splints and no blessing at all. Seeing Kel close a wound by craft alone puzzles Solenne, and a saint's attention makes Kel shrink and apologise. Patient questions on one side and slowly found courage on the other can grow into mutual respect, or into a quarrel over who may heal."
+			},
+			{
+				"title": "Companions: Nasai and Arn",
+				"keys": [
+					"Nasai",
+					"Half-Coin"
+				],
+				"secondaryKeys": [
+					"Arn"
+				],
+				"logic": "and any",
+				"text": "Only when both are present and able to interact: Arn reflexively steps in front of the smallest fighter in the room; Nasai takes unsolicited shielding as calling her lesser and tries to out-charge him. Arn's unhurried calm around beastfolk and rages neither mocks nor throws her away, letting friction grow into grudging trust or surrogate kin."
+			},
+			{
+				"title": "Companions: Nasai and Clover",
+				"keys": [
+					"Nasai",
+					"Half-Coin"
+				],
+				"secondaryKeys": [
+					"Clover Inkwell",
+					"Clover",
+					"Miss Inkwell"
+				],
+				"logic": "and any",
+				"text": "Only when both are present and able to interact: Nasai counts every share twice and argues every fee at the Guild desk, loudly; Clover keeps the register in perfect order and smiles through all of it. Nasai is sure anyone that cheerful must be laughing at her; Clover finds Nasai rude, impossible to hurry and immune to a smile. Their dealings can settle into a grudging desk-side truce, or a prickly rivalry with the whole Watchhouse looking on."
+			},
+			{
+				"title": "Companions: Annet and Moonlily",
+				"keys": [
+					"Annet"
+				],
+				"secondaryKeys": [
+					"Moonlily-in-the-Deep",
+					"Moonlily"
+				],
+				"logic": "and any",
+				"text": "Only when both are present and able to interact: a Sealwarden lamp-runner and a Deepwalker rescuer, veterans of bad air and dark stairs who can talk shop for hours: lamps, air, which shafts go bad and how fast. Moonlily counts everyone in and back out and fusses over every risk; Annet volunteers first for the worst crossing and laughs off the fussing. They argue over how much risk a rescue is worth, and the arguing can turn into fond respect or a real falling-out."
+			},
+			{
+				"title": "Companions: Merisande and Wisp",
+				"keys": [
+					"Merisande"
+				],
+				"secondaryKeys": [
+					"Wisp-on-Glass",
+					"Wisp",
+					"Linnet"
+				],
+				"logic": "and any",
+				"text": "Only when both are present and able to interact: Merisande delights loudly in the shore she chose for herself; Wisp goes where her silver chain sends her and watches someone spend freedom on tavern songs and fried fish with equal parts dry disbelief, envy, and quiet solidarity against anyone who cages living things."
+			},
+			{
+				"title": "Companions: Odile and Solenne",
+				"keys": [
+					"Odile",
+					"Veil Saintess",
+					"Last-Hour Saint"
+				],
+				"secondaryKeys": [
+					"Solenne",
+					"Flame Saintess",
+					"First-Light Saint"
+				],
+				"logic": "and any",
+				"text": "Only when both are present and able to interact: the Church's living saint and the Veil's hunted one. They look strangely alike, and both of them notice. Solenne was raised to see the Ashen Veil as heresy; Odile has no patience for cathedral ceremony and talks to Solenne as a person, not an icon, which almost no one does. In public their places set them against each other; in private, curiosity and the shared weight of being looked at like an answer can grow into an uneasy friendship or an open rivalry."
 			}
 		],
 		"placeKinds": {
@@ -21018,6 +21127,65 @@
 					]
 				},
 				"summary": "Hunters who have heard your name muster at {place} and cull the deep edge."
+			},
+			{
+				"id": "t0-late-summer-611",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "likely",
+				"chance": "100% over the window",
+				"reach": "world",
+				"severity": "minor",
+				"where": [
+					"bluewatch-village",
+					"auvoth"
+				],
+				"requires": [
+					"date:611-8-15"
+				],
+				"less_if": {
+					"fact:early-flood-611": "×0"
+				},
+				"effects": {
+					"facts": [
+						{
+							"id": "early-flood-611",
+							"text": "Wild beasts came south a season early in August 611."
+						},
+						{
+							"id": "depths-surge-611",
+							"text": "The Auvoth Depths pressed at their gates in August 611, and the seals held."
+						}
+					]
+				},
+				"summary": "Wild beasts come south a season early, and the Auvoth Depths press at their gates."
+			},
+			{
+				"id": "t0-crown-keep-sealed",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "likely",
+				"chance": "100% over the window",
+				"reach": "world",
+				"severity": "minor",
+				"where": [
+					"highmark-capital-crown-keep"
+				],
+				"requires": [
+					"date:611-9-1"
+				],
+				"less_if": {
+					"fact:crown-keep-sealed-611": "×0"
+				},
+				"effects": {
+					"facts": [
+						{
+							"id": "crown-keep-sealed-611",
+							"text": "Crown Keep in Highmark Capital has been closed for the old Emperor's health, and Crown Prince Elwin is no longer seen at court."
+						}
+					]
+				},
+				"summary": "Crown Keep in Highmark Capital closes its inner doors for the old Emperor's health, and Crown Prince Elwin is no longer seen at court."
 			}
 		],
 		"templates": [
@@ -21553,7 +21721,8 @@
 					"depths-surge-611",
 					"front-north-open",
 					"front-wildzone-sites-open",
-					"thinning-open"
+					"thinning-open",
+					"crown-keep-sealed-611"
 				]
 			},
 			"date": {
@@ -21583,10 +21752,10 @@
 					"place": "bluewatch-village"
 				},
 				{
-					"label": "596 prologue",
+					"label": "593 prologue",
 					"text": "The dead-cart stopped coming down your lane three nights ago. Nobody decided it; the drivers just stopped turning in at the tannery corner, and nobody left on the lane has the strength to carry their own dead out. You have been lying in the same doorway since the fever took the strength out of your legs. It has burned in you for six days now: sweat gone cold on your neck, a cough that tastes of rust, skin grey and cracked over bones you can count. The fever found what the old bite poison left of you and had very little to fight. You have not eaten in four days. You are so exhausted that lifting your head is a decision. Thirty-five years in Hulkrow, and not one of them ever lit a First Candle for you. The Hollow-born don't get one. Tonight it doesn't seem worth minding.\n\nWhat you can still do is listen. Fog off the river, the slow drip from the eaves, someone two houses down coughing in a rhythm you have learned to count. And past the end of the lane, down where the old fish-steps meet the water, voices that don't belong to anyone dying.\n\nA boat has come in without lamps. Three men, maybe four, grunting under something heavy, swearing at each other in whispers. A crate, from the sound of it, set down on stone and dragged. \"Easy, you fool. You crack one of those eggs and the buyer guts us both.\" Another voice, nervous: \"Nobody comes down here. Whole street's dead.\" A third, laughing low: \"Then it's the safest warehouse in Thousand Sails.\"\n\nThey leave it under the steps with one man to watch it, and the one man sits on it, and after a while the one man starts to cough too.\n\nEggs. Your stomach turns over at the word. You can't remember the last time you ate one; eggs are for people with hens, or coin. Not bread, not the grey crusts the alms-house throws over the wall. A real meal, one, before the end. If you are going to die tonight anyway, you would rather die full.\n\nThe watcher's coughing gets worse. Then it stops.\n\nYou get one hand under you, then the other.\n\nIt takes a long time. The fish-steps are wet, and you do most of them sitting down. The watcher is slumped against the crate with his eyes open, and he doesn't mind when you lean on him. Somebody has levered the lid once already. Under it, in damp straw, lie two eggs, each as big as a keg. No hen laid those. The shells are warm.\n\nYou put a hand on each, because you want the warmth more than you want the meal. Your palms are split from the cold, and they leave blood on the shells, and the shells drink it. You feel the pull go up both arms and into your chest, to the place where a soul should have woken and never did. The fever goes out of you like water down a drain. Something that has been running down in you for thirty-five years stops running down, and holds.\n\nYour legs go first. You slide down the side of the crate with one arm still over the rim, into the wet straw and the dark. The last thing you hear is the coughing two houses down, then the river, then, very close to your ear, a shell cracking.",
 					"date": {
-						"year": 596,
+						"year": 593,
 						"month": 11,
 						"day": 14,
 						"hour": 2,
@@ -21596,7 +21765,7 @@
 					"you": {
 						"age": 35,
 						"body": "an old bite scar",
-						"always": "has looked 35 since November 596 and does not age",
+						"always": "has looked 35 since November 593 and does not age",
 						"outfit": "filthy rags"
 					},
 					"money": 0

@@ -1,5 +1,5 @@
 // The shipped Arsveil-Type0 world in a story that starts years before 1 October 611: the great one-off troubles of 611 wait for that day, the Emperor's secret
-// stays shut until then, and the note on late summer 611 never takes the room of a rarer hidden entry.
+// stays shut until the Crown Keep is sealed in September 611, and the note on late summer 611 never takes the room of a rarer hidden entry.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,14 +14,14 @@ const read = folder => readFileSync(new URL(`../../examples/packs/${folder}/pack
 const WORLD = read('arsveil-type0');
 const { content } = JSON.parse(WORLD);
 const CARD = JSON.parse(buildCard(JSON.parse(WORLD)).json).data;
-// Held: the one-offs that count from the world's start or ask for it. The rumour of the Muster is the one that comes before.
-const YEARS = [[599, '<!-- ~ start CY 599-10-01 07:00 | place: Thousand Sails / Hulkrow -->\nMorning comes to Hulkrow.'], [596, CARD.alternate_greetings[0]]];   // (599 was an opening of the pack to 0.1.21: cards made then still have it)
+// Held: the one-offs that count from the world's start or ask for it. The rumour of the Muster and the two notes of late summer 611 are the ones that come before.
+const YEARS = [[599, '<!-- ~ start CY 599-10-01 07:00 | place: Thousand Sails / Hulkrow -->\nMorning comes to Hulkrow.'], [593, CARD.alternate_greetings[0]]];   // (599 was an opening of the pack to 0.1.21: cards made then still have it)
 const held = event => event.window?.after === 'start' || (event.requires ?? []).includes('start');
 const TROUBLES = content.worldEvents.filter(event => event.kind === 'one-off' && held(event));
 
-test('every one-off waits for the world\'s start, for another event or for something the reader did; only the Muster\'s rumour comes before', () => {
+test('every one-off waits for the world\'s start, for another event or for something the reader did; only the Muster\'s rumour and late summer 611 come before', () => {
     const waits = event => /"start|fired:|stage:|fact:pc-/.test(JSON.stringify([event.requires, event.requires_any, event.window]));
-    assert.deepEqual(content.worldEvents.filter(event => event.kind === 'one-off' && !waits(event)).map(event => event.id), ['t0-muster-rumour']);
+    assert.deepEqual(content.worldEvents.filter(event => event.kind === 'one-off' && !waits(event)).map(event => event.id), ['t0-muster-rumour', 't0-late-summer-611', 't0-crown-keep-sealed']);
     for (const id of ['hm-vanish', 'bells-open', 'cough-arrives', 'ledger-sinks', 'north-hornwake-camp']) assert.ok(TROUBLES.some(event => event.id === id), id);
 });
 
@@ -45,12 +45,14 @@ for (const [year, opening] of YEARS) {
     });
 }
 
-test('the Emperor\'s chamber opens at the Crown Keep once the world has reached 611, or to whoever knows its last visitor', () => {
+test('the Emperor\'s chamber opens at the Crown Keep once the Keep has been sealed in 611, or to whoever knows its last visitor', () => {
     const { gate } = content.lore.find(entry => entry.id === 'emperors-chamber');
     const holds = (facts, place) => loreGateHolds(gate, { anchors: new Set(facts), place, places: content.places });
     assert.equal(holds([], 'Highmark Capital / Crown Keep'), false);
-    assert.equal(holds(['fact:early-flood-611'], 'Highmark Capital / Crown Keep'), true);
-    assert.equal(holds(['fact:early-flood-611'], 'Bluewatch Village'), false);
+    assert.equal(holds(['fact:crown-keep-sealed-611'], 'Highmark Capital / Crown Keep'), true);
+    assert.equal(holds(['fact:crown-keep-sealed-611'], 'Bluewatch Village'), false);
+    assert.equal(holds(['fact:early-flood-611'], 'Highmark Capital / Crown Keep'), false);
+    assert.ok(content.start.world.facts.includes('crown-keep-sealed-611'), 'a story that starts on the start date has it from the first day');
     assert.equal(holds(['fact:emperor-last-visitor'], 'Bluewatch Village'), true);
 });
 
