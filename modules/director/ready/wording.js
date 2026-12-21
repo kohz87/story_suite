@@ -1,13 +1,17 @@
-// The requests as the narrator reads them, for a secret and for a piece of world news, and the first with the secret taken out (for the pages that show what was sent).
+// The requests as the narrator reads them, for a secret (a pack one or a made-up one) and for a piece of world news, and the first with the secret taken out (for the pages that show what was sent).
 
 const SLIPS = 'lets one true thing slip: ';
 const MEANT = 'It is meant to come out now';
 
-/** The request for one secret. `continued`: the reply goes on (a Continue), so it may already stand above. */
-export function requestText({ name, text, id, continued = false }) {
+/**
+ * The request for one secret. `continued`: the reply goes on (a Continue), so it may already stand above. `made`: a made-up secret (the notebook's), whose
+ * telling is written `~ told <id>`; a pack one's is `~ reveal`.
+ */
+export function requestText({ name, text, id, continued = false, made = false }) {
     const said = /[.!?…]["'”’)]*$/.test(text) ? text : `${text}.`;
+    const line = made ? `~ told ${id} | quote: "exact words from this reply".` : `~ reveal ${name} | opened: ${id} | quote: "exact words from this reply".`;
     return [
-        `[Director] In this reply, ${name} ${SLIPS}${said} ${MEANT}, so it is not dodged or held back: one or two lines in ${name}'s own voice, by word or by something {{user}} notices, the main fact clear and nothing explained. The moment: a lull, or a word, sound or sight that brings it back. ${name} starts it unprompted. If others are near, only {{user}} catches it. If ${name} already let this slip in an earlier reply, do not tell it again; add one small new detail and quote that. Then write: ~ reveal ${name} | opened: ${id} | quote: "exact words from this reply".`,
+        `[Director] In this reply, ${name} ${SLIPS}${said} ${MEANT}, so it is not dodged or held back: one or two lines in ${name}'s own voice, by word or by something {{user}} notices, the main fact clear and nothing explained. The moment: a lull, or a word, sound or sight that brings it back. ${name} starts it unprompted. If others are near, only {{user}} catches it. If ${name} already let this slip in an earlier reply, do not tell it again; add one small new detail and quote that. Then write: ${line}`,
         `Wait only for: danger (an attack or chase under way or about to start), asleep (${name} or {{user}} is asleep or unconscious), skipped (the reply passes over the moment, or {{user}} is not there), aside (the message is out of character). If so, keep it out completely and write: ~ held ${name} | why: danger. A busy or tense scene is no reason. Always write one of the two lines.`,
         ...(continued ? [`This reply is being continued. If ${name} already let it slip above, do not repeat it; only write the line.`] : []),
     ].join('\n');

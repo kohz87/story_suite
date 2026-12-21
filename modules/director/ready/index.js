@@ -1,4 +1,4 @@
-// Story Director v2, part **ready**: people tell their pack secrets (setting `ready.on`) and world news reaches you (`ready.news`), both off by default. Before
+// Story Director v2, part **ready**: people tell their secrets, a pack's or one the story made up (the notebook part's; setting `ready.on`) and world news reaches you (`ready.news`), both off by default. Before
 // a reply code picks one secret the story has earned or one world event heard here (pick.js, events.js), sends the request (ask-hook.js, wording.js) and stores
 // what the reply is asked (ask-command.js); after it settle.js writes what became of it. It runs first of the parts. NPC State asks director.ready.now what to
 // leave to it, and the world pulse gives way to a request.

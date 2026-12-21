@@ -1,7 +1,8 @@
 // Chooses the one secret or world event to ask for in the next reply, or says why none. Pure: the same rows, people and events give the same answer.
 //
 // * What: an event that happened here today, else a secret, else other news (events.js gives the events, best first). Never two in one reply.
-// * One a person: their first secret not yet told, once its gate is open (npc.secrets.open), they are here, and this would be at least the seventh reply they are in.
+// * One a person: their first secret not yet told (a pack one, or the one the story made up for them: notebook/read.js secretsOf), once it is live (one of
+//   three at most), its gate is open (npc.secrets.open; a made-up one has none), they are here, and this would be at least the seventh reply they are in.
 // * Waits: three replies between two tellings, one telling a person a story day. Any telling of a pack secret counts, asked for or not; with no clock only replies count.
 //   A small sign counts as a telling here (signs.js: `signs`, the turns they were shown at). Six replies between two tellings of news; a world event missed twice within the last twelve turns is given up (givenUp: its mark is written with the next ask).
 //   Two asks in a row passed over start the same wait of three replies.
@@ -20,16 +21,16 @@ const HOLDS = 5;
 
 const recent = (rows, turn) => rows.filter(row => !row.own && row.turn >= turn - WINDOW);
 
-/** The people whose secret may be asked for at `turn`, whatever the waits say: here, open, met long enough, not resting. `people`: npc.secrets.open's rows. */
+/** The people whose secret may be asked for at `turn`, whatever the waits say: here, live, open, met long enough, not resting. `people`: secretsOf's rows. */
 export function readyPeople({ people, rows, turn }) {
     const resting = note => {
         const asks = recent(rows, turn).filter(row => row.note === note);
         return asks.filter(passedOver).length >= MISSES || asks.filter(heldOut).length >= HOLDS;
     };
-    return people.filter(person => person.present && person.ready && person.note && person.seen >= SEEN_BEFORE && !resting(person.note));
+    return people.filter(person => person.present && person.live !== false && person.ready && person.note && person.seen >= SEEN_BEFORE && !resting(person.note));
 }
 
-/** `{ person, note }` (npc.secrets.open's row) or `{ why }`: 'wait' (a telling too near) or 'none'. `day`: the story day or null; `turn`: the next reply's. */
+/** `{ person, note }` (secretsOf's row) or `{ why }`: 'wait' (a telling too near) or 'none'. `day`: the story day or null; `turn`: the next reply's. */
 export function pickSecret({ people, rows, turn, day, told }) {
     const out = rows.filter(row => toldRow(row, told));
     if (out.some(row => turn - row.turn <= BETWEEN)) return { why: 'wait' };

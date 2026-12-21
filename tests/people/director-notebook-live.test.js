@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { notebookSuite, person, withBram, BRAM, SECRET } from './helpers/notebook-suite.js';
+import { PAID, RITE, VEIL } from './helpers/ready-suite.js';
+import { readyPeople } from '../../modules/director/ready/pick.js';
+
+// At most three people's next secrets are live; Set aside frees a place. What the Secrets section and NPC State read, and the reader's edits and marks.
+const ADA = 'npc_ada';
+const ADA_SAYS = 'She burned the letter that would have cleared her sister.';
+const four = () => ({ ...withBram(), [ADA]: person(ADA, 'Ada') });
+const chips = s => s.q('director.notebook.rows').map(row => [row.person.slice(4), row.kind, row.state]);
+const madeKey = (s, who) => Object.entries(s.book().made).find(([, row]) => row.person === who)[0];
+
+test('four people with secrets: three are live; setting one aside frees a place, a pack one gives the next of that person', async () => {
+    const s = await notebookSuite({ records: four() });
+    await s.say(['~ held Oren | why: danger']);
+    await s.make();
+    await s.make(ADA, ADA_SAYS, []);
+    assert.deepEqual(chips(s), [['ada', 'made', 'live'], ['bram', 'made', 'live'], ['oren', 'pack', 'live'], ['oren', 'pack', 'waiting'], ['temiwa', 'pack', 'waiting']]);
+    assert.equal((await s.host.sdk.command('director.notebook.mark', { key: madeKey(s, ADA), person: ADA, s: 'aside' })).ok, true);
+    assert.deepEqual(chips(s).filter(row => row[2] === 'live').map(row => row[0]), ['bram', 'oren', 'temiwa']);
+    assert.equal((await s.host.sdk.command('npc.open', { name: 'npc_oren', close: [RITE] })).ok, true, 'Set aside of a pack secret: NPC State\'s held');
+    assert.deepEqual(chips(s).filter(row => row[0] === 'oren').map(row => row[2]), ['aside', 'live']);
+    assert.equal((await s.host.sdk.command('director.notebook.mark', { key: madeKey(s, ADA), person: ADA, s: null })).ok, true, 'and back');
+    assert.deepEqual(chips(s).filter(row => row[2] === 'live').map(row => row[0]), ['ada', 'bram', 'oren']);
+    assert.equal((await s.host.sdk.command('director.notebook.mark', { key: RITE, person: 'npc_oren', s: 'told' })).ok, false, 'a pack secret is marked in NPC State');
+    assert.equal((await s.host.sdk.command('director.notebook.mark', { key: madeKey(s, ADA), person: BRAM, s: 'told' })).ok, false, 'not his');
+    s.rebuilt('marks');
+});
+
+test('only a live secret is asked for', () => {
+    const row = (person, live) => ({ person, note: `sec_${person}`, ready: true, present: true, seen: 9, live });
+    assert.deepEqual(readyPeople({ people: [row('a', true), row('b', false), row('c', true)], rows: [], turn: 1 }).map(item => item.person), ['a', 'c']);
+});
+
+test('lines: the asked one aside, the asked person\'s next pack one listed, a made-up one only while something is asked; known: the made-up ones told', async () => {
+    const s = await notebookSuite({ records: four(), trust: { Oren: 12, 'Sister Temiwa': 12, Ada: 1 } });
+    await s.say([]);
+    await s.make();
+    await s.make(ADA, ADA_SAYS, []);
+    const free = s.q('director.notebook.lines', { preview: true });
+    assert.equal(free.asked, null);
+    assert.deepEqual(free.notTold.map(item => [item.person, item.label]), [['npc_oren', 'rite'], ['npc_temiwa', 'veil']], 'nothing asked: no made-up line');
+    await s.say([]);
+    const asked = s.q('director.notebook.lines');
+    assert.deepEqual(asked.asked, { person: ADA, note: madeKey(s, ADA) });
+    assert.deepEqual(asked.notTold.map(item => [item.person, item.note === madeKey(s, BRAM) ? 'nb' : item.label]), [['npc_bram', 'nb'], ['npc_oren', 'rite'], ['npc_temiwa', 'veil']]);
+    assert.equal(asked.notTold[0].text, SECRET);
+    assert.equal(asked.notTold[0].label, madeKey(s, BRAM));
+    assert.deepEqual(asked.known, []);
+    await s.swipe([`~ told ${madeKey(s, ADA)} | quote: "Another way"`]);   // (the asked reply written again, with the telling)
+    assert.deepEqual(s.q('director.notebook.lines').known, [{ person: ADA, text: ADA_SAYS }]);
+});
+
+test('lines for a pack request: the asked person\'s next secret; rows and due shapes', async () => {
+    const s = await notebookSuite();
+    await s.say([]);
+    const lines = s.q('director.notebook.lines');
+    assert.deepEqual(lines.asked, { person: 'npc_oren', note: RITE });
+    assert.deepEqual(lines.notTold.map(item => [item.person, item.note]), [['npc_oren', PAID], ['npc_temiwa', VEIL]]);
+    const [row] = s.q('director.notebook.rows');
+    assert.deepEqual(Object.keys(row), ['key', 'person', 'name', 'target', 'kind', 'state', 'text', 'clues']);
+    assert.deepEqual([row.key, row.name, row.target, row.kind, row.clues], [RITE, 'Oren', 'npc_oren', 'pack', []]);
+    assert.deepEqual(s.q('director.notebook.due'), [{ person: BRAM, name: 'Bram' }]);
+    await s.make();
+    const made = s.q('director.notebook.rows').find(item => item.kind === 'made');
+    assert.deepEqual(made.clues.map(clue => clue.shown), [false, false]);
+});
+
+test('edit: the reader\'s words go into the request and every reader; empty goes back; refused for a secret not theirs', async () => {
+    const s = await notebookSuite();
+    await s.say(['~ held Oren | why: danger']);
+    const words = 'He copied the old prior\'s rite and signed it as his own.';
+    const edit = (text, key = RITE, who = 'npc_oren') => s.host.sdk.command('director.notebook.edit', { key, person: who, text });
+    assert.equal((await edit(words)).ok, true);
+    assert.equal((await edit(words)).ok, false, 'nothing to change');
+    assert.equal((await edit('Short.')).ok, false);
+    assert.equal((await edit(words, RITE, 'npc_temiwa')).ok, false, 'not hers');
+    assert.equal(s.q('director.notebook.rows')[0].text, words);
+    await s.say([]);
+    assert.ok(s.tail().includes(`Oren lets one true thing slip: ${words}`), 'the request reads the edit');
+    assert.equal((await edit('')).ok, true);
+    assert.deepEqual(s.book().edits, {});
+    s.rebuilt('edits');
+});
