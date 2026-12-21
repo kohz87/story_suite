@@ -1,6 +1,7 @@
 // After a reply, with "Let people tell their secrets" on: asks the background model for one made-up secret for someone the story has met, and stores it as an op on the
 // reply the call ran after (`director.notebook.made`). Never on the reply path: the hook answers at once and the call runs beside it. One call a reply; never twice for the
-// same reply and person (a swipe does not ask again); a failure, a bad answer or a head that moved lets the person rest, and two end it for the session.
+// same reply and person (a swipe does not ask again); a failure or a bad answer lets the person rest, and two end it for the session; a store refused because a
+// newer reply came (STALE) lets them rest and is no failure.
 
 import { stripBlock, withoutReasoning } from '../../../core/capture.js';
 import { personaName } from '../../time/tracker/initiative.js';
@@ -34,9 +35,10 @@ export function createCallHook() {
     let tick = 0;
     let running = null;
 
-    const rest = person => {
-        counts.failed += 1;
-        fails.set(person, { count: (fails.get(person)?.count ?? 0) + 1, until: tick + REST_REPLIES });
+    // (`failed` false: the head moved, which is no failure: the rest alone)
+    const rest = (person, failed = true) => {
+        if (failed) counts.failed += 1;
+        fails.set(person, { count: (fails.get(person)?.count ?? 0) + (failed ? 1 : 0), until: tick + REST_REPLIES });
     };
 
     async function run(reply, tools, row) {
@@ -51,7 +53,7 @@ export function createCallHook() {
         if (!made) return rest(row.person);
         let stored = null;
         try { stored = await tools.command('director.notebook.made', { sid: reply.sid, person: row.person, ...made }, { background: true }); } catch { stored = null; }
-        if (stored?.ok === false || stored === null) return rest(row.person);   // (the head moved, or the store refused: the secret is not kept)
+        if (stored?.ok === false || stored === null) return rest(row.person, stored?.code !== 'STALE');   // (the head moved, or the store refused: the secret is not kept)
         counts.stored += 1;
         return undefined;
     }

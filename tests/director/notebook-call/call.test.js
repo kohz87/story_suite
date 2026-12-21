@@ -102,12 +102,25 @@ test('no connection: a refused, failed or throwing call stores nothing and lets 
 });
 
 test('the head moved (the reply was swiped or deleted while the model thought): the store refuses, nothing is kept, the person rests', async () => {
-    const r = rig({ store: () => ({ ok: false, code: 'REFUSED', message: 'That reply is not the latest.' }) });
+    const r = rig({ store: () => ({ ok: false, code: 'REFUSED', message: 'That person has a made-up secret already.' }) });
     await go(r, reply(5));
     assert.equal(r.seen.commands.length, 1);
-    assert.deepEqual(r.hook.stats(), { calls: 1, stored: 0, failed: 1 });
+    assert.deepEqual(r.hook.stats(), { calls: 1, stored: 0, failed: 1 }, 'another refusal is a failure');
     await go(r, reply(6));
     assert.equal(r.seen.calls.length, 1, 'resting');
+});
+
+test('a store refused because a newer reply came (STALE): the person rests 10 replies but it is no failure, so two never end them for the session', async () => {
+    let n = 0;
+    const r = rig({ store: () => (n++ < 3 ? { ok: false, code: 'STALE', message: 'The reply it was made after is no longer the newest.' } : { ok: true }) });
+    await go(r, reply(2));
+    for (let i = 3; i < 12; i += 1) await go(r, reply(i));
+    assert.equal(r.seen.calls.length, 1, 'resting');
+    for (let i = 12; i < 32; i += 1) await go(r, reply(i));
+    assert.equal(r.seen.calls.length, 3, 'asked after each rest, a third time too');
+    assert.deepEqual(r.hook.stats(), { calls: 3, stored: 0, failed: 0 });
+    await go(r, reply(32));
+    assert.deepEqual(r.hook.stats(), { calls: 4, stored: 1, failed: 0 });
 });
 
 test('with the switch off nothing is asked, called or stored', async () => {

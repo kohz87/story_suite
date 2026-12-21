@@ -139,7 +139,8 @@ test('through the real notebook: the call keeps a made-up secret for the one per
     const first = h.store.carrierSid(h.store.headIndex());
     await h.send('Go on.', block('Mara waits.'));
     await settle();
-    assert.match((await made(payload('npc_mara'), first)).message, /no longer the newest/);
+    const stale = await made(payload('npc_mara'), first);
+    assert.deepEqual([stale.code, /no longer the newest/.test(stale.message)], ['STALE', true]);
     assert.equal(model.calls.length, 1, 'Pia and Dee are never due');
     const live = JSON.stringify(h.head());
     h.store.rebuild();
@@ -151,5 +152,5 @@ test('through the real notebook: the call keeps a made-up secret for the one per
     await late.h.send('Go on.', block('Mara waits.'));
     await settle();
     assert.equal(late.h.head().domains.notebook, undefined, 'the head moved while the model thought: refused, and the deferred notebook is never written');
-    assert.deepEqual(hook.stats(), { calls: 1, stored: 0, failed: 1 });
+    assert.deepEqual(hook.stats(), { calls: 1, stored: 0, failed: 0 }, 'a newer reply is no failure');
 });

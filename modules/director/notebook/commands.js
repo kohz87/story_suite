@@ -38,7 +38,8 @@ const off = (ctx, type) => (ctx.settings?.()?.on === true ? null : ctx.fail('REF
 function madeCommand(ctx, payload = {}) {
     const refused = off(ctx, MADE);
     if (refused) return refused;
-    if (!idOk(payload.sid) || ctx.reply?.sid !== payload.sid) return ctx.fail('REFUSED', `${MADE}: the reply it was made after is no longer the newest.`);
+    // (STALE, not REFUSED: a newer reply came while the model thought, which is no fault of the answer's; the call lets the person rest without counting it)
+    if (!idOk(payload.sid) || ctx.reply?.sid !== payload.sid) return ctx.fail('STALE', `${MADE}: the reply it was made after is no longer the newest.`);
     const read = reader(ctx);
     const people = read('people');
     const npc = idOk(payload.person) ? people?.npcs?.[payload.person] : null;
