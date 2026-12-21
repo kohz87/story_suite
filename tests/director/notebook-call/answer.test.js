@@ -56,7 +56,7 @@ test('bullets, bold marks, reasoning and other lines around the three are tolera
     assert.equal(out.clues.length, 2);
 });
 
-test('a clue must start with the name, be 12–120 long and share no five-letter word with the secret; a dropped one leaves the secret', () => {
+test('a clue must start with the name, be 12–120 long and share no word of three letters or more with the secret; a dropped one leaves the secret', () => {
     const none = text => assert.deepEqual(read(SECRET, text), { text: SECRET.slice(8), clues: [] }, text);
     none('CLUE: She keeps her left hand in her pocket whenever she can.');
     none('CLUE: Mara keeps her mother\'s thing close.');   // ("mother" is in the secret)
@@ -76,6 +76,19 @@ test('the name\'s own words, their possessives and common words are no shared wo
     assert.deepEqual(of('Marabelle the cook hums a soldier song.'), [], 'a longer word is not the name');
     assert.deepEqual(of('Marabel sends money away every month for his debts.'), [], 'a word of the secret that is not the name still counts');
     assert.deepEqual(readNotebookAnswer('SECRET: Tom of the Mill sold the miller\'s seed corn last winter.\nCLUE: The lamp in the loft burns late.', 'Tom of the Mill').clues, [], '"the" alone is no lead');
+});
+
+test('ordinary words (right, that, contractions) are no shared word; a short telling word of the secret (ear, year) is', () => {
+    const brannock = 'SECRET: My left ear\'s near dead. At the ford I never caught the name that lad gave, so when the seal asked me was it right, I just gaped, and they took him.';
+    const side = 'Old Brannock shifts round to get a speaker on his right side before he answers anything that matters.';
+    const over = 'Old Brannock has people say a thing over once more before he\'ll agree to it.';
+    const of = (secret, name, ...clues) => readNotebookAnswer([secret, ...clues.map(clue => `CLUE: ${clue}`)].join('\n'), name).clues;
+    assert.deepEqual(of(brannock, 'Old Brannock', over, side), [over, side], '"right" and "that" are ordinary');
+    assert.deepEqual(of(brannock, 'Old Brannock', 'Old Brannock cups a hand to his ear when the wind is up.'), [], '"ear" is the secret\'s own');
+    const wenna = 'SECRET: I signed my team over for last winter\'s fodder and I can\'t pay. Come spring they\'re taken, carts and all, and I\'ve let every one of you think there\'s work with me next year.';
+    const coins = 'Wenna counts the coins in her pouch, then counts them again before putting it away.';
+    assert.deepEqual(of(wenna, 'Wenna', coins, 'Wenna changes the subject, loudly, whenever talk turns to what everyone will do next year.'), [coins], '"next year" tells');
+    assert.deepEqual(of(wenna, 'Wenna', 'Wenna hums an old winter song at the trough.'), [], 'a possessive\'s word ("winter\'s") counts');
 });
 
 test('SECRET and CLUE lines are hidden in every field, and stored made-up texts too; the request\'s own template line stays', () => {

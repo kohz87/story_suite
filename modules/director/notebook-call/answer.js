@@ -11,19 +11,25 @@ const LINE = /^(SECRET|CLUE)\s*:\s*(.*)$/iu;
 const ASKED = /Answer with exactly these three lines:|^\s*(?:[-*•]\s*)?(?:\*\*)?CLUE\s*:/imu;   // (the call's own request, or an answer with a clue line)
 const TEMPLATE = /^one (?:or two )?sentences?\b.*\bcharacters$/iu;   // (the request's own "SECRET: one or two sentences, at most 300 characters")
 
-// Words two texts may share however plain the clue is (the person's own name words are left out too).
-const COMMON = new Set(['never', 'always', 'there', 'their', 'about', 'would', 'could', 'should', 'which', 'where', 'other', 'every', 'after', 'before', 'still', 'being', 'these', 'those', 'while', 'under', 'again']);
+// Words any sentence may have, which two texts may share however plain the clue is (the person's own name words are left out too); a word with an
+// apostrophe left in it (can't, he'll) is one of them as well. Every other word of three letters or more is the secret's own (ear, debt, ring, year).
+const ORDINARY = new Set(`the and but for nor not yet you your our his her hers him she they them their its who whom whose what when where which why how that this
+these those then than there here with from into onto upon over under out off about after before again still also just only very much more most some any all each every
+both few many such same other one two too can could will would shall should may might must has have had was were are been being does did done get got let say says said
+see saw seen come came take took give gave keep kept know knew think tell told like well back down away way once ever never always now while light right night`.split(/\s+/u));
 // Name words that cannot lead a clue alone ("Tom of the Mill": "of" and "the").
 const JOINERS = new Set(['the', 'of', 'de', 'du', 'da', 'la', 'le', 'van', 'von', 'al', 'el', 'bin', 'ibn']);
 
 // A line without bullets and bold marks, as the lines are matched.
 const plain = line => line.replace(/\*\*|__/gu, '').replace(/^\s*(?:[-*•]|\d+[.)])\s*/u, '').trim();
-const words = text => new Set((String(text).toLowerCase().match(/\p{L}{5,}/gu) ?? []));
+// A text's words of three letters or more, a possessive's 's cut off ("winter's": "winter").
+const words = text => new Set((String(text).toLowerCase().match(/\p{L}+(?:['’]\p{L}+)*/gu) ?? []).map(word => word.replace(/['’]s$/u, '')).filter(word => word.length >= 3));
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
 /**
  * `{ text, clues }` from the model's answer, or null: exactly one SECRET of 20–300 characters, kept with the clues that pass (none at all is a secret with no clue):
- * each 12–120 characters, starting with `name` or one word of it, and sharing no five-letter word with the secret but the name's own (possessives too) and COMMON.
+ * each 12–120 characters, starting with `name` or one word of it, and sharing no word of three letters or more with the secret but the name's own (possessives
+ * too) and the ordinary ones (ORDINARY, or with an apostrophe in it).
  */
 export function readNotebookAnswer(answer, name) {
     const secrets = [];
@@ -39,8 +45,8 @@ export function readNotebookAnswer(answer, name) {
     const leads = [full, ...own.filter(word => word.length >= 2 && !JOINERS.has(word))].filter(Boolean);
     // (a clue starts with the name, or one word of it, as a whole word: "Mara" never leads "Marathon")
     const lead = leads.length ? new RegExp(`^(?:${leads.map(escape).join('|')})(?!\\p{L})`, 'u') : null;
-    const free = new Set([...COMMON, ...own, ...own.map(word => `${word}s`)]);
-    const used = new Set([...words(secrets[0])].filter(word => !free.has(word)));
+    const free = new Set([...own, ...own.map(word => `${word}s`)]);
+    const used = new Set([...words(secrets[0])].filter(word => !free.has(word) && !ORDINARY.has(word) && !/['’]/u.test(word)));
     const kept = [...new Set(clues)].filter(clue => clue.length >= CLUE_MIN && clue.length <= CLUE_MAX && lead?.test(clue.toLowerCase()) && ![...words(clue)].some(word => used.has(word)));
     return { text: secrets[0], clues: kept.slice(0, 2) };
 }

@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Secrets: a made-up secret's clue is no longer dropped for sharing an everyday word with it, and is dropped when it shares a short telling word such as "ear" or "year".
 - Background lives: "Something you did comes back" now brings back only what your character did, never someone's own confession or deed.
 - Secrets: a new made-up secret is now written knowing the others already in the story, so people no longer all hide the same kind of thing.
 - Secrets: the Secrets section lists only the people you have met, with one line counting the rest ("N more for people you have not met yet").
