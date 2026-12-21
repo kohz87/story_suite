@@ -74,6 +74,10 @@ test('something you did: only what the reader\'s character did; a person\'s own 
     // (what another told or confided: another person of the cast named, or a told, confided, confessed, admitted or secret word; the one who holds it may be named)
     for (const told of ['Astra kept Oren\'s secret about the boat', 'Astra paid what Brannock owed the miller', 'Astra kept quiet about what she was told', 'Astra confided her fear of the dark to him', 'Astra admitted the debt was hers']) assert.equal(pick(told), null, told);
     for (const did of ['Astra pulled Kest from the river', 'Astra kept the old mill standing']) assert.equal(pick(did), did, `${did}: the holder, or a title ("Old Brannock") alone`);
+    // (the trial's memories, with the reader's character Astra and the holder Kest: the deed comes back, the confidences do not)
+    const deed = 'Astra felt out a sprung cue on Madam\'s hoof that Kest had looked straight at and missed.';
+    assert.equal(pick(deed), deed.slice(0, -1), 'the line drops its full stop');
+    for (const told of ['Astra asked about her pay during the watch and she told him her secret plan for Brannock\'s wagons.', 'Astra sat with him in the night, and he confided that he wants Oren to have his two back wagons.', 'Astra pulled his weight on the drovers\' trail, and Brannock told him where the wagons would be for two nights.']) assert.equal(pick(told), null, told);
     assert.equal(pick(null, 'he hid the key from everyone'), 'he hid the key from everyone', 'a pronoun of a fact about the reader is the reader');
 });
 

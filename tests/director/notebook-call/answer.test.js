@@ -90,6 +90,7 @@ test('ordinary words (right, that, contractions) are no shared word; a short tel
     const coins = 'Wenna counts the coins in her pouch, then counts them again before putting it away.';
     assert.deepEqual(of(wenna, 'Wenna', coins, 'Wenna changes the subject, loudly, whenever talk turns to what everyone will do next year.'), [coins], '"next year" tells');
     assert.deepEqual(of(wenna, 'Wenna', 'Wenna hums an old winter song at the trough.'), [], 'a possessive\'s word ("winter\'s") counts');
+    assert.deepEqual(of(wenna, 'Wenna', 'Wenna looks at everyone twice before she answers anything.').length, 1, '"everyone" and "anything" are ordinary');
 });
 
 test('SECRET and CLUE lines are hidden in every field, and stored made-up texts too; the request\'s own template line stays', () => {
