@@ -56,6 +56,21 @@ test('the same deed held by two people (a memory of one, a sighting of another) 
     assert.equal(comesBack(beatView(tools({ npcs, lives, rows, bonds })), 'CONSEQUENCE', 330), null, 'the other one holding it does not bring it back again');
 });
 
+test('something you did: only what the reader\'s character did; a person\'s own confession or deed, or someone else\'s, never comes back', () => {
+    // (Kest's memories each moved trust by 2, four days ago; Oren saw each fact, about Astra, four days ago)
+    const pick = (memory, fact) => {
+        const npcs = { npc_kest: npc('Kest', { memories: memory ? [memory] : [], memoryStamps: memory ? { [normalizeName(memory)]: { m: 5, v: [{ meter: 'trust', amount: 2 }] } } : {} }), npc_oren: npc('Oren') };
+        const bonds = fact ? { npc_oren: { knows: JSON.stringify([{ about: 'Astra', fact, how: 'saw', day: 36, r: 'rp_1' }]) } } : {};
+        const lives = slice('s', { now: [{ day: 40, seed: 's', marks: [[1, 1, 2], [3, 36, 4]] }] });
+        const rows = [{ id: 'npc_kest', name: 'Kest', present: true }, { id: 'npc_oren', name: 'Oren', present: true }];
+        return /"([^"]+)"/.exec(comesBack(beatView(tools({ npcs, lives, rows, bonds })), 'CONSEQUENCE', 330)?.line ?? '')?.[1] ?? null;
+    };
+    for (const own of ['He told Astra he cannot see after dark', 'Told Astra about the sealed letter', 'Kest let Astra know his hearing is failing']) assert.equal(pick(own), null, own);
+    for (const did of ['Astra pulled Kest from the river', 'At the ford, Astra waded in for him', '{{user}} paid his debt', 'You broke the lock of the mill', 'Astra\'s lie cost him the mill']) assert.equal(pick(did), did, did);
+    assert.equal(pick(null, 'broke the lock of the mill'), 'broke the lock of the mill', 'a sighting is said of its about, the reader\'s character');
+    for (const other of ['Kest sold the mill to a stranger', 'he hid the key from everyone']) assert.equal(pick(null, other), null, other);
+});
+
 test('someone from before turns up only when their home or last known place is in {{user}}\'s town; else word comes that they ask after {{user}}', () => {
     const asked = /^Word comes that Kest, whom \{\{user\}\} last saw 39 days ago, has been asking after/;
     const forms = (place, record = {}, location = null) => new Set(seeds(30).map(seed => {

@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Background lives: "Something you did comes back" now brings back only what your character did, never someone's own confession or deed.
 - Secrets: a new made-up secret is now written knowing the others already in the story, so people no longer all hide the same kind of thing.
 - Secrets: the Secrets section lists only the people you have met, with one line counting the rest ("N more for people you have not met yet").
 - Secrets: a secret told in two spoken pieces with "he says" or a short tag between them now counts as told, as does a clue shown that way.
