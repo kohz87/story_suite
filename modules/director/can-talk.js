@@ -11,12 +11,14 @@
 // (background, personality) is not the body they have now.
 
 import { headNoun, mountKind } from '../inventory/mount-name.js';
+import { formKey } from '../people/appearance/appearance-text.js';
 
 const BABY = /(?<![\p{L}-])(?:new[- ]?borns?|(?:newly|just|freshly|recently)[ -](?:born|hatched)|infants?|bab(?:y|ies)|toddlers?|hatchlings?|neonates?)(?![\p{L}-])/iu;
 // (sayings that name no baby of theirs: taken out before the words above are read)
 const SAYING = /(?:like|as) an? (?:[\p{L}-]+ )?(?:new[- ]?born|bab(?:y|e)|infant|toddler|hatchling)s?(?![\p{L}])|(?<![\p{L}])(?:bab(?:y|ies)[ -](?:face[sd]?|faced|sitt(?:ers?|ing)|blue|fat|teeth|soft|smooth|brothers?|sisters?|doll)|infant(?:ry)?[ -](?:school|class|teacher|ward|care|mortality)|bab(?:y|ies) of the \p{L}+)(?![\p{L}])/gu;
-// (young by a count, said first in a phrase: "a few days old", "Tiny girl, two weeks old", "A one-year-old girl"; "a scar a few days old" is not theirs)
-const DAYS_OLD = /^\s*(?:an?\s)?(?:(?:only|just|barely|not yet|but)\s)?(?:(?:a few|few|several|some|an?|one|two|three|four|five|six|seven|eight|nine|ten|\d+)[- ](?:hours?|days?|weeks?|months?|moons?)|(?:an?|one|two|three|[0-3])[- ]years?)[- ]old(?![\p{L}])/u;
+// (young by a count, said first in a phrase and ending it or naming them: "a few days old", "Tiny girl, two weeks old", "A one-year-old girl"; "a scar a few
+// days old" and "three-day-old stubble" are not theirs)
+const DAYS_OLD = /^\s*(?:an?\s)?(?:(?:only|just|barely|not yet|but)\s)?(?:(?:a few|few|several|some|an?|one|two|three|four|five|six|seven|eight|nine|ten|\d+)[- ](?:hours?|days?|weeks?|months?|moons?)|(?:an?|one|two|three|[0-3])[- ]years?)[- ]old(?=\s*$|\s+(?:\p{L}+\s)?(?:girl|boy|child|infant|baby|babe|son|daughter|twins?|hatchling|newborn|human|elf|dwarf|prince|princess|foal|pup|kit|cub|dragon|thing)s?(?![\p{L}]))/u;
 const BORN_AGO = /(?<![\p{L}])(?:born|hatched) (?:only |just |barely )?(?:a few|an?|one|two|three|several|some|\d+) (?:hours?|days?|weeks?) ago(?![\p{L}])/u;
 // (a phrase's own words end where it starts on someone or something else: "nursemaid | to the infant prince", "tired, | carries her newborn", "a woman
 // | and a newborn"; "wrinkled and squalling newborn" is one)
@@ -38,10 +40,12 @@ const phrases = value => text(value).split(/[,;.!?:(—–]/u);
 const ownWords = phrase => ` ${phrase.replace(SAYING, ' ').replace(/(?<![\p{L}])babes? in arms(?![\p{L}])/gu, 'infant')} `.replace(ELSE, ' ');   // ("a babe in arms": one)
 const babyWords = value => BABY.test(ownWords(value)) || DAYS_OLD.test(value) || BORN_AGO.test(ownWords(value));
 const isAnimal = (value, words) => phrases(value).some(phrase => words.has(headNoun(phrase)) || words.has(mountKind(phrase)));
-// (a role's own words, a nickname aside: "the Hound", "sellsword, the Dog"; "knight | who rides a horse")
-const animalRole = role => phrases(role).map(ownWords).some(phrase => !/^\s*the\s/u.test(phrase) && isAnimal(phrase, ANIMAL_ROLE));
-// (a form's name, "wolf form", or its look's first words, "A huge grey wolf | with amber eyes")
-const animalForm = form => isAnimal(text(form?.name).replace(/\b(?:form|shape|guise|aspect)\b/gu, ' '), ANIMAL) || isAnimal(ownWords(phrases(form?.appearance)[0] ?? ''), ANIMAL);
+// (a role's own words, a nickname aside: "the Hound", "sellsword, the Dog", not "the baron's hound"; "knight | who rides a horse")
+const nickname = phrase => /^\s*the\s/u.test(phrase) && !/\p{L}['’]s?\s/u.test(phrase);
+const animalRole = role => phrases(role).map(ownWords).some(phrase => !nickname(phrase) && isAnimal(phrase, ANIMAL_ROLE));
+// (a form's name, "wolf form", or its look's first words, "A huge grey wolf | with amber eyes", "Broad man | built like an ox")
+const animalForm = form => isAnimal(text(form?.name).replace(/\b(?:form|shape|guise|aspect)\b/gu, ' '), ANIMAL)
+    || isAnimal(ownWords(phrases(form?.appearance)[0] ?? '').split(/\s(?:like|as)\s/u)[0], ANIMAL);
 
 // What an age says: false (3 or less, or a baby's word), true (more), or null (nothing). Words past ten, decades or centuries: grown; else the years said
 // ("25 years, 2 months": 25), else months, weeks or days (under a year), else the lowest number ("25 / looks 14"; "two": 2).
@@ -56,8 +60,11 @@ function ageSays(value) {
     return babyWords(said) ? false : null;
 }
 
-// The form they are in now (a set current form's entry), else null.
-const formNow = npc => (Array.isArray(npc.appearanceForms) && npc.currentForm ? npc.appearanceForms.find(form => form?.name === npc.currentForm) ?? null : null);
+// The form they are in now (a set current form's entry, matched as NPC State matches it; none written: its name alone), else null.
+function formNow(npc) {
+    if (typeof npc.currentForm !== 'string' || !formKey(npc.currentForm)) return null;
+    return (Array.isArray(npc.appearanceForms) ? npc.appearanceForms.find(form => formKey(form?.name ?? '') === formKey(npc.currentForm)) : null) ?? { name: npc.currentForm };
+}
 
 /** Whether `npc` (an NPC State dossier) can talk yet; true when nothing says otherwise. */
 export function canTalk(npc) {

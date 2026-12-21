@@ -2,7 +2,7 @@
 // them, a secret already written stays; once a reply says they grew, both come back. And the owner's whisper across a long dialogue tag (rule mark longTag).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { notebookSuite, person, BRAM } from './helpers/notebook-suite.js';
+import { notebookSuite, person, BRAM, withBram } from './helpers/notebook-suite.js';
 
 const YS = 'npc_ys';
 // (the owner's chat, 21 Dec: `~ npc Ys | gender: female | looks: newborn | with you: yes | condition: newly hatched`)
@@ -66,6 +66,16 @@ test('a newborn\'s untold secret stays in the narrator\'s not-yet-told list whil
     assert.match(s.tail(), new RegExp(`Ys \\(not yet told, ${ys}\\)`), 'kept back all the same');
     assert.doesNotMatch(s.tail(), new RegExp(`~ told ${ys}`));
     s.rebuilt('kept back');
+});
+
+test('an infant\'s pack secret stays in the narrator\'s not-yet-told list too; she is never asked for it', async () => {
+    const records = withBram();
+    Object.assign(records.npc_oren, { apparentAge: '~3', condition: 'newly hatched' });
+    const s = await notebookSuite({ records });
+    for (let i = 0; i < 4 && !s.rows().length; i += 1) await s.say([]);
+    assert.ok(s.out().length && !s.out().some(row => row[0] === 'oren'), 'someone else is asked, Oren is not');
+    assert.match(s.tail(), /Oren \(not yet told, rite\)/, 'kept back all the same');
+    s.rebuilt('pack kept back');
 });
 
 test('the owner\'s whisper: two pieces across a long one-sentence tag tell it, the comma at the join made a full stop', async () => {

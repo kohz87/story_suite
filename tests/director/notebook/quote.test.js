@@ -55,6 +55,8 @@ test('longTag: still refused across narration, two speakers, or a tag over 200 l
     assert.equal(quoteStands('Dark round the wood inside the keg. Keep your blood-smell on me.', enters, 'told', LONG), false, 'narration and a second speaker');
     const one = '"Dark round the wood inside the keg," Ys whispers against your throat, barely louder than breath through reeds yet formed in clear, halting words. "Keep your blood-smell on me."';
     assert.equal(quoteStands('Dark round the wood inside the keg. Keep your blood-smell on me.', one, 'told', LONG), true, 'one speech verb in a long tag stands');
+    const noun = '"Dark round the wood inside the keg," Ys says against your throat in a low whisper, barely louder than breath through reeds yet formed in clear, halting words. "Keep your blood-smell on me."';
+    assert.equal(quoteStands('Dark round the wood inside the keg. Keep your blood-smell on me.', noun, 'told', LONG), true, 'says in a whisper: a noun is no second verb');
     for (const [quote, reply] of [['I can\'t see once the light goes. Arn\'s boots are still well back.', REPLY], ['Nobody knows about the boat. I never wanted to tell.', '"Nobody knows about the boat," Tib says. Brannock shakes his head, "I never wanted to tell."']]) {
         assert.equal(quoteStands(quote, reply, 'told', LONG), false, quote);
     }

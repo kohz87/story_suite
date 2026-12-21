@@ -13,8 +13,8 @@ const TAG_LETTERS = 50;
 const LONG_TAG_LETTERS = 200;
 const MARKS = /["'“”‘’«»„]/gu;
 const APOSTROPHE = /(?<=\p{L})['’](?=\p{L})/gu;   // (inside a word, "Tib's": no quote mark)
-// (a verb of speech as one speaker says it, "whispers", "said", "you answer"; a noun, "a thread-thin whisper", is none)
-const SPEAKS = /(?<![\p{L}])(?:(?:say|whisper|murmur|mutter|answer|repl(?:y|ie)|ask|add|call|cr(?:y|ie)|shout|yell|growl|hiss|snap|rasp|croak|tell|speak|insist|explain|retort|bark|snarl|plead|warn|grunt|drawl|breathe)(?:s|es|d|ed|ing)?|said|told|spoke|you (?:say|whisper|murmur|mutter|answer|reply|ask|add|call|tell|speak))(?![\p{L}])/gu;
+// (a verb of speech as one speaker says it, "whispers", "said", "you answer"; a noun, "a thread-thin whisper", "in a low growl", is none)
+const SPEAKS = /(?<![\p{L}])(?:(?:say|whisper|murmur|mutter|answer|repl(?:y|ie)|ask|add|call|cr(?:y|ie)|shout|yell|growl|hiss|snap|rasp|croak|tell|speak|insist|explain|retort|bark|snarl|plead|warn|grunt|drawl|breathe)(?:s|es|d|ed|ing)|said|told|spoke|you (?:say|whisper|murmur|mutter|answer|reply|ask|add|call|tell|speak))(?![\p{L}])/gu;
 
 // The text's letters and digits, lowercased, and where each stands in the text as lowercased and normalized (`text`).
 function lettersOf(value) {
