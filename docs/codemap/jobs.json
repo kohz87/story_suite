@@ -220,7 +220,7 @@
   "modules/inventory/edit-parts/slot-edit.js": "Fits an item's definition to a slot the reader chose, refuses a definition edit while a cast member holds a piece, and runs the slot-only Edit of gear the story or a pack gave.",
   "modules/inventory/prompt-parts/supply.js": "Says which items are supplies (kind supply, or goods, material or quest whose name ends on a food, medicine, light or fuel word; never by note, equipment or paperwork) and how many story days the latest reply moved the clock on.",
   "modules/inventory/story-parts/item-worn.js": "Takes a worn thing off or puts a held one on from a ~ item line with an equipped word, clearing its bag and cart.",
-  "modules/inventory/story-parts/item-weight.js": "Reads a + item line's weight label and gives it to the story item the line creates, under the itemWeight mark.",
+  "modules/inventory/story-parts/item-weight.js": "Reads a + item line's weight label and gives it to the story item the line creates, never to a mount-kind name, and drops it when a line makes the item a mount, under the itemWeight mark.",
   "modules/inventory/story-parts/item-worn-pick.js": "Picks the one piece an equipped word on a ~ item line means: yours before a companion's.",
   "core/prompt-parts/extra-room.js": "Works out how many extra tokens a module's tail may ask for at this reply's note size: half above 3,000, at most 1,000.",
   "modules/inventory/prompt-parts/bag-total.js": "Words the bag's total line (how many supplies and other things the party has), told only when something is left out of the note.",
