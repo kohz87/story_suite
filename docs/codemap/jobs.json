@@ -1,6 +1,7 @@
 {
   "tests/people/cast-dossier-note-text.test.js": "Tests that the Cast's dossier list shows an opened note's body first (the reader's own words for a told pack secret, a told made-up secret), else the dossier's own words.",
   "modules/people/core/core-injection-parts-parts/also-present.js": "Present people the dossier limit leaves out: one short look line each (kind, hair, eyes, their kind's marks), so the narrator keeps them as written.",
+  "tests/people/director-lives-replay.test.js": "Tests background lives replayed: a draw keeps its reply's place through a middle delete and a Re-read, and a chat written before the beats re-reads and rebuilds with no beats table.",
   "tests/people/injection-also-present.test.js": "Look lines for present people beyond the dossier limit: the short look, who gets one, and the room they take.",
   "packs/pack-bodies.js": "Installed packs' text kept as SillyTavern user files instead of inside the settings: written and read back, read before a chat uses it, a failure held as failed.",
   "packs/st-adapter-parts/pack-files.js": "Installed packs' text as SillyTavern user files: upload, and read back past the browser's cache.",
@@ -144,6 +145,7 @@
   "modules/people/meters/npc-lines-parts/cast-refill.js": "The npc.refill step: fills a remade pack person's profile and unmoved meters from the pack on the reply that sees them.",
   "tests/people/dossier-refill.test.js": "Tests that a remade pack person gets the pack profile back on a later reply, across swipe, Re-read, delete, pack removal and reload.",
   "core/ops/conditions.js": "Reads and asks the condition a block carries (replay rule k, ctx.whileSame): replay passes a lapsed block over whole.",
+  "tests/core/after-reply-wanted.test.js": "Tests that an afterReply hook whose wanted() is false is not run and draws no head again, and that one wanted (or whose wanted() throws) runs.",
   "tests/core/replay-conditions.test.js": "Tests replay rule k: a block whose condition no longer holds is passed over whole on replay, never live.",
   "tests/people/dossier-refill-lapse.test.js": "Tests that a stored pack-profile fill is passed over whole, and taken out by a Re-read, once the person no longer waits for it.",
   "tests/people/dossier-remade-window.test.js": "Tests that a remade meter record with a partial reply window stays valid, so later meter lines and new people still work.",
