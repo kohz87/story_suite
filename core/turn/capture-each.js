@@ -94,12 +94,12 @@ export function createCaptureEach(s, deps) {
         // (the lines this capture runs, in order, for a line that depends on its sisters: skills/train-share.js)
         { const run = lines; carrier.lines = () => run; }
         // (this reply's own receipts, for a line that must know what the rest of the reply was given, read only when one asks (skills/train-pay.js): `before()`, those of the
-        // parts read before this capture; `stood()`, on a Re-read, what this part had until now; `of(raw)`, the one of those a line made)
+        // parts read before this capture; `stood()`, on a Re-read, what this part had until now; `of(raw)`, the one of those a line made; `sofar()`, those read before the line that asks, live and on a Re-read alike)
         {
             const receiptsNow = () => readRecord(message)?.receipts ?? [];
             const began = receipts.length; // (live, each line's receipt is on the record by the time the next one asks)
             const stood = () => (base ? receiptsNow().filter(receipt => (receipt?.assist ?? null) === assist) : []);
-            carrier.held = { before: () => { if (base) return receipts.slice(0, began); const now = receiptsNow(); return now.slice(0, now.length - (receipts.length - began)); }, stood, of: raw => { const mark = lineMark(raw); return stood().find(receipt => receipt?.line === mark) ?? null; } };
+            carrier.held = { before: () => { if (base) return receipts.slice(0, began); const now = receiptsNow(); return now.slice(0, now.length - (receipts.length - began)); }, sofar: () => (base ? receipts.slice() : receiptsNow()), stood, of: raw => { const mark = lineMark(raw); return stood().find(receipt => receipt?.line === mark) ?? null; } };
         }
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
