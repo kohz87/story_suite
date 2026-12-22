@@ -47,7 +47,7 @@ export function roomOf(places, groups, W, H) {
   const deepest = (W * DEEPEST) / min;
   const fansAt = new Map();
   for (const town of towns) {
-    if (!groups.subs.has(town.id) && !homes.get(town.id)?.some(c => groups.subs.has(c.id))) continue;
+    if (!groups.subs.has(town.id) && !homes.has(town.id)) continue;
     const others = towns.filter(q => q !== town).map(q => ({ id: q.id, far: dist(q, town) }));
     const clear = scale => { const mine = outer(town.id, scale); return others.every(q => q.far * scale >= mine + outer(q.id, scale) + GAP_PX); };
     let lo = 0, hi = deepest;
