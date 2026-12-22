@@ -31,6 +31,9 @@ function placeErrors(id, place) {
     if (place.parent !== undefined && !(typeof place.parent === 'string' && PLACE_ID.test(place.parent) && place.parent !== id)) errors.push(`${at}.parent must be the id of another place.`);
     // `auto`: the coordinates were placed by the map (parent.js), not set by the reader; a pack's coordinates win over them.
     if (place.auto !== undefined && place.auto !== true) errors.push(`${at}.auto must be true when present.`);
+    // `off`: where it lies from its parent as told (told-place.js), map units; the point follows the parent. `told`: the words, for the place's Edit.
+    if (place.off !== undefined && !(isRecord(place.off) && Object.keys(place.off).length === 2 && Number.isFinite(place.off.dx) && Number.isFinite(place.off.dy) && hasX && place.parent !== undefined)) errors.push(`${at}.off must be the numbers dx and dy, on a place with a point and a parent.`);
+    if (place.told !== undefined && !(typeof place.told === 'string' && place.told && place.told.length <= 120)) errors.push(`${at}.told must be text of at most 120 characters.`);
     // `regionBy`: the region was set on purpose (a landmark line or the reader), so the scene's mend leaves it.
     if (place.regionBy !== undefined && !['landmark', 'reader'].includes(place.regionBy)) errors.push(`${at}.regionBy must be landmark or reader when present.`);
     // `about`: what the place is, as the narrator wrote it for a new place or the reader did (a pack's note is read live, never saved).
@@ -41,7 +44,7 @@ function placeErrors(id, place) {
     if (!isInt(place.rev) || place.rev < 0) errors.push(`${at}.rev must be a whole number.`);
     if (place.made !== undefined && !(typeof place.made === 'string' && place.made && place.made.length <= MAX_NAME)) errors.push(`${at}.made must name a reply.`);
     for (const key of Object.keys(place)) {
-        if (!['id', 'name', 'region', 'kind', 'layer', 'x', 'y', 'discovered', 'rev', 'made', 'parent', 'auto', 'regionBy', 'about', 'aboutBy'].includes(key)) errors.push(`${at} has an unknown field "${key}".`);
+        if (!['id', 'name', 'region', 'kind', 'layer', 'x', 'y', 'discovered', 'rev', 'made', 'parent', 'auto', 'off', 'told', 'regionBy', 'about', 'aboutBy'].includes(key)) errors.push(`${at} has an unknown field "${key}".`);
     }
     return errors;
 }

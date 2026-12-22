@@ -25,15 +25,17 @@ const worldFrom = (state, tools) => worldOf(state?.domains?.atlas ?? { places: {
 function mapAt(state, tools) {
     const world = worldFrom(state, tools);
     const query = toolsQuery(tools);
-    const name = scenePlace({ state, query }).name;
+    const scene = scenePlace({ state, query });
+    const name = scene.name;
     const found = keyOf(name) ? world.find(name) : null;
     if (!keyOf(name) || (found && found.x !== null)) return { world, here: name };
     const town = found ? null : parentOf(name, world)?.parent;
-    if (town) return { world, here: town.id };
+    // (a new spot in a known town is the town until it is saved, unless the story said where in the town it lies)
+    if (town && !scene.at) return { world, here: town.id };
     const visit = beforeGenerate({ state, query })?.commands.find(command => command.type === 'atlas.visit');
     const pack = packWorld(query);
-    const next = visit ? afterVisit(state.domains.atlas, visit.payload, query, pack.places) : null;
-    return next ? { world: worldOf(next, pack), here: next.here } : { world, here: name };
+    const next = visit ? afterVisit(state.domains.atlas, visit.payload, query, { packs: pack.places, map: mapOf(tools) }) : null;
+    return next ? { world: worldOf(next, pack), here: next.here } : { world, here: town?.id ?? name };
 }
 // The reader's map settings when the host hands the part its settings (module.js), else v1's default.
 function mapOf(tools) {
@@ -206,6 +208,8 @@ export function beforeGenerate(view) {
     if (scene.kind) payload.kind = scene.kind;
     if (scene.region) payload.region = scene.region;
     if (about) payload.about = about;
+    // (where a place with no point yet lies; it goes with a visit sent for another reason and never causes one)
+    if (scene.at && !parseLocation(scene.name).spot && (worldOf(atlas, packWorld(view.query ?? null)).find(name)?.x ?? null) === null) payload.at = scene.at;
     return { commands: [...commands, { type: 'atlas.visit', payload }] };
 }
 

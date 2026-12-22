@@ -1,0 +1,153 @@
+// Where a new place lies as the story or the reader says it (capture-parts/told-place.js): outside a town a point of its own, inside one an offset from the town.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { command, deepFreeze, makeState, placeNamed, query, queryFor } from './helpers/fake-ctx.js';
+import { beforeGenerate } from '../../../modules/atlas/atlas/queries.js';
+import { toldAt } from '../../../modules/atlas/atlas/capture-parts/told-words.js';
+import { atlasTail } from '../../../modules/atlas/atlas/note-parts/tail.js';
+
+const road = (from, to, km) => ({ from, to, km, kind: 'road' });
+// Three roads give 10 km a unit (road factor 1.25).
+const PACK = {
+    places: [
+        { name: 'Sails', kind: 'capital', region: 'Heartland', x: 40, y: 40 }, { name: 'Sails / Lockhead', aliases: ['Lockhead'], kind: 'district', region: 'Heartland', x: 40.1, y: 40.2 },
+        { name: 'Weir', kind: 'town', region: 'Heartland', x: 60, y: 40 }, { name: 'Weir / Mill', kind: 'district', region: 'Heartland', x: 60.1, y: 40 }, { name: 'Ford', kind: 'town', region: 'Heartland', x: 40, y: 60 },
+    ],
+    routes: [road('Sails', 'Weir', 250), road('Sails', 'Ford', 250), road('Weir', 'Ford', 353.55)],
+};
+const options = { pack: PACK };
+const at = (state, name, more = {}) => deepFreeze({ ...state, domains: { ...state.domains, scene: { place: { name, kind: '', region: 'Heartland', ...more }, present: [] } } });
+const visitOf = state => beforeGenerate({ state, query: (name, args) => queryFor(PACK)(state, name, args) })?.commands.find(each => each.type === 'atlas.visit')?.payload;
+const go = (state, opts = options) => { const run = command(state, 'atlas.visit', visitOf(state), opts); assert.equal(run.ok, true, run.message); return run.state; };
+const visit = (state, name, told, kind = '') => go(at(state, name, { kind, ...(told ? { at: told } : {}) }));
+const start = () => visit(makeState(), 'Sails');
+const seen = (state, name) => query(state, 'atlas.view', {}, options).places.find(place => place.name === name);
+const near = (place, x, y) => assert.ok(Math.abs(place.x - x) < 1e-5 && Math.abs(place.y - y) < 1e-5, `${place.name} at ${place.x}, ${place.y}, not ${x}, ${y}`);
+const edit = (state, place, more) => command(state, 'atlas.edit', { place, ...more }, options);
+
+test('metres and km are read; anything else is not', () => {
+    assert.deepEqual(['300 m', '300 metres', '300 meters', '0.3 km', '300m'].map(far => toldAt(`${far} east of Lockhead`)), Array(5).fill({ km: 0.3, way: 'e', of: 'Lockhead' }));
+    assert.deepEqual(['300 miles east of X', '300 m of X', 'three km east of X', '9000 km east of X', ''].map(toldAt), Array(5).fill(null));
+});
+
+test('a wild place lies the told way from a known one, and so does the next camp from it; words that cannot be used leave the guess', () => {
+    let state = visit(start(), 'Copse', '12 km north of Sails', 'wild');
+    assert.deepEqual([placeNamed(state, 'Copse').x, placeNamed(state, 'Copse').y, placeNamed(state, 'Copse').auto], [40, 41.2, undefined]);
+    state = visit(state, 'Flats', '10 km west of Copse', 'wild');
+    near(seen(state, 'Flats'), 39, 41.2);
+    assert.deepEqual([seen(state, 'Flats').outside, seen(state, 'Flats').guessed, seen(state, 'Flats').told], [true, undefined, '10 km west of Copse']);
+    const guess = placeNamed(visit(start(), 'Copse', '', 'wild'), 'Copse');
+    for (const words of ['12 km north of Nowhere', 'a day north of Sails', '12 km north of Copse']) {
+        const place = placeNamed(visit(start(), 'Copse', words, 'wild'), 'Copse');
+        assert.deepEqual([place.x, place.y, place.auto, place.told], [guess.x, guess.y, true, undefined], words);
+    }
+});
+
+test('told from a guessed camp it lies the told way, but nothing vouches for it', () => {
+    let state = visit(start(), 'Copse', '', 'wild');
+    const from = seen(state, 'Copse');
+    state = visit(state, 'Flats', '10 km east of Copse', 'wild');
+    near(seen(state, 'Flats'), from.x + 1, from.y);
+    assert.deepEqual([placeNamed(state, 'Flats').auto, seen(state, 'Flats').guessed], [true, true]);
+});
+
+test('a spot in a town gets its parent and region, and its point from the town\'s own spot by its short name; a chain of three; metres come back', () => {
+    let state = visit(start(), 'Sails / Rag Barge', '300 m east of Lockhead', 'barge');
+    const barge = placeNamed(state, 'Rag Barge') ?? placeNamed(state, 'Sails / Rag Barge');
+    assert.equal(barge.parent, placeNamed(state, 'Sails').id);
+    assert.equal(barge.region, 'Heartland');
+    assert.deepEqual(barge.off, { dx: 0.13, dy: 0.2 });
+    assert.equal(barge.auto, undefined);
+    state = visit(state, 'Sails / Eel Stairs', '150 m north of Rag Barge');
+    state = visit(state, 'Sails / Net Loft', '200 metres west of Eel Stairs');
+    near(seen(state, 'Sails / Net Loft'), 40.11, 40.215);
+    const tail = atlasTail({ state: at(state, 'Sails / Rag Barge'), query: (name, args) => queryFor(PACK)(state, name === 'scene.place' ? 'none' : name, args), settings: () => ({}), chat: {} }).optional.join('\n');
+    assert.match(tail, /Eel Stairs 150 m north · Net Loft 250 m north-west · Lockhead 300 m west/);
+});
+
+test('the same short name in two towns is the town\'s own; the town itself by a word; a spot told from a hashed one is a guess', () => {
+    let state = visit(start(), 'Sails / Mill', '500 m south of the centre');
+    near(seen(state, 'Sails / Mill'), 40, 39.95);
+    state = visit(state, 'Sails / Bakery', '100 m east of Mill');
+    near(seen(state, 'Sails / Bakery'), 40.01, 39.95);
+    state = visit(state, 'Weir / Bakery', '100 m east of Mill');
+    near(seen(state, 'Weir / Bakery'), 60.11, 40);
+    state = visit(state, 'Sails / Attic');
+    assert.equal(seen(state, 'Sails / Attic').guessed, true);
+    state = visit(state, 'Sails / Roof', '50 m east of Attic');
+    assert.deepEqual([seen(state, 'Sails / Roof').guessed, Boolean(placeNamed(state, 'Sails / Roof').off)], [true, true]);
+});
+
+test('in a town at most 20 km from it, however it was told; more is the guess', () => {
+    const guess = seen(visit(start(), 'Sails / Barn'), 'Sails / Barn');
+    for (const words of ['21 km east of Sails', '300 m east of Weir']) {
+        const place = seen(visit(start(), 'Sails / Barn', words), 'Sails / Barn');
+        assert.deepEqual([place.x, place.y, place.told], [guess.x, guess.y, undefined], words);
+    }
+    near(seen(visit(start(), 'Sails / Barn', '20 km east of Sails'), 'Sails / Barn'), 42, 40);
+});
+
+test('a told spot follows its town when a pack moves the town; a saved one with no told offset is drawn as before', () => {
+    const state = visit(visit(start(), 'Sails / Rag Barge', '300 m east of Lockhead'), 'Sails / Attic');
+    const moved = { ...PACK, places: PACK.places.map(place => (place.name === 'Sails' ? { ...place, x: 50, y: 10 } : place)) };
+    const view = query(state, 'atlas.view', {}, { pack: moved }).places;
+    near(view.find(place => place.name === 'Sails / Rag Barge'), 50.13, 10.2);
+    const attic = seen(state, 'Sails / Attic');
+    near(view.find(place => place.name === 'Sails / Attic'), attic.x + 10, attic.y - 30);
+});
+
+test('a place with a point, a pack\'s place and a room of a town are never moved by the story, and `at` alone sends no visit', () => {
+    let state = visit(start(), 'Copse', '12 km north of Sails', 'wild');
+    const again = at(state, 'Copse', { kind: 'wild', at: '50 km south of Sails' });
+    assert.equal(visitOf(again), undefined);
+    assert.equal(visitOf(at(state, 'Weir', { at: '1 km north of Sails' })).at, undefined, 'a pack\'s point stands');
+    assert.equal(visitOf(at(state, 'Copse — Tent', { at: '1 km north of Sails' }))?.at, undefined);
+    const run = command(state, 'atlas.visit', { name: 'Weir', parents: true, near: true, at: '1 km north of Sails' }, options);
+    assert.equal(placeNamed(run.state, 'Weir').x, undefined);
+    // (no point can be given: the visit is still sent once only)
+    const bare = { pack: { places: [], routes: [] } };
+    state = go(at(makeState(), 'Copse', { at: '12 km north of Nowhere' }), bare);
+    assert.equal(visitOf(at(state, 'Copse', { at: '12 km north of Nowhere' })), undefined);
+});
+
+test('the reader moves a guessed, a told or a pack\'s place; the point is known and the words stay; x, y take them away', () => {
+    let state = visit(visit(start(), 'Copse', '', 'wild'), 'Sails / Attic');
+    let run = edit(state, 'Copse', { at: '12 km north of Sails' });
+    assert.equal(run.ok, true);
+    near(seen(run.state, 'Copse'), 40, 41.2);
+    assert.deepEqual([seen(run.state, 'Copse').guessed, seen(run.state, 'Copse').told], [undefined, '12 km north of Sails']);
+    run = edit(run.state, 'Sails / Attic', { at: '250 m south of Lockhead' });
+    near(seen(run.state, 'Sails / Attic'), 40.1, 40.175);
+    assert.equal(seen(run.state, 'Sails / Attic').guessed, undefined);
+    run = edit(run.state, 'Sails / Lockhead', { at: '1 km west of Sails' });
+    near(seen(run.state, 'Sails / Lockhead'), 39.9, 40);
+    run = edit(run.state, 'Copse', { x: 5, y: 6 });
+    const copse = placeNamed(run.state, 'Copse');
+    assert.deepEqual([copse.x, copse.y, copse.told, copse.off], [5, 6, undefined, undefined]);
+    state = edit(run.state, 'Sails / Attic', { x: null, y: null }).state;
+    assert.deepEqual([placeNamed(state, 'Sails / Attic').off, placeNamed(state, 'Sails / Attic').told], [undefined, undefined]);
+});
+
+test('a refusal says why, and changes nothing', () => {
+    let state = visit(visit(start(), 'Copse', '12 km north of Sails', 'wild'), 'Flats', '1 km east of Copse', 'wild');
+    state = visit(state, 'Sails / Attic');
+    const refuse = (place, words, why) => { const run = edit(state, place, { at: words }); assert.equal(run.ok, false, words); assert.match(run.message, why); assert.equal(run.state, state); };
+    refuse('Copse', 'up the hill', /cannot be read as where a place lies/);
+    refuse('Copse', '3 km east of Atlantis', /no place called "Atlantis"/);
+    refuse('Sails / Attic', '25 km east of Sails', /25 km from Sails: a place in the town lies at most 20 km/);
+    refuse('Copse', '1 km east of Copse', /cannot be told from itself/);
+    refuse('Copse', '1 km east of Flats', /Flats is itself told from Copse/);
+    refuse('Sails', '1 km east of Attic', /Sails \/ Attic is itself told from Sails/);
+    refuse('Copse', 'x'.repeat(121), /at most 120 characters/);
+    assert.equal(edit(state, 'Copse', { at: ' ' }).ok, false, 'a blank changes nothing');
+    assert.match(edit(state, 'Copse', { at: '1 km east of Sails', x: 1, y: 2 }).message, /not both/);
+});
+
+test('a renamed anchor breaks nothing: the old name still finds it, and a loop through it is still seen', () => {
+    let state = visit(visit(start(), 'Copse', '12 km north of Sails', 'wild'), 'Flats', '1 km east of Copse', 'wild');
+    state = edit(state, 'Copse', { name: 'Willow Wood' }).state;
+    assert.equal(seen(state, 'Flats').told, '1 km east of Copse');
+    assert.equal(edit(state, 'Willow Wood', { at: '1 km west of Flats' }).ok, false);
+    const run = edit(state, 'Flats', { at: '2 km east of Copse' });
+    near(seen(run.state, 'Flats'), 40.2, 41.2);
+});

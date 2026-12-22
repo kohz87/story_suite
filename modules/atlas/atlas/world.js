@@ -6,13 +6,14 @@
 // A pack place the atlas lacks is known but undiscovered; once the story goes there it is the
 // atlas's, with the pack's data filling what the story left out. Coordinates: the atlas's own
 // (a reader's correction, or the story's for a place no pack knows) win, then the pack's; coordinates the map placed itself (`auto`,
-// parent.js) give way to the pack's, and a child's follow its live parent (the parent's point plus the child's fixed offset).
+// parent.js) give way to the pack's, and a child's follow its live parent (the parent's point plus the child's told or fixed offset).
 
 import { isDeepFrozen } from '../../../core/ops/freeze.js';
 import { beastReader } from './beasts.js';
 import { tradeReader } from './trade.js';
 import { PACK_NODE, childOffset, cleanName, cleanWord, isRecord, keyOf, orderedPlaces, orderedRoutes, round3 } from './domain.js';
 
+const round6 = value => Math.round(value * 1e6) / 1e6;
 const finite = value => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 // Names once each by key, without `own` (the place's own name key).
 const byKeyOnce = (names, own) => {
@@ -137,6 +138,7 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
  * pack, `km` from the pack; null when not given). `find` takes an id, a node id, a name or an alias.
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
  * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js), `beasts`: the names of what lives there (beasts.js), `storyMade`: no pack has it.
+ * `guessed`: its point is only the map's guess (or told from one); `told`: the words that say where it lies.
  * `hidden`: a pack's hidden or secret place the story has not reached; maps and search leave it out.
  * The state's own atlas (frozen) gives the same joined world each time it is asked with the same packs, so every question about one reply
  * builds it once; it is frozen. A command's working copy is joined afresh on every ask.
@@ -202,19 +204,25 @@ function joinWorld(atlas, pack) {
             ...aboutOf(from ?? pack.livesOf?.({ kind: own.kind, region: own.region, made: true }) ?? {}),
             ...(own.about ? { note: own.about } : {}),
             ...(from ? {} : { storyMade: true }),
+            ...(own.auto && hasOwn ? { guessed: true } : {}),
+            ...(own.told ? { told: own.told } : {}),
         };
         places.push(place);
         byId.set(place.id, place);
     }
-    // An auto-placed child sits by its live parent (the parent's point may be a pack's): parents first, a chain of three at most.
+    // A child told from a place, or auto-placed, sits by its live parent (the parent's point may be a pack's): parents first, a chain of three at most.
     const done = new Set();
     const follow = (place, depth = 0) => {
         const own = atlas.places[place.id];
-        const up = own?.auto && own.parent ? byId.get(own.parent) : null;
+        const up = (own?.auto || own?.off) && own.parent ? byId.get(own.parent) : null;
         if (!up || up.id === place.id || depth > 3 || packed.has(place.id) || done.has(place.id)) return;
         done.add(place.id);
         follow(up, depth + 1);
         if (up.x === null || up.y === null) return;
+        if (own.off) {
+            Object.assign(place, { x: round6(up.x + own.off.dx), y: round6(up.y + own.off.dy) });
+            return;
+        }
         // The offset comes from the name the place was first saved under (a rename keeps it as an alias), so a rename never moves the point.
         const { dx, dy } = childOffset(namesOf.get(place.id)?.[0] ?? place.key);
         Object.assign(place, { x: round3(up.x + dx), y: round3(up.y + dy) });

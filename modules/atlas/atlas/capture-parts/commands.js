@@ -4,13 +4,15 @@ import { parseLocation } from '../../places.js';
 import {
     MAX_ABOUT, MAX_NAME, PACK_NODE, STORY_ABOUT, cleanAbout, cleanName, cleanWord, findPlace, isRecord, keyOf, revOf,
 } from '../domain.js';
-import { settlePlace, tidyPlaces } from '../parent.js';
-import { packWorld, worldOf } from '../world.js';
+import { parentOf, settlePlace, tidyPlaces } from '../parent.js';
+import { packPlace, packWorld, worldOf } from '../world.js';
 import { packRegions, regionReader } from '../region-key.js';
 import { MAX_PLACES } from './limits.js';
 import { ensurePlace } from './places.js';
 import { asText, queryOf } from './shared-helpers.js';
-/** `atlas.visit { name, kind?, region?, about? }`: the story is at this place. */
+import { MAX_TOLD, tellPlace } from './told-place.js';
+
+/** `atlas.visit { name, kind?, region?, about?, at? }`: the story is at this place (`at`: where a new one lies, "12 km north of Place"). */
 export function visit(ctx, payload = {}) {
     if (!isRecord(payload) || typeof payload.name !== 'string') return ctx.fail('INVALID', 'Say which place: { name }.');
     const location = parseLocation(payload.name);
@@ -31,12 +33,19 @@ export function visit(ctx, payload = {}) {
     // `atlas.here` is where it went last (a return to a place already on the map is sent for that alone), its place's point the one beside.
     const near = payload.near === true ? regionReader(packRegions(queryOf(ctx))).key : null;
     const from = near && atlas.here !== place.id ? atlas.here : undefined;
+    // `at`, for a place with no point and no pack's: one outside any town is put there before the guess is made; one in a town gets its parent and
+    // region first, then the told point in place of the guess. Words that cannot be used leave the guess, without a word (told-place.js).
+    const told = !location.spot && typeof payload.at === 'string' && place.x === undefined && !packPlace(pack, place.name) ? payload.at : '';
+    const world = told ? worldOf(atlas, pack) : null;
+    const inTown = told && Boolean(place.parent || parentOf(place.name, { find: ref => { const found = world.find(ref); return found?.id === place.id ? null : found; } }));
+    const put = told && !inTown && !tellPlace(ctx, atlas, pack, place, told);
     const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES, near, from });
+    if (inTown && place.parent && place.x !== undefined) tellPlace(ctx, atlas, pack, place, told);
     if (near) atlas.here = place.id;
-    return { summary: changed || settled ? `${place.name} is on the map.` : '', narrate: false, data: { place: place.id, created } };
+    return { summary: changed || settled || put ? `${place.name} is on the map.` : '', narrate: false, data: { place: place.id, created } };
 }
 
-const EDIT_FIELDS = ['place', 'name', 'x', 'y', 'layer', 'region', 'kind', 'about', 'tidy'];
+const EDIT_FIELDS = ['place', 'name', 'x', 'y', 'layer', 'region', 'kind', 'about', 'at', 'tidy'];
 
 // `atlas.edit { tidy: true }` ("Tidy the map"): saved coordinates for the visited places that have none, as one reader action.
 function tidy(ctx, atlas) {
@@ -45,7 +54,10 @@ function tidy(ctx, atlas) {
     return { summary: `${count} ${count === 1 ? 'place' : 'places'} placed on the map.`, narrate: false, data: { tidied: count } };
 }
 
-/** `atlas.edit { place, name?, x?, y?, layer?, region?, kind?, about? }`: the reader's corrections (an empty `about` goes back to the pack's note). */
+/**
+ * `atlas.edit { place, name?, x?, y?, layer?, region?, kind?, about?, at? }`: the reader's corrections (an empty `about` goes back to the pack's note;
+ * `at`, "300 m east of Lockhead", moves the place there and, as x and y do, wins over a pack's point; an empty one changes nothing).
+ */
 export function edit(ctx, payload = {}) {
     if (!isRecord(payload)) return ctx.fail('INVALID', 'Say which place to change: { place, … }.');
     const unknown = Object.keys(payload).filter(key => !EDIT_FIELDS.includes(key));
@@ -79,13 +91,17 @@ export function edit(ctx, payload = {}) {
         if (payload.about.trim().length > MAX_ABOUT) return ctx.fail('INVALID', `What the place is has at most ${MAX_ABOUT} characters.`);
         fields.about = cleanAbout(payload.about);
     }
+    if (payload.at !== undefined && typeof payload.at !== 'string') return ctx.fail('INVALID', 'Where the place lies must be text.');
+    const at = (payload.at ?? '').trim();
+    if (at.length > MAX_TOLD) return ctx.fail('INVALID', `Where the place lies has at most ${MAX_TOLD} characters.`);
     const hasX = payload.x !== undefined;
     const hasY = payload.y !== undefined;
     if (hasX !== hasY) return ctx.fail('INVALID', 'Give both coordinates, x and y (or both empty to clear them).');
     if (hasX && !((payload.x === null && payload.y === null) || [payload.x, payload.y].every(value => typeof value === 'number' && Number.isFinite(value)))) {
         return ctx.fail('INVALID', 'Coordinates are two numbers (or both empty to clear them).');
     }
-    if (!Object.keys(fields).length && !hasX) return ctx.fail('INVALID', 'Nothing to change.');
+    if (hasX && at) return ctx.fail('INVALID', 'Give coordinates or where the place lies, not both.');
+    if (!Object.keys(fields).length && !hasX && !at) return ctx.fail('INVALID', 'Nothing to change.');
 
     const place = found ? atlas.places[found.id] : ensurePlace(atlas, ctx, pack, fromPack.name, { discovered: false }).place;
     if (fields.name !== undefined && fields.name !== place.name) {
@@ -112,7 +128,14 @@ export function edit(ctx, payload = {}) {
         else delete place.about;
         changes.push(fields.about ? 'described anew' : 'no description of its own');
     }
+    if (at) {
+        const why = tellPlace(ctx, atlas, pack, place, at, { reader: true });
+        if (why) return ctx.fail('REFUSED', why);
+        changes.push(`now ${place.told}`);
+    }
     if (hasX) {
+        delete place.off;
+        delete place.told;
         if (payload.x === null) {
             if (place.x !== undefined) changes.push('no coordinates');
             delete place.x;

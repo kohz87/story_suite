@@ -23,7 +23,7 @@ function worldEventsOn(view) {
     try { return typeof view?.feature === 'function' && view.feature('story-director.world-events') === true; } catch { return false; }
 }
 
-/** The scene's place `{ name, kind, region, about }` (`about`: what the narrator said a new place is, else '') through the `scene.place` query, else the state. */
+/** The scene's place `{ name, kind, region, about, at }` (`about`, `at`: what the narrator said a new place is and where it lies, else '') through the `scene.place` query, else the state. */
 export function scenePlace(view) {
     let place = null;
     try {
@@ -32,7 +32,7 @@ export function scenePlace(view) {
         place = null;
     }
     place ??= view?.state?.domains?.scene?.place ?? null;
-    return { name: String(place?.name ?? ''), kind: String(place?.kind ?? ''), region: String(place?.region ?? ''), about: String(place?.about ?? '') };
+    return { name: String(place?.name ?? ''), kind: String(place?.kind ?? ''), region: String(place?.region ?? ''), about: String(place?.about ?? ''), at: String(place?.at ?? '') };
 }
 
 // Any point a place has (the default for a caller without the atlas): routesLine's own callers pass the vouched-for one (where.js).

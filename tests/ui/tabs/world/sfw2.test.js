@@ -14,6 +14,8 @@ test('W2: editPayload sends only changed fields with the right id key; nothing w
   assert.equal(editPayload('place', 'p1', { name: 'Cave', about: 'A pack note.' }, { name: 'Cave', about: 'A pack note.' }), null, 'a pack\'s note left as it is is not saved as yours');
   assert.deepEqual(editPayload('place', 'p1', { name: '', about: ' ' }, { name: 'Cave', about: 'Dry.' }), { place: 'p1', about: '' }, 'a blank line is cleared, a blank name kept');
   assert.equal(editPayload('place', 'p1', { about: 'One.\nTwo.' }, { about: 'One.\r\nTwo.' }), null);
+  assert.deepEqual(editPayload('place', 'p1', { at: ' 300 m east of Lockhead ' }, { at: undefined }), { place: 'p1', at: '300 m east of Lockhead' }, 'where it lies');
+  assert.equal(editPayload('place', 'p1', { at: '' }, { at: '300 m east of Lockhead' }), null, 'a blank one keeps what is there');
   assert.equal(editPayload('news', 'ev_1', { name: '  ' }, { name: 'A' }), null);
   assert.equal(editPayload('faction', 'f1', { name: 'B' }, { name: 'A' }), null, 'the Factions view and its editor are gone');
   assert.equal(editPayload('nope', 'x', { name: 'a' }, {}), null);

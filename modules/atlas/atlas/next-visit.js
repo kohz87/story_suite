@@ -8,24 +8,27 @@ import { findPlace, keyOf } from './domain.js';
 /** What the id of a place starts with that only the copy has. */
 export const NEW_PLACE = 'new:';
 
-// The state's atlas → the last visit asked of it ({ query, text, atlas }), so the many questions of one drawn page run it once.
+// The state's atlas → the last visit asked of it ({ text, packs, atlas }), so the many questions of one drawn page run it once.
 const seen = new WeakMap();
 
-/** The atlas with `payload` (an `atlas.visit`) run on it, or null when it cannot be. `packs`: what tells one set of packs from another (compared by identity). */
-export function afterVisit(atlas, payload, query, packs) {
-    const text = JSON.stringify(payload);
+/**
+ * The atlas with `payload` (an `atlas.visit`) run on it, or null when it cannot be. `packs`: what tells one set of packs from another (compared by
+ * identity); `map`: the reader's map settings, which say where north is for a place the story told the way to.
+ */
+export function afterVisit(atlas, payload, query, { packs, map } = {}) {
+    const text = JSON.stringify([payload, map]);
     const last = seen.get(atlas);
     if (last && last.text === text && last.packs === packs) return last.atlas;
-    const out = run(atlas, payload, query);
+    const out = run(atlas, payload, query, map);
     seen.set(atlas, { text, packs, atlas: out });
     return out;
 }
 
-function run(atlas, payload, query) {
+function run(atlas, payload, query, map) {
     const copy = structuredClone(atlas);
     let turn = 0;
     const ctx = {
-        rev: Number.MAX_SAFE_INTEGER, rng: () => ((turn += 1) * 0.6180339887) % 1, draft: () => copy, query,
+        rev: Number.MAX_SAFE_INTEGER, rng: () => ((turn += 1) * 0.6180339887) % 1, draft: () => copy, query, settings: () => ({ map }),
         fail: (_code, message) => { throw new Error(message); },
     };
     try {

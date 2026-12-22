@@ -11,6 +11,7 @@ const world = {
 
 test('with no scale set, km per map unit is read from the roads (median km ÷ straight distance, less the road factor)', () => {
   assert.equal(atlasView(world, '', { map: {} }).kmPerUnit, 10);
+  assert.equal(atlasView(world, '', { map: { kmPerUnit: 1 } }).kmPerUnit, 10, 'the default setting, as the host always sends it, is no scale set');
 });
 
 test("the reader's own Km per map unit wins; too few measured roads falls back to the default", () => {

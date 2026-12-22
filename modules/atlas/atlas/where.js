@@ -9,12 +9,12 @@ const finite = place => Number.isFinite(place?.x) && Number.isFinite(place?.y);
  * The point `{ x, y }` of a joined-world place (world.js) the code can vouch for, or null: a pack's, the reader's, one the story told
  * (`+ landmark … | at: 12 km north of …`, a route's `way:`), or one the map set beside the town it is in (a town whose own point is vouched
  * for). A point the map only guessed (`auto` with no parent: the middle of the region, or beside the last place) is not, so no compass
- * word is made from it. `packHas(name)`: whether a pack gives that place coordinates (they win over a guessed point, world.js).
+ * word is made from it. One told from its town (`off`) is worth what the town's point is. `packHas(name)`: whether a pack gives that place coordinates (they win over a guessed point, world.js).
  */
 export function trustedPoint(place, { atlas, world, packHas = () => false } = {}, depth = 0) {
     if (!finite(place)) return null;
     const own = place.atlasId ? atlas?.places?.[place.atlasId] : null;
-    if (!own?.auto || packHas(place.name) || (place.aliases ?? []).some(packHas)) return { x: place.x, y: place.y };
+    if ((!own?.auto && !own?.off) || packHas(place.name) || (place.aliases ?? []).some(packHas)) return { x: place.x, y: place.y };
     // (as deep as world.js follows a chain of auto-placed parents)
     const up = own.parent && depth <= 3 ? world?.find?.(own.parent) : null;
     return up && up.id !== place.id && trustedPoint(up, { atlas, world, packHas }, depth + 1) ? { x: place.x, y: place.y } : null;

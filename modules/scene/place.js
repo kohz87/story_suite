@@ -4,7 +4,7 @@
 import { labelOf } from './domains/common.js';
 import { cleanName } from './names.js';
 import { foldKey } from '../../core/text.js';
-import { MAX_NAME, MAX_PRESENT, PLACE_ABOUT_CHARS } from './constants.js';
+import { MAX_NAME, MAX_PRESENT, PLACE_ABOUT_CHARS, PLACE_AT_CHARS } from './constants.js';
 import { companions } from './present.js';
 import { unbornAmong, unbornProblem } from './unborn.js';
 import { clearLook } from './you-look.js';
@@ -37,14 +37,16 @@ function packPlaceKind(ctx, name) {
 // region is kept unless the line says otherwise. Who was
 // present stays behind: after a move only the people named in `with` (they came along) are here, and
 // the story adds whoever it meets there (`+ present`). The same place keeps everyone; `with` adds to them.
-export function setPlace(ctx, { name, kind, region, about, with: along }, { keepPresent = false, departed = [], fromMap = false } = {}) {
+export function setPlace(ctx, { name, kind, region, about, at, with: along }, { keepPresent = false, departed = [], fromMap = false } = {}) {
     const scene = ctx.draft('scene');
     const fromPlace = scene.place.name;
     const written = field(ctx, name, 'name');
     if (!written) ctx.fail('INVALID', 'A place needs a name.');
     const given = { kind: field(ctx, kind, 'kind'), region: field(ctx, region, 'region') };
     // A new spot named in town, with no travel, is in that town and is no settlement itself (place-inside.js; a reply marked `placeInside`).
-    const inside = ctx.carrier?.rules?.includes('placeInside') ? filedInside(ctx, scene.place, { name: written, ...given }) : null;
+    // (told in km from another place, on a reply marked `placeAt`: it lies outside the town)
+    const lies = ctx.carrier?.rules?.includes('placeAt') && typeof at === 'string' ? at.replace(/\s+/g, ' ').trim().slice(0, PLACE_AT_CHARS).replace(/\p{Cs}$/u, '') : '';
+    const inside = ctx.carrier?.rules?.includes('placeInside') && !/^\d+(?:\.\d+)?\s*km\s/i.test(lies) ? filedInside(ctx, scene.place, { name: written, ...given }) : null;
     const placeName = inside?.name ?? written;
     if (inside) given.kind = inside.kind;
     const moved = placeName.toLowerCase() !== scene.place.name.toLowerCase();
@@ -64,11 +66,13 @@ export function setPlace(ctx, { name, kind, region, about, with: along }, { keep
     // What a new place is, for the map (a reply marked `placeAbout`): kept beside the place until the party moves on; the atlas saves it at its visit.
     const said = ctx.carrier?.rules?.includes('placeAbout') && typeof about === 'string' ? about.replace(/\s+/g, ' ').trim().slice(0, PLACE_ABOUT_CHARS).replace(/\p{Cs}$/u, '') : '';
     const kept = said || (moved ? '' : scene.place.about);
+    const keptAt = lies || (moved ? '' : scene.place.at);   // (where it lies, for the map: kept as `about` is)
     scene.place = {
         name: placeName,
         kind: given.kind ?? fromKnown('kind') ?? (moved ? field(ctx, packPlaceKind(ctx, placeName), 'kind') ?? '' : scene.place.kind),
         region: given.region ?? fromKnown('region') ?? scene.place.region,
         ...(kept ? { about: kept } : {}),
+        ...(keptAt ? { at: keptAt } : {}),
     };
     const keys = list => new Set(list.map(person => person.toLowerCase()));
     const cameKeys = keys(came);
@@ -93,7 +97,7 @@ export function setPlace(ctx, { name, kind, region, about, with: along }, { keep
     };
 }
 
-/** `~ place Name | kind | region | about: what a new place is | with: who came along` (or `+ place`). */
+/** `~ place Name | kind | region | about: what a new place is | at: where it lies | with: who came along` (or `+ place`). */
 export function capturePlace(ctx, line) {
     if (line?.op !== '~' && line?.op !== '+') {
         ctx.fail('INVALID', `"${line?.op} place" is not a change the scene understands; use ~ place Name.`);
@@ -107,6 +111,7 @@ export function capturePlace(ctx, line) {
         kind: labelOf(line, 'kind', 'type'),
         region: labelOf(line, 'region', 'area'),
         about: line.text ? null : labelOf(line, 'about'),   // ("Oakham — Back Room" is read as Oakham: the line is about the room)
+        at: line.text ? null : labelOf(line, 'at'),
         with: labelOf(line, 'with', 'present'),
     }, { keepPresent, departed: keepPresent ? ctx.carrier.assistLeft : [], fromMap: Boolean(ctx.carrier?.rules?.includes('placeFromMap')) });
 }

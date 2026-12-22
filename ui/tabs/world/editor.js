@@ -9,11 +9,12 @@ const STATES = ['looming', 'ongoing', 'resolved'];
 // kind → the command, the id key, and the text fields (key, label, long?) the form offers.
 const KINDS = Object.freeze({
   news: { command: 'chronicle.edit', idKey: 'id', noun: 'news', fields: [['name', 'Title'], ['summary', 'What happened', true], ['state', 'State', 'state'], ['place', 'Place']] },
-  place: { command: 'atlas.edit', idKey: 'place', noun: 'place', fields: [['name', 'Name'], ['kind', 'Kind'], ['region', 'Region'], ['about', 'What it is', true]] },
+  place: { command: 'atlas.edit', idKey: 'place', noun: 'place', fields: [['name', 'Name'], ['kind', 'Kind'], ['region', 'Region'], ['about', 'What it is', true], ['at', 'Where it lies', 'at']] },
 });
 
 // (a text box gives back \n for a pack's \r\n: the same text)
 const plain = value => String(value ?? '').replace(/\r\n?/g, '\n').trim();
+const AT_HINT = 'Like 300 m east of Lockhead, or 12 km north of Thousand Sails.';
 const HINT = { news: 'A blank field keeps what is there.', place: 'A blank field keeps what is there; a blank "What it is" takes yours away. The narrator is told it when you are there.' };
 
 /** The payload of changed fields only (a blank text keeps the old one, but a blank `about` clears it); null when nothing changed. `values` and `current` are { field: text }. */
@@ -36,6 +37,7 @@ function wayOut(target, done) {
 
 function control(kind, value) {
   if (kind === 'state') return editSelect({ value: STATES.includes(value) ? value : 'ongoing', options: STATES });
+  if (kind === 'at') return editInput({ value: value ?? '', maxLength: 120 });
   return kind === true ? editArea({ value: value ?? '', rows: 3 }) : editInput({ value: value ?? '' });
 }
 
@@ -62,7 +64,7 @@ export function openWorldEditor(ctx = {}, target) {
   };
   const ended = wayOut(target, async payload => { if (await done(payload)) win.close(); });
   const form = h('div', { class: 'qsheet wsheet', dataset: { edit: target.kind, id: target.id } },
-    ...spec.fields.map(([key, label]) => editField(label, inputs[key])),
+    ...spec.fields.map(([key, label]) => editField(label, inputs[key], { hint: key === 'at' ? AT_HINT : null })),
     h('p', { class: 'ew-hint' }, `${HINT[target.kind]} Changes are kept as written by you.`),
     ended);
   win = openEditWindow(ctx, {

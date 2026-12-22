@@ -303,4 +303,7 @@ export const RULE_LINES = Object.freeze({
     // by sessions, at least 1 each from a week up and 1 in all under a week, and training alone stops at Expert (skills/train-pool.js, train-pay.js); each line's receipt keeps
     // what it was paid. Static: an older reply's lines pay by sharedTraining, or up to 60 each, and pass Expert, as they did.
     trainMonths: () => false,
+    // (owner, 22 Dec) `~ place Name | at: 12 km north of Place` (in a town `300 m east of Spot`) says where a new place lies: kept beside the place (scene/place.js) and saved
+    // as its point at its visit (atlas capture-parts/told-place.js); one told in km is not filed inside the town the party is in. Static: an older reply's `at:` label stays unused.
+    placeAt: () => false,
 });

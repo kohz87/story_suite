@@ -35,6 +35,7 @@
 // And its second fix round of 21 Dec (restock a listed one with ~, the supply's grain example shortened to make room), patched by script in place.
 // And for the rule mark `skillRoom` of 22 Dec only (two lines of the mark list), checked in the diff.
 // And for the rule mark `trainMonths` of 22 Dec only (two lines of the mark list), checked in the diff.
+// And for the rule mark `placeAt` of 22 Dec (two lines of the mark list) and the place line's `at:` words, by script in place, checked in the diff.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

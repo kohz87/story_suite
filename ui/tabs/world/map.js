@@ -133,7 +133,13 @@ export function mapCard(world, state, act, ctx = {}) {
   let lay = null;
   let gestures = null;
   const view = { far: [] };   // places a fit left off the map (shown as counts at the edges)
-  const opening = () => openBox(places, { ratio: ratio(), px: px(), limits, tripIds: tripIds() });
+  const opening = () => {
+    const open = openBox(places, { ratio: ratio(), px: px(), limits, tripIds: tripIds() });
+    // (a place out of town is drawn clear of a town's ring: the view opens on where you are drawn)
+    const here = places.find(p => p.here && p.outside);
+    const drawn = here ? layoutGroups(places, groups, open, scale(open), limits.min).pos.get(here.id) : null;
+    return drawn ? { ...open, x: open.x + drawn.x - here.x, y: open.y + drawn.y - here.y } : open;
+  };
   let vb = opening();
   const fitTo = (pts, all) => {
     const fit = fitView(pts, { ratio: ratio(), px: px(), min: limits.min, all });

@@ -23,7 +23,7 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount', 'itemHead', 'mountOwners', 'npcRole', 'giveMany', 'wornLine', 'sharedTraining', 'oneSkill', 'itemSibling', 'learnedIds', 'itemWeight', 'longTag', 'rankTasks', 'skillRoom', 'trainMonths'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount', 'itemHead', 'mountOwners', 'npcRole', 'giveMany', 'wornLine', 'sharedTraining', 'oneSkill', 'itemSibling', 'learnedIds', 'itemWeight', 'longTag', 'rankTasks', 'skillRoom', 'trainMonths', 'placeAt'];
 // A record's own `mv` and `reply: true` are newer than that build too (gear is always on), and the map's `atlas.here` of 18 Dec (where the story
 // went last; its op on a visit's record and the field in the state; checked: without these, only it differed).
 const HERE_OP = item => item?.path === '/domains/atlas/here';
@@ -56,8 +56,8 @@ const MOVE_OUT = text => text.replace(/ When moving out of a place and taking wh
 const AMMO = ' Arrows, bolts and the like are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.';
 // (and the item grammar's ", sold or given away" of 12 Dec)
 const SOLD = ['when used up, lost, sold or given away', 'when used up or lost'];
-// (and the place line's `about:` of 13 Dec)
-const ABOUT = ['region: wider area | about: what it is and what can be done or found there, in one short line (kind, region and about only', 'region: wider area (kind and region only'];
+// (and the place line's `about:` of 13 Dec and `at:` of 22 Dec)
+const ABOUT = ['region: wider area | about: what it is and what can be done or found there, in one short line | at: 12 km north of Place, in a town 300 m east of Spot, from a known one by the way travelled (these four only for a place new to the map) | with: who came along (the rest stay behind). A spot in a town is Town / Spot', 'region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot'];
 // (and the 120 characters of the `~ you` line's outfit and look of 14 Dec)
 const LOOK_ROOM = text => text.replace(/(clothes look now|gone at the next move) \(at most 120 characters\)/g, '$1 (at most 60 characters)');
 // (and the Director's "Who knows what" line of 14 Dec)

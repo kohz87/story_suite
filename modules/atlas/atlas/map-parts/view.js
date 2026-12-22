@@ -2,8 +2,9 @@
 
 import { keyOf } from '../domain.js';
 import { placeLine } from '../parent.js';
+import { isOutside } from './outside.js';
 import { iconFor, label } from './icons.js';
-import { mapSettings } from '../../places-parts/settings.js';
+import { DEFAULT_MAP, mapSettings } from '../../places-parts/settings.js';
 import { regionReader } from '../region-key.js';
 import { tradeAt } from '../trade.js';
 import { roadScale } from '../where.js';
@@ -19,8 +20,9 @@ export const viewLayerOf = (place, regionKey = keyOf) => (place.layer ? layerKey
 /**
  * The atlas widget's data:
  * `{ places, routes, layers, layer, current, kinds, orient }` where
- * - places: `[{ id, name, aliases, region, kind, icon, plane, layer, x, y, visited, here, note, tags, cheap, dear }]`, every
- *   place but a hidden one the story has not reached (`x`/`y` null without coordinates);
+ * - places: `[{ id, name, aliases, region, kind, icon, plane, layer, x, y, visited, here, note, tags, cheap, dear, outside?, guessed?, told? }]`, every
+ *   place but a hidden one the story has not reached (`x`/`y` null without coordinates); `outside`: a place the story made out of town
+ *   (outside.js); `guessed`: its point is only the map's guess; `told`: the words that say where it lies;
  * - routes: `[{ from, to, kind, known }]` between those (`known`: both ends visited);
  * - layers: `[{ id, name, type: 'region' | 'plane' }]`, only those with at least one place, regions
  *   first, each by name; `layer`: the one to open on (the current place's, else '' for all);
@@ -51,6 +53,7 @@ export function atlasView(world, current = '', { map = {}, regions = [] } = {}) 
             plane: place.layer, layer, x: place.x, y: place.y, line: placeLine(place, world),
             parent: place.parent && ids.has(place.parent) ? place.parent : '', inside: inside.get(place.id) ?? 0, visited: visited.has(place.id), here: place.id === here?.id,
             note: place.note ?? '', tags: [...(place.tags ?? [])], cheap: [...(trade?.makes ?? [])], dear: [...(trade?.lacks ?? [])],
+            ...(isOutside(place) ? { outside: true } : {}), ...(place.guessed ? { guessed: true } : {}), ...(place.told ? { told: place.told } : {}),
         };
     });
     const routes = world.routes.filter(route => ids.has(route.from) && ids.has(route.to)).map(route => {
@@ -70,6 +73,7 @@ export function atlasView(world, current = '', { map = {}, regions = [] } = {}) 
         tidy: drawn.filter(place => place.source === 'atlas' && place.discovered && place.x === null).length,
         orient: { north: map?.north === 'down' ? 'down' : 'up', east: map?.east === 'left' ? 'left' : 'right' },
         // (how far one map unit is, so the page can say how far a district lies from its town's centre: the reader's own setting, else read from the pack's road lengths)
-        kmPerUnit: Number(map?.kmPerUnit) > 0 ? mapSettings(map).kmPerUnit : (roadScale(world, mapSettings(map).roadFactor) ?? mapSettings(map).kmPerUnit),
+        // The default setting is no scale of the reader's (where.js), else a spot told as 300 m would read as 50.
+        kmPerUnit: mapSettings(map).kmPerUnit !== DEFAULT_MAP.kmPerUnit ? mapSettings(map).kmPerUnit : (roadScale(world, mapSettings(map).roadFactor) ?? mapSettings(map).kmPerUnit),
     };
 }
