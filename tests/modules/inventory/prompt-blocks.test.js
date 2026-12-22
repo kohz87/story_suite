@@ -52,12 +52,12 @@ test('the tidy teaching is a block of its own (a reader who edited the older ite
     const { text, id } = byId('inventory.teach.tidy');
     assert.equal(id, 'inventory.teach.tidy');
     for (const form of ['- item Name | qty: how many', '- item Name | qty: how many | from: the place', '"~ item Frieze cloak | equipped: none"', '"equipped: cloak" puts it on', '"| left at: that place"']) assert.ok(text.includes(form), form);
-    assert.match(text, /^Add to an item already listed rather than naming it anew; keep one entry for each kind of food or fodder, and restock a listed one with ~, not \+ \(new qty or note\)\. /);
-    assert.match(text, /take the old ones off or write them gone in the same reply; a companion's old ones, write gone\.$/);
+    assert.match(text, /^Add to an item already listed rather than naming it anew; keep one entry per kind of food or fodder, and restock a listed one with ~, not \+ \(new qty or note\)\. /);
+    assert.match(text, /take the old ones off or write them gone in the same reply; a companion's, write gone\.$/);
     assert.equal(INVENTORY_PROMPT_BLOCKS.findIndex(block => block.id === 'inventory.teach.tidy'), 6, 'new, after the six older ones, not folded into an older block');
 });
 
 test('the weight teaching (itemWeight) is one short sentence of its own, last', () => {
     assert.equal(INVENTORY_PROMPT_BLOCKS.at(-1).id, 'inventory.teach.weight');
-    assert.equal(byId('inventory.teach.weight').text, 'For something new and not small, add the weight of one: "| weight: 30" for a bathtub, 6 a camping kit; not animals or carts.');
+    assert.equal(byId('inventory.teach.weight').text, 'For something new, add the weight of one, like "| weight: 2": 0 paper or ring, 1 jar, 2 coat, 3 sword, 5 armour, 6 camping kit, 30 bathtub; no animals or carts.');
 });

@@ -23,7 +23,7 @@ export const GEAR = Object.freeze({
     smallBlades: Object.freeze(['knife', 'dagger', 'dart', 'spike', 'dirk', 'stiletto']),
     smallBladeWeight: 1,
     // Paperwork: goods or material whose head noun is one of these (a whole word, plurals too; weight.js headNoun) weighs 0 by default.
-    paperwork: Object.freeze(['paper', 'parchment', 'ledger', 'pass', 'permit', 'licence', 'license', 'tally', 'chit', 'slip', 'warrant', 'writ', 'deed', 'receipt', 'ticket', 'voucher', 'invoice', 'letter', 'note', 'notice', 'scroll', 'map', 'contract', 'certificate', 'charter', 'manifest']),
+    paperwork: Object.freeze(['paper', 'parchment', 'ledger', 'pass', 'permit', 'licence', 'license', 'tally', 'chit', 'slip', 'warrant', 'writ', 'deed', 'receipt', 'ticket', 'voucher', 'invoice', 'letter', 'note', 'notice', 'scroll', 'map', 'contract', 'certificate', 'charter', 'manifest', 'document', 'page', 'sheet', 'bond', 'envelope', 'blueprint']),
 });
 
 /** A stat name as gear keeps it: upper case, and LUK (what gear's sixth stat was called before it was WIS) is WIS. Any other word is returned in upper case as it is. */

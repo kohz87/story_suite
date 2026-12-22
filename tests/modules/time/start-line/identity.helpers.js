@@ -50,7 +50,7 @@ const GIVEN = ' When someone hands, lends or sells something to you or your part
 // (And the Director lines' kind words of 4 Dec, "(kind first: ! agenda Name)".)
 const KIND_FIRST = ' (kind first: ! agenda Name)';
 // (and the camp sentence of 4 Dec, "When you make camp …")
-const CAMP = ' When you make camp or settle in somewhere and set gear out there (a tarp, bedroll, pot), write - item X | left at: the place for each thing set up, and + item X | from: the place when it is packed again.';
+const CAMP = ' When you camp or settle somewhere and set gear out (a tarp, bedroll, pot), write - item X | left at: the place for each thing set up, and + item X | from: the place when it is packed again.';
 // (and its two sentences of 16 Dec on moving out and leaving mounts or gear behind)
 const MOVE_OUT = text => text.replace(/ When moving out of a place and taking what was kept there,[^"]*? the line that stables it\./g, '');
 // (and the arrows sentence of 4 Dec)
@@ -83,7 +83,7 @@ const PIECE_WORDS = [
 ];
 const PIECES = text => PIECE_WORDS.reduce((out, [from, to]) => out.replace(from, to), text);
 // (and the weight sentence of 21 Dec, rule mark itemWeight)
-const WEIGHT = text => text.replace(/ For something new and not small, add the weight of one: [^;]*?; not animals or carts\./g, '');
+const WEIGHT = text => text.replace(/ For something new, add [^;]*?; no animals or carts\./g, '');
 const unsent = value => JSON.parse(PIECES(WEIGHT(TIDY(FIRST_BAG(MOVE_OUT(SKILL_REWORD(WHO_KNOWS(LOOK_ROOM(MOUNT_LINE(JSON.stringify(value)))))))))).replace(/<!-- ~ start [^>]*-->\\n/g, '').split(GIVEN).join('').split(KIND_FIRST).join('').split(CAMP).join('').split(AMMO).join('').split(SOLD[0]).join(SOLD[1]).split(ABOUT[0]).join(ABOUT[1]));
 
 async function host() {

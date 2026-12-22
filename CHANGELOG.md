@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The narrator now gives every new item a weight, small ones too, by a fixed scale of examples; documents, pages and envelopes weigh nothing.
 - Editing a wild place on the map now shows where it lies when the story gave its distance and direction on a landmark line.
 - When the story leaves out where a new wild place lies, the map now asks the narrator for the distance and direction on the next message instead of keeping a guess.
 - Map: zoom in on a town and it now grows to its true size, so its wards, spots and camps end where they really lie, with a small scale bar; a place the map only guessed shows as an empty dot.

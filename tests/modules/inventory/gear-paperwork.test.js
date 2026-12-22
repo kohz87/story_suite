@@ -8,7 +8,7 @@ const goods = name => ({ id: 'story/x', name, kind: 'goods' });
 test('the owner\'s papers weigh nothing, as goods or material, plurals too', () => {
     for (const name of ['Guild Tally Chit', 'Watchhouse Warrant', 'Hulkrow Warrant', 'Guild Promissory Note (30 Silver)', 'Inspector\'s Smuggling Note',
         'Sealed Letters', 'Gate Passes', 'Old Tallies', 'Ship\'s Manifest', 'Trade Licence', 'Land Deeds', 'Maps',
-        'Ledger of Debts', 'Watchhouse Warrant (Second)', 'Writ of the Harbour Master', 'Pass (Gate of Dawn)']) {
+        'Sealed Documents', 'Torn Page', 'Debt Bond', 'Envelope', 'Blueprints', 'Ledger of Debts', 'Watchhouse Warrant (Second)', 'Writ of the Harbour Master', 'Pass (Gate of Dawn)']) {
         assert.equal(weightFor(goods(name)), 0, name);
         assert.equal(weightFor({ ...goods(name), kind: 'material' }), 0, `${name} (material)`);
     }
