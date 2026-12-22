@@ -159,3 +159,15 @@ test('a place shown before it is saved is refused as before', async t => {
     assert.equal(out.ok, false);
     assert.match(out.message, /once your next message has put it on the map/);
 });
+
+test('a point saved as whole numbers can be told anew as a fraction', async t => {
+    const { host } = await start(t);
+    await host.send('We walk.', said('Willows.', COPSE));
+    await host.send('On.', said('We walk on.'));
+    const edit = async patch => host.sdk.command('atlas.edit', { place: on(host, 'Willow-Copse').id, ...patch }, { cause: 'ui' });
+    assert.equal((await edit({ x: 40, y: 40 })).ok, true);
+    const out = await edit({ at: '700 m south-west of Bluewatch Village' });
+    assert.equal(out.ok, true, out.message);
+    const { x, y } = on(host, 'Willow-Copse');
+    assert.ok(!Number.isInteger(x) && !Number.isInteger(y));
+});

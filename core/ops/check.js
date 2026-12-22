@@ -8,6 +8,8 @@ import { isPlainObject, jsonProblem } from './json.js';
 
 // Keys whose values must be IDs: `id`, and names ending in `Id` or `_id` (`stackId`, `owner_id`).
 const ID_KEY = /^(?:id|.+Id|.+_id)$/;
+// A map point is a measure, not a count: a place at (40, 40) may move to (40.25, 39.9).
+const MAP_POINT = /^\/domains\/atlas\/places\/[^/]+\/(?:x|y|off\/dx|off\/dy)$/;
 // Keys no value in the state may hold: copied with Object.assign or a for-in loop they would change
 // an object's prototype, and code reading them would get the language's own (QA #70).
 export const FORBIDDEN_KEYS = Object.freeze(['__proto__', 'constructor', 'prototype']);
@@ -22,7 +24,7 @@ export const FORBIDDEN_KEYS = Object.freeze(['__proto__', 'constructor', 'protot
  * * a key named `id` holds a well-formed ID (`it_k3f9a2qz` or `story/moonveil-trout`); a key ending
  *   in `Id` or `_id` holds one too, or null.
  * With `before` (the state the ops apply to), a number that replaces a whole number must be whole too,
- * at that path and anywhere inside the replaced value ("integers stay integers").
+ * at that path and anywhere inside the replaced value ("integers stay integers"); a place's point on the map is a measure and may take a fraction.
  */
 export function checkOps(ops, before = undefined) {
     if (!Array.isArray(ops)) return ['The changes are not a list.'];
@@ -86,7 +88,7 @@ function checkValue(value, key, path, errors) {
 
 function stayWhole(old, value, path, errors) {
     if (typeof old === 'number' && Number.isInteger(old)) {
-        if (typeof value === 'number' && !Number.isInteger(value)) errors.push(`${path} was a whole number and must stay one (got ${value}).`);
+        if (typeof value === 'number' && !Number.isInteger(value) && !MAP_POINT.test(path)) errors.push(`${path} was a whole number and must stay one (got ${value}).`);
         return;
     }
     if (Array.isArray(old) && Array.isArray(value)) {

@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: a place whose position was a round number can be given a new "Where it lies"; before, the second change could be refused.
 - Map: a new place now lies where the story says, such as 12 km north of the city or 300 m east of the locks, and a camp out of town is no longer drawn in the town's ring.
 - Map: a place's Edit has "Where it lies": write "300 m east of Lockhead" or "12 km north of Thousand Sails" and the map moves it there.
 - Map: a new place outside any town, such as a camp off the road, is marked "you are here" as soon as the reply arrives; before, the mark was missing until your next message.
