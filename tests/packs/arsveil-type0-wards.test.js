@@ -34,14 +34,14 @@ test('the roads still give 9.6 km a unit, and the narrator hears that Hulkrow li
     assert.match(line, /Hulkrow 500 m south\b/);
 });
 
-test('an old chat: the reader\'s point for Hulkrow and a spot told from it stay where they were', () => {
+test('an old chat: the reader\'s point for Hulkrow stays, and a spot told from Hulkrow goes with it', () => {
     const run = (state, type, payload, pack) => { const out = command(state, type, payload, { pack }); assert.equal(out.ok, true, out.message); return out.state; };
     const goTo = (state, name, more = {}) => run(deepFreeze({ ...state, domains: { ...state.domains, scene: { place: { name, kind: '', region: '' }, present: [] } } }), 'atlas.visit', { name, parents: true, near: true, ...more }, OLD);
     const seen = (state, name, pack) => { const { x, y } = query(state, 'atlas.view', {}, { pack }).places.find(place => place.name === name); return [x, y]; };
     let state = goTo(goTo(makeState(), 'Thousand Sails'), 'Thousand Sails / Hulkrow');
     state = goTo(state, 'Thousand Sails / Rag Barge', { kind: 'barge', at: '300 m east of Hulkrow' });
     assert.deepEqual(seen(state, 'Thousand Sails / Rag Barge', OLD), [40.03125, 40]);
-    assert.deepEqual(seen(state, 'Thousand Sails / Rag Barge', PACK), [40.03125, 40]);
+    assert.deepEqual(seen(state, 'Thousand Sails / Rag Barge', PACK), [40.03125, 39.948], 'it follows the ward');
     assert.deepEqual(seen(state, 'Thousand Sails / Hulkrow', PACK), [40, 39.948], 'a ward nobody moved takes the pack\'s new point');
     const told = run(state, 'atlas.edit', { place: 'Thousand Sails / Hulkrow', at: '500 m south of Thousand Sails' }, OLD);
     assert.deepEqual(seen(told, 'Thousand Sails / Hulkrow', PACK), seen(told, 'Thousand Sails / Hulkrow', OLD));
