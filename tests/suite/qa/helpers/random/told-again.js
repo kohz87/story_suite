@@ -14,7 +14,8 @@ function story(state, loose) {
     const { place = null, present = [], mounts = {} } = state?.domains?.scene ?? {};
     const things = {};
     for (const stack of Object.values(stacks)) { const key = [defs[stack.def]?.name, stack.owner, named(stack.place)].join('|'); things[key] = (things[key] ?? 0) + stack.qty; }
-    return { things, coin: wallets.party?.coin ?? 0, place: named(place?.name), present: canon(present), mounts: Object.values(mounts).map(({ name, where }) => `${name}: ${named(where)}`).sort() };
+    // (which of two equal pieces a loss takes goes by their ids, drawn anew in a chat told again: the order is no difference)
+    return { things: canon(things), coin: wallets.party?.coin ?? 0, place: named(place?.name), present: canon(present), mounts: Object.values(mounts).map(({ name, where }) => `${name}: ${named(where)}`).sort() };
 }
 
 // The places on the map before a reply. An edited reply keeps the visit its old text led to (a step between replies: atlas.visit), so its place stays
