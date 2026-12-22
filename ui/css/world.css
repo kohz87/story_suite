@@ -34,6 +34,8 @@
 .mp .spoke.hung{stroke:var(--su-muted);stroke-width:2px;stroke-dasharray:none}
 /* a place not visited yet is a fainter dot */
 .mp .pl.far:not(.ontrip) circle.b{opacity:.6}
+/* a place the map only guessed, once the town is drawn true to scale: an empty dot */
+.mp .pl.guess:not(.at,.ontrip) circle.b{fill:var(--su-panel2);stroke:var(--su-line)}
 .mp .pl .hit{stroke:none}
 /* strokes keep their screen width at any zoom */
 .mp :is(.road,.track,.river,.trip,.grid),.mp .pl circle.b{vector-effect:non-scaling-stroke}
@@ -46,6 +48,8 @@
 .mapbox .offmap[data-side="s"]{bottom:8px;left:50%;transform:translateX(-50%)}
 .mapbox .offmap[data-side="w"]{left:8px;top:50%;transform:translateY(-50%)}
 .mapbox .offmap[data-side="e"]{right:8px;top:50%;transform:translateY(-50%)}
+.mapbox .mapscale{position:absolute;left:10px;top:8px;z-index:1;display:grid;gap:2px;font:700 11px/1.2 var(--su-font);color:var(--su-text);opacity:.75;pointer-events:none}
+.mapbox .mapscale i{display:block;box-sizing:border-box;height:5px;border:1.5px solid currentColor;border-top:0}
 .mapbox .pulse{position:absolute;box-sizing:border-box;border:solid var(--su-accent);border-radius:50%;pointer-events:none;will-change:transform,opacity;animation:wpulse 2s infinite}
 /* the mock's pulse (r 14 to 30, opacity 1 to 0, 2 s, default ease) on the compositor: scale .483 to 1 (see ui/tabs/world/pulse.js), so the tab never lays out per frame */
 @keyframes wpulse{0%{transform:scale(.483);opacity:1}100%{transform:scale(1);opacity:0}}

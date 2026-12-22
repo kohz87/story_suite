@@ -5,6 +5,7 @@ What changed in each release, in short. The full record of every change is in [t
 ## Unreleased
 
 - When the story leaves out where a new wild place lies, the map now asks the narrator for the distance and direction on the next message instead of keeping a guess.
+- Map: zoom in on a town and it now grows to its true size, so its wards, spots and camps end where they really lie, with a small scale bar; a place the map only guessed shows as an empty dot.
 - Map: a camp near your town is no longer drawn past the next town: the map keeps the true order of distance, zooms in closer, and opens on your town with its wards spread out and the camps round it.
 - Map: "about 12 km north of", "12 kilometres" and a full stop at the end are now understood when the story or you say where a place lies.
 - Map: a ward or a lone place told from another ward now moves with it too, and your own "Km per map unit" is used for every distance, on the page and in what the narrator is told.

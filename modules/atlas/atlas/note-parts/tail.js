@@ -11,7 +11,8 @@ import { hereLine, mentionedLine, notedPlace } from './about-lines.js';
 import { THREADS_FEATURE } from '../../../time/tracker/threads.js';
 import { beastsLine } from './beasts-line.js';
 import { marketLine } from './market-line.js';
-import { NEW_PLACE_AT, PLACES_TAIL_BUDGET, askWhere, placesLine } from './places-line.js';
+import { NEW_PLACE_AT, askWhere } from './ask-place.js';
+import { PLACES_TAIL_BUDGET, placesLine } from './places-line.js';
 import { anchorOf, packRegions } from '../anchor.js';
 
 // Characters the line may take: Story Block estimates tokens as characters / 4.

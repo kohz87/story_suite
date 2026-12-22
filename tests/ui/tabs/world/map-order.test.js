@@ -1,37 +1,16 @@
 // The order of distance on the map (map-room.js, map-outside.js, map-open.js): a town fans only when its wards and the camps round it are drawn nearer than every place that truly lies farther, at every zoom.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { installFakeDom } from '../../helpers/dom.js';
+import { SAILS, SIZES, sailsWorld } from '../../helpers/sails.js';
 import { mapCard } from '../../../../ui/tabs/world/map.js';
 import { groupPlaces, layoutGroups } from '../../../../ui/tabs/world/map-groups.js';
 import { openingView } from '../../../../ui/tabs/world/map-open.js';
 import { roomOf } from '../../../../ui/tabs/world/map-room.js';
 import { zoomLimits } from '../../../../ui/tabs/world/map-view.js';
 
-const pack = JSON.parse(readFileSync(new URL('../../../../examples/packs/arsveil-type0/pack.json', import.meta.url), 'utf8'));
-const SAILS = 'Thousand Sails';
-// Ten places a story told, as the atlas put them (y grows north there): [name, kind, x, y, the ward it was told from].
-const TOLD = [
-  ['Ledger River Willow-Flats', 'wild', 40, 40.104167], ['Ledger Towpath Willow-Copse', 'wild', 40, 41.25],
-  ['Tallow-House', 'building', 39.989583, 39.947917, 'Hulkrow'], ["Bone-cutter's house", 'building', 40.015625, 39.947917, 'Hulkrow'],
-  ["Cooper's Rest", 'building', 40, 40.079167, 'Kettle Row'], ['Bake-house', 'building', 40.074269, 40.162269, 'Lockhead'],
-  ['Coal-lighters', 'ship', 40.089, 40.166583, 'Lockhead'], ['Rag Barge', 'vessel', 40, 39.96875, 'Hulkrow'],
-  ["Sailmakers' Steps", 'spot', 40.16675, 40, 'River Yard'], ['Spice-Lighter', 'vessel', 40.089, 40.187417, 'Lockhead'],
-];
-const SIZES = [[362, 400], [362, 702], [940, 860], [1280, 700]];
+const world = sailsWorld;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-
-function world(here) {
-  const places = pack.content.places.filter(p => !p.hidden && Number.isFinite(p.x) && Number.isFinite(p.y)).map(p => ({ id: p.id ?? p.name, name: p.name, kind: p.kind ?? '', x: p.x, y: -p.y, visited: true, here: false }));
-  const ward = name => places.find(p => p.name === `${SAILS} / ${name}`).id;
-  for (const [name, kind, x, y, from] of TOLD) {
-    const camp = kind === 'wild';
-    places.push({ id: name, name: camp ? name : `${SAILS} / ${name}`, kind, x, y: -y, visited: true, here: false, ...(camp ? { outside: true } : { from: ward(from) }) });
-  }
-  if (here) places.find(p => p.name === here).here = true;
-  return places;
-}
 const PLACES = world();
 const GROUPS = groupPlaces(PLACES);
 const { min, max } = zoomLimits(PLACES);
@@ -59,8 +38,10 @@ test('at every zoom no camp or spot is drawn farther from its town than a place 
         if (fanned.has(town.id)) for (const p of own) for (const q of others) if (dist(lay.pos.get(p.id), q) * (W / w) < 30 - 1e-6) wrong.add(`${W}x${H} ${p.name} on ${q.name}`);
         // the camps keep their own order
         for (let i = 1; i < camps.length; i += 1) if (dist(lay.pos.get(camps[i].id), town) < dist(lay.pos.get(camps[i - 1].id), town) - 1e-9) wrong.add(`${W}x${H} ${camps[i].name} before ${camps[i - 1].name}`);
+        // (a camp truly nearer than the farthest ward ends inside the town as it grows to its true size: Willow-Flats, 1 km out, inside Grand Bazaar, 2.7 km)
         const outermost = Math.max(0, ...(fanned.get(town.id) ?? []).map(p => dist(p, town)));
-        if (outermost) for (const c of camps) if (dist(lay.pos.get(c.id), town) < outermost) wrong.add(`${W}x${H} ${c.name} inside the fan of ${town.name}`);
+        const wide = Math.max(0, ...(GROUPS.subs.get(town.id) ?? []).map(p => dist(p, town)));
+        if (outermost) for (const c of camps) if ((dist(c, town) > wide || w >= room.fansBy * 2) && dist(lay.pos.get(c.id), town) < outermost) wrong.add(`${W}x${H} ${c.name} inside the fan of ${town.name}`);
       }
     }
     // each town with wards fans by the closest zoom
@@ -132,22 +113,34 @@ test('on a phone the camps drawn round the fanned town have their names, and so 
   assert.ok(names().some(name => name.startsWith(`${SAILS} · `)), 'folded and named');
 });
 
-test('two towns too near for any zoom to clear: they fan at the closest zoom regardless, and the zoom stops there', () => {
+test('two towns too near for any zoom to clear: they fan from 60 times closer regardless', () => {
   const twin = (id, x) => [{ id, name: id, kind: 'city', x, y: 0 }, ...Array.from({ length: 120 }, (_, i) => ({ id: `${id}${i}`, name: `${id} / Ward ${i}`, kind: 'district', x: x + 0.1 * Math.cos(i), y: 0.1 * Math.sin(i) }))];
   const places = [...twin('Left', 0), ...twin('Right', 1.8), { id: 'far', name: 'Far', kind: 'town', x: 900, y: 0 }, { id: 'off', name: 'Off', kind: 'town', x: 0, y: 900 }];
   const groups = groupPlaces(places);
   assert.deepEqual([...groups.subs.keys()], ['Left', 'Right']);
-  const { closest } = roomOf(places, groups, 362, 400);
+  const { closest, fansBy } = roomOf(places, groups, 362, 400);
   const least = zoomLimits(places).min;
   const lay = w => layoutGroups(places, groups, { x: 0, y: 0, w, h: (w * 400) / 362 }, 362 / w, least);
-  const [left, right] = lay(closest).fans;
+  const [left, right] = lay(fansBy).fans;
   assert.ok(left && right);
   assert.ok(Math.max(...left.subs.map(p => dist(p, left.hub))) > dist(left.hub, right.hub) / 2, 'no room for both, yet both fan');
-  assert.ok(closest >= least / 62, 'no closer than that');
-  assert.equal(lay(closest * 1.1).fans.length, 0);
+  assert.ok(fansBy >= least / 62, 'from no closer than that');
+  // (closer still each grows to its true size)
+  assert.ok(closest < fansBy);
+  assert.equal(lay(fansBy * 1.1).fans.length, 0);
 });
 
-test('where the towns have room the closest zoom is what it was', () => {
+test('where the towns have room they all fan where they did, and the closest zoom is as close as the nearest two known places need, guessed ones not counted', () => {
   const places = [{ id: 'a', name: 'A', kind: 'city', x: 0, y: 0 }, { id: 'w', name: 'A / Ward', kind: 'district', x: 0.1, y: 0 }, { id: 'b', name: 'B', kind: 'town', x: 900, y: 0 }, { id: 'c', name: 'C', kind: 'town', x: 0, y: 900 }];
-  for (const [W, H] of SIZES) assert.equal(roomOf(places, groupPlaces(places), W, H).closest, zoomLimits(places).min);
+  const guess = { id: 'g', name: 'A / Guess', kind: 'district', x: 0.001, y: 0, guessed: true };
+  for (const [W, H] of SIZES) {
+    const { fansBy, closest } = roomOf(places, groupPlaces(places), W, H);
+    assert.equal(fansBy, zoomLimits(places).min);
+    const px = (0.1 * W) / closest;
+    assert.ok(px >= 48 && px < 80, `the ward ${px} px from its town`);
+    const more = [...places, guess];
+    assert.ok(Math.abs(roomOf(more, groupPlaces(more), W, H).closest - closest) < closest * 0.3, 'a guess a stone\'s throw off asks for no more');
+  }
+  const guesses = places.map(p => (p.id === 'w' ? { ...p, guessed: true } : p));
+  assert.equal(roomOf(guesses, groupPlaces(guesses), 362, 400).closest, zoomLimits(guesses).min, 'only guesses: the zoom ends at the fan, as before');
 });

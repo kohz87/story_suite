@@ -15,21 +15,6 @@ const MAJOR = new Set(['capital', 'city']);
 const fold = text => ` ${String(text ?? '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 const proper = name => /^\p{Lu}/u.test(name.trim());
 
-/** Ends the "Where places lie" line, each turn: what a place new to the map needs on its line. */
-export const NEW_PLACE_AT = 'Going to a place new to the map: its ~ place line must say at: how far and which way from a known one.';
-
-/**
- * Asks where the scene's place lies when nothing said it, so the map has only a guess beside the last place ('' when it is known, a pack's, or
- * inside a town: a landmark line gives a point of its own, not one in the town).
- */
-export function askWhere(world, here, pointOf) {
-    const at = world.find(here);
-    if (!at || !at.atlasId || at.parent || at.name.includes(' / ') || pointOf(at)) return '';
-    // (a map with no known point has no place to tell it from)
-    if (!world.places.some(place => !place.hidden && pointOf(place))) return '';
-    return `The map does not know where ${at.name} lies. Write once, as the story went: + landmark ${at.name} | at: [how many] km [which way] of [a known place].`;
-}
-
 /** "about 70 km", rounded as a traveller would say it (to 1 km under 20, 5 under 100, 10 under 1,000, then 50). */
 export function aboutKm(km) {
     const step = km < 20 ? 1 : km < 100 ? 5 : km < 1000 ? 10 : 50;

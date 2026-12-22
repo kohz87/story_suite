@@ -32,11 +32,12 @@ test('a camp next to a town is no part of it and takes in nothing; without the f
 });
 
 test('folded or fanned, it is drawn clear of the town at its true bearing, its data as it was; a far one is not moved', () => {
-  for (const [wide, d] of [[1, 0.3], [6, 4]]) {
+  // (4: the zoom at which the town fans; closer in it grows to its true size, and a camp as near as its wards ends among them: map-grow.test.js)
+  for (const [wide, d] of [[4, 0.3], [6, 4]]) {
     const north = camp('North Camp', 40, -40 - d), ne = camp('NE Camp', 40 + d, -40 - d), far = camp('Far Camp', 40, -140);
     const l = lay(town(north, ne, far), wide);
     const ring = l.fans[0] ? px(l, l.fans[0].hub, l.fans[0].subs[0]) : 0;
-    assert.equal(l.fans.length, wide === 1 ? 1 : 0);
+    assert.equal(l.fans.length, wide === 4 ? 1 : 0);
     for (const place of [north, ne]) {
       const drawn = l.pos.get(place.id);
       assert.ok(Math.abs(angle(drawn) - angle(place)) < 1e-9, 'the true bearing');
