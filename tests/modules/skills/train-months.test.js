@@ -51,6 +51,16 @@ test('both numbers are settings, kept with the reply: changing them later change
     live('edited');
 });
 
+test('the most a skip can pay may be set to 2000: ten years pay by the month', async t => {
+    const { host, live } = await start(t);
+    host.settings.set('checks', 'trainSkipMost', 2000);
+    await host.send('1.', skip('June 2, 1210', train('Stealth', 900), train('Tracking', 900)));
+    const kept = receipts(host).filter(receipt => receipt.type === 'capture.train').map(receipt => receipt.decided);
+    assert.deepEqual(kept.map(each => each.most), [2000, 2000]);
+    assert.equal(kept[0].points + kept[1].points, 1217, '3652 days');
+    live('ten years');
+});
+
 test('training alone stops at Expert, and the receipt says so; a practice line still raises it', async t => {
     const { host, live } = await start(t, [{ name: 'Riding', rank: 'Master' }]);
     await host.send('1.', skip('June 2, 1204', train('Archery', 900), train('Riding', 100)));
