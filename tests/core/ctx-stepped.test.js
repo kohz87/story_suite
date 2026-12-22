@@ -1,7 +1,7 @@
 // ctx.stepped's mark (core/commands/ctx-stepped.js): the owner, the path, the bounds, and one stored step per count per command.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { markStepped } from '../../core/commands/ctx-stepped.js';
+import { firstStep, markStepped } from '../../core/commands/ctx-stepped.js';
 
 const registry = { domainOwner: domain => (domain === 'skills' ? 'skills' : 'other') };
 const fresh = () => ({ absolute: new Set(), anchored: new Map(), stepped: new Map() });
@@ -46,4 +46,15 @@ test('a count already set or anchored by this command is refused', () => {
     const anchored = fresh();
     anchored.anchored.set('/domains/skills/x', { period: 1, roll: 'same' });
     assert.equal(code(() => markStepped(anchored, base)), 'CONFLICT');
+});
+
+test('a first step goes on the add that makes the count; a map made with it is split, so the count has an add of its own', () => {
+    const step = { value: 9, by: 20, min: 0, max: 9 };
+    const own = [{ op: 'add', path: '/domains/p/gain/a b', value: 9 }];
+    assert.equal(firstStep(own, '/domains/p/gain/a b', step), true);
+    assert.deepEqual(own, [{ op: 'add', path: '/domains/p/gain/a b', ...step }]);
+    const made = [{ op: 'add', path: '/domains/p/gain', value: { 'a/b': 9 } }];
+    assert.equal(firstStep(made, '/domains/p/gain/a~1b', step), true);
+    assert.deepEqual(made, [{ op: 'add', path: '/domains/p/gain', value: {} }, { op: 'add', path: '/domains/p/gain/a~1b', ...step }]);
+    assert.equal(firstStep([], '/domains/p/gain/x', step), false);
 });

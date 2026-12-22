@@ -6,7 +6,7 @@ import { escapeKey, parsePath, valueAt } from './paths.js';
 import { clone, equal, isPlainObject } from './json.js';
 import { apply } from './apply.js';
 import { anchoredMove, isAnchored } from './anchored.js';
-import { isStepped, steppedMove, steppedValue } from './stepped.js';
+import { isFirstStep, isStepped, steppedMove, steppedValue } from './stepped.js';
 import { remakeHolders } from './holders.js';
 import { conditionsHold } from './conditions.js';
 
@@ -170,6 +170,7 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
     // (5 → 10 then 10 → 15 on a stack now holding 10 is 15 then 20; the second one stood as made and ended at 15).
     const ran = new Map();
     const out = [...seeded, ...remade.made];
+    const laid = out.length; // (those are in `state` already)
     for (const op of scratch ? scratchOps(state, remade.ops, scratch) : remade.ops) {
         // Rule (t): a thing the block brought (ctx.bring) is put back only when it is gone, and what would hold it is there.
         if (op?.ifGone === true && typeof op.path === 'string') {
@@ -271,7 +272,22 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
         return isPlainObject(node) && !Object.hasOwn(node, keys.at(-1));
     }
 
+    // `state` with what the block has done so far to the things at `paths` (and in or above them): what a step with a `less` reads, live and here.
+    function sofar(paths) {
+        const near = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+        const done = out.slice(laid).filter(op => typeof op?.path === 'string' && paths.some(path => near(op.path, path)));
+        return done.length ? apply(state, done) : state;
+    }
+
     function fit(op) {
+        // Rule (s) for a step whose top is less what a list says (`less`): the count and the list are read as the block's earlier ops leave them.
+        if (op?.less && (isStepped(op) || isFirstStep(op))) {
+            const here = sofar([op.path, op.less.list]);
+            const at = isStepped(op) ? valueAt(here, op.path) : undefined;
+            if (typeof at !== 'number') return fit({ ...op, ...(isStepped(op) ? { was: 0 } : {}), value: steppedValue(op, 0, here), by: undefined, less: undefined });
+            if (at !== op.was) moved(op.path);
+            return steppedMove(op, at, here);
+        }
         // Under something an earlier op in the list put there, the op stands as it was made.
         const earlier = op?.op === 'replace' && typeof op.was === 'number' && typeof op.value === 'number' && typeof op.path === 'string' ? ran.get(op.path) : undefined;
         if (typeof op?.path === 'string' && typeof op.was === 'number' && writtenAbove(op.path) && earlier === undefined) return op;
