@@ -7,6 +7,7 @@ import {
 import { packPlace, packWorld } from '../world.js';
 import { MAX_PLACES, MAX_ROUTES, NEW_PER_REPLY } from './limits.js';
 import { ensurePlace } from './places.js';
+import { MAX_TOLD } from './told-place.js';
 import { placeTold, routeKm, toldAt, wayOf } from './told-point.js';
 import { asText, queryOf } from './shared-helpers.js';
 
@@ -216,7 +217,8 @@ export function applyLandmarkLine(ctx, line) {
     // `at: 12 km north of Place`: a new place the story tells the way to, put on the map from that place (told-point.js).
     // (a reply not marked `placeAt` is read as it was when it came: whole words in km only)
     const marked = Boolean(ctx.carrier?.rules?.includes('placeAt'));
-    const told = marked || /^\s*\d+(?:\.\d+)?\s*km\s/i.test(asText(labels.at)) ? toldAt(labels.at) : null;
+    const words = marked ? asText(labels.at).replace(/[[\]<>]/g, '').replace(/\s+/g, ' ').trim() : labels.at;
+    const told = marked || /^\s*\d+(?:\.\d+)?\s*km\s/i.test(asText(labels.at)) ? toldAt(words) : null;
     const { place, created } = ensurePlace(atlas, ctx, pack, name, {
         discovered: true,
         region: said(labels.region),
@@ -228,7 +230,7 @@ export function applyLandmarkLine(ctx, line) {
         overwrite: true,
     });
     if (created && reply) place.made = reply;
-    if (told) placeTold(ctx, atlas, pack, place, { from: told.of, way: told.way, km: told.km, straight: true, loose: marked });
+    if (told) placeTold(ctx, atlas, pack, place, { from: told.of, way: told.way, km: told.km, straight: true, loose: marked, words: marked ? words.slice(0, MAX_TOLD) : '' });
     const about = [place.kind, place.region].filter(Boolean).join(', ');
     return { summary: `${place.name}${about ? ` (${about})` : ''} is on the map.`, narrate: false, data: { place: place.id, created } };
 }

@@ -30,6 +30,22 @@ export function whereFrom(place, town, kmPerUnit, ward = null) {
   const point = POINTS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
   return cap(`${Number(kmPerUnit) > 0 ? `${farText(units * Number(kmPerUnit))} ` : ''}${point} of the centre of ${town.name}`);
 }
+/**
+ * Words for a known place out of town whose own words were not kept ("16 km north of Willow-Copse"), for its Edit box: from the nearest known place of
+ * `places` that lies due one of the eight ways from it, so the words sent back give the same point. '' when there is none or no scale.
+ */
+export function whereOutside(place, places, kmPerUnit) {
+  if (!place?.outside || place.guessed || !(Number(kmPerUnit) > 0)) return '';
+  let best = null;
+  for (const from of places) {
+    if (from.id === place.id || from.guessed || from.name.includes(' / ') || (from.plane ?? '') !== (place.plane ?? '')) continue;
+    const dx = Number(place.x) - Number(from.x), dy = Number(from.y) - Number(place.y), units = Math.hypot(dx, dy), turn = Math.atan2(dy, dx) / (Math.PI / 4);
+    if (!(units * Number(kmPerUnit) >= 0.01) || Math.abs(turn - Math.round(turn)) > DUE || (best && best.units <= units)) continue;
+    best = { units, text: `${farText(units * Number(kmPerUnit))} ${POINTS[(Math.round(turn) + 8) % 8]} of ${from.name}` };
+  }
+  return best?.text ?? '';
+}
+const DUE = 0.01;   // an eighth of a turn is 1: within half a degree of the way named
 const cap = text => (text ? text[0].toUpperCase() + text.slice(1) : text);
 
 /** Words how far a place is from you along the planned trip, or null when it is not on the trip (or is where you are). */

@@ -118,7 +118,7 @@ export function atlasTail(view) {
     // What this place is and what is cheap and dear there (in the wild: what lives there), and where places lie (as the crow flies) with what the named ones are: each its own room in the part's budget; the last optional line is the first to go when the tail is full.
     const noted = notedPlace(world, here);
     const said = [view?.chat?.lastUser, view?.chat?.lastReply].filter(text => typeof text === 'string').join('\n');
-    const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4 - NEW_PLACE_AT.length - 1 });
+    const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4 });
     // (a place the narrator gave no `at:` is asked for while the scene is there; the landmark line that answers is the threads feature's)
     const canTell = typeof view?.feature !== 'function' || view.feature(THREADS_FEATURE) !== false;
     const ask = canTell ? askWhere(world, here, pointOf) : '';

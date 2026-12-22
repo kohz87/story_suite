@@ -98,7 +98,7 @@ test('nothing without a place, a point for it, or an atlas; the tail stays withi
     assert.deepEqual(part.context.tail(view(makeState({ place: '' }))), { lines: [], optional: [] });
     assert.deepEqual(tailAt('Nowhere Special'), []);
     const long = tailAt('Bluewatch Village', { said: PACK.places.map(place => place.name).join(', ') })[1];
-    assert.ok(long.length <= 400, long);
+    assert.ok(long.replace(/ Going to a place new to the map: .*$/, '').length <= 400, long);
 });
 
 test('in a town its own spots have the line\'s room first; a place asked about comes next, the far cities last', () => {

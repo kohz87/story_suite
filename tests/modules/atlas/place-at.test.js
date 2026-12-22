@@ -173,8 +173,15 @@ test('a renamed anchor breaks nothing: the old name still finds it, and a loop t
 test('a wild place told without at: is asked for each turn until a landmark line says where it lies; the reminder ends the places line', () => {
     const tail = (state, name, feature) => atlasTail({ state: at(state, name), query: (query_, args) => queryFor(PACK)(state, query_ === 'scene.place' ? 'none' : query_, args), settings: () => ({}), chat: {}, ...(feature ? { feature } : {}) }).optional.join('\n');
     const guessed = visit(start(), 'Copse', '', 'wild');
-    assert.match(tail(guessed, 'Copse'), /^The map does not know where Copse lies\. [^\n]*\+ landmark Copse \| at: /);
+    assert.match(tail(guessed, 'Copse'), /^The map does not know where Copse lies\. Write \+ landmark Copse once[^\n]*\(Sails, (?:Weir, Ford|Ford, Weir)\)\. The form: at: 5 km east of Sails\.$/m);
     assert.doesNotMatch(tail(guessed, 'Copse', () => false), /does not know/);
+    // (a place told from a guess is asked for with places the map knows; a building is not asked for)
+    assert.match(tail(visit(guessed, 'Hollow', '3 km east of Copse', 'wild'), 'Hollow'), /where Hollow lies[^\n]*\(Sails, /);
+    assert.doesNotMatch(tail(visit(start(), 'Old Cellar', '', 'cellar'), 'Old Cellar'), /does not know/);
+    for (const words of ['[12] km [north] of [Sails]', '12 km north of the Sails.']) {
+        const got = line(guessed, `+ landmark Copse | at: ${words}`, { ...options, carrier: { rules: ['placeAt'] } }).state;
+        assert.doesNotMatch(tail(got, 'Copse'), /does not know/, words);
+    }
     const told = line(guessed, '+ landmark Copse | at: 12 km north of Sails', { ...options, carrier: { rules: ['placeAt'] } }).state;
     assert.doesNotMatch(tail(told, 'Copse'), /does not know/);
     assert.match(tail(told, 'Copse'), /Where places lie from Copse[^\n]* must say at: how far and which way from a known one\.$/m);

@@ -11,6 +11,7 @@ const TURN = 0.6;        // a dot that turns a radian round the town takes at le
 const BESIDE_PX = 48;    // where one stands that truly shares its point with another: this far from it, round it
 const LATE_COST = 25;
 const BACK_COST = 0.5;   // a px a dot goes back towards the town
+const ROOM_TO_TURN = 1.5;  // a guess needs this much zoom past where it could first be true, to come there clear of the others
 const LEAST_ROOM = 2;    // the growth takes at least this much zoom
 const TINY = 1e-6;       // map units: nearer than this is the same point
 const size = p => Math.hypot(p.x, p.y);
@@ -102,7 +103,7 @@ function planned(members, first, last) {
     const m = { ...raw, up: raw.up ? out.get(raw.up.id) : null };
     const begin = Math.min(Math.max(first, m.up && m.up.end < Infinity ? m.up.end : first), last);
     const width = m.least === Infinity ? 1 : 1 + TURN * Math.abs(turnOf(m.off, m.beside ?? less(m.truly, m.up?.truly ?? { x: 0, y: 0 })));
-    const soon = Math.min(Math.max(m.least, begin * width), last), from = Math.min(begin, soon / width);
+    const soon = Math.min(Math.max(m.least, begin * width), last), from = Math.max(first, Math.min(begin, soon / width));   // (none sets off before the fan opens)
     let best = null;
     const ends = m.least === Infinity ? [Infinity] : [...new Set(LATER.map(by => Math.min(soon * by, last)))];
     for (const end of ends) for (const wait of end === Infinity ? [0] : WAIT) {
@@ -128,7 +129,9 @@ function planned(members, first, last) {
  * scale } }. The town grows more slowly than the map zooms until the two meet, so nothing of it passes another town that lies farther.
  * One whose true point is the town's own stays where the fan has it.
  */
-export function growthOf(members, { from, to }) {
+export function growthOf(given, { from, to }) {
+  // (a guess that could stand at its point only closer in than the map goes keeps its place in the fan: on its way it would lie on the others)
+  const members = given.map(m => (m.guessed && m.least * ROOM_TO_TURN > to ? { ...m, least: Infinity } : m));
   const wards = members.filter(m => !m.camp);
   const edge = Math.max(0, ...wards.map(m => m.far)) * NEAR;
   const inside = members.filter(m => !m.camp || m.far <= edge), beyond = members.filter(m => m.camp && m.far > edge).sort((a, b) => a.far - b.far);

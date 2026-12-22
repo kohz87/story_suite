@@ -9,7 +9,9 @@
 import { DEFAULT_PACES, MODERN_PACES, mapSettings } from '../../places.js';
 import { round3 } from '../domain.js';
 import { packPlace, worldOf } from '../world.js';
+import { anchorPlace } from '../told-from.js';
 import { kmScale, trustedPoint } from '../where.js';
+import { plainWords } from './told-place.js';
 import { MAX_TOLD_KM, stepOf } from './told-words.js';
 
 export { toldAt, wayOf } from './told-words.js';
@@ -37,11 +39,11 @@ export function routeKm(route, era = 'pre-modern') {
 /**
  * Puts atlas place `place` (a draft) `km` along the road (straight line: km ÷ the road factor; `straight`: km is already straight) the
  * `way` from atlas or pack place `from` (a name), when the story may: `place` is no pack's and has no point the code vouches for (none,
- * or the map's guess), and `from` has one. Its point is then the story's (no `auto` mark). `loose`: a full stop after the name is
- * passed over. `back`: the way is from `place` to `from`
+ * or the map's guess), and `from` has one. Its point is then the story's (no `auto` mark). `loose`: a full stop after the name and
+ * "the" before it are passed over; `words`: what the line said, kept with the place. `back`: the way is from `place` to `from`
  * (a route line's first place is the new one). Returns whether it was placed.
  */
-export function placeTold(ctx, atlas, pack, place, { from, way, km, straight = false, back = false, loose = false }) {
+export function placeTold(ctx, atlas, pack, place, { from, way, km, straight = false, back = false, loose = false, words = '' }) {
     if (!place || !stepOf(way, 1, {}) || !(km > 0 && km <= MAX_TOLD_KM) || packPlace(pack, place.name)) return false;
     const settings = typeof ctx?.settings === 'function' ? ctx.settings() : {};
     const map = mapSettings(settings?.map);
@@ -49,7 +51,7 @@ export function placeTold(ctx, atlas, pack, place, { from, way, km, straight = f
     const packHas = name => Number.isFinite(packPlace(pack, name)?.x);
     const vouched = entry => trustedPoint(entry, { atlas, world, packHas });
     const self = world.find(place.id);
-    const origin = world.find(from) ?? (loose ? world.find(String(from).replace(/\s*\.$/, '')) : null);
+    const origin = world.find(from) ?? (loose ? anchorPlace(world, from, null) : null);
     const start = origin && origin.id !== self?.id ? vouched(origin) : null;
     if (!start || (self && vouched(self)) || (place.off && !place.auto)) return false;
     // (no scale the map can vouch for: the setting's, so the story's own places still lie the km it told from one another)
@@ -61,5 +63,7 @@ export function placeTold(ctx, atlas, pack, place, { from, way, km, straight = f
     delete place.off;
     delete place.told;
     delete place.auto;
+    // (the line's own words, for the place's Edit, as a place line's are kept)
+    if (words && !place.parent) place.told = plainWords(words, origin);
     return true;
 }

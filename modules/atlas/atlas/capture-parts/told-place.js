@@ -20,7 +20,7 @@ const finite = place => Number.isFinite(place?.x) && Number.isFinite(place?.y);
 const round6 = value => Math.round(value * 1e6) / 1e6;
 
 // The words as they are kept and shown: without "about", or a full stop that is no part of the name.
-function plainWords(text, from) {
+export function plainWords(text, from) {
     const plain = toldDistance(text).plain;
     return [from.name, ...(from.aliases ?? [])].some(name => name.endsWith('.')) ? plain : plain.replace(/\s*\.$/, '');
 }

@@ -5,7 +5,8 @@ const OUT = 1.33;
 const CLOSE = 0.5;     // one press in on a town that is spread out; a press out undoes it
 
 /**
- * The view `next` (a zoom of `prev`) moved so that the place drawn nearest to the pointer goes where a zoom about the pointer takes it: that is `next` itself where the map is true to scale.
+ * The view `next` (a zoom of `prev`) moved so that the place drawn nearest to the pointer goes where a zoom about the pointer takes it: that is `next` itself where the map is true to scale;
+ * one drawn larger than life keeps its px from the pointer (its town grows far less than the map, so a gap grown with the map would carry it off).
  * `lay(vb)`: the layout at a view; `W`: the map's px width; `from`, `to`: the pointer { fx, fy } before and after, as fractions of the box. `hold`: the place keeps its spot on the
  * screen instead (the zoom buttons, which have no pointer).
  */
@@ -17,9 +18,9 @@ export function followZoom(prev, next, { lay, W, from, to = from, hold = false }
     const x = (p.x - prev.x) * s - at.x, y = (p.y - prev.y) * s - at.y, d = Math.hypot(x, y);
     if (!near || d < near.d) near = { id: p.id, x, y, d };
   }
-  const place = near && lay(next).pos.get(near.id);
+  const after = near && lay(next), place = after?.pos.get(near.id);
   if (!place) return next;
-  const k = hold ? 1 : t / s;
+  const k = hold || after.off?.has(near.id) ? 1 : t / s;
   return { ...next, x: place.x - (to.fx * W + near.x * k) / t, y: place.y - (to.fy * next.h * t + near.y * k) / t };
 }
 

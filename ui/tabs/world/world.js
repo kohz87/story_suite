@@ -1,7 +1,7 @@
 // Composes the World tab: the map over the Route, Here and now and Nearby boxes, the place sheet, and the destination and travel type the reader picked.
 import { h } from '../../kit/dom.js';
 import { mapCard, markSelected } from './map.js';
-import { placeSheet } from './place-sheet.js';
+import { placeSheet, whereOutside } from './place-sheet.js';
 import { openMapWindow } from './map-window.js';
 import { worldView } from './world-view.js';
 import { groupPlaces } from './map-groups.js';
@@ -70,7 +70,7 @@ export function worldTab(world = {}, ctx = {}) {
     // The sheet shows what is there now: the place's own fields.
     edit(target) {
       const item = anyPlace(target?.id);
-      return ctx.edit?.({ ...target, current: { name: item?.name, kind: item?.kind, region: item?.region, about: item?.note, at: item?.told } });
+      return ctx.edit?.({ ...target, current: { name: item?.name, kind: item?.kind, region: item?.region, about: item?.note, at: item?.told ?? whereOutside(item, data.places, data.kmPerUnit) } });
     },
     openPlace(id) {
       const place = anyPlace(id);

@@ -74,6 +74,9 @@ test('a landmark on a reply without the mark is read as it was then: km only, no
     // (a thousands comma is a distance on a marked reply, a point on an older one, as it was read then)
     assert.deepEqual(point('1,650 km east of Auvoth', ['placeAt']), point('1650 km east of Auvoth', ['placeAt']));
     assert.deepEqual(point('1,650 km east of Auvoth', []), [1, 650]);
+    // (its words are kept for the place's Edit, on a marked reply)
+    const told = rules => place(lines(makeState({ place: 'Auvoth' }), '+ landmark Old Kiln | at: about 10 km east of the Auvoth.', { ...opts, carrier: { rules } }).state, 'Old Kiln').told;
+    assert.deepEqual([told(['placeAt']), told([])], ['10 km east of the Auvoth', undefined]);
 });
 
 test('the story never moves a place the code already vouches for, a pack place, or one told from a place with no point; the same line gives the same point', () => {

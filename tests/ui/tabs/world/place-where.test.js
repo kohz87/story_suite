@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom } from '../../helpers/dom.js';
-import { whereFrom } from '../../../../ui/tabs/world/place-sheet.js';
+import { whereFrom, whereOutside } from '../../../../ui/tabs/world/place-sheet.js';
 import { worldTab } from '../../../../ui/tabs/world/world.js';
 
 const town = { name: 'Auvoth', x: 100, y: 100 };
@@ -40,4 +40,16 @@ test('the sheet the map opens has the scale and the ward', () => {
     return terms.includes('Where') ? tab.querySelectorAll('.kv dd')[terms.indexOf('Where')].textContent : null;
   };
   assert.deepEqual(['h', 'b', 'g', 'c'].map(where), ['200 m south of the centre of Auvoth', '100 m north of Hulkrow', "Not known yet: the map's guess", null]);
+});
+
+test('a known place out of town with no words kept has them for its Edit box, from the nearest known place due one of the eight ways', () => {
+  const at = (id, x, y, more = {}) => ({ id, name: id, x, y, ...more });
+  const copse = at('Copse', 40, -41.25, { outside: true }), ridge = at('Ridge', 40, -42.917, { outside: true });
+  const places = [at('Sails', 40, -40), at('Sails / Row', 40, -42.9), at('Oxbow', 38, -49), at('Guess', 40, -42.8, { outside: true, guessed: true }), copse, ridge];
+  assert.equal(whereOutside(ridge, places, 9.6), '16 km north of Copse');
+  assert.equal(whereOutside(copse, places, 9.6), '12 km north of Sails');
+  assert.equal(whereOutside(places[3], places, 9.6), '', 'a guess has none');
+  assert.equal(whereOutside(places[0], places, 9.6), '', 'nor a town');
+  assert.equal(whereOutside(ridge, places, undefined), '');
+  assert.equal(whereOutside(at('Off', 41, -44, { outside: true }), [places[0]], 9.6), '', 'none lies due one of the eight ways');
 });

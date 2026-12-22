@@ -8,6 +8,7 @@ import { footBox, scaleLength } from '../../../../ui/tabs/world/map-corners.js';
 import { followZoom, pressZoom } from '../../../../ui/tabs/world/map-hold.js';
 import { groupPlaces, layoutGroups, panAbove } from '../../../../ui/tabs/world/map-groups.js';
 import { openingView } from '../../../../ui/tabs/world/map-open.js';
+import { roomOf } from '../../../../ui/tabs/world/map-room.js';
 import { mapFrame } from '../../../../ui/tabs/world/world-map-frame.js';
 import { zoomLimits } from '../../../../ui/tabs/world/map-view.js';
 
@@ -69,6 +70,27 @@ test('a zoom about the pointer is the plain one where the map is true, and follo
   assert.ok(Math.abs(fan.px) < 1e-6, 'the ward under the pointer stays there');
   const near = about(ward, 11000, 1.05, 10);
   assert.ok(Math.abs(near.got.x - near.next.x) * 11000 < 1e-3 && Math.abs(near.got.y - near.next.y) * 11000 < 1e-3);
+});
+
+test('wheeling in beside a ward, its gap to the pointer stays small all the way until it is true, so it never leaves the view', () => {
+  const places = sailsWorld(), groups = groupPlaces(places), least = zoomLimits(places).min;
+  for (const [W, H] of [[940, 860], [362, 702]]) {
+    const lay = vb => layoutGroups(places, groups, { ...vb, h: (vb.w * H) / W }, W / vb.w, least);
+    const town = places.find(p => p.name === SAILS), { fansAt, closest } = roomOf(places, groups, W, H);
+    for (const name of ['Lockhead', 'Westgate', 'Grand Bazaar']) {
+      const id = places.find(p => p.name === `${SAILS} / ${name}`).id;
+      let vb = { w: W / fansAt.get(town.id) }; vb.h = (vb.w * H) / W;
+      const p = lay({ ...vb, x: 0, y: 0 }).pos.get(id);
+      vb = { ...vb, x: p.x - vb.w / 2 + (12 * vb.w) / W, y: p.y - vb.h / 2 };
+      while (vb.w > closest * 1.001) {
+        const w = Math.max(closest, vb.w / 1.1), next = { x: vb.x + (vb.w - w) / 2, y: vb.y + ((vb.w - w) * H) / W / 2, w, h: (w * H) / W };
+        const was = lay(vb).off.has(id);
+        vb = followZoom(vb, next, { lay, W, from: { fx: 0.5, fy: 0.5 } });
+        const q = lay(vb).pos.get(id), gap = Math.hypot(((q.x - vb.x) * W) / vb.w - W / 2, ((q.y - vb.y) * W) / vb.w - H / 2);
+        assert.ok(gap <= 60, `${W} ${name}: ${Math.round(gap)} px at ${vb.w} (${was ? 'larger than life' : 'true'})`);
+      }
+    }
+  }
 });
 
 test('a guessed dot is marked once the town is true to scale and not on the fan', () => {

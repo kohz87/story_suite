@@ -10,5 +10,6 @@
 export { GRAMMAR, STATIC_TEXT, TAIL_BUDGET, TRIP_TAIL_BUDGET } from './note-parts/grammar.js';
 export { ABOUT_TAIL_BUDGET } from './note-parts/about-lines.js';
 export { MARKET_TAIL_BUDGET } from './note-parts/market-line.js';
+export { ASK_TAIL_BUDGET } from './note-parts/ask-place.js';
 export { PLACES_TAIL_BUDGET } from './note-parts/places-line.js';
 export { atlasTail, routesLine, scenePlace, tripTail } from './note-parts/tail.js';

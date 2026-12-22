@@ -135,3 +135,14 @@ test('a guessed spot ends at its saved point, marked as a guess; before that it 
   assert.deepEqual([dots(all[0]).guess, dots(all.at(-1)).guess, dots(all.at(-1)).exact], [false, true, true]);
   assert.ok(all.at(-1).dots.every(p => p.id === 'guess' || !p.guess));
 });
+
+test('a town of untold spots only keeps them apart at every zoom, also with a camp told near it', () => {
+  const town = { id: 't', name: 'Weir', kind: 'town', x: 10, y: 10, visited: true, here: false };
+  const spots = Array.from({ length: 6 }, (_, i) => { const at = childOffset(`weir / spot ${i}`); return { id: `s${i}`, name: `Weir / Spot ${i}`, kind: 'spot', x: 10 + at.dx, y: 10 + at.dy, visited: true, here: false, guessed: true }; });
+  const far = { id: 'far', name: 'Ford', kind: 'town', x: 60, y: 40, visited: true, here: false }, camp = { id: 'c', name: 'Camp', kind: 'wild', x: 10, y: 7, visited: true, here: false, outside: true };
+  for (const [W, H] of SIZES) for (const more of [[], [camp]]) for (const step of steps([town, far, ...spots, ...more], 'Weir', W, H)) {
+    if (!step.lay.fans.some(fan => fan.hub.id === 't')) continue;   // (still folded into its marker)
+    const gap = Math.min(...pairs(step.dots).map(([a, b]) => away(a, b)));
+    assert.ok(gap >= 26, `${W}, ${more.length}: ${Math.round(gap)} px at ${step.s}`);
+  }
+});
