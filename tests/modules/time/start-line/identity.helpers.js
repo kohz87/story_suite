@@ -58,7 +58,7 @@ const AMMO = ' Arrows, bolts and the like are their own item in the quiver: + it
 // (and the item grammar's ", sold or given away" of 12 Dec)
 const SOLD = ['when used up, lost, sold or given away', 'when used up or lost'];
 // (and the place line's `about:` of 13 Dec and `at:` of 22 Dec)
-const ABOUT = ['region: wider area | about: what it is and what can be done or found there, in one short line | at: 12 km north of Place, in a town 300 m east of Spot, from a known one by the way travelled (these four only for a place new to the map) | with: who came along (the rest stay behind). A spot in a town is Town / Spot', 'region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot'];
+const ABOUT = ['region: wider area | about: what it is, what to do or find there, one short line | at: 12 km north of known Place as travelled, in town 300 m east of Spot (these four only if new to the map) | with: who came (the rest stay). A spot in a town is Town / Spot, own kind', 'region: wider area (kind and region only for a place not yet on the map) | with: who came along (the rest stay behind). A spot inside a town is written Town / Spot with its own kind'];
 // (and the 120 characters of the `~ you` line's outfit and look of 14 Dec)
 const LOOK_ROOM = text => text.replace(/(clothes look now|gone at the next move) \(at most 120 characters\)/g, '$1 (at most 60 characters)');
 // (and the Director's "Who knows what" line of 14 Dec)
