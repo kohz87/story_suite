@@ -205,7 +205,7 @@ test('atlas.place: the trip from the current place by known routes (travel.js), 
     assert.equal(query(state, 'atlas.place', { name: 'Nowhere' }, { pack: PACK }), null);
     // Two hops by known routes.
     const two = query(at(state, 'Inspection Quay'), 'atlas.place', { name: 'Reedmere' }, { pack: PACK });
-    assert.deepEqual([two.trip.hops, two.trip.by, two.trip.km], [2, ['street', 'river'], 90.2]);
+    assert.deepEqual([two.trip.hops, two.trip.by, two.trip.km], [2, ['street', 'river road'], 90.2]);
 });
 
 test('the shapes the chronicle part reads stay: atlas.place { region } by name, atlas.routes { otherName } by place', () => {
