@@ -8,6 +8,7 @@ import { bagText } from '../../../modules/inventory/bag-text-serialize.js';
 import { planBagText } from '../../../modules/inventory/bag-text-plan.js';
 import { textLoads } from '../../../modules/inventory/bag-tree-loads.js';
 import { bagTree } from '../../../modules/inventory/bag-tree.js';
+import { bagTabTree } from '../../../ui/select/bag-tree-view.js';
 import { reload, clone } from '../../core/helpers/timeline.js';
 import { skillsModule } from '../../../modules/skills/module.js';
 import { SKILLS_FEATURE } from '../../../modules/skills/feature.js';
@@ -189,4 +190,11 @@ test('a skill changed before the take in the same block: the take is judged as t
   const live = await same(t, host, 'one block');
   assert.equal((await host.sdk.reread(host.ctx.chat.length - 1)).ok, true);
   assert.deepEqual([notes(), await same(t, host, 're-read') === live], [1, true]);
+});
+
+test('the Bag tab\'s bar says what the container holds of the skill\'s room, not of its own number', async t => {
+  const host = await story(t);
+  await host.send('Fill.', reply('Filled.', ['+ item Tin cup | weight: 6 | qty: 3 | in: Hollow']));
+  const bar = bagTabTree(editOf(host).model, { reader: 'Rav' })[0].subs.find(sub => sub.title === 'Hollow');
+  assert.equal(bar.tags[0].text, 'bag 18 / 60');
 });

@@ -1,4 +1,4 @@
-// A weight written in the Bag's Edit, in a real chat (made-up names): the Bag shows it back, the load follows, a pack or story weight goes back to the default, a
+// A weight written in the Bag's Edit, in a real chat (made-up names): the Bag shows it back, the load follows, the narrator's weight goes back to the default, a
 // new line has it, a bad one refuses the whole Save, and replay equals live through a reload, a swipe and back, a Re-read and deletes of earlier replies.
 import test from 'node:test';
 import assert from 'node:assert/strict';

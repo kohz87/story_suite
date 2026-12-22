@@ -18,7 +18,8 @@ export function weighStacks(items, refs) {
       const weight = pieces.reduce((sum, stack) => sum + unit(stack) * (at.get(stack)?.qty ?? 0), 0);
       return { weight, each: pieces.every(stack => unit(stack) === unit(pieces[0])) ? unit(pieces[0]) : null };
     },
-    carrier: row => (row.story ? 0 : unit(refs[row.line - 1]?.carrier)),
+    // ("Sack x2" with something in it is one container of two sacks, and both weigh)
+    carrier: row => { const stack = refs[row.line - 1]?.carrier; return row.story ? 0 : unit(stack) * (at.get(stack)?.qty ?? 0); },
   };
 }
 
@@ -30,10 +31,12 @@ export function weighText(parsed, model = {}) {
   const known = new Set(units.keys());
   for (const item of items) if (Number.isSafeInteger(item.weight)) units.set(low(item.name), item.weight);
   const unit = name => units.get(low(name)) ?? units.get(low(numbered(name))) ?? 1;
+  const boxes = new Map((model.items ?? []).filter(item => item.carrier).map(item => [low(item.name), item.qty]));
+  const lots = name => boxes.get(low(name)) ?? boxes.get(low(numbered(name))) ?? 1;
   const keepsakes = new Set((model.people ?? []).flatMap(person => (person.keepsakes ?? []).map(entry => `${person.id}\u0000${low(entry.name)}`)));
   // (a keepsake is one item whatever it is called; a stack a companion owns and wears weighs what it does)
   const kept = row => row.root.kind === 'keep' && !row.root.inventory && !row.carrier && (keepsakes.has(`${row.owner}\u0000${low(row.name)}`) || !known.has(low(row.name)));
-  return { item: row => line(kept(row) ? 1 : unit(row.name), row.qty), carrier: row => (row.story ? 0 : unit(row.name)) };
+  return { item: row => line(kept(row) ? 1 : unit(row.name), row.qty), carrier: row => (row.story ? 0 : unit(row.name) * lots(row.name)) };
 }
 
 /** What each carrier of `parsed` holds, all the way down (a bag in it with its own weight): Map key → weight. */

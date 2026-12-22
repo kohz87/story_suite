@@ -50,6 +50,9 @@ async function draw(page, theme) {
     const { createTabViews } = await import('/ui/shell/tab-views.js');
     const { bagTableFixture } = await import('/ui/fixtures/bag-table.js');
     const { bagTabTree } = await import('/ui/select/bag-tree-view.js');
+    const { bagText } = await import('/modules/inventory/bag-text-serialize.js');
+    const { parseBagText } = await import('/modules/inventory/bag-text-parse.js');
+    const { textLoads } = await import('/modules/inventory/bag-tree-loads.js');
     const { suite } = globalThis.storySuiteHarness;
     const vm = bagTableFixture({ rpg: true });
     const like = vm.edit.items.find(item => item.stack === 'salt');
@@ -60,6 +63,7 @@ async function draw(page, theme) {
     add('bars', 'Hammered copper trade bars', { inside: 'pouch', qty: 12, weight: 12, ownWeight: 12, baseWeight: 1 });
     vm.edit.skillRooms = [{ name: 'Hollow', skill: 'Hollow', room: 40 }];
     vm.tree = bagTabTree(vm.edit, { reader: 'Rav' });
+    vm.loads = textLoads(parseBagText(bagText(vm.edit, { reader: 'Rav' }).text, { reader: 'Rav', people: vm.edit.people }), vm.edit, 'Rav');
     const port = { command: async () => ({ ok: true }), query: async () => null };
     const old = document.querySelector('#hx-frame .bag-table');
     const el = createTabViews({ port, doc: document, openWindow: spec => suite().window(spec), refresh: () => {} })('bag', vm);
@@ -95,7 +99,13 @@ test.describe('at each width, four pages at a time', { concurrency: 4 }, () => {
         await page.waitForSelector('#hx-frame .bag-table');
         await draw(page, theme);
       await shot('bag-top');
-        const row = page.locator('#bag-under-test .bag-row[data-stack="bars"]');
+        const sums = await page.evaluate(() => {
+        const mine = document.querySelector('#bag-under-test details.bag-carried');
+        const add = (at, read) => [...mine.querySelectorAll(at)].reduce((sum, node) => sum + Number(read(node)), 0);
+        return [parseInt(document.querySelector('#bag-under-test .bt-who b').textContent, 10), add('.bag-weight', node => node.firstChild.data) + add('.bag-tag.own', node => node.textContent.replace('weighs ', ''))];
+      });
+      assert.equal(sums[0], sums[1], 'the rows and bars sum to the load at the top');
+      const row = page.locator('#bag-under-test .bag-row[data-stack="bars"]');
         await row.scrollIntoViewIfNeeded();
         const at = async cell => row.locator(cell).boundingBox();
         const [qty, weight, desc, whole] = [await at('.bag-qty'), await at('.bag-weight'), await page.locator('.bag-row[data-stack="tub"] .bag-desc').boundingBox(), await row.boundingBox()];

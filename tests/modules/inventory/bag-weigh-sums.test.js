@@ -27,7 +27,7 @@ async function story(t) {
   await writePeople(host, [WREN]);
   await host.send('Go.', reply('Loaded.', [
     '+ mount Piebald ox | kind: ox | where: with the party', '+ mount Sleet | kind: horse | where: led by Wren', '+ mount Dun | kind: pony | where: with the party',
-    '+ item Canvas pack | kind: bag | weight: 3', '+ item Oilskin pouch | kind: bag | in: Canvas pack', '+ item Tin cup | weight: 6 | qty: 3 | in: Canvas pack', '+ item Sealing wax | qty: 2 | in: Oilskin pouch',
+    '+ item Canvas pack | kind: bag | weight: 3', '+ item Oilskin pouch | kind: bag | in: Canvas pack', '+ item Sack | weight: 2 | qty: 2', '+ item Pear | qty: 4 | in: Sack', '+ item Tin cup | weight: 6 | qty: 3 | in: Canvas pack', '+ item Sealing wax | qty: 2 | in: Oilskin pouch',
     '+ item Iron Sword | kind: weapon | equipped: weapon', '+ item Throwing knife | kind: weapon', '+ item Throwing knife | kind: weapon', '+ item Travel permit', '+ item Millstone | weight: 9 | on: Piebald ox',
     '+ item Sack of oats | qty: 3 | on: Sleet', '+ item Salt block | weight: 4 | on: Dun']));
   await host.send('Go.', reply('Stabled.', ['~ mount Dun | where: stabled at the Reed Barn']));
@@ -56,6 +56,7 @@ test('a bar says what it holds of its room, a bag in it with its own weight; ove
   const pouch = model.items.find(item => item.name === 'Oilskin pouch').weight;
   assert.equal(tagOf(tree, 'Oilskin pouch').text, `bag 2 / ${room('Oilskin pouch')}`);
   assert.equal(tagOf(tree, 'Canvas pack').text, `bag ${18 + pouch + 2} / ${room('Canvas pack')}`);
+  assert.deepEqual(tree.flatMap(subsOf).find(sub => sub.title === 'Sack').tags.map(tag => tag.text), [`bag 4 / ${room('Sack')}`, 'weighs 4'], 'two sacks as one container both weigh');
   assert.deepEqual(['Piebald ox', 'Sleet', 'Dun'].map(name => tagOf(tree, name).text), [`mount 9 / ${room('Piebald ox')}`, `mount 3 / ${room('Sleet')}`, `mount 4 / ${room('Dun')}, stabled`]);
   const answer = await host.sdk.command('inventory.bagEdit', { carriers: { set: [{ stack: stacksNamed(host, 'Canvas pack')[0].id, carry: 5 }] } });
   assert.equal(answer.ok, true, answer.message);
