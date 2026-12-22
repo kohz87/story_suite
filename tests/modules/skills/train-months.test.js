@@ -75,6 +75,20 @@ test('a companion has a pool of their own, by the same rule and the same stop', 
     live('companion');
 });
 
+test('a companion at Expert 99 or above gains nothing from training, and the receipt says why', async t => {
+    const { host, live, companion, reread } = await start(t);
+    await companion([{ name: 'Lightning', description: 'calls it down', rank: 3, progress: 99 }, { name: 'Singing', description: '', rank: 4, progress: 10 }]);
+    await host.send('1.', skip('Aug 31, 1200', train('Lightning', 9, 'Sai'), train('Singing', 9, 'Sai')));
+    const now = () => ['Lightning', 'Singing'].map(name => abilityPoints(host, name));
+    assert.deepEqual(now(), [399, 410]);
+    assert.deepEqual(cards(host), ['Lightning', 'Singing'].map(name => `Sai: ${name}: no training gain, training alone stops at Expert, only real use takes it further`));
+    const kept = () => receipts(host).filter(receipt => receipt.type === 'capture.train').map(receipt => receipt.decided?.points);
+    assert.deepEqual(kept(), [15, 15]);
+    live('at the stop');
+    await reread();
+    assert.deepEqual([now(), kept()], [[399, 410], [15, 15]]);
+});
+
 test('a reply made before the mark pays as it did, past Expert too, and re-reads so', async t => {
     const { host, live, reread } = await start(t, [{ name: 'Riding', rank: 'Expert', progress: 90 }]);
     const restore = unmarked(host, 'trainMonths');

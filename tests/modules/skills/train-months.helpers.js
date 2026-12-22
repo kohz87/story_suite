@@ -18,7 +18,7 @@ export async function start(t, extra = []) {
     const director = createModule({ host: { settings: id => sdk?.settings(id) ?? {}, substitute: text => text } });
     const made = await begin(t, [director]);
     sdk = made.host.sdk;
-    made.host.settings.set('story-director', 'tracker.maxJump', 10000); // (the longest jump the reader allows is 30 days until they raise it)
+    made.host.settings.set('story-director', 'tracker.maxJump', 3650); // (the longest jump the reader allows is 30 days until they raise it)
     await made.host.send('Begin.', reply('The yard is dark.', '~ time June 2, 1200, 08:00 am'));
     const skills = [...NAMES.map(name => ({ name, rank: 'Novice' })), ...extra];
     assert.equal((await sdk.command('skills.apply', { write: 'wr_train001', skills }, { cause: 'ui' })).ok, true);
