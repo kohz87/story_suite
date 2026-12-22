@@ -6,6 +6,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 - Arsveil-Type0 0.1.27: six districts lie where their streets say: Lockhead, River Yard, Charter Rise and Westgate nearer the centre of Thousand Sails, Red Lock Quay and the Oasis Gate; import the pack again.
 - Arsveil-Type0 0.1.26: every ward of a town now has its own place on the map, such as Hulkrow 500 m south of the centre, so distances and directions told from it are right; import the pack again.
+- Map: a spot told from a ward, such as 150 m east of Hulkrow, now hangs by that ward and moves with it, and its sheet says the exact distance; only a place the map guessed says it is not known yet.
 - Map: a place whose position was a round number can be given a new "Where it lies"; before, the second change could be refused.
 - Travel: going by land beside a river now takes a walk's, ride's or wagon's time, not the boat's (Thousand Sails to Oxbow Court: 5 days on foot, 3 by boat), and a camp off the road is as far as the map says.
 - Map: a new place now lies where the story says, such as 12 km north of the city or 300 m east of the locks, and a camp out of town is no longer drawn in the town's ring.

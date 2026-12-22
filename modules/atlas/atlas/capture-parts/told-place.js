@@ -3,8 +3,8 @@
 // so it follows the town as every spot does (world.js); one outside saves its point. A point told from a guessed one stays `auto` (guessed).
 
 import { mapSettings } from '../../places.js';
-import { keyOf, revOf } from '../domain.js';
-import { parentOf } from '../parent.js';
+import { revOf } from '../domain.js';
+import { anchorPlace, townOf } from '../told-from.js';
 import { kmScale, trustedPoint } from '../where.js';
 import { packPlace, worldOf } from '../world.js';
 import { stepOf, toldAt } from './told-words.js';
@@ -17,35 +17,6 @@ export const TOWN_KM = 20;
 const finite = place => Number.isFinite(place?.x) && Number.isFinite(place?.y);
 // (finer than a point's three decimals: a map unit may be 100 km, and the story says metres)
 const round6 = value => Math.round(value * 1e6) / 1e6;
-const CENTRE = /^(?:the )?(?:(?:town|city|village)(?:'?s)? )?(?:town|city|village|cent(?:re|er))$/i;
-
-// A place's names under its town, as keys: "Thousand Sails / Lockhead" is "lockhead" in Thousand Sails; its other names count, and the town's.
-function shortKeys(world, place, town) {
-    const names = [place.key ?? keyOf(place.name), ...(place.aliases ?? []).map(keyOf)];
-    const heads = [town.key ?? keyOf(town.name), ...(town.aliases ?? []).map(keyOf)].map(head => `${head} / `);
-    const cut = names.map(name => heads.filter(head => name.startsWith(head)).map(head => name.slice(head.length))[0]).filter(Boolean);
-    if (place.parent !== town.id) return cut.length ? [...cut, ...names] : [];
-    const part = parentOf(place.name, world);
-    return [...cut, ...names, ...(part?.parent?.id === town.id ? [keyOf(part.part)] : [])];
-}
-
-// The place `text` names for a place in `town` (null: outside any): the town's own spots by their short name first, then a full name, then the
-// town by a word for it ("the town", "the centre"); outside, a spot's short name when only one place has it. Never a pack's hidden place.
-function anchorPlace(world, text, town) {
-    const named = String(text).replace(/['’]s cent(?:re|er)$/i, '');
-    const keys = [...new Set([named, named.replace(/^the\s+/i, '')].map(keyOf))].filter(Boolean);
-    const seen = world.places.filter(place => !place.hidden);
-    const inTown = town ? seen.find(place => place.id !== town.id && shortKeys(world, place, town).some(key => keys.includes(key))) : null;
-    if (inTown) return inTown;
-    const full = keys.map(key => world.find(key)).find(place => place && !place.hidden);
-    if (full) return full;
-    if (town) return CENTRE.test(String(text).trim()) ? town : null;
-    const short = seen.filter(place => place.name.includes(' / ') && keys.includes(keyOf(place.name.split(' / ').slice(1).join(' / '))));
-    return short.length === 1 ? short[0] : null;
-}
-
-const townOf = (world, place) => (place.parent ? world.find(place.parent) : null)
-    ?? (place.name.includes(' / ') ? world.find(place.name.split(' / ')[0]) : null);
 
 // Whether `place` lies where it does because of the place `id`: told from it, or inside it, however many steps back.
 function leansOn(world, place, id, seen = new Set()) {
@@ -66,7 +37,8 @@ export function tellPlace(ctx, atlas, pack, place, words, { reader = false } = {
     const said = toldAt(text);
     if (!said) return `"${text}" cannot be read as where a place lies: write it like 300 m east of Lockhead, or 12 km north of Thousand Sails.`;
     const map = mapSettings(typeof ctx?.settings === 'function' ? ctx.settings()?.map : undefined);
-    const world = worldOf(atlas, pack);
+    // (with each spot where it is now: one told from a ward that was moved since lies by that ward)
+    const world = worldOf(atlas, pack, map);
     const self = world.find(place.id);
     const town = townOf(world, self);
     const from = anchorPlace(world, said.of, town);

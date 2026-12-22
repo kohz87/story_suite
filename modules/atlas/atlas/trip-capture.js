@@ -123,7 +123,7 @@ export function applyTripLine(ctx, line) {
 
     const atlas = ctx.draft('atlas');
     const pack = packWorld(queryOf(ctx));
-    const world = worldOf(atlas, pack);
+    const world = worldOf(atlas, pack, map);
     const end = world.find(destination);
     if (!end || end.hidden) return ctx.fail('NOT_FOUND', `${destination} is not on the map. Add it with + landmark or + route.`);
     const vias = [];

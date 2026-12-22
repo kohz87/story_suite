@@ -103,8 +103,8 @@ export function atlasTail(view) {
     const here = scenePlace(view).name;
     if (!here.trim()) return { lines: [], optional: [] };
     const pack = packOf(view);
-    const world = worldOf(atlas, pack);
     const map = mapSettings(settingsOf(view).map);
+    const world = worldOf(atlas, pack, map);
     const packHas = name => { const found = packPlace(pack, name); return Number.isFinite(found?.x) && Number.isFinite(found?.y); };
     const pointOf = place => trustedPoint(place, { atlas, world, packHas });
     let line = routesLine(world, here, { map, pointOf });

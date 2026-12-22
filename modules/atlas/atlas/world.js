@@ -11,6 +11,7 @@
 import { isDeepFrozen } from '../../../core/ops/freeze.js';
 import { beastReader } from './beasts.js';
 import { boatOnly } from './bank-road.js';
+import { followTold } from './told-from.js';
 import { tradeReader } from './trade.js';
 import { PACK_NODE, childOffset, cleanName, cleanWord, isRecord, keyOf, orderedPlaces, orderedRoutes, round3 } from './domain.js';
 
@@ -140,11 +141,18 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
  * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js), `beasts`: the names of what lives there (beasts.js), `storyMade`: no pack has it.
  * `guessed`: its point is only the map's guess (or told from one); `told`: the words that say where it lies.
+ * `map`: the reader's map settings; with them a spot told from a ward of its town lies by where that ward is now and has `toldFrom`, the ward's id
+ * (told-from.js); without them it lies at its saved point.
  * `hidden`: a pack's hidden or secret place the story has not reached; maps and search leave it out.
  * The state's own atlas (frozen) gives the same joined world each time it is asked with the same packs, so every question about one reply
  * builds it once; it is frozen. A command's working copy is joined afresh on every ask.
  */
-export function worldOf(atlas, pack = { places: [], routes: [] }) {
+export function worldOf(atlas, pack = { places: [], routes: [] }, map = null) {
+    const world = savedWorld(atlas, pack);
+    return map ? followTold(world, atlas, map) : world;
+}
+
+function savedWorld(atlas, pack) {
     if (!isDeepFrozen(atlas) || !atlas || !Array.isArray(pack.places)) return joinWorld(atlas, pack);
     let last = joined.get(atlas);
     if (!last || last.places !== pack.places || last.routes !== pack.routes || last.livesOf !== pack.livesOf) {

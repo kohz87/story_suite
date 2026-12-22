@@ -1,9 +1,10 @@
 // Folds a town's sub-places (its wards, the dungeon under it) into one map marker, fans them out round the town at a close zoom (an open ring, the town's name in the gap), and pans the map so a place stays clear of the sheet.
+import { fanOf } from './map-hang.js';
 import { placeOutside } from './map-outside.js';
-import { ringAngles, ringPx } from './map-ring.js';
 import { zoomLimits } from './map-view.js';
 
 const HUB_KINDS = [/capital/i, /city/i, /town|port|harbou?r|village|hamlet|market/i, /fort|outpost|camp|keep|hold|tower|watch|depot/i];
+const EDGE_PX = 12;       // px kept between a fan and the map's side
 const SHEET_GAP_PX = 28;  // px kept between a place and the sheet's edge
 const key = text => String(text ?? '').trim().toLowerCase();
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -57,11 +58,11 @@ export function groupPlaces(places = []) {
   return out;
 }
 
-// A town's sub-places fan out once its ring clears every other place, at once at the closest zoom, never when zoomed far out.
-function fansOut(hub, subs, places, parent, vb, scale, minW) {
+// A town's sub-places fan out once its fan clears every other place, at once at the closest zoom, never when zoomed far out.
+function fansOut(hub, reach, places, parent, vb, scale, minW) {
   if (vb.w > minW * 4) return false;
   if (vb.w <= minW * 1.05) return true;
-  const room = (2 * ringPx(hub, subs) + 30) / scale;
+  const room = (2 * reach() + 30) / scale;
   // (a place out of town, and its own rooms, are drawn clear of the ring: map-outside.js)
   const out = new Set(places.filter(q => q.outside).map(q => q.id));
   return places.every(q => q === hub || out.has(q.id) || out.has(parent.get(q.id)) || parent.get(q.id) === hub.id || dist(q, hub) >= room);
@@ -70,31 +71,28 @@ function fansOut(hub, subs, places, parent, vb, scale, minW) {
 /**
  * The places to draw at this view (scale px per map unit; minW the closest zoom's width). A folded town is one marker named
  * "Auvoth · 4" that is here, visited, when any of its sub-places is, with `has` = their ids; a fanned town keeps its own name and its
- * sub-places sit on a ring round it under their short names (map-ring.js); a place out of town too near one is drawn clear of it
- * (map-outside.js). Returns { shown, pos: Map id → drawn place (a folded sub-place → its town), alias: Map folded sub id → town id, fans: [{ hub, subs }] }.
+ * sub-places sit on a ring round it under their short names, a spot told from a ward by that ward (map-hang.js); a place out of town too near one is drawn clear of it
+ * (map-outside.js). Returns { shown, pos: Map id → drawn place (a folded sub-place → its town), alias: Map folded sub id → town id, fans: [{ hub, subs, up: Map sub id → the id of the ward it hangs from }] }.
  */
 export function layoutGroups(places, groups, vb, scale, minW) {
   const shown = [];
   const pos = new Map();
   const alias = new Map();
   const fans = [];
+  const fan = p => fanOf(p, groups.subs.get(p.id), Math.round(vb.w * scale / 2) - EDGE_PX);
   const top = places.filter(p => !groups.parent.has(p.id));
-  const fanned = new Set(top.filter(p => groups.subs.has(p.id) && fansOut(p, groups.subs.get(p.id), places, groups.parent, vb, scale, minW)).map(p => p.id));
+  const fanned = new Set(top.filter(p => groups.subs.has(p.id) && fansOut(p, () => fan(p).reach, places, groups.parent, vb, scale, minW)).map(p => p.id));
   const draw = (p, subs) => {
     if (!subs) {
       shown.push(p);
       pos.set(p.id, p);
     } else if (fanned.has(p.id)) {
-      const R = ringPx(p, subs) / scale;
-      const angles = ringAngles(p, subs);
-      const ring = subs.map((s, i) => {
-        const a = angles[i];
-        return { ...s, x: p.x + R * Math.cos(a), y: p.y + R * Math.sin(a), name: subName(s, p) };
-      });
+      const { at, up } = fan(p);
+      const ring = subs.map(s => ({ ...s, x: p.x + at.get(s.id).x / scale, y: p.y + at.get(s.id).y / scale, name: subName(s, p) }));
       shown.push(p, ...ring);
       pos.set(p.id, p);
       for (const s of ring) pos.set(s.id, s);
-      fans.push({ hub: p, subs: ring });
+      fans.push({ hub: p, subs: ring, up });
     } else {
       const folded = { ...p, name: `${p.name} · ${subs.length}`, here: p.here || subs.some(s => s.here), visited: p.visited || subs.some(s => s.visited), has: subs.map(s => s.id) };
       shown.push(folded);
@@ -105,7 +103,7 @@ export function layoutGroups(places, groups, vb, scale, minW) {
   for (const p of top) if (!p.outside) draw(p, groups.subs.get(p.id));
   const outside = top.filter(p => p.outside);
   if (outside.length) {
-    const ringOf = p => (fanned.has(p.id) ? ringPx(p, groups.subs.get(p.id)) : 0);
+    const ringOf = p => (fanned.has(p.id) ? fan(p).reach : 0);
     const hubs = new Map(top.filter(p => !p.outside).map(p => [p.id, ringOf(p)]));
     const marks = shown.map(p => ({ x: p.x, y: p.y, hub: hubs.has(p.id), ring: hubs.get(p.id) ?? 0 }));
     // Its own rooms go with it: its point and theirs are moved together.

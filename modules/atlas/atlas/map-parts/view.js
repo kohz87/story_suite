@@ -19,9 +19,10 @@ export const viewLayerOf = (place, regionKey = keyOf) => (place.layer ? layerKey
 /**
  * The atlas widget's data:
  * `{ places, routes, layers, layer, current, kinds, orient }` where
- * - places: `[{ id, name, aliases, region, kind, icon, plane, layer, x, y, visited, here, note, tags, cheap, dear, outside?, guessed?, told? }]`, every
+ * - places: `[{ id, name, aliases, region, kind, icon, plane, layer, x, y, visited, here, note, tags, cheap, dear, outside?, guessed?, told?, from? }]`, every
  *   place but a hidden one the story has not reached (`x`/`y` null without coordinates); `outside`: a place the story made out of town
  *   (outside.js); `guessed`: its point is only the map's guess; `told`: the words that say where it lies;
+ *   `from`: the id of the ward of its town they tell it from (told-from.js);
  * - routes: `[{ from, to, kind, known }]` between those (`known`: both ends visited);
  * - layers: `[{ id, name, type: 'region' | 'plane' }]`, only those with at least one place, regions
  *   first, each by name; `layer`: the one to open on (the current place's, else '' for all);
@@ -53,6 +54,7 @@ export function atlasView(world, current = '', { map = {}, regions = [] } = {}) 
             parent: place.parent && ids.has(place.parent) ? place.parent : '', inside: inside.get(place.id) ?? 0, visited: visited.has(place.id), here: place.id === here?.id,
             note: place.note ?? '', tags: [...(place.tags ?? [])], cheap: [...(trade?.makes ?? [])], dear: [...(trade?.lacks ?? [])],
             ...(isOutside(place) ? { outside: true } : {}), ...(place.guessed ? { guessed: true } : {}), ...(place.told ? { told: place.told } : {}),
+            ...(place.toldFrom && ids.has(place.toldFrom) ? { from: place.toldFrom } : {}),
         };
     });
     const routes = world.routes.filter(route => ids.has(route.from) && ids.has(route.to)).map(route => {

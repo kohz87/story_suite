@@ -9,16 +9,26 @@ import { subName } from './map-groups.js';
 const DANGER_WORDS = { safe: 'Safe', risky: 'Risky', dangerous: 'Dangerous' };
 const POINTS = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east'];
 
-/** Words where a sub-place lies from its town's centre ("about 300 m north-east of Auvoth's centre"); the map's y grows down (north is up). */
-export function whereFrom(place, town, kmPerUnit) {
-  const dx = Number(place?.x) - Number(town?.x), dy = Number(town?.y) - Number(place?.y);
+// "2.1 km", "300 m" (to 10 m), or '' with no scale.
+function farText(km) {
+  const metres = Math.max(10, Math.round(km * 100) * 10);
+  return metres < 1000 ? `${metres} m` : `${Math.round(km * 10) / 10} km`;
+}
+
+/**
+ * Words where a sub-place lies: as it was told ("150 m east of Hulkrow"; `ward`: the place it was told from, under the name it has now), else how far and which way
+ * from its town ("2.1 km north-east of the centre of Auvoth"); one the map only guessed says so. Null when nothing says. The map's y grows down (north is up).
+ */
+export function whereFrom(place, town, kmPerUnit, ward = null) {
+  if (place?.told) return ward ? place.told.replace(/\s+of\s.+$/i, () => ` of ${subName(ward, town)}`) : place.told;
+  if (!town) return null;
+  if (place?.guessed) return 'Not known yet: the map\'s guess';
+  const dx = Number(place?.x) - Number(town.x), dy = Number(town.y) - Number(place?.y);
   if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
   const units = Math.hypot(dx, dy);
   if (units < 1e-9) return `At the centre of ${town.name}`;
   const point = POINTS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
-  const km = Number(kmPerUnit) > 0 ? units * Number(kmPerUnit) : null;
-  const far = km === null ? '' : km < 1 ? `about ${Math.max(50, Math.round(km * 1000 / 50) * 50)} m ` : `about ${Math.round(km * 10) / 10} km `;
-  return `${far}${point} of ${town.name}'s centre`.replace(/^./, c => c.toUpperCase());
+  return cap(`${Number(kmPerUnit) > 0 ? `${farText(units * Number(kmPerUnit))} ` : ''}${point} of the centre of ${town.name}`);
 }
 const cap = text => (text ? text[0].toUpperCase() + text.slice(1) : text);
 
@@ -50,7 +60,9 @@ export function placeSheet(place, world = {}, ctx = {}, onClose = () => {}) {
   const from = fromYou(place, world);
   const rows = [];
   const add = (label, value) => rows.push(h('dt', null, label), h('dd', null, value));
-  if (ctx.town) { const where = whereFrom(place, ctx.town, world.kmPerUnit); if (where) add('Where', where); }
+  // (a place out of town has no such line)
+  const where = ctx.town || !place.outside ? whereFrom(place, ctx.town, world.kmPerUnit, (world.places ?? []).find(p => p.id === place.from) ?? null) : null;
+  if (where) add('Where', where);
   add('Status', place.here ? 'You are here' : place.visited ? 'Visited' : 'Not visited yet');
   if (from) add('From you', from);
   const links = (world.routes ?? []).filter(r => r.a === place.id || r.b === place.id)

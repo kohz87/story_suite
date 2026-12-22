@@ -20,7 +20,7 @@ import { scaledMap } from './where.js';
 import { packPlace, packWorld, worldOf } from './world.js';
 
 const toolsQuery = tools => (typeof tools?.query === 'function' ? (name, args) => tools.query(name, args) : null);
-const worldFrom = (state, tools) => worldOf(state?.domains?.atlas ?? { places: {}, routes: {}, keys: {}, focus: null }, packWorld(toolsQuery(tools)));
+const worldFrom = (state, tools) => worldOf(state?.domains?.atlas ?? { places: {}, routes: {}, keys: {}, focus: null }, packWorld(toolsQuery(tools)), mapOf(tools));
 // The map and its "you are here", `{ world, here }`: the scene's place, else the town its name puts it in ("Mardle's Switch / Wagon-Shed"). A new
 // place goes on the map only when the next reply starts (beforeGenerate's atlas.visit), and the map should not lose the reader until then: one
 // in no town the map knows (a copse off the road) is shown where that visit will put it (next-visit.js), and nothing is stored.
@@ -37,7 +37,7 @@ function mapAt(state, tools) {
     const visit = beforeGenerate({ state, query })?.commands.find(command => command.type === 'atlas.visit');
     const pack = packWorld(query);
     const next = visit ? afterVisit(state.domains.atlas, visit.payload, query, { packs: pack.places, map: mapOf(tools) }) : null;
-    return next ? { world: worldOf(next, pack), here: next.here } : { world, here: town?.id ?? name };
+    return next ? { world: worldOf(next, pack, mapOf(tools)), here: next.here } : { world, here: town?.id ?? name };
 }
 // The reader's map settings when the host hands the part its settings (module.js), else v1's default.
 function mapOf(tools) {

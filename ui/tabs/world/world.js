@@ -16,6 +16,7 @@ export function worldTab(world = {}, ctx = {}) {
   const data = {
     places: list(world.places), routes: list(world.routes), trip: world.trip ?? null,
     terrain: world.terrain ?? null,
+    kmPerUnit: world.kmPerUnit ?? null,
     unmapped: list(world.unmapped),
     news: list(world.news).map(n => ({ ...n, heard: list(n.heard) })),
   };

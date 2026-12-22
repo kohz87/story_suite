@@ -2184,7 +2184,7 @@
   "tests/people/director-lives-bands.test.js": "Tests background lives spread over time on the real host: a new draw carries the flag and draws three, an older draw re-reads as it was, a swipe draws again as live, and someone who cannot talk yet is never drawn.",
   "tests/director/notebook/live-count.test.js": "Tests how many people's secrets are live at once: three by default, 3 to 5 as set and anything else held to it, the world pulse step storing the count only when not three, and a clue chosen by the stored count.",
   "modules/atlas/atlas/capture-parts/told-words.js": "Reads where a place is said to lie (300 m east of Lockhead, 12 km north of Place, a route's way:) and turns a way and a distance into a step on the map.",
-  "modules/atlas/atlas/capture-parts/told-place.js": "Puts a place where the story's place line or the reader's Edit says it lies: finds the place it is told from (a town's own spots by short name first), checks the distance and loops, and saves the point, an offset from the town for a spot, with the words.",
+  "modules/atlas/atlas/capture-parts/told-place.js": "Puts a place where the story's place line or the reader's Edit says it lies: checks the distance and loops, and saves the point, an offset from the town for a spot, with the words.",
   "modules/atlas/atlas/map-parts/outside.js": "Says which places the story made lie out of town for the map: in no other place, and open country by kind or with a known point.",
   "ui/tabs/world/map-ring.js": "Works out where a fanned town's sub-places sit on its ring: known ones at their true bearing, guessed ones in the room between, none too close.",
   "ui/tabs/world/map-outside.js": "Works out where a place out of town is drawn when it is too near a town to read: moved out along its true bearing, clear of the town's dot or ring and of the others.",
@@ -2192,5 +2192,10 @@
   "tests/modules/atlas/place-at-story.test.js": "Tests at: on the real host: shown before it is saved, chains, north down, swipe, Re-read, middle delete, export and reload, an unmarked reply, and the reader's edit replayed.",
   "tests/modules/atlas/outside.test.js": "Tests which places the map treats as out of town: the kinds, a known point, and never a pack's place, a building or a spot in a town.",
   "tests/ui/tabs/world/map-ring.test.js": "Tests a fanned town's ring: true bearings, the gap between dots, the order kept when crowded, the name's arc, and the even slots when nothing is known.",
-  "tests/ui/tabs/world/map-outside.test.js": "Tests places out of town on the map: never folded, drawn clear along the true bearing, none covering another, the opening view, and the Edit's Where it lies box."
+  "tests/ui/tabs/world/map-outside.test.js": "Tests places out of town on the map: never folded, drawn clear along the true bearing, none covering another, the opening view, and the Edit's Where it lies box.",
+  "modules/atlas/atlas/told-from.js": "Finds the place that told words name and puts a spot told from a ward by where that ward is now, worked out from the saved words each time the world is joined.",
+  "ui/tabs/world/map-hang.js": "Lays out a fanned town in px: its wards on the ring, and each spot told from a ward near that ward on its true bearing, no dot covering another.",
+  "tests/modules/atlas/told-from.test.js": "Tests a spot told from a ward: it follows the ward and a chain does too, a ward gone or renamed, a loop, the narrator's line, and the kept answer.",
+  "tests/modules/atlas/told-from-story.test.js": "Tests a spot told from a ward on the real host: the ward moved by Edit and by a pack, rebuild, swipe, Re-read, reload, middle delete, and the ward gone.",
+  "tests/ui/tabs/world/map-hang.test.js": "Tests spots told from a ward on the map at phone and desktop width: by their ward the told way, dots apart, every name shown, lines to the ward, chains and loops."
 }

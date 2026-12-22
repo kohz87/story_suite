@@ -31,6 +31,7 @@
 .mp .pl .ring{display:none;fill:none;stroke:var(--su-accent);stroke-width:2.5px;vector-effect:non-scaling-stroke}
 .mp .pl:is(.sel,:focus-visible) .ring{display:inline}
 .mp .spoke{stroke:var(--su-line);stroke-width:1.5px;stroke-dasharray:3 3;fill:none;vector-effect:non-scaling-stroke}
+.mp .spoke.hung{stroke:var(--su-muted);stroke-width:2px;stroke-dasharray:none}
 /* a place not visited yet is a fainter dot */
 .mp .pl.far:not(.ontrip) circle.b{opacity:.6}
 .mp .pl .hit{stroke:none}

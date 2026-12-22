@@ -8,7 +8,7 @@ const NAME_WEIGHT = 4;    // how much harder the name's arc is to push aside tha
 
 // The angle (screen radians, 0 = right, clockwise) of sub-place i of n when none is known: round the ring from below-right to above-right; a lone one sits above.
 const slotAngle = (i, n) => (n < 2 ? -Math.PI / 2 : OPEN / 2 + ((TURN - OPEN) * i) / (n - 1));
-const slotsPx = n => (n < 2 ? RING_MIN_PX : Math.max(RING_MIN_PX, RING_GAP_PX / (2 * Math.sin((TURN - OPEN) / (n - 1) / 2))));
+const slotsPx = (n, gap) => (n < 2 ? RING_MIN_PX : Math.max(RING_MIN_PX, gap / (2 * Math.sin((TURN - OPEN) / (n - 1) / 2))));
 const turned = a => ((a % TURN) + TURN) % TURN;
 
 // A sub-place's bearing from its town on the screen, or null: its point is only a guess, or the town's own.
@@ -17,8 +17,8 @@ function bearingOf(hub, sub) {
   return sub.guessed || Math.hypot(dx, dy) < 1e-6 ? null : turned(Math.atan2(dy, dx));
 }
 
-/** The px from a town to its fanned sub-places; with known ones among them two slots more than are used, so a dot can keep its bearing. */
-export const ringPx = (hub, subs) => slotsPx(subs.length > 1 && subs.some(s => bearingOf(hub, s) !== null) ? subs.length + 2 : subs.length);
+/** The px from a town to its fanned sub-places; with known ones among them two slots more than are used, so a dot can keep its bearing. `gap`: px between two neighbours. */
+export const ringPx = (hub, subs, gap = RING_GAP_PX) => slotsPx(subs.length > 1 && subs.some(s => bearingOf(hub, s) !== null) ? subs.length + 2 : subs.length, gap);
 
 // The nearest places to `want` (each with its weight) that keep the order and are at least 0 apart, within `span` of one another: neighbours that would cross share their middle.
 function inOrder(want, weight, span) {
@@ -38,12 +38,13 @@ function inOrder(want, weight, span) {
 /**
  * The angle of each sub-place on its town's ring, in list order. With none known: the even slots. Else each known one at its true bearing, moved
  * along the ring only as far as the gap needs and never past another known one; the others fill the widest gaps. The name's arc stays free unless a true bearing lies in it.
+ * `gapPx`, `R`: the px between two neighbours and from the town to the ring, when the ring is made wider than it needs (map-hang.js).
  */
-export function ringAngles(hub, subs) {
+export function ringAngles(hub, subs, gapPx = RING_GAP_PX, R = ringPx(hub, subs, gapPx)) {
   const n = subs.length;
   const bearings = subs.map(s => bearingOf(hub, s));
   if (bearings.every(b => b === null)) return subs.map((_, i) => slotAngle(i, n));
-  const gap = 2 * Math.asin(RING_GAP_PX / (2 * ringPx(hub, subs))) + 1e-9;
+  const gap = 2 * Math.asin(gapPx / (2 * R)) + 1e-9;
   let set = bearings.map((at, i) => ({ at, i })).filter(e => e.at !== null).sort((a, b) => a.at - b.at || a.i - b.i);
   if (n > 1 && !set.some(e => e.at < OPEN / 2 || e.at > TURN - OPEN / 2)) set.unshift({ at: 0, i: -1 });
   const k = set.length;

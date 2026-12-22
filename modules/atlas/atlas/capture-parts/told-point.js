@@ -44,7 +44,7 @@ export function placeTold(ctx, atlas, pack, place, { from, way, km, straight = f
     if (!place || !stepOf(way, 1, {}) || !(km > 0 && km <= MAX_TOLD_KM) || packPlace(pack, place.name)) return false;
     const settings = typeof ctx?.settings === 'function' ? ctx.settings() : {};
     const map = mapSettings(settings?.map);
-    const world = worldOf(atlas, pack);
+    const world = worldOf(atlas, pack, map);
     const packHas = name => Number.isFinite(packPlace(pack, name)?.x);
     const vouched = entry => trustedPoint(entry, { atlas, world, packHas });
     const self = world.find(place.id);

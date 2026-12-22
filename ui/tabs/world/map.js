@@ -25,11 +25,11 @@ export function markSelected(root, id) {
   }
 }
 
-// A place's name beside its dot (lab = { side, dy px } from planLabels).
+// A place's name beside its dot, or centred over or under it (lab = { side, dy px } from planLabels).
 function nameText(p, u, lab, act) {
   const { r, fs } = labelGeom(p, u);
   const flip = lab?.side === 'l';
-  return svgEl('text', { x: flip ? p.x - r - 6 * u : p.x + r + 6 * u, y: p.y + fs * 0.35 + (lab?.dy ?? 0) * u, 'text-anchor': flip ? 'end' : 'start', style: { 'font-size': `${fs}px`, 'stroke-width': `${3 * u}px` },
+  return svgEl('text', { x: lab?.side === 'm' ? p.x : flip ? p.x - r - 6 * u : p.x + r + 6 * u, y: p.y + fs * 0.35 + (lab?.dy ?? 0) * u, 'text-anchor': lab?.side === 'm' ? 'middle' : flip ? 'end' : 'start', style: { 'font-size': `${fs}px`, 'stroke-width': `${3 * u}px` },
     ...(lab ? { class: ['pn', isBig(p) ? 'big' : null], 'aria-hidden': 'true', onClick: () => act.openPlace(p.id) } : { class: 'nm' }) }, p.name);
 }
 
@@ -94,7 +94,10 @@ function drawSvg(world, vb, scale, state, act, pick, lay) {
     tripPts.length > 1
       ? svgEl('path', { class: ['trip', world.trip.state === 'arrived' ? 'done' : null], d: `M${tripPts.map(p => `${p.x} ${p.y}`).join('L')}`, style: { 'stroke-width': 4 } })
       : null,
-    lay.fans.map(f => f.subs.map(s => svgEl('path', { class: 'spoke', d: `M${f.hub.x} ${f.hub.y}L${s.x} ${s.y}` }))),
+    lay.fans.map(f => f.subs.map(s => {
+      const from = byId.get(f.up.get(s.id)) ?? f.hub;
+      return svgEl('path', { class: ['spoke', from === f.hub ? null : 'hung'], d: `M${from.x} ${from.y}L${s.x} ${s.y}` });
+    })),
     lay.shown.map(p => placeNode(p, u, onTrip, to(state.selected), act, labels.get(p.id))),
     svgEl('g', { class: 'names' }, lay.shown.filter(p => labels.has(p.id)).map(p => nameText(p, u, labels.get(p.id), act))));
 }

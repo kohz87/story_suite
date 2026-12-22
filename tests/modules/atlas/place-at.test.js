@@ -87,11 +87,14 @@ test('in a town at most 20 km from it, however it was told; more is the guess', 
     near(seen(visit(start(), 'Sails / Barn', '20 km east of Sails'), 'Sails / Barn'), 42, 40);
 });
 
-test('a told spot follows its town when a pack moves the town; a saved one with no told offset is drawn as before', () => {
-    const state = visit(visit(start(), 'Sails / Rag Barge', '300 m east of Lockhead'), 'Sails / Attic');
-    const moved = { ...PACK, places: PACK.places.map(place => (place.name === 'Sails' ? { ...place, x: 50, y: 10 } : place)) };
+test('a told spot follows its town and its ward when a pack moves them; a saved one with no told offset is drawn as before', () => {
+    let state = visit(visit(start(), 'Sails / Rag Barge', '300 m east of Lockhead'), 'Sails / Attic');
+    state = visit(state, 'Sails / Mill', '500 m south of the centre');
+    // (the whole pack moved, so its scale is the same)
+    const moved = { ...PACK, places: PACK.places.map(place => ({ ...place, x: place.x + 10, y: place.y - 30 })) };
     const view = query(state, 'atlas.view', {}, { pack: moved }).places;
     near(view.find(place => place.name === 'Sails / Rag Barge'), 50.13, 10.2);
+    near(view.find(place => place.name === 'Sails / Mill'), 50, 9.95);
     const attic = seen(state, 'Sails / Attic');
     near(view.find(place => place.name === 'Sails / Attic'), attic.x + 10, attic.y - 30);
 });
