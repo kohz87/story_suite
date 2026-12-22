@@ -65,17 +65,24 @@ export const townOf = (world, place) => (place.parent ? world.find(place.parent)
     ?? (place.name.includes(' / ') ? world.find(place.name.split(' / ')[0]) : null);
 
 // Each place that lies where its words say → `{ row, anchor, said }`: one of a town told from the town or a ward of it, and one outside told from a
-// town's ward. A place out of town told from a town is not among them (its point is its own), nor one told from a ward that is gone (or goes by
+// town's ward, or from a place that itself hangs from one. A place out of town told from a town is not among them (its point is its own), nor one told from a ward that is gone (or goes by
 // another name now), nor one a pack has a point for: those stay at their saved point.
 function hungSpots(world, atlas) {
     const hung = new Map();
+    const outside = [];   // (told from another place out of town: in only if that one hangs)
     for (const row of world.places) {
         const own = row.told && row.atlasId ? atlas?.places?.[row.atlasId] : null;
         if (!own || (own.auto && !row.guessed)) continue;
         const town = townOf(world, row);
         const said = toldAt(row.told);
         const anchor = said ? anchorPlace(world, said.of, town) : null;
-        if (anchor && anchor.id !== row.id && (town || townOf(world, anchor)) && finite(anchor)) hung.set(row.id, { row, anchor, said });
+        if (!anchor || anchor.id === row.id || !finite(anchor)) continue;
+        if (town || townOf(world, anchor)) hung.set(row.id, { row, anchor, said });
+        else outside.push({ row, anchor, said });
+    }
+    for (let found = true; found;) {
+        found = false;
+        for (const each of outside) if (!hung.has(each.row.id) && hung.has(each.anchor.id)) { hung.set(each.row.id, each); found = true; }
     }
     // (names given anew can close a loop no telling would: its places stay where they were saved)
     for (const id of [...hung.keys()]) {

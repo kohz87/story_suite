@@ -71,6 +71,9 @@ test('a landmark on a reply without the mark is read as it was then: km only, no
         assert.deepEqual(point(words, ['placeAt']), words.startsWith('300') ? [59.03, 110] : [60, 110], words);
     }
     assert.deepEqual(point('10 km east of Auvoth', []), [60, 110]);
+    // (a thousands comma is a distance on a marked reply, a point on an older one, as it was read then)
+    assert.deepEqual(point('1,650 km east of Auvoth', ['placeAt']), point('1650 km east of Auvoth', ['placeAt']));
+    assert.deepEqual(point('1,650 km east of Auvoth', []), [1, 650]);
 });
 
 test('the story never moves a place the code already vouches for, a pack place, or one told from a place with no point; the same line gives the same point', () => {

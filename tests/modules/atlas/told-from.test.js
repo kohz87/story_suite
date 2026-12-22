@@ -124,3 +124,14 @@ test('without map settings a joined world has the saved points; with them one fr
     assert.equal(world.find('Sails / House'), world.places.find(place => place.name === 'Sails / House'));
     assert.ok(worldOf(atlas, pack, { east: 'left' }).find('Sails / House').x < 40, 'east on the left');
 });
+
+test('a chain out of town follows the ward it starts from; one that starts from a town stays', () => {
+    let state = visit(visit(visit(start(), 'Copse', '2 km north of Hulkrow'), 'Hollow', '1 km north of Copse'), 'Dell', '1 km east of Hollow');
+    state = visit(visit(state, 'Camp', '12 km north of Sails'), 'Spring', '1 km north of Camp');
+    const spring = seen(state, 'Spring');
+    state = edit(state, 'Sails / Hulkrow', { at: '5 km south of Sails' });
+    near(seen(state, 'Copse'), 40, 39.7);
+    near(seen(state, 'Hollow'), 40, 39.8);
+    near(seen(state, 'Dell'), 40.1, 39.8);
+    near(seen(state, 'Spring'), spring.x, spring.y);
+});

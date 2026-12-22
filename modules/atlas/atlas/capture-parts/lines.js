@@ -213,20 +213,21 @@ export function applyLandmarkLine(ctx, line) {
     // A label left out keeps what the place has; one written empty (`| kind: `) clears it.
     const said = (value, options) => (value === undefined || value === null ? undefined : cleanWord(value, options));
     const kind = said(labels.kind, { lower: true });
+    // `at: 12 km north of Place`: a new place the story tells the way to, put on the map from that place (told-point.js).
+    // (a reply not marked `placeAt` is read as it was when it came: whole words in km only)
+    const marked = Boolean(ctx.carrier?.rules?.includes('placeAt'));
+    const told = marked || /^\s*\d+(?:\.\d+)?\s*km\s/i.test(asText(labels.at)) ? toldAt(labels.at) : null;
     const { place, created } = ensurePlace(atlas, ctx, pack, name, {
         discovered: true,
         region: said(labels.region),
         kind: kind === undefined && !known && !packPlace(pack, name) ? 'landmark' : kind,
         layer: said(labels.plane ?? labels.layer),
-        coords: coordsOf(labels.at) ?? location.coords,
+        // ("1,650 km south of Place" is a way, not the point 1, 650)
+        coords: (marked && told ? null : coordsOf(labels.at)) ?? location.coords,
         aliases,
         overwrite: true,
     });
     if (created && reply) place.made = reply;
-    // `at: 12 km north of Place`: a new place the story tells the way to, put on the map from that place (told-point.js).
-    // (a reply not marked `placeAt` is read as it was when it came: whole words in km only)
-    const marked = Boolean(ctx.carrier?.rules?.includes('placeAt'));
-    const told = marked || /^\s*\d+(?:\.\d+)?\s*km\s/i.test(asText(labels.at)) ? toldAt(labels.at) : null;
     if (told) placeTold(ctx, atlas, pack, place, { from: told.of, way: told.way, km: told.km, straight: true, loose: marked });
     const about = [place.kind, place.region].filter(Boolean).join(', ');
     return { summary: `${place.name}${about ? ` (${about})` : ''} is on the map.`, narrate: false, data: { place: place.id, created } };
