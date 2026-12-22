@@ -42,6 +42,9 @@ test('an old chat: the reader\'s point for Hulkrow and a spot told from it stay 
     assert.deepEqual(seen(state, 'Thousand Sails / Rag Barge', OLD), [40.03125, 40]);
     assert.deepEqual(seen(state, 'Thousand Sails / Rag Barge', PACK), [40.03125, 40]);
     assert.deepEqual(seen(state, 'Thousand Sails / Hulkrow', PACK), [40, 39.948], 'a ward nobody moved takes the pack\'s new point');
+    const told = run(state, 'atlas.edit', { place: 'Thousand Sails / Hulkrow', at: '500 m south of Thousand Sails' }, OLD);
+    assert.deepEqual(seen(told, 'Thousand Sails / Hulkrow', PACK), seen(told, 'Thousand Sails / Hulkrow', OLD));
+    assert.notDeepEqual(seen(told, 'Thousand Sails / Hulkrow', PACK), [40, 39.948], 'the reader\'s own point, not the pack\'s');
     state = run(state, 'atlas.edit', { place: 'Thousand Sails / Hulkrow', x: 41, y: 39 }, OLD);
     assert.deepEqual(seen(state, 'Thousand Sails / Hulkrow', PACK), [41, 39]);
 });
