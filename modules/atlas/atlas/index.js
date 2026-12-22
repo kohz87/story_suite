@@ -13,6 +13,7 @@ import { ABOUT_TAIL_BUDGET, ASK_TAIL_BUDGET, GRAMMAR, MARKET_TAIL_BUDGET, PLACES
 import { beforeGenerate, queries as atlasQueries } from './queries.js';
 import { commands as policyCommands, queries as policyQueries } from './policy.js';
 import { mapScreen } from './screen.js';
+import { outdated } from './stale-visit.js';
 import { TRIP_FEATURE } from './trip.js';
 import { applyTripLine, markTrips } from './trip-capture.js';
 import { tripQuery } from './trip-query.js';
@@ -59,7 +60,7 @@ export const part = {
         budget: ABOUT_TAIL_BUDGET + MARKET_TAIL_BUDGET + TAIL_BUDGET + PLACES_TAIL_BUDGET + ASK_TAIL_BUDGET + TRIP_TAIL_BUDGET,
         parts: [{ feature: TRIP_FEATURE, tail: tripTail }],
     },
-    hooks: { beforeGenerate },
+    hooks: { beforeGenerate, outdated },
     settings: {
         section: 'Map',
         // v1's map settings: how to read coordinates and how much roads wind (places.js mapSettings).

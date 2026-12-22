@@ -10,7 +10,7 @@ import { heldForMessage as heldInteraction } from '../interaction/held.js';
 import { logSceneReread, sceneBeforeReread } from './reread-scene.js';
 
 export function createReread(s, deps) {
-    const { ctx, metadata = () => ctx?.chatMetadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, problem, openReceipts, trySave } = deps;
+    const { ctx, metadata = () => ctx?.chatMetadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, outdatedOn, problem, openReceipts, trySave } = deps;
 
     // (a Re-read that stored nothing leaves the reply's not-used receipts as they were)
     async function reread(index) {
@@ -119,7 +119,14 @@ export function createReread(s, deps) {
             // before: a system step, its own seed.
             // A guarded block of a later reply is planned again on its own reply, keeping its ordinal (info.span).
             const rerun = (state, receipt, info = null) => planAgain(state, receipt, info, !Number.isInteger(info?.index) || info.index === index ? reply : null);
-            store.replaceStory(index, { ops, receipts, rerun, settled: steps, blocks: plan.blocks });
+            const outdated = outdatedOn?.(index, [...lines, ...extra.map(item => item.line)].map(line => line.raw)) ?? null;
+            let taken = false;
+            const replace = asked => store.replaceStory(index, { ops, receipts, rerun, settled: steps, blocks: plan.blocks, ...(asked ? { outdated: asked } : {}) });
+            // (a kept step taken out that a later change still stands on after all: nothing was stored, and it is read again with every step kept)
+            try { replace(outdated && ((...step) => { const gone = outdated(...step); taken ||= gone; return gone; })); } catch (error) {
+                if (!taken) throw error;
+                replace(null);
+            }
         } catch (error) {
             return refusal('CONFLICT', `${error?.message ?? error}`);
         }

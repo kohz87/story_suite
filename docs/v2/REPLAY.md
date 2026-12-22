@@ -312,6 +312,10 @@ reply's source, a receipt that kept another guard) is **not** healed: it stays e
 * A block with a condition (`while`, SPEC §2.2 rule k; no guard and no `replan` needed) that no longer holds on the state at its place
   is taken out by the same walk: its changes and its receipt go (counted in `removed`). A replay with no Re-read or reconcile passes it
   over and leaves it stored.
+* A kept plain system step may have lost what it followed: the line was edited out (`atlas.visit` of a place no line goes to any more). `store.replaceStory`
+  asks its module's `hooks.outdated(view, { receipt, ops, elsewhere })` (`core/turn/outdated-steps.js`; `view.state` is the story before the step,
+  `elsewhere()` every reply's change lines and every other stored change) and takes the step out, with its receipt, on exactly `true`. It is asked of the
+  reply being read alone, never on a replay, a swipe, a delete or a reconcile; when a later change turns out to stand on the step, the Re-read keeps it.
 * A guard whose predicate has `whileHolds: true` (and `events.decision`) keeps its block as stored while the guard holds: it is planned again only when it fails (the prologue's world steps, `world.start`).
 * The step is asked again with what its **span** saved (`info.replan`: `type`, `payload`, `seed`); the receipt is only
   what was shown. Only an owner that answers **`NO_LONGER_DONE`** (`ctx.fail('NO_LONGER_DONE', …)`, exported as
