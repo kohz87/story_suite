@@ -10,7 +10,7 @@ const TURN_COST = 9;     // what the first turn costs: as much as six steps out
 const GAPS = [50, 62, 74, 86];   // px between ring dots to try
 const ROOMS = [0, 24, 48];       // px added to the ring to try
 const RING_COST = 1 / 12;        // a px of ring
-const WIDE_COST = 1 / 4;         // a px the fan reaches past the map's edge
+const PAST_COST = 1;             // a px the fan reaches past the map's edge
 const NO_ROOM = 100;
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -74,17 +74,18 @@ function lay(hub, ring, hung, gap, R) {
   return { at, cost };
 }
 
-const wide = at => Math.max(...[...at.values()].map(p => Math.abs(p.x)));
+// The px a try reaches past the map's half width or half height.
+const past = (at, w, h) => Math.max(0, ...[...at.values()].map(p => Math.max(Math.abs(p.x) - w, Math.abs(p.y) - h)));
 const cache = new WeakMap();
 
 /**
  * The fan of the town `hub` with its sub-places `subs`: { at: Map id → { x, y } px from the town, up: Map id → the id of the ward it hangs from (a ward on
- * the ring has none), reach: px from the town to its farthest dot }. The ring is made only as much wider as its hung spots need. `half`: px from the middle of the
- * map to its side, which it keeps within when it can. The same list on the same map gives the same answer.
+ * the ring has none), reach: px from the town to its farthest dot }. The ring is made only as much wider as its hung spots need. `halfW`, `halfH`: px from
+ * the middle of the map to its side and to its top, which it keeps within when it can. The same list on the same map gives the same answer.
  */
-export function fanOf(hub, subs, half = Infinity) {
+export function fanOf(hub, subs, halfW = Infinity, halfH = Infinity) {
   const kept = cache.get(subs);
-  if (kept?.half === half) return kept.out;
+  if (kept?.halfW === halfW && kept.halfH === halfH) return kept.out;
   const { ring, hung } = sorted(subs);
   const least = ringPx(hub, ring);
   let best = null;
@@ -94,11 +95,11 @@ export function fanOf(hub, subs, half = Infinity) {
       const extra = (R - least) * RING_COST;
       if (best && extra >= best.cost) continue;
       const tried = lay(hub, ring, hung, gap, R);
-      const cost = tried.cost + extra + Math.max(0, wide(tried.at) - half) * WIDE_COST;
+      const cost = tried.cost + extra + past(tried.at, halfW, halfH) * PAST_COST;
       if (!best || cost < best.cost) best = { at: tried.at, cost };
     }
   }
   const out = { at: best.at, up: new Map(hung.map(h => [h.sub.id, h.up.id])), reach: Math.max(...[...best.at.values()].map(p => Math.hypot(p.x, p.y))) };
-  cache.set(subs, { half, out });
+  cache.set(subs, { halfW, halfH, out });
   return out;
 }

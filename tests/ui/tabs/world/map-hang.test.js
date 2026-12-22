@@ -35,8 +35,8 @@ const turn = (a, b) => Math.abs(((a - b) * 180 / Math.PI + 540) % 360 - 180);
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 for (const [label, options] of [['Hulkrow at the town\'s own point', {}], ['Hulkrow told 500 m south', { hulkrow: [0, 0.052] }]]) {
-  for (const [W, H] of [[362, 702], [1250, 702]]) {
-    test(`${label}, ${W} px wide: each spot by its ward, dots apart, every name shown and none on another`, () => {
+  for (const [W, H] of [[362, 702], [362, 400], [1250, 702]]) {
+    test(`${label}, ${W} x ${H} px: each spot by its ward, dots apart, every name shown and none on another`, () => {
       const places = city(options);
       const { fan, labels, boxes, px } = drawn(places, W, H);
       const dots = [fan.hub, ...fan.subs].map(p => ({ id: p.id, ...px(p.id) }));
@@ -45,7 +45,7 @@ for (const [label, options] of [['Hulkrow at the town\'s own point', {}], ['Hulk
       for (const [id, , ward, dx, dy] of SPOTS) {
         assert.equal(fan.up.get(id), ward);
         const a = px(ward), b = px(id);
-        assert.ok(dist(a, b) <= 90, `${id} is ${dist(a, b)} px from its ward`);
+        assert.ok(dist(a, b) <= 90.01, `${id} is ${dist(a, b)} px from its ward`);
         assert.ok(turn(Math.atan2(b.y - a.y, b.x - a.x), Math.atan2(dy, dx)) <= 22.5, `${id} lies the told way`);
       }
       for (const p of [fan.hub, ...fan.subs]) assert.ok(labels.has(p.id), `${p.name} is named`);

@@ -4,7 +4,7 @@ import { placeOutside } from './map-outside.js';
 import { zoomLimits } from './map-view.js';
 
 const HUB_KINDS = [/capital/i, /city/i, /town|port|harbou?r|village|hamlet|market/i, /fort|outpost|camp|keep|hold|tower|watch|depot/i];
-const EDGE_PX = 12;       // px kept between a fan and the map's side
+const EDGE_PX = 12;       // px kept between a fan and the map's edge
 const SHEET_GAP_PX = 28;  // px kept between a place and the sheet's edge
 const key = text => String(text ?? '').trim().toLowerCase();
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -79,7 +79,7 @@ export function layoutGroups(places, groups, vb, scale, minW) {
   const pos = new Map();
   const alias = new Map();
   const fans = [];
-  const fan = p => fanOf(p, groups.subs.get(p.id), Math.round(vb.w * scale / 2) - EDGE_PX);
+  const fan = p => fanOf(p, groups.subs.get(p.id), Math.round(vb.w * scale / 2) - EDGE_PX, Math.round(vb.h * scale / 2) - EDGE_PX);
   const top = places.filter(p => !groups.parent.has(p.id));
   const fanned = new Set(top.filter(p => groups.subs.has(p.id) && fansOut(p, () => fan(p).reach, places, groups.parent, vb, scale, minW)).map(p => p.id));
   const draw = (p, subs) => {
