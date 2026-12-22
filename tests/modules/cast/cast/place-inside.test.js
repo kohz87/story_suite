@@ -105,3 +105,15 @@ test('an ambiguous spot kind needs a tie to the town: a shrine in the party\'s r
     assert.equal(await placeAfter(t, ['~ place Bluewatch Shrine | kind: shrine']), 'Bluewatch Village / Bluewatch Shrine');
     assert.equal(await placeAfter(t, ['~ place Hermit\'s Tower | kind: tower | region: Bluewatch Village']), 'Bluewatch Village / Hermit\'s Tower', 'the town as the line\'s region is a tie');
 });
+
+test('a time jump written after the spot is no journey, on a Re-read neither (found by the random chats)', async t => {
+    t.mock.method(console, 'warn', () => {});
+    const host = await ersveil();
+    try {
+        await host.send('I look around.', 'The guild office.');
+        await host.send('We go in and sleep.', said('Morning.', ['~ place Market Cross | kind: building', '~ time +2 days']));
+        assert.equal(sceneOf(host).name, 'Bluewatch Village / Market Cross');
+        assert.equal((await host.sdk.reread(host.ctx.chat.length - 1)).ok, true);
+        assert.equal(sceneOf(host).name, 'Bluewatch Village / Market Cross');
+    } finally { await host.dispose?.(); }
+});

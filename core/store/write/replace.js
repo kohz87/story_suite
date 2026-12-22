@@ -6,6 +6,7 @@ import { isObject, revOf, NO_LONGER_DONE, readerSetup } from '../constants.js';
 import { allocator, occurrenceOf, spanOperationKey } from '../../evidence.js';
 import { isMetaSpan } from '../../replay.js';
 import { isPeopleBlock } from '../people-block.js';
+import { isConditional } from '../../ops/conditions.js';
 
 export function createReplace(s, deps) {
     const { advanced, asOps, baseFor, carrierAt, forgetMemos, guardHolds, intactReason, isGuardedBlock, list, ORPHAN, ownedAlready, publish, quarantined, receiptsFor, receiptsOf, replay, replayGuarded, replayLegacy, rerunBlock, saver, skipped, spansOf, stamp, stateBefore, step, take, walkSuffix, withSource, writable, write } = deps;
@@ -100,10 +101,11 @@ export function createReplace(s, deps) {
             // (the occurrences the blocks built so far hold, so a kept step that starts giving proof takes one nobody has)
             const keptAlloc = allocator(record, key => nextParts.reduce((most, part) => (occurrenceOf(part.span) !== null && spanOperationKey(part.span) === key ? Math.max(most, occurrenceOf(part.span) + 1) : most), 0));
             const storySpans = [];
-            // The new story lines: each guarded one a block of its own, the others together as one (as before).
+            // The new story lines: each guarded one a block of its own, each conditional one too (rule k: replay asks a condition on the state before the
+            // whole block, so joined to the line that made what it stands on, it would take that line and all the others out), the others together as one (as before).
             const replacedIds = new Set(spans.filter(span => span.story && isMetaSpan(span)).map(span => span.id));
             const pieces = Array.isArray(lines) && lines.length && lines.every(piece => Number.isInteger(piece?.n) && piece.n >= 0)
-                && lines.reduce((sum, piece) => sum + piece.n, 0) === fresh.length && lines.some(piece => piece.block || piece.receipt?.beforeGenerate === true) ? lines : null;
+                && lines.reduce((sum, piece) => sum + piece.n, 0) === fresh.length && (isConditional(fresh) || lines.some(piece => piece.block || piece.receipt?.beforeGenerate === true)) ? lines : null;
             if (pieces) {
                 let offset = 0;
                 let upTo = base;         // the state before the piece
@@ -121,7 +123,7 @@ export function createReplace(s, deps) {
                         publish(span, index);     // the lines applied to the state before this point
                         storySpans.push(span);
                         nextParts.push({ ops: own, span, receipts: piece.receipt ? [piece.receipt] : [] });
-                    } else if (story && storySpans.length && storySpans.at(-1).story === story && !isMetaSpan(storySpans.at(-1))) {   // (a prelude keeps a span of its own, as the live append gave it, so the next Re-read pairs receipts and blocks)
+                    } else if (story && storySpans.length && storySpans.at(-1).story === story && !isMetaSpan(storySpans.at(-1)) && !isConditional(own) && !isConditional(nextParts.at(-1).ops)) {   // (a prelude keeps a span of its own, as the live append gave it, so the next Re-read pairs receipts and blocks)
                         storySpans.at(-1).n += piece.n;
                         nextParts.at(-1).ops = [...nextParts.at(-1).ops, ...own];
                         if (piece.receipt) nextParts.at(-1).receipts.push(piece.receipt);

@@ -151,7 +151,7 @@ branch from the swipe picker; see persist.js.) Readers accept either shape: repl
   checkpoint before it; one made over a reply since deleted (or another swipe) is passed over. A checkpoint
   without `covers` is trusted; when none holds, the latest is used.
 * **Block-level replay.** A carrier's ops are replayed block by block (`spans`: one block per stored
-  receipt, one for a Re-read's story changes). A block that no longer applies (a middle reply deleted, a
+  receipt, one for a Re-read's story changes, its guarded and its conditional lines (rule k) each apart). A block that no longer applies (a middle reply deleted, a
   hand-edited chat) is skipped and reported alone, its receipts' revs still counted; the blocks before and
   after it, and their claims, still apply.
 * **Counts move.** A domain may declare `counters` (number paths inside it, `*` for one key; the inventory

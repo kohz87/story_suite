@@ -45,16 +45,20 @@ function townOf(ctx, from) {
     return from.region ? settlement(from.region) : '';
 }
 
+// This reply's receipts so far; without a capture's own list (a caller outside a reply's lines), those the chat holds for it.
+function ownReceipts(ctx) {
+    if (typeof ctx.carrier?.held?.sofar === 'function') return ctx.carrier.held.sofar();
+    try { return (ctx.receipts?.() ?? []).filter(({ index }) => index === ctx.carrier?.index).map(({ receipt }) => receipt); } catch { return []; }
+}
+
 // Whether the story travelled before this line: a trip under way, or this reply's own route or trip line or a time jump of hours.
 function travelled(ctx) {
     let trip = null;
     try { trip = ctx.query('atlas.trip'); } catch { trip = null; }
     if (trip?.on && ['road', 'planned'].includes(trip.phase)) return true;
-    let list = [];
-    try { list = typeof ctx.receipts === 'function' ? ctx.receipts() ?? [] : []; } catch { list = []; }
-    const at = ctx.carrier?.index;
-    return list.some(({ index, receipt }) => index === at && (JOURNEY_LINES.has(receipt?.type)
-        || (receipt?.type === 'capture.time' && Number(receipt.data?.minutes) - Number(receipt.data?.from) >= JOURNEY_MINUTES)));
+    // (the lines read before this one: on a Re-read the chat's own receipts are still the last reading's, a time jump after the place line among them)
+    return ownReceipts(ctx).some(receipt => JOURNEY_LINES.has(receipt?.type)
+        || (receipt?.type === 'capture.time' && Number(receipt.data?.minutes) - Number(receipt.data?.from) >= JOURNEY_MINUTES));
 }
 
 /**

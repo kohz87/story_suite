@@ -4,6 +4,9 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: when you say where a whole town lies from one of your wards, the spots in town keep the distances the story gave them.
+- Re-read: a building you entered in town stays in that town when its reply is read again, also when the reply ends with a long time skip.
+- Re-read: a reply that gave you a thing and also left it somewhere no longer loses everything that reply gave when it is read again.
 - The narrator now gives every new item a weight, small ones too, by a fixed scale of examples; documents, pages and envelopes weigh nothing.
 - Editing a wild place on the map now shows where it lies when the story gave its distance and direction on a landmark line.
 - When the story leaves out where a new wild place lies, the map now asks the narrator for the distance and direction on the next message instead of keeping a guess.
