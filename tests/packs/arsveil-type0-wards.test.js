@@ -49,3 +49,7 @@ test('an old chat: the reader\'s point for Hulkrow stays, and a spot told from H
     state = run(state, 'atlas.edit', { place: 'Thousand Sails / Hulkrow', x: 41, y: 39 }, OLD);
     assert.deepEqual(seen(state, 'Thousand Sails / Hulkrow', PACK), [41, 39]);
 });
+
+test('no street note says a ward shares its town\'s point', () => {
+    assert.deepEqual(routes.filter(route => /shared anchor/.test(route.note ?? '')), []);
+});

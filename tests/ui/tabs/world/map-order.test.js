@@ -55,6 +55,8 @@ test('at every zoom no camp or spot is drawn farther from its town than a place 
           const truly = dist(PLACES.find(q => q.id === p.id), town), drawn = dist(lay.pos.get(p.id), town);
           for (const q of others) if (dist(q, town) > truly && drawn > dist(q, town) + 1e-9) wrong.add(`${W}x${H} ${town.name}: ${p.name} past ${q.name}`);
         }
+        // nothing drawn round a fanned town covers another town's dot
+        if (fanned.has(town.id)) for (const p of own) for (const q of others) if (dist(lay.pos.get(p.id), q) * (W / w) < 30 - 1e-6) wrong.add(`${W}x${H} ${p.name} on ${q.name}`);
         // the camps keep their own order
         for (let i = 1; i < camps.length; i += 1) if (dist(lay.pos.get(camps[i].id), town) < dist(lay.pos.get(camps[i - 1].id), town) - 1e-9) wrong.add(`${W}x${H} ${camps[i].name} before ${camps[i - 1].name}`);
         const outermost = Math.max(0, ...(fanned.get(town.id) ?? []).map(p => dist(p, town)));
@@ -106,6 +108,16 @@ test('it opens on the fanned town with you and its camps in view, and the camp n
       const oxbow = places.find(p => p.name === 'Oxbow Court');
       assert.ok(dist(lay.pos.get('Ledger Towpath Willow-Copse'), town) < dist(oxbow, town), `${what}: Oxbow Court lies past the camp`);
     }
+  }
+});
+
+test('on the tab\'s low map you are in the middle in town, and from a camp the camps are in view with you', () => {
+  for (const [W, H] of [[390, 220], [1280, 260]]) for (const here of [SAILS, 'Ledger Towpath Willow-Copse']) {
+    const places = world(here), groups = groupPlaces(places), view = openingView(places, groups, { W, H });
+    const lay = layAt(places, groups, W, H, view.w);
+    const y = name => ((lay.pos.get(places.find(p => p.name === name).id).y - view.y) * W) / view.w;
+    if (here === SAILS) assert.ok(Math.abs(y(here) - H / 2) < 1, `${W}: ${y(here)}`);
+    else for (const name of [here, 'Ledger River Willow-Flats']) assert.ok(y(name) >= 27 && y(name) <= H - 27, `${W} ${name}: ${y(name)}`);
   }
 });
 

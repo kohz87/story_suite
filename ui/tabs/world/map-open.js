@@ -5,11 +5,15 @@ import { openBox, zoomLimits } from './map-view.js';
 
 const PAD_PX = 28;   // px kept between a dot and the map's edge
 
-// The centre (px) on one axis: `at` moved the least that brings each list of `wanted` (the last counts most) inside `half` px; a list too long for the map is centred.
+// The centre (px) on one axis: `at` (you) moved the least that brings each list of `wanted` (the last counts most) inside `half` px. A list too long for the map is
+// centred; but when not even the last, you and the camps, fits, you stay in the middle.
 function centred(at, wanted, half) {
   const room = half - PAD_PX;
+  const span = list => [Math.max(...list) - room, Math.min(...list) + room];
+  const [low, high] = span(wanted.at(-1));
+  if (low > high) return at;
   return wanted.reduce((c, list) => {
-    const lo = Math.max(...list) - room, hi = Math.min(...list) + room;
+    const [lo, hi] = span(list);
     return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, c));
   }, at);
 }
@@ -38,7 +42,7 @@ export function openingView(places, groups, { W, H, tripIds = [] }) {
   // The camps that had to be moved clear of it; one that lies farther out is left to the open map.
   const camps = (room.homes.get(town.id) ?? []).filter(c => { const q = lay.pos.get(c.id); return q.x !== c.x || q.y !== c.y; }).map(px);
   const all = [you, { x: 0, y: 0 }, ...(lay.fans.find(f => f.hub.id === town.id)?.subs ?? []).map(px), ...camps];
-  const wanted = axis => [all, [you, { x: 0, y: 0 }, ...camps], [you, ...camps], [you]].map(list => list.map(p => p[axis]));
+  const wanted = axis => [all, [you, { x: 0, y: 0 }, ...camps], [you, ...camps]].map(list => list.map(p => p[axis]));
   const x = town.x + centred(you.x, wanted('x'), W / 2) / scale, y = town.y + centred(you.y, wanted('y'), H / 2) / scale;
   return { x: x - w / 2, y: y - (w * ratio) / 2, w, h: w * ratio };
 }
