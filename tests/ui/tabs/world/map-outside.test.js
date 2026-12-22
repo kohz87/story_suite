@@ -6,6 +6,7 @@ import { mapCard } from '../../../../ui/tabs/world/map.js';
 import { openWorldEditor } from '../../../../ui/tabs/world/editor.js';
 import { selectWorld } from '../../../../ui/select/world.js';
 import { groupPlaces, layoutGroups } from '../../../../ui/tabs/world/map-groups.js';
+import { openingView } from '../../../../ui/tabs/world/map-open.js';
 import { zoomLimits } from '../../../../ui/tabs/world/map-view.js';
 
 const P = (id, kind, x, y, extra = {}) => ({ id, name: id, kind, x, y, visited: true, here: false, ...extra });
@@ -77,12 +78,20 @@ test('a list with no place out of town is drawn as the towns alone are, in the s
   assert.deepEqual(l.shown.map(p => p.id), ['Sails', 'East End', 'South End']);
 });
 
-test('the map opens on where you are drawn, not under the edge of a short map', () => {
+test('the map opens with you, your town and its wards in view, not under the edge of a short map', () => {
   installFakeDom();
   const c = mapCard({ places: town(camp('North Camp', 40, -40.3, { here: true })), routes: [] }, { selected: null }, { openPlace: () => {} }, { width: 390 });
   const [x, y, w, h] = c.querySelector('svg.mp').getAttribute('viewBox').split(' ').map(Number);
   const dot = c.querySelector('g.pl[data-pl="North Camp"]').querySelector('circle.b');
-  assert.ok(Math.abs(Number(dot.getAttribute('cx')) - (x + w / 2)) < 1e-6 && Math.abs(Number(dot.getAttribute('cy')) - (y + h / 2)) < 1e-6);
+  const pad = (27 * w) / 390, cx = Number(dot.getAttribute('cx')), cy = Number(dot.getAttribute('cy'));
+  assert.ok(cx >= x + pad && cx <= x + w - pad && cy >= y + pad && cy <= y + h - pad);
+  assert.ok(c.querySelectorAll('path.spoke').length >= 16, 'the town is fanned');
+});
+
+test('a camp far from its nearest town opens centred on you', () => {
+  const places = town(camp('Far Camp', 40, -100, { here: true }));
+  const v = openingView(places, groupPlaces(places), { W: 390, H: 400 });
+  assert.ok(Math.abs(v.x + v.w / 2 - 40) < 1e-9 && Math.abs(v.y + v.h / 2 + 100) < 1e-9);
 });
 
 test('the flags and the words reach the page, and the Edit shows the words with a hint', () => {

@@ -4,6 +4,9 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: a camp near your town is no longer drawn past the next town: the map keeps the true order of distance, zooms in closer, and opens on your town with its wards spread out and the camps round it.
+- Map: "about 12 km north of", "12 kilometres" and a full stop at the end are now understood when the story or you say where a place lies.
+- Map: a ward or a lone place told from another ward now moves with it too, and your own "Km per map unit" is used for every distance, on the page and in what the narrator is told.
 - Map: zoomed out, a camp just outside a city no longer drifts to the map's edge; it goes into the city's marker until you zoom in.
 - Arsveil-Type0 0.1.27: six districts lie where their streets say: Lockhead, River Yard, Charter Rise and Westgate nearer the centre of Thousand Sails, Red Lock Quay and the Oasis Gate; import the pack again.
 - Arsveil-Type0 0.1.26: every ward of a town now has its own place on the map, such as Hulkrow 500 m south of the centre, so distances and directions told from it are right; import the pack again.

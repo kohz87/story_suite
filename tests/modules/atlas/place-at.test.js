@@ -30,6 +30,21 @@ test('metres and km are read; anything else is not', () => {
     assert.deepEqual(['300 miles east of X', '300 m of X', 'three km east of X', '9000 km east of X', ''].map(toldAt), Array(5).fill(null));
 });
 
+test('"about", "kilometres", a thousand and a full stop at the end are read, and the words are kept without them', () => {
+    for (const words of ['about 12 km north of Sails', '~12 km north of Sails', '12 kilometres north of Sails', '12 kilometers north of Sails.', 'About 12 km north of the Sails.']) {
+        const state = visit(start(), 'Copse', words, 'wild');
+        near(seen(state, 'Copse'), 40, 41.2);
+        assert.match(seen(state, 'Copse').told, /^12 k(?:m|ilomet(?:re|er)s) north of (?:the )?Sails$/, words);
+    }
+    assert.equal(toldAt('about 1,650 km west of Sails').km, 1650);
+    // (a name that ends with a full stop is found with it)
+    let state = visit(visit(start(), 'Old Mt.', '10 km east of Sails', 'wild'), 'Copse', '10 km north of Old Mt.', 'wild');
+    near(seen(state, 'Copse'), 41, 41);
+    assert.equal(seen(state, 'Copse').told, '10 km north of Old Mt.');
+    state = edit(start(), 'Sails / Lockhead', { at: '1 km south of Sails.' }).state;
+    assert.equal(seen(state, 'Sails / Lockhead').told, '1 km south of Sails');
+});
+
 test('a wild place lies the told way from a known one, and so does the next camp from it; words that cannot be used leave the guess', () => {
     let state = visit(start(), 'Copse', '12 km north of Sails', 'wild');
     assert.deepEqual([placeNamed(state, 'Copse').x, placeNamed(state, 'Copse').y, placeNamed(state, 'Copse').auto], [40, 41.2, undefined]);

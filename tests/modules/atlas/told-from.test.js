@@ -24,10 +24,10 @@ const from = (state, name, opts) => view(state, opts).find(place => place.id ===
 const near = (place, x, y) => assert.ok(Math.abs(place.x - x) < 1e-5 && Math.abs(place.y - y) < 1e-5, `${place.name} at ${place.x}, ${place.y}, not ${x}, ${y}`);
 const start = () => visit(visit(visit(makeState(), 'Sails'), 'Sails / House', '150 m east of Hulkrow'), 'Sails / Loft', '100 m north of House');
 
-test('a told spot names its ward, a chain its spot; one told from the town, a guessed one and a camp name none', () => {
+test('a told spot names its ward, a chain its spot; one told from the town, and a guessed one name none', () => {
     let state = visit(visit(start(), 'Sails / Mill', '500 m south of the centre'), 'Sails / Attic');
     state = visit(state, 'Copse', '2 km north of Hulkrow');
-    assert.deepEqual(['Sails / House', 'Sails / Loft', 'Sails / Mill', 'Sails / Attic', 'Copse', 'Sails / Hulkrow'].map(name => from(state, name)), ['Sails / Hulkrow', 'Sails / House', undefined, undefined, undefined, undefined]);
+    assert.deepEqual(['Sails / House', 'Sails / Loft', 'Sails / Mill', 'Sails / Attic', 'Copse', 'Sails / Hulkrow'].map(name => from(state, name)), ['Sails / Hulkrow', 'Sails / House', undefined, undefined, 'Sails / Hulkrow', undefined]);
     near(seen(state, 'Sails / House'), 40.015, 40);
     near(seen(state, 'Sails / Loft'), 40.015, 40.01);
     // (with nothing moved, the points are the saved ones to the last digit)
@@ -45,6 +45,38 @@ test('the reader moves the ward by words or by x and y: the spot and the chain g
     state = edit(state, 'Sails / Hulkrow', { x: 41, y: 40 });
     near(seen(state, 'Sails / Loft'), 41.015, 40.01);
     near(seen(state, 'Sails / Shed'), 41.005, 40.01);
+});
+
+test('a pack\'s ward told from another ward, and a place outside told from a ward, follow it too; a camp told from a town stays', () => {
+    let state = visit(visit(edit(visit(makeState(), 'Sails'), 'Sails / Hulkrow', { at: '200 m south of Lockhead' }), 'House', '150 m east of Hulkrow'), 'Copse', '12 km north of Sails');
+    assert.equal(placeNamed(state, 'House').off, undefined);
+    near(seen(state, 'Sails / Hulkrow'), 40.1, 40.18);
+    state = edit(state, 'Sails / Lockhead', { at: '1 km west of Sails' });
+    near(seen(state, 'Sails / Hulkrow'), 39.9, 39.98);
+    near(seen(state, 'House'), 39.915, 39.98);
+    const moved = { pack: { ...PACK, places: PACK.places.map(place => (place.name === 'Sails' ? { ...place, x: 42 } : place)) } };
+    near(seen(state, 'Copse', moved), 40, 41.2);
+});
+
+test('north turned round turns every spot of the town alike, told from it or from a ward', () => {
+    const state = visit(visit(start(), 'Sails / Mill', '500 m north of Sails'), 'Copse', '12 km north of Sails');
+    const down = { ...options, settings: { map: { north: 'down' } } };
+    near(seen(state, 'Sails / Mill', down), 40, 39.95);
+    near(seen(state, 'Sails / Loft', down), 40.015, 39.99);
+    near(seen(state, 'Copse', down), 40, 41.2);
+    assert.equal(seen(state, 'Sails / Mill', down).from, undefined);
+});
+
+test('one scale: the reader\'s own km per unit measures told distances, the sheet and the narrator\'s line alike', () => {
+    const own = { ...options, settings: { map: { kmPerUnit: 20 } } };
+    const state = visit(visit(visit(makeState(), 'Sails', '', own), 'Sails / House', '200 m east of Hulkrow', own), 'Copse', '12 km north of Sails', own);
+    near(seen(state, 'Sails / House', own), 40.01, 40);
+    near(seen(state, 'Copse', own), 40, 40.6);
+    assert.equal(query(state, 'atlas.view', {}, own).kmPerUnit, 20);
+    const scene = deepFreeze({ ...state, domains: { ...state.domains, scene: { place: { name: 'Sails', kind: '', region: '' }, present: [] } } });
+    const tail = atlasTail({ state: scene, query: (name, args) => queryFor(PACK)(scene, name, args), settings: () => own.settings, chat: { lastUser: 'How far is Weir?' } }).optional.join('\n');
+    assert.match(tail, /House 200 m east/);
+    assert.match(tail, /Weir about 400 km east/);
 });
 
 test('a pack that moves the ward moves its spots; one without the ward, or with it under another name, leaves them where they were', () => {

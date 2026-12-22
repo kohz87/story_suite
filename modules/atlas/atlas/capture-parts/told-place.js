@@ -7,6 +7,7 @@ import { revOf } from '../domain.js';
 import { anchorPlace, townOf } from '../told-from.js';
 import { kmScale, trustedPoint } from '../where.js';
 import { packPlace, worldOf } from '../world.js';
+import { toldDistance } from './told-distance.js';
 import { stepOf, toldAt } from './told-words.js';
 
 /** The most characters of the words that are kept. */
@@ -17,6 +18,12 @@ export const TOWN_KM = 20;
 const finite = place => Number.isFinite(place?.x) && Number.isFinite(place?.y);
 // (finer than a point's three decimals: a map unit may be 100 km, and the story says metres)
 const round6 = value => Math.round(value * 1e6) / 1e6;
+
+// The words as they are kept and shown: without "about", or a full stop that is no part of the name.
+function plainWords(text, from) {
+    const plain = toldDistance(text).plain;
+    return [from.name, ...(from.aliases ?? [])].some(name => name.endsWith('.')) ? plain : plain.replace(/\s*\.$/, '');
+}
 
 // Whether `place` lies where it does because of the place `id`: told from it, or inside it, however many steps back.
 function leansOn(world, place, id, seen = new Set()) {
@@ -42,7 +49,7 @@ export function tellPlace(ctx, atlas, pack, place, words, { reader = false } = {
     const self = world.find(place.id);
     const town = townOf(world, self);
     const from = anchorPlace(world, said.of, town);
-    if (!from) return `There is no place called "${said.of}" on the map.`;
+    if (!from) return `There is no place called "${said.of.replace(/\s*\.$/, '')}" on the map.`;
     if (from.id === self.id) return `${self.name} cannot be told from itself.`;
     if (leansOn(world, from, self.id)) return `${from.name} is itself told from ${self.name}: tell where one of them lies from another place.`;
     if (!finite(from)) return `${from.name} has no point on the map yet.`;
@@ -60,7 +67,7 @@ export function tellPlace(ctx, atlas, pack, place, words, { reader = false } = {
     // (inside a town it is the way from the town that counts: the town itself, or a known spot of it, whatever the town's own point is worth)
     const near = saved && (from.id === saved.id || (townOf(world, from)?.id === saved.id && !from.guessed));
     const known = reader || near || (vouched(from) && (!saved || vouched(saved)));
-    Object.assign(place, { x: round6(point.x), y: round6(point.y), told: text });
+    Object.assign(place, { x: round6(point.x), y: round6(point.y), told: plainWords(text, from) });
     if (saved) place.off = { dx: round6(point.x - saved.x), dy: round6(point.y - saved.y) };
     else delete place.off;
     if (known) delete place.auto;

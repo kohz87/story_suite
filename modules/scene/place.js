@@ -12,6 +12,7 @@ import { knownPlace, knownPlaces } from './place-known.js';
 import { told } from './shared.js';
 import { followPlace, leavePlace } from './place-follow.js';
 import { filedInside } from './place-inside.js';
+import { toldDistance } from '../atlas/atlas/capture-parts/told-distance.js';
 
 function field(ctx, value, what) {
     if (value === undefined || value === null) return null;
@@ -46,7 +47,7 @@ export function setPlace(ctx, { name, kind, region, about, at, with: along }, { 
     // A new spot named in town, with no travel, is in that town and is no settlement itself (place-inside.js; a reply marked `placeInside`).
     // (told in km from another place, on a reply marked `placeAt`: it lies outside the town)
     const lies = ctx.carrier?.rules?.includes('placeAt') && typeof at === 'string' ? at.replace(/\s+/g, ' ').trim().slice(0, PLACE_AT_CHARS).replace(/\p{Cs}$/u, '') : '';
-    const inside = ctx.carrier?.rules?.includes('placeInside') && !/^\d+(?:\.\d+)?\s*km\s/i.test(lies) ? filedInside(ctx, scene.place, { name: written, ...given }) : null;
+    const inside = ctx.carrier?.rules?.includes('placeInside') && !toldDistance(lies)?.inKm ? filedInside(ctx, scene.place, { name: written, ...given }) : null;
     const placeName = inside?.name ?? written;
     if (inside) given.kind = inside.kind;
     const moved = placeName.toLowerCase() !== scene.place.name.toLowerCase();

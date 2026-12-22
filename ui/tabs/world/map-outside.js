@@ -1,48 +1,57 @@
-// Draws the places out of town (a camp off the road) apart from the towns: one too near a town to read is moved out along its true bearing, clear of the town's dot or its ring. Only where it is drawn changes. Pure.
+// Draws the places out of town (a camp off the road) round their town: one too near it to read is moved out along its true bearing, clear of the town's dot or its fan, in the order they truly lie and never past a town farther off. Only where it is drawn changes. Pure.
 
 const CLEAR_PX = 30;    // px between two dots, so one's 24 px tap circle never covers the other's dot
-const RING_OUT_PX = 34; // px from a fanned ring to a place outside it
+const FAN_OUT_PX = 34;  // px from a fan to a place outside it
 const STEP_PX = 6;
-const STEPS = 16;      // never farther than this from its true bearing's first spot: on a crowded, zoomed-out map it covers a dot rather than drift away
+const STEPS = 16;       // never more steps than this past its first spot: on a crowded, zoomed-out map it covers a dot rather than drift away
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// The least px from the town for a place whose own rooms take `size` px; `reach`: px of the town's fan, 0 when it has none.
+const least = (reach, size) => (reach ? reach + FAN_OUT_PX : CLEAR_PX) + size;
 
 /**
- * Where each place of `outside` is drawn: `[{ place, x, y }]`, nearest to its town first. `marks`: what is drawn already, `[{ x, y, ring, hub }]` (`ring`: px of its
- * fan, 0 when it has none; `hub`: false for a dot on a fan). `reach(place)`: the px the place's own fan takes. A place farther than the clearance stays where
- * it is; one moved goes on outward until it covers nothing, and so does one that another out-of-town place would cover at any zoom (closer than `never` units).
+ * The px a town takes with its fan (`reach`) and the places out of town drawn round it, at the most: `camps` = [{ far: map units from the town, size: px of its
+ * own rooms }], nearest first. One that truly lies clear at this scale is drawn there and takes nothing. It never grows as the map zooms in.
  */
-export function placeOutside(outside, marks, scale, never, reach = () => 0) {
-  const hubs = marks.filter(m => m.hub);
-  const need = (m, p) => (m.ring ? m.ring + RING_OUT_PX : CLEAR_PX) + reach(p);
-  const rows = outside.map(place => {
-    // The town it is most inside the clearance of; else the nearest, whose bearing it keeps when another place pushes it.
-    let hub = null;
-    let short = -Infinity;
-    for (const m of hubs) {
-      const by = need(m, place) - dist(place, m) * scale;
-      if (by > short) { hub = m; short = by; }
-    }
-    return { place, hub, moved: short > 0, far: hub ? dist(place, hub) * scale : 0 };
-  }).sort((a, b) => a.far - b.far);
-  const done = [];
-  for (const { place, hub, moved, far } of rows) {
-    const r0 = hub && moved ? need(hub, place) : far;
-    const d = hub ? dist(place, hub) : 0;
-    // (on the town's very point, or with no town at all: straight up)
-    const [ux, uy] = d > 1e-9 ? [(place.x - hub.x) / d, (place.y - hub.y) / d] : [0, -1];
-    const base = hub ?? place;
-    const spot = r => ({ x: base.x + (ux * r) / scale, y: base.y + (uy * r) / scale });
-    const covers = (at, isMoved) => done.some(o => (isMoved || o.moved || dist(o.place, place) <= never) && dist(o, at) * scale < CLEAR_PX + reach(place) + reach(o.place) - 1e-6)
-      || (isMoved && marks.some(m => dist(m, at) * scale < (m.ring ? m.ring : 0) + CLEAR_PX + reach(place) - 1e-6));
-    let at = moved ? spot(r0) : { x: place.x, y: place.y };
-    let shifted = moved;
-    if (covers(at, moved)) {
-      for (let i = 1; i <= STEPS; i += 1) {
-        const next = spot(r0 + i * STEP_PX);
-        if (!covers(next, true)) { at = next; shifted = true; break; }
-      }
-    }
-    done.push({ place, ...at, moved: shifted });
+export function outerPx(reach, camps, scale) {
+  let r = 0;
+  let before = 0;
+  let out = reach;
+  for (const { far, size } of camps) {
+    const at = Math.max(least(reach, size), r ? r + CLEAR_PX + STEP_PX + before + size : 0);
+    if (far * scale >= at) break;
+    r = at;
+    before = size;
+    out = r + size;
   }
-  return done.map(({ place, x, y }) => ({ place, x, y }));
+  return out;
+}
+
+/**
+ * Where each of `camps` (the places out of town nearest to the town `hub`, nearest first) is drawn: `[{ place, x, y, moved }]`. `reach`: px of the town's fan; `size(place)`:
+ * the px the place's own fan takes; `marks`: the dots drawn already; `cap(units)`: how far off (units) the nearest town is that lies farther from `hub` than that.
+ * One clear of the town stays where it is; two that share a spot at any zoom (closer than `never` units) part.
+ */
+export function placeOutside(hub, camps, { scale, reach = 0, size = () => 0, marks = [], cap = () => Infinity, never = 0 }) {
+  const done = [];
+  let last = 0;
+  for (const place of camps) {
+    const far = dist(place, hub), mine = size(place);
+    // (on the town's very point: straight up)
+    const [ux, uy] = far > 1e-9 ? [(place.x - hub.x) / far, (place.y - hub.y) / far] : [0, -1];
+    const truly = far * scale, most = cap(far) * scale;
+    const spot = r => ({ x: hub.x + (ux * r) / scale, y: hub.y + (uy * r) / scale });
+    const covers = r => {
+      const at = spot(r), moved = r > truly + 1e-6;
+      return done.some(o => (moved || o.moved || dist(o.place, place) <= never) && dist(o, at) * scale < CLEAR_PX + mine + size(o.place) - 1e-6)
+        || (moved && marks.some(m => dist(m, at) * scale < CLEAR_PX + mine - 1e-6));
+    };
+    let r = Math.max(truly, last, least(reach, mine));
+    if (r > most) r = Math.max(truly, last);
+    const steps = STEPS + Math.ceil((2 * mine) / STEP_PX);
+    for (let i = 0; i <= steps && r + i * STEP_PX <= most; i += 1) if (!covers(r + i * STEP_PX)) { r += i * STEP_PX; break; }
+    last = r;
+    const moved = r > truly + 1e-6;
+    done.push({ place, ...(moved ? spot(r) : { x: place.x, y: place.y }), moved });
+  }
+  return done;
 }

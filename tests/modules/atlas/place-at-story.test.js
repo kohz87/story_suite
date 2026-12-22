@@ -59,6 +59,16 @@ for (const [label, map, way] of [['north up', {}, 1], ['north down', { north: 'd
     });
 }
 
+test('"about 12 km" for a building is out of the village too, on the map where the words say', async t => {
+    const { host, live } = await start(t);
+    await host.send('We walk.', said('A mill.', '~ place Old Mill | kind: building | at: about 12 kilometres north of Bluewatch Village.'));
+    assert.equal(host.sdk.query('scene.place', {}).name, 'Old Mill');
+    await host.send('We rest.', said('Night.'));
+    assert.deepEqual(step(host, 'Bluewatch Village', 'Old Mill'), [0, 12]);
+    assert.equal(on(host, 'Old Mill').told, '12 kilometres north of Bluewatch Village');
+    live('the mill');
+});
+
 test('spots in the village told in metres: filed in it, a chain, the narrator told the distances back; a middle delete keeps the point', async t => {
     const { host, live } = await start(t);
     await host.send('In.', said('A barge.', '~ place Rag Barge | kind: building | at: 300 m east of Bluewatch Village'));

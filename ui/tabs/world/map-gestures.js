@@ -11,7 +11,7 @@ const DRAG_PX = 4;       // a press that moves less than this is a tap, not a dr
 const clamp01 = v => Math.min(1, Math.max(0, v));
 
 /**
- * api: view() → the current view box; base() → the view that shows every place; limits → { min, max } view widths; bounds() → the map's area { x, y, w, h };
+ * api: view() → the current view box; base() → the view that shows every place; limits() → { min, max } view widths; bounds() → the map's area { x, y, w, h };
  * ratio() → the box's height/width; apply(vb, settled) → show vb, redrawing the labels when settled (false while a gesture runs).
  * Returns { zoomBy(widthFactor, fx, fy), sync() }: zoomBy zooms about the given fraction of the box (default the centre), through the same
  * clamps as the gestures, for the zoom buttons; sync() sets the touch behaviour after the view changed some other way (reset, a redraw).
@@ -26,7 +26,7 @@ export function attachMapGestures(box, api) {
   };
   const sync = () => { box.style.touchAction = isZoomed(api.view(), api.base()) ? 'none' : 'pan-y'; };
   const zoomBy = (widthFactor, fx = 0.5, fy = 0.5) => {
-    api.apply(clampPan(zoomView(api.view(), widthFactor, { limits: api.limits, ratio: api.ratio(), fx, fy }), api.bounds()), true);
+    api.apply(clampPan(zoomView(api.view(), widthFactor, { limits: api.limits(), ratio: api.ratio(), fx, fy }), api.bounds()), true);
     sync();
   };
 
@@ -35,7 +35,7 @@ export function attachMapGestures(box, api) {
     e.preventDefault();
     const { fx, fy } = anchorOf(e);
     const factor = wheelFactor(e.deltaY, { deltaMode: e.deltaMode, ctrlKey: e.ctrlKey });
-    api.apply(clampPan(zoomView(api.view(), factor, { limits: api.limits, ratio: api.ratio(), fx, fy }), api.bounds()), false);
+    api.apply(clampPan(zoomView(api.view(), factor, { limits: api.limits(), ratio: api.ratio(), fx, fy }), api.bounds()), false);
     sync();
     clearTimeout(settle);
     settle = setTimeout(() => { settle = null; api.apply(api.view(), true); }, SETTLE_MS);
@@ -66,7 +66,7 @@ export function attachMapGestures(box, api) {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch && pointers.size >= 2) {
       const [a, b] = [...pointers.values()];
-      const next = pinchView(pinch, pinchReading(a, b, rect()), { limits: api.limits, ratio: api.ratio() });
+      const next = pinchView(pinch, pinchReading(a, b, rect()), { limits: api.limits(), ratio: api.ratio() });
       api.apply(clampPan(next, api.bounds()), false);
       sync();
       return;

@@ -51,6 +51,7 @@ test('the scale comes from the pack\'s roads; without three measured roads it is
     const byName = name => String(PACK.places.findIndex(place => place.name === name));
     world.routes = PACK.routes.map(route => ({ from: byName(route.from), to: byName(route.to), km: route.km }));
     assert.equal(kmScale(world, { kmPerUnit: '1' }), 10);
+    assert.equal(kmScale(world, { kmPerUnit: '7' }), 7, 'the reader\'s own wins');
     assert.deepEqual([aboutKm(0.4), aboutKm(12.4), aboutKm(52), aboutKm(377), aboutKm(1612)], ['about 1 km', 'about 12 km', 'about 50 km', 'about 380 km', 'about 1,600 km']);
 });
 
@@ -98,4 +99,14 @@ test('nothing without a place, a point for it, or an atlas; the tail stays withi
     assert.deepEqual(tailAt('Nowhere Special'), []);
     const long = tailAt('Bluewatch Village', { said: PACK.places.map(place => place.name).join(', ') })[1];
     assert.ok(long.length <= 400, long);
+});
+
+test('in a town its own spots have the line\'s room first; a place asked about comes next, the far cities last', () => {
+    const far = [['North', 0, 9], ['East', 9, 0], ['South', 0, -9], ['West', -9, 0], ['Northeast', 9, 9], ['Southwest', -9, -9]].map(([way, x, y]) => ({ id: way, name: `The Great and Ancient Capital of the ${way}`, kind: 'capital', x, y }));
+    const spots = ['Hulkrow', 'Lockhead', 'Kettle Row', 'River Yard'].map((name, i) => ({ id: name, name: `Sails / ${name}`, kind: 'district', x: 0, y: (i + 1) / 100 }));
+    const places = [{ id: 'sails', name: 'Sails', kind: 'capital', x: 0, y: 0 }, ...spots, { id: 'inn', name: 'Far Inn', kind: 'inn', x: 0, y: 5 }, ...far];
+    const world = { places, routes: [], find: ref => places.find(place => place.id === ref || place.name === ref) ?? null };
+    const text = placesLine(world, 'Sails', { said: 'How far is Far Inn?', pointOf: place => ({ x: place.x, y: place.y }), scale: 10 });
+    assert.match(text, /crow flies: Hulkrow 100 m north · Lockhead 200 m north · Kettle Row 300 m north · River Yard 400 m north · Far Inn about 50 km north · The Great/);
+    assert.ok(text.length <= 400);
 });

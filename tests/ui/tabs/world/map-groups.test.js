@@ -5,6 +5,7 @@ import { installFakeDom } from '../../helpers/dom.js';
 import { mapCard } from '../../../../ui/tabs/world/map.js';
 import { zoomLimits } from '../../../../ui/tabs/world/map-view.js';
 import { planLabels } from '../../../../ui/tabs/world/map-labels.js';
+import { roomOf } from '../../../../ui/tabs/world/map-room.js';
 import { groupPlaces, layoutGroups, panAbove, subName } from '../../../../ui/tabs/world/map-groups.js';
 import { worldTab } from '../../../../ui/tabs/world/world.js';
 
@@ -31,6 +32,8 @@ const world = places => ({ places, routes: [{ kind: 'road', a: 'auvoth-depths', 
 const W = 1000;
 const card = (state, places = placesNow()) => mapCard(world(places), state, { openPlace: () => {} }, { width: W });
 const viewBox = c => c.querySelector('svg.mp').getAttribute('viewBox').split(' ').map(Number);
+// (the map opens with the town you are in fanned: `out` zooms out until it folds)
+const out = c => { for (let i = 0; i < 4; i += 1) c.zoom(-1); return c; };
 const nodes = c => c.querySelectorAll('g.pl').map(g => g.dataset.pl);
 
 test('a town folds in its "Town / Ward" places and what lies on top of it; a nearby village and its own office stay apart', () => {
@@ -62,6 +65,8 @@ test('the real Ersveil pack: every "Town / Ward" folds into its town; Bluewatch 
 test('zoomed out, a town and its sub-places draw as ONE marker named with the count; its visited and here flags come up from them', () => {
   installFakeDom();
   const c = card({ selected: null });
+  assert.ok(nodes(c).includes('auvoth-sealcrown'), 'it opens with your town fanned');
+  out(c);
   const ids = nodes(c);
   assert.ok(ids.includes('auvoth'));
   for (const id of AUVOTH_SUBS) assert.ok(!ids.includes(id), id);
@@ -77,10 +82,10 @@ test('zoomed out, a town and its sub-places draw as ONE marker named with the co
 test('at the closest zoom the sub-places fan out round the town: each one tappable, apart, and labels never overlap', () => {
   const places = placesNow();
   const groups = groupPlaces(places);
-  const min = zoomLimits(places).min;
-  const vb = { x: 59 - min / 2, y: 110 - (min * 0.7) / 2, w: min, h: min * 0.7 };
-  const scale = W / min;
-  const lay = layoutGroups(places, groups, vb, scale, min);
+  const w = roomOf(places, groups, W, W * 0.7).closest;
+  const vb = { x: 59 - w / 2, y: 110 - (w * 0.7) / 2, w, h: w * 0.7 };
+  const scale = W / w;
+  const lay = layoutGroups(places, groups, vb, scale, zoomLimits(places).min);
   const fan = lay.fans.find(f => f.hub.id === 'auvoth');
   assert.deepEqual(fan.subs.map(s => s.id), AUVOTH_SUBS);
   assert.ok(fan.subs.some(s => s.name === 'Sealcrown'), 'short names under the town');
@@ -94,7 +99,7 @@ test('at the closest zoom the sub-places fan out round the town: each one tappab
   for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) assert.ok(!hit(boxes[i], boxes[j]), 'labels overlap');
   for (const id of ['auvoth', ...AUVOTH_SUBS]) assert.ok(labels.has(id), `${id} named`);
   installFakeDom();
-  // (the map opens on where you are, Auvoth: zooming all the way in fans its wards out)
+  // (zoomed all the way in)
   const c = card({ selected: null });
   for (let i = 0; i < 20; i += 1) c.zoom(1);
   for (const id of ['auvoth', ...AUVOTH_SUBS]) assert.ok(nodes(c).includes(id), id);
@@ -123,7 +128,7 @@ test('the selection mark is a thin ring a few px out from the dot, hidden until 
   const css = readFileSync(new URL('../../../../ui/css/world.css', import.meta.url), 'utf8');
   assert.match(css, /\.mp \.pl \.ring\{display:none;fill:none;stroke:var\(--su-accent\);stroke-width:2\.5px;vector-effect:non-scaling-stroke\}/);
   assert.match(css, /\.mp :is\(\.pl,\.pl \*,\.pn\):focus\{outline:none\}/);
-  const folded = card({ selected: 'auvoth-depths' });
+  const folded = out(card({ selected: 'auvoth-depths' }));
   assert.ok(folded.querySelector('g.pl[data-pl="auvoth"]').classList.contains('sel'), 'a folded sub-place marks its town');
 });
 
@@ -153,6 +158,7 @@ test('the town sheet lists its sub-places; one opens its own sheet with "‹ Auv
   const had = Object.getOwnPropertyDescriptor(proto, 'getBoundingClientRect');
   proto.getBoundingClientRect = function rect() { return this.classList?.contains('wsheet') ? { top: 280, bottom: 560, left: 0, right: W, width: W, height: 280 } : { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }; };
   try {
+    for (let i = 0; i < 4; i += 1) tab.querySelector('[aria-label="Zoom out"]').click();
     const before = tab.querySelector('svg.mp').getAttribute('viewBox');
     tab.querySelector('g.pl[data-pl="auvoth"]').click();
     assert.equal(tab.querySelector('.wsheet .dn').textContent, 'Auvoth');

@@ -224,8 +224,10 @@ export function applyLandmarkLine(ctx, line) {
     });
     if (created && reply) place.made = reply;
     // `at: 12 km north of Place`: a new place the story tells the way to, put on the map from that place (told-point.js).
-    const told = toldAt(labels.at);
-    if (told) placeTold(ctx, atlas, pack, place, { from: told.of, way: told.way, km: told.km, straight: true });
+    // (a reply not marked `placeAt` is read as it was when it came: whole words in km only)
+    const marked = Boolean(ctx.carrier?.rules?.includes('placeAt'));
+    const told = marked || /^\s*\d+(?:\.\d+)?\s*km\s/i.test(asText(labels.at)) ? toldAt(labels.at) : null;
+    if (told) placeTold(ctx, atlas, pack, place, { from: told.of, way: told.way, km: told.km, straight: true, loose: marked });
     const about = [place.kind, place.region].filter(Boolean).join(', ');
     return { summary: `${place.name}${about ? ` (${about})` : ''} is on the map.`, narrate: false, data: { place: place.id, created } };
 }

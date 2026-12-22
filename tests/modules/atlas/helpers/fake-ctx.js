@@ -59,9 +59,9 @@ export class Rejected extends Error {
 /**
  * The queries a test host answers: the atlas's own, `scene.place`, and `packs.content` when a
  * `pack` `{ places, routes }` is given (else that query is missing, as without Story Block's packs).
- * `extra`: other hosts' queries `{ name: (state, args) => answer }` (a test's stand-in for another module).
+ * `settings`: the reader's, for a query that reads them. `extra`: other hosts' queries `{ name: (state, args) => answer }` (a test's stand-in for another module).
  */
-export function queryFor(pack = null, extra = {}) {
+export function queryFor(pack = null, extra = {}, settings = undefined) {
     const run = (state, name, args) => {
         if (Object.hasOwn(extra, name)) return structuredClone(extra[name](state, args));
         if (name === 'scene.place') return { ...state.domains.scene.place };
@@ -71,21 +71,21 @@ export function queryFor(pack = null, extra = {}) {
         }
         const fn = part.queries[name];
         if (!fn) throw new Rejected('NOT_FOUND', `There is no query called "${name}".`);
-        return structuredClone(fn(state, structuredClone(args), { query: (other, otherArgs) => run(state, other, otherArgs) }));
+        return structuredClone(fn(state, structuredClone(args), { query: (other, otherArgs) => run(state, other, otherArgs), ...(settings ? { settings: () => structuredClone(settings) } : {}) }));
     };
     return run;
 }
 
 /** A query against `state`, as Story Block's runQuery calls it (with `tools.query`). */
-export function query(state, name, args, { pack = null, extra = {} } = {}) {
-    return queryFor(pack, extra)(state, name, args);
+export function query(state, name, args, { pack = null, extra = {}, settings } = {}) {
+    return queryFor(pack, extra, settings)(state, name, args);
 }
 
 /**
  * Runs `handler(ctx, payload)` as a command on `state`: `{ ok, state, result, ops }`, or
  * `{ ok: false, code, message, state }` with the state untouched.
  */
-export function runCommand(state, handler, payload, { settings = {}, seed = 7, pack = null, owned = ['atlas'], cause = 'ui', caller = null, time = null, extra = {} } = {}) {
+export function runCommand(state, handler, payload, { settings = {}, seed = 7, pack = null, owned = ['atlas'], cause = 'ui', caller = null, carrier = undefined, time = null, extra = {} } = {}) {
     const rev = state.meta.rev + 1;
     const drafts = {};
     const random = sfc32(seed);
@@ -95,6 +95,7 @@ export function runCommand(state, handler, payload, { settings = {}, seed = 7, p
         rev,
         cause,
         caller,
+        carrier,
         receiptId: `rc_test${String(rev).padStart(4, '0')}`,
         read: domain => deepFreeze(structuredClone(drafts[domain] ?? state.domains[domain])),
         draft: domain => {

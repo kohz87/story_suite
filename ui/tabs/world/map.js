@@ -1,7 +1,9 @@
 // Builds the map: a SVG with wheel, pinch, drag and double-tap zoom and pan, of plain place dots, roads and the route line, with zoom, reset and line controls on the element; labels that would overlap wait for a closer zoom.
 import { h, svgEl } from '../../kit/dom.js';
 import { labelGeom, planLabels, planRegions } from './map-labels.js';
-import { fitView, openBox, zoomLimits } from './map-view.js';
+import { fitView, zoomLimits } from './map-view.js';
+import { openingView } from './map-open.js';
+import { roomOf } from './map-room.js';
 import { placePulse, pulseRing } from './pulse.js';
 import { attachMapGestures } from './map-gestures.js';
 import { groupPlaces, layoutGroups, panAbove } from './map-groups.js';
@@ -10,6 +12,7 @@ export { fitBox } from './map-view.js';
 const KIND_GLYPHS = [[/port|harbou?r/i, 'port'], [/ford|bridge|mill/i, 'ford'], [/city/i, 'city'], [/village|hamlet/i, 'village'],
   [/outpost|fort|camp/i, 'outpost'], [/tower|watch/i, 'tower'], [/ruin/i, 'ruin']];
 const viewText = vb => `${vb.x} ${vb.y} ${vb.w} ${vb.h}`;
+const UNMEASURED_PX = 700;   // the map's width until it is measured
 const isBig = p => Boolean(p.here) || /capital|city|market/i.test(p.kind ?? '');
 
 /** Picks the glyph name for a place kind such as "Port town" or "Ruin"; towns are the fallback. */
@@ -69,8 +72,9 @@ function drawSvg(world, vb, scale, state, act, pick, lay) {
   const tripPts = (world.trip?.placeIds ?? []).map(id => byId.get(id)).filter(Boolean);
   const onTrip = new Set((world.trip?.placeIds ?? []).map(to));
   const terrain = world.terrain ?? {};
-  // A fanned town and its sub-places must show their names (they were spread out to be read), with the trip and the selected place.
-  const keep = new Set([...[...(pick.keep ?? [])].map(to), ...lay.fans.flatMap(f => [f.hub.id, ...f.subs.map(s => s.id)])]);
+  // A fanned town, its sub-places and the camps moved clear of it must show their names (they were spread out to be read), with the trip and the selected place; so must a folded town with a camp moved clear of it.
+  const moved = lay.shown.filter(p => p.moved).map(p => (lay.fans.some(f => f.hub.id === p.moved) ? p.id : p.moved));
+  const keep = new Set([...[...(pick.keep ?? [])].map(to), ...lay.fans.flatMap(f => [f.hub.id, ...f.subs.map(s => s.id)]), ...moved]);
   const { labels, boxes, dots } = planLabels(lay.shown, vb, scale, { ...pick, keep });
   const names = planRegions(world.places, terrain.labels, vb, scale, boxes, dots);
   const grid = [];
@@ -125,24 +129,18 @@ export function mapCard(world, state, act, ctx = {}) {
   const data = { places, routes: world.routes ?? [], trip: world.trip ?? null, terrain: world.terrain ?? null };
   const box = h('div', { class: 'mapbox', dataset: { map: 'box' } });
   const ratio = () => (box.clientWidth && box.clientHeight ? box.clientHeight / box.clientWidth : 0.7);
-  const scale = vb => {
-    const w = box.clientWidth || (typeof ctx.width === 'function' ? ctx.width() : ctx.width) || 0;
-    return w ? w / vb.w : 0.7;
-  };
   const px = () => box.clientWidth || (typeof ctx.width === 'function' ? ctx.width() : ctx.width) || 0;
+  const wide = () => px() || UNMEASURED_PX;
+  const scale = vb => wide() / vb.w;
   const tripIds = () => data.trip?.placeIds ?? [];
   const limits = zoomLimits(places);
   const groups = groupPlaces(places);
+  // (the closest zoom is as close as the towns' fans need on a map this size)
+  const reach = () => ({ min: roomOf(places, groups, wide(), wide() * ratio()).closest, max: limits.max });
   let lay = null;
   let gestures = null;
   const view = { far: [] };   // places a fit left off the map (shown as counts at the edges)
-  const opening = () => {
-    const open = openBox(places, { ratio: ratio(), px: px(), limits, tripIds: tripIds() });
-    // (a place out of town is drawn clear of a town's ring: the view opens on where you are drawn)
-    const here = places.find(p => p.here && p.outside);
-    const drawn = here ? layoutGroups(places, groups, open, scale(open), limits.min).pos.get(here.id) : null;
-    return drawn ? { ...open, x: open.x + drawn.x - here.x, y: open.y + drawn.y - here.y } : open;
-  };
+  const opening = () => openingView(places, groups, { W: wide(), H: wide() * ratio(), tripIds: tripIds() });
   let vb = opening();
   const fitTo = (pts, all) => {
     const fit = fitView(pts, { ratio: ratio(), px: px(), min: limits.min, all });
@@ -175,7 +173,7 @@ export function mapCard(world, state, act, ctx = {}) {
   gestures = attachMapGestures(box, {
     view: () => vb,
     base: () => fitView(places, { ratio: ratio(), px: px(), min: limits.min, all: true }).box,   // a finger pans while some place is out of view
-    limits,
+    limits: reach,
     bounds: () => bounds,
     ratio,
     apply: (next, settled) => {

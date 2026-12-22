@@ -43,22 +43,19 @@ function roadScale(world, roadFactor) {
 }
 
 /**
- * The km per map unit the narrator's lines use: the pack's roads' scale when they give one (the setting's default of 1 would put
- * Auvoth 5 km from Bluewatch, whose road is 70 km), else the reader's Km per map unit when it is not the default; null when neither
- * says (the lines then give directions without km).
+ * The km per map unit everything measures with (the narrator's lines, told distances, estimates, the map's own page): the reader's Km per map unit when
+ * it is not the default, else the pack's roads' scale (the default of 1 would put Auvoth 5 km from Bluewatch, whose road is 70 km); null when
+ * neither says (the narrator's lines then give directions without km).
  */
 export function kmScale(world, map) {
     const settings = mapSettings(map);
-    return roadScale(world, settings.roadFactor) ?? (settings.kmPerUnit !== DEFAULT_MAP.kmPerUnit ? settings.kmPerUnit : null);
+    return settings.kmPerUnit !== DEFAULT_MAP.kmPerUnit ? settings.kmPerUnit : roadScale(world, settings.roadFactor);
 }
 
-/**
- * The map settings an estimate and the map's own page measure with: a Km per map unit the reader set wins; at the default, the narrator's
- * scale (`kmScale`, the pack's roads'), and the default itself when no road tells one.
- */
+/** The map settings with that scale as their km per unit; the default itself when neither the reader nor a road tells one. */
 export function scaledMap(world, map) {
     const settings = mapSettings(map);
-    return settings.kmPerUnit !== DEFAULT_MAP.kmPerUnit ? settings : { ...settings, kmPerUnit: kmScale(world, settings) ?? settings.kmPerUnit };
+    return { ...settings, kmPerUnit: kmScale(world, settings) ?? settings.kmPerUnit };
 }
 
 /** The compass words ("north-east") from point `a` to point `b` under the reader's north/east setting, or '' (the same spot, or no point). */

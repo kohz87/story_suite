@@ -71,7 +71,7 @@ function spotsNear(world, at, up, { map, scale }) {
  * `scale`: km per map unit, or null (no scale to vouch for: directions without km); `maxChars`: the line's room. A named place on another
  * plane says so ("Deepwalker Hall (underground)"). Named places first, then the nearest city or capital in each of the eight
  * directions on the scene's plane, nearest first. A hidden place and one within a kilometre (the same town) are left out, but in a
- * town its known spots come last (`spotsNear`), in metres.
+ * town its known spots come first (`spotsNear`), in metres.
  */
 export function placesLine(world, here, { said = '', map, pointOf, scale = null, maxChars = 400 } = {}) {
     const at = world.find(here);
@@ -107,7 +107,7 @@ export function placesLine(world, here, { said = '', map, pointOf, scale = null,
     const majors = [...nearestEachWay.values()].sort((a, b) => a.km - b.km || (a.place.name < b.place.name ? -1 : a.place.name > b.place.name ? 1 : 0));
     const head = `Where places lie from ${at.name}, as the crow flies: `;
     let text = '';
-    for (const entry of [...named, ...majors, ...spots.filter(spot => !shown.has(spot.place.id))]) {
+    for (const entry of [...spots.filter(spot => !shown.has(spot.place.id)), ...named, ...majors]) {
         const next = text ? `${text} · ${entry.text}` : entry.text;
         if ((head + next + '.').length > maxChars) break;
         text = next;

@@ -19,7 +19,7 @@ function rig() {
   const api = {
     view: () => view,
     base: () => BASE,
-    limits: { min: 50, max: 800 },
+    limits: () => ({ min: 50, max: 800 }),
     bounds: () => BOUNDS,
     ratio: () => 0.5,
     apply: (vb, settled) => { view = vb; log.push({ vb, settled }); },

@@ -1,6 +1,8 @@
 // Reads what the story or the reader says of where a place lies ("12 km north of Place", "300 m east of Lockhead", a route's `way:`) and
 // turns a way and a distance into a step on the map. Pure.
 
+import { toldDistance } from './told-distance.js';
+
 // The eight ways as (east, north) steps; their words, hyphen and space forms and letters.
 const STEPS = { n: [0, 1], ne: [1, 1], e: [1, 0], se: [1, -1], s: [0, -1], sw: [-1, -1], w: [-1, 0], nw: [-1, 1] };
 const NAMES = { north: 'n', south: 's', east: 'e', west: 'w' };
@@ -18,12 +20,12 @@ export function wayOf(text) {
     return STEPS[key] ? key : null;
 }
 
-/** `at: 12 km north-east of Bluewatch Village` → `{ km: 12, way: 'ne', of: 'Bluewatch Village' }` (metres too: "300 m", "300 metres"), or null. */
+/** `at: 12 km north-east of Bluewatch Village` → `{ km: 12, way: 'ne', of: 'Bluewatch Village' }` (metres and "about" too, told-distance.js), or null. */
 export function toldAt(text) {
-    const match = String(text ?? '').trim().match(/^(\d+(?:\.\d+)?)\s*(km|m|met(?:re|er)s?)\s+(.+?)\s+of\s+(.+)$/i);
-    const way = match ? wayOf(match[3]) : null;
-    const km = match ? Number(match[1]) / (match[2].toLowerCase() === 'km' ? 1 : 1000) : 0;
-    return way && km > 0 && km <= MAX_TOLD_KM && match[4].trim() ? { km, way, of: match[4].trim() } : null;
+    const far = toldDistance(text);
+    const match = far?.rest.match(/^(.+?)\s+of\s+(.+)$/i);
+    const way = match ? wayOf(match[1]) : null;
+    return way && far.km > 0 && far.km <= MAX_TOLD_KM ? { km: far.km, way, of: match[2].trim() } : null;
 }
 
 /** The step `{ dx, dy }` on the map for `units` the `way` (a compass key), as the reader's map settings point north and east; null for no way. */

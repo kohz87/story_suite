@@ -1,4 +1,4 @@
-// Works out the map's view boxes: a fit with padding, a fit that leaves far-off outliers out, the opening view on where you are, and the zoom limits.
+// Works out the map's view boxes: a fit with padding, a fit that leaves far-off outliers out, a view round one place, and the zoom limits.
 
 const PAD_PX = 44;   // px kept round the places a fit shows, room for a dot and the start of its label
 
@@ -60,7 +60,7 @@ export function fitView(points, { ratio = 0.7, px = 0, min = 150, all = false } 
 }
 
 /**
- * The opening view: centred on `at` (default where you are) wide enough to show its dozen nearest places (never wider than a fit
+ * A view centred on `at` (default where you are) wide enough to show its dozen nearest places (never wider than a fit
  * of them all), and the trip if that stays under half the places' width; with no such place, the trip, else the places. opts = { ratio, px, limits, tripIds }.
  */
 export function openBox(places, { ratio = 0.7, px = 0, limits = zoomLimits(places), tripIds = [], at = null } = {}) {

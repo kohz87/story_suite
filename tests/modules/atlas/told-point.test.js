@@ -64,6 +64,15 @@ test('a landmark told from a place lands that far that way, as the crow flies; t
     assert.deepEqual([place(flipped, 'Grey Cairn').x, place(flipped, 'Grey Cairn').y], [59, 109]);
 });
 
+test('a landmark on a reply without the mark is read as it was then: km only, no "about", no full stop; a marked reply reads them all', () => {
+    const point = (words, rules) => { const { x, y } = place(lines(makeState({ place: 'Auvoth' }), `+ landmark Old Kiln | at: ${words}`, { ...opts, carrier: { rules } }).state, 'Old Kiln'); return [x, y]; };
+    for (const words of ['300 m east of Auvoth', 'about 10 km east of Auvoth', '10 kilometres east of Auvoth', '10 km east of Auvoth.']) {
+        assert.deepEqual(point(words, []), [undefined, undefined], words);
+        assert.deepEqual(point(words, ['placeAt']), words.startsWith('300') ? [59.03, 110] : [60, 110], words);
+    }
+    assert.deepEqual(point('10 km east of Auvoth', []), [60, 110]);
+});
+
 test('the story never moves a place the code already vouches for, a pack place, or one told from a place with no point; the same line gives the same point', () => {
     let state = makeState({ place: 'Bluewatch Village' });
     state = lines(state, '+ landmark Grey Cairn | at: 10 km north of Bluewatch Village', opts).state;

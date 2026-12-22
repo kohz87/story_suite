@@ -1,5 +1,5 @@
 // A spot told from a ward of its town ("150 m east of Hulkrow") lies where its words say from where that ward is now, so it follows the ward when the
-// reader or a pack moves it. Worked out from the saved words each time the world is joined; nothing is stored. Also finds the place such words name. Pure.
+// reader or a pack moves it; one told from the town itself turns with the reader's north as the others do. Worked out from the saved words each time the world is joined; nothing is stored. Also finds the place such words name. Pure.
 
 import { mapSettings } from '../places.js';
 import { stepOf, toldAt } from './capture-parts/told-words.js';
@@ -44,8 +44,10 @@ function partsOf(world, town) {
  * town by a word for it ("the town", "the centre"); outside, a spot's short name when only one place has it. Never a pack's hidden place.
  */
 export function anchorPlace(world, text, town) {
-    const named = String(text).replace(/['’]s cent(?:re|er)$/i, '');
-    const keys = [...new Set([named, named.replace(/^the\s+/i, '')].map(keyOf))].filter(Boolean);
+    const named = String(text).replace(/['’]s cent(?:re|er)\.?$/i, '');
+    // (as it is written, then without "the", then without the full stop that ends the words)
+    const forms = [named, named.replace(/\s*\.$/, '')].flatMap(form => [form, form.replace(/^the\s+/i, '')]);
+    const keys = [...new Set(forms.map(keyOf))].filter(Boolean);
     if (town) {
         const parts = partsOf(world, town);
         const [first] = keys.map(key => parts.get(key)).filter(Boolean).sort((a, b) => a.order - b.order);
@@ -53,7 +55,7 @@ export function anchorPlace(world, text, town) {
     }
     const full = keys.map(key => world.find(key)).find(place => place && !place.hidden);
     if (full) return full;
-    if (town) return CENTRE.test(String(text).trim()) ? town : null;
+    if (town) return CENTRE.test(String(text).trim().replace(/\s*\.$/, '')) ? town : null;
     const short = world.places.filter(place => !place.hidden && place.name.includes(' / ') && keys.includes(keyOf(place.name.split(' / ').slice(1).join(' / '))));
     return short.length === 1 ? short[0] : null;
 }
@@ -62,17 +64,18 @@ export function anchorPlace(world, text, town) {
 export const townOf = (world, place) => (place.parent ? world.find(place.parent) : null)
     ?? (place.name.includes(' / ') ? world.find(place.name.split(' / ')[0]) : null);
 
-// Each spot of a town told from another place than the town itself → `{ row, anchor, said }`. One told from the town, or from a ward that is gone
-// (or goes by another name now), is not among them, nor one a pack has a point for: those stay at their saved point.
+// Each place that lies where its words say → `{ row, anchor, said }`: one of a town told from the town or a ward of it, and one outside told from a
+// town's ward. A place out of town told from a town is not among them (its point is its own), nor one told from a ward that is gone (or goes by
+// another name now), nor one a pack has a point for: those stay at their saved point.
 function hungSpots(world, atlas) {
     const hung = new Map();
     for (const row of world.places) {
         const own = row.told && row.atlasId ? atlas?.places?.[row.atlasId] : null;
-        if (!own?.off || (own.auto && !row.guessed)) continue;
+        if (!own || (own.auto && !row.guessed)) continue;
         const town = townOf(world, row);
         const said = toldAt(row.told);
-        const anchor = town && said ? anchorPlace(world, said.of, town) : null;
-        if (anchor && anchor.id !== row.id && anchor.id !== town.id && finite(anchor)) hung.set(row.id, { row, anchor, said });
+        const anchor = said ? anchorPlace(world, said.of, town) : null;
+        if (anchor && anchor.id !== row.id && (town || townOf(world, anchor)) && finite(anchor)) hung.set(row.id, { row, anchor, said });
     }
     // (names given anew can close a loop no telling would: its places stay where they were saved)
     for (const id of [...hung.keys()]) {
@@ -89,8 +92,8 @@ function hungSpots(world, atlas) {
 const followed = new WeakMap();
 
 /**
- * The joined `world` with each spot told from a ward put where its words say from the ward's point now (a chain follows too), and marked
- * `toldFrom`: the ward's id. `map`: the reader's map settings (the scale and which way north is). The same world when there is none.
+ * The joined `world` with each spot told from its town or a ward put where its words say from that place's point now (a chain follows too); one told
+ * from a ward is marked `toldFrom`: the ward's id. `map`: the reader's map settings (the scale and which way north is). The same world when there is none.
  */
 export function followTold(world, atlas, map) {
     const settings = mapSettings(map);
@@ -115,7 +118,8 @@ function follow(world, atlas, map) {
             const step = stepOf(said.way, said.km / scale, map);
             const point = { x: round6(from.x + step.dx), y: round6(from.y + step.dy) };
             const same = Math.abs(point.x - row.x) < SAME && Math.abs(point.y - row.y) < SAME;
-            const moved = { ...row, ...(same ? {} : point), toldFrom: anchor.id };
+            const ward = anchor.id !== townOf(world, row)?.id;   // (one told from its town hangs from no ward)
+            const moved = same && !ward ? row : { ...row, ...(same ? {} : point), ...(ward ? { toldFrom: anchor.id } : {}) };
             now.set(row.id, Object.isFrozen(world) ? Object.freeze(moved) : moved);
         }
         return now.get(row.id);
