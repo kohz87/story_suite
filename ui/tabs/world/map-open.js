@@ -4,6 +4,7 @@ import { openScale, roomOf } from './map-room.js';
 import { openBox, zoomLimits } from './map-view.js';
 
 const PAD_PX = 28;   // px kept between a dot and the map's edge
+const DOT_PX = 10;   // px kept between a dot and the label over the map's foot
 
 // The centre (px) on one axis: `at` (you) moved the least that brings each list of `wanted` (the last counts most) inside `half` px. A list too long for the map is
 // centred; but when not even the last, you and the camps, fits, you stay in the middle.
@@ -18,8 +19,25 @@ function centred(at, wanted, half) {
   }, at);
 }
 
-/** The opening view of `places` (folded as `groups`) on a map W × H px; `tripIds`: the trip's places. */
-export function openingView(places, groups, { W, H, tripIds = [] }) {
+// Where to move the middle `c` (px from the town) so that no dot of `dots` lies under the label's box `foot`, losing none that `must` stay in view; as little as does it.
+function clearOf(foot, c, dots, must, W, H) {
+  if (!foot) return c;
+  const on = (p, m) => ({ x: p.x - m.x + W / 2, y: p.y - m.y + H / 2 });
+  const lost = (list, m) => list.filter(p => { const { x, y } = on(p, m); return x < PAD_PX - 1e-6 || y < PAD_PX - 1e-6 || x > W - PAD_PX + 1e-6 || y > H - PAD_PX + 1e-6; }).length;
+  const under = m => dots.filter(p => { const { x, y } = on(p, m); return x > foot.x - DOT_PX && x < foot.x + foot.w + DOT_PX && y > foot.y - DOT_PX && y < foot.y + foot.h + DOT_PX; }).length;
+  let best = { m: c, cost: under(c) * 1000 };
+  const kept = lost(must, c), all = lost(dots, c);
+  for (let up = 0; up <= foot.h + 4 * DOT_PX; up += 4) for (let right = 0; right <= foot.w / 2; right += 8) {
+    const m = { x: c.x - right, y: c.y + up };
+    if (lost(must, m) > kept) continue;
+    const cost = under(m) * 1000 + Math.max(0, lost(dots, m) - all) * 300 + up + right;
+    if (cost < best.cost) best = { m, cost };
+  }
+  return best.m;
+}
+
+/** The opening view of `places` (folded as `groups`) on a map W × H px; `tripIds`: the trip's places; `foot`: the px box of the label over the map's foot, which the dots keep clear of. */
+export function openingView(places, groups, { W, H, tripIds = [], foot = null }) {
   const limits = zoomLimits(places);
   const ratio = H / W;
   const wide = openBox(places, { ratio, px: W, limits, tripIds });
@@ -43,7 +61,8 @@ export function openingView(places, groups, { W, H, tripIds = [] }) {
   const camps = (room.homes.get(town.id) ?? []).filter(c => { const q = lay.pos.get(c.id); return q.x !== c.x || q.y !== c.y; }).map(px);
   const all = [you, { x: 0, y: 0 }, ...(lay.fans.find(f => f.hub.id === town.id)?.subs ?? []).map(px), ...camps];
   const wanted = axis => [all, [you, { x: 0, y: 0 }, ...camps], [you, ...camps]].map(list => list.map(p => p[axis]));
-  const x = town.x + centred(you.x, wanted('x'), W / 2) / scale, y = town.y + centred(you.y, wanted('y'), H / 2) / scale;
+  const middle = clearOf(foot, { x: centred(you.x, wanted('x'), W / 2), y: centred(you.y, wanted('y'), H / 2) }, all, [you, ...camps], W, H);
+  const x = town.x + middle.x / scale, y = town.y + middle.y / scale;
   return { x: x - w / 2, y: y - (w * ratio) / 2, w, h: w * ratio };
 }
 

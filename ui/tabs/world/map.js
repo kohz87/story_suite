@@ -3,7 +3,9 @@ import { h, svgEl } from '../../kit/dom.js';
 import { labelGeom, planLabels, planRegions } from './map-labels.js';
 import { fitView, zoomLimits } from './map-view.js';
 import { openingView } from './map-open.js';
-import { roomOf } from './map-room.js';
+import { openScale, roomOf } from './map-room.js';
+import { followZoom, pressZoom } from './map-hold.js';
+import { footBox, scaleBar } from './map-corners.js';
 import { placePulse, pulseRing } from './pulse.js';
 import { attachMapGestures } from './map-gestures.js';
 import { groupPlaces, layoutGroups, panAbove } from './map-groups.js';
@@ -13,6 +15,7 @@ const KIND_GLYPHS = [[/port|harbou?r/i, 'port'], [/ford|bridge|mill/i, 'ford'], 
   [/outpost|fort|camp/i, 'outpost'], [/tower|watch/i, 'tower'], [/ruin/i, 'ruin']];
 const viewText = vb => `${vb.x} ${vb.y} ${vb.w} ${vb.h}`;
 const UNMEASURED_PX = 700;   // the map's width until it is measured
+const REDRAW = 1.08;         // a wheel or pinch redraws the places each time it has zoomed this far, so they move smoothly
 const isBig = p => Boolean(p.here) || /capital|city|market/i.test(p.kind ?? '');
 
 /** Picks the glyph name for a place kind such as "Port town" or "Ruin"; towns are the fallback. */
@@ -42,7 +45,7 @@ function placeNode(p, u, onTrip, sel, act, lab) {
   const big = isBig(p);
   const { r } = labelGeom(p, u);
   return svgEl('g', {
-    class: ['pl', big ? 'big' : null, p.here ? 'at' : onTrip.has(p.id) ? 'ontrip' : null, sel === p.id ? 'sel' : null, p.visited ? null : 'far', lab ? null : 'lh', p.has ? 'grp' : null],
+    class: ['pl', big ? 'big' : null, p.here ? 'at' : onTrip.has(p.id) ? 'ontrip' : null, sel === p.id ? 'sel' : null, p.visited ? null : 'far', p.guess ? 'guess' : null, lab ? null : 'lh', p.has ? 'grp' : null],
     dataset: { pl: p.id, ...(p.has ? { has: p.has.join(' ') } : {}) },
     role: 'button',
     tabindex: 0,
@@ -74,7 +77,7 @@ function drawSvg(world, vb, scale, state, act, pick, lay) {
   const terrain = world.terrain ?? {};
   // A fanned town, its sub-places and the camps moved clear of it must show their names (they were spread out to be read), with the trip and the selected place; so must a folded town with a camp moved clear of it.
   const moved = lay.shown.filter(p => p.moved).map(p => (lay.fans.some(f => f.hub.id === p.moved) ? p.id : p.moved));
-  const keep = new Set([...[...(pick.keep ?? [])].map(to), ...lay.fans.flatMap(f => [f.hub.id, ...f.subs.map(s => s.id)]), ...moved]);
+  const keep = new Set([...[...(pick.keep ?? [])].map(to), ...lay.fans.flatMap(f => [f.hub.id, ...f.subs.map(s => s.id)]), ...moved, ...lay.by]);
   const { labels, boxes, dots } = planLabels(lay.shown, vb, scale, { ...pick, keep });
   const names = planRegions(world.places, terrain.labels, vb, scale, boxes, dots);
   const grid = [];
@@ -135,12 +138,15 @@ export function mapCard(world, state, act, ctx = {}) {
   const tripIds = () => data.trip?.placeIds ?? [];
   const limits = zoomLimits(places);
   const groups = groupPlaces(places);
-  // (the closest zoom is as close as the towns' fans need on a map this size)
-  const reach = () => ({ min: roomOf(places, groups, wide(), wide() * ratio()).closest, max: limits.max });
+  const room = () => roomOf(places, groups, wide(), wide() * ratio());
+  // (the closest zoom is as close as the known places need to lie apart, true to scale, on a map this size)
+  const reach = () => ({ min: room().closest, max: limits.max });
+  const layAt = view => layoutGroups(places, groups, { ...view, h: view.w * ratio() }, scale(view), limits.min);
   let lay = null;
+  let drawn = 0;   // the view's width at the last redraw
   let gestures = null;
   const view = { far: [] };   // places a fit left off the map (shown as counts at the edges)
-  const opening = () => openingView(places, groups, { W: wide(), H: wide() * ratio(), tripIds: tripIds() });
+  const opening = () => openingView(places, groups, { W: wide(), H: wide() * ratio(), tripIds: tripIds(), foot: footBox(box, wide(), wide() * ratio()) });
   let vb = opening();
   const fitTo = (pts, all) => {
     const fit = fitView(pts, { ratio: ratio(), px: px(), min: limits.min, all });
@@ -149,14 +155,17 @@ export function mapCard(world, state, act, ctx = {}) {
   };
   const redraw = () => {
     vb.h = vb.w * ratio();
-    lay = layoutGroups(places, groups, vb, scale(vb), limits.min);
+    lay = layAt(vb);
+    drawn = vb.w;
     const here = lay.pos.get(places.find(p => p.here)?.id);
     const chips = offMap(view.far, vb, () => { fitTo(places, true); redraw(); });
     const W = vb.w * scale(vb);
     const H = vb.h * scale(vb);
     const avoid = chips.map(c => ({ n: { x: W / 2 - 110, y: 0, w: 220, h: 48 }, s: { x: W / 2 - 110, y: H - 48, w: 220, h: 48 }, w: { x: 0, y: H / 2 - 24, w: 200, h: 48 }, e: { x: W - 200, y: H / 2 - 24, w: 200, h: 48 } })[c.dataset.side]);
+    const foot = footBox(box, W, H), bar = scaleBar(lay, vb, scale(vb), Number(world.kmPerUnit));
+    avoid.push(...[foot, bar?.box].filter(Boolean));
     const pick = { keep: new Set([...tripIds(), state.selected].filter(Boolean)), avoid };
-    box.replaceChildren(drawSvg(data, vb, scale(vb), state, act, pick, lay), ...(here ? [pulseRing(here, vb, scale(vb))] : []), ...chips);
+    box.replaceChildren(drawSvg(data, vb, scale(vb), state, act, pick, lay), ...(here ? [pulseRing(here, vb, scale(vb))] : []), ...chips, ...(bar ? [bar.el] : []));
     gestures?.sync();
   };
   // Called when a place sheet opens over the map (sheet = its panel): the map pans so the place stays in view above it.
@@ -176,9 +185,10 @@ export function mapCard(world, state, act, ctx = {}) {
     limits: reach,
     bounds: () => bounds,
     ratio,
+    follow: (prev, next, from, to, hold) => followZoom(prev, next, { lay: layAt, W: wide(), from, to, hold }),
     apply: (next, settled) => {
       vb = next;
-      if (settled) { redraw(); return; }
+      if (settled || Math.max(vb.w / drawn, drawn / vb.w) > REDRAW) { redraw(); return; }
       svgNow()?.setAttribute('viewBox', viewText(vb));
       const ring = box.querySelector('.pulse');
       const here = lay?.pos.get(places.find(p => p.here)?.id);
@@ -198,7 +208,16 @@ export function mapCard(world, state, act, ctx = {}) {
     }).observe(box);
   }
   const card = h('section', { class: 'map-card', dataset: { card: 'map' } }, box);
-  card.zoom = dir => gestures.zoomBy(dir > 0 ? 0.75 : 1.33);
+  // The view's width from which the town nearest to the middle is spread out.
+  const close = () => {
+    const mid = { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 }, { fansAt } = room();
+    const town = places.filter(p => fansAt.has(p.id)).reduce((a, b) => (a && Math.hypot(a.x - mid.x, a.y - mid.y) <= Math.hypot(b.x - mid.x, b.y - mid.y) ? a : b), null);
+    return Math.min(limits.min, town ? wide() / openScale(fansAt.get(town.id)) : Infinity);
+  };
+  card.zoom = dir => {
+    const factor = pressZoom(dir, vb.w, close());
+    gestures.zoomBy(factor, 0.5, 0.5, Math.min(vb.w, vb.w * factor) <= close() * 1.01);
+  };
   card.reset = () => { vb = opening(); view.far = []; redraw(); };
   // The view as it is now, and back to it (the map window: opened re-fitted, closed back on the tab's own view).
   card.saveView = () => ({ vb: { ...vb }, far: view.far });
