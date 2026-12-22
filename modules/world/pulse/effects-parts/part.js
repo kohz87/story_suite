@@ -28,7 +28,7 @@ export function pulseHook(view, info = {}) {
     const most = Number.isSafeInteger(live) ? Math.min(5, Math.max(3, live)) : 3;
     const clues = secrets === true ? { clues: 1, ...(most !== 3 ? { live: most } : {}) } : {};
     const word = secrets === true || news === true || lives === true ? { word: 1, ...(lives === true ? { lives: 1, beats: 1 } : {}), ...clues, ...talk } : {};
-    return { commands: [{ type: PULSE, payload: { at: Math.max(0, length - (type === 'swipe' ? 1 : 0)), age: 1, reach: 3, pulse: 2, unseen: 1, catchup: 1, persona: personaName(), ...word } }] };
+    return { commands: [{ type: PULSE, payload: { at: Math.max(0, length - (type === 'swipe' ? 1 : 0)), age: 1, reach: 4, pulse: 2, unseen: 1, catchup: 1, persona: personaName(), ...word } }] };
 }
 
 // A prelude (Story Block registry.isPrelude): the host previews it for the prompt and stores it on the generated reply with the same seed.

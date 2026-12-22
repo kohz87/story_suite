@@ -14,7 +14,9 @@ import { anchorOf, lastMapPlaceOf, packRegions } from './anchor.js';
 import { atlasView, mapProps } from './map.js';
 import { scenePlace } from './note.js';
 import { parentOf, placeLine, tidyPlaces } from './parent.js';
+import { bankRoadName } from './bank-road.js';
 import { travelTime } from './travel.js';
+import { scaledMap } from './where.js';
 import { packPlace, packWorld, worldOf } from './world.js';
 
 const toolsQuery = tools => (typeof tools?.query === 'function' ? (name, args) => tools.query(name, args) : null);
@@ -88,13 +90,15 @@ function tripFrom(world, here, place, map) {
     if (!here || here.id === place.id) return null;
     const trip = travelTime(world, here.id, place.id, { map });
     if (!trip || trip.source !== 'routes') return null;
-    const kinds = [...new Set(trip.hops.map(id => world.routes.find(route => route.id === id)?.kind).filter(Boolean))];
+    // (a river gone along on its bank reads "river road", so the words fit the time)
+    const kinds = [...new Set(trip.hops.map(id => world.routes.find(route => route.id === id)).map(route => (trip.banks?.includes(route?.id) ? bankRoadName(route) : route?.kind)).filter(Boolean))];
     return { fromId: here.id, fromName: here.name, km: trip.km, days: trip.days, unit: trip.unit, mode: trip.mode, hops: trip.hops.length, by: kinds, text: trip.text };
 }
 
-function placeDetail(world, ref, map, hereRef = '') {
+function placeDetail(world, ref, given, hereRef = '') {
     const place = world.find(ref);
     if (!place) return null;
+    const map = scaledMap(world, given);
     const here = hereRef ? world.find(hereRef) : null;
     const routes = world.routes.filter(route => route.from === place.id || route.to === place.id).map(route => routeOut(world, route, { map, from: place.id }));
     return { ...placeOut(place), aliases: [...(place.aliases ?? [])], parent: place.parent ?? null, here: Boolean(here && here.id === place.id), trip: tripFrom(world, here, place, map), routes };
@@ -108,7 +112,8 @@ export const queries = {
     /** The known routes, of one place when `place` is given, each with its time (`days`, `text`). */
     'atlas.routes': (state, { place = null, map = null } = {}, tools) => {
         const world = worldFrom(state, tools);
-        const settings = mapSettings(map ?? {});
+        // (scaled on the whole map: one route alone tells no scale)
+        const settings = scaledMap(world, map ?? {});
         if (place === null) return world.routes.map(route => routeOut(world, route, { map: settings }));
         const at = world.find(place);
         return at ? world.routes.filter(route => route.from === at.id || route.to === at.id).map(route => routeOut(world, route, { map: settings, from: at.id })) : [];
@@ -175,8 +180,8 @@ export const queries = {
     },
     /** The pack place last written on the map in any region, gone to or described, whatever the scene says now (anchor.js `lastMapPlaceOf`): `{ name, region }`, or null. */
     'atlas.lastMapPlace': (state, _args, tools) => lastMapPlaceOf(worldFrom(state, tools), state?.domains?.atlas ?? null, packWorld(toolsQuery(tools))),
-    /** The trip between two places (travel.js `travelTime`), or null. */
-    'atlas.travel': (state, { from = null, to = null, mode = null, map = null } = {}, tools) => travelTime(mapAt(state, tools).world, from, to, { map: mapSettings(map ?? {}), mode }),
+    /** The trip between two places (travel.js `travelTime`), or null. `old: true`: by the rules before 22 Dec, for a pulse step stored before them. */
+    'atlas.travel': (state, { from = null, to = null, mode = null, map = null, old = false } = {}, tools) => travelTime(mapAt(state, tools).world, from, to, { map: mapSettings(map ?? {}), mode, old: old === true }),
 };
 
 /**

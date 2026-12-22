@@ -10,6 +10,7 @@
 
 import { isDeepFrozen } from '../../../core/ops/freeze.js';
 import { beastReader } from './beasts.js';
+import { boatOnly } from './bank-road.js';
 import { tradeReader } from './trade.js';
 import { PACK_NODE, childOffset, cleanName, cleanWord, isRecord, keyOf, orderedPlaces, orderedRoutes, round3 } from './domain.js';
 
@@ -125,7 +126,7 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
         const from = cleanName(entry.from);
         const to = cleanName(entry.to);
         if (!keyOf(from) || !keyOf(to) || keyOf(from) === keyOf(to)) continue;
-        routes.push({ from, to, kind: cleanWord(entry.kind, { lower: true }), km: positive(entry.km), hours: positive(entry.hours) });
+        routes.push({ from, to, kind: cleanWord(entry.kind, { lower: true }), km: positive(entry.km), hours: positive(entry.hours), ...(boatOnly(entry) ? { boatOnly: true } : {}) });
     }
     return { places, routes, candidates, readable, livesOf };
 }
@@ -135,7 +136,7 @@ function buildPackWorld(rawPlaces, rawRoutes, rawTrade, readable) {
  * `{ id, key, name, region, kind, layer, x, y, parent (the atlas id it sits in, or null), discovered, source: 'atlas' | 'pack', atlasId, aliases, hidden, note, tags }`
  * (`id` is the atlas id, or `pack:<key>` for a pack place the atlas lacks). A route:
  * `{ id, from, to, kind, hours, km, source }` between place ids (`hours` from the story or the
- * pack, `km` from the pack; null when not given). `find` takes an id, a node id, a name or an alias.
+ * pack, `km` from the pack; null when not given; `boatOnly: true` when the pack's words say no road runs beside the water, bank-road.js). `find` takes an id, a node id, a name or an alias.
  * `aliases`: the other names the place goes by (the pack's as written, the atlas's as keys).
  * `note`, `tags`: what the place is: the line saved with it (`about`, the narrator's or the reader's), else the pack's note; and the pack's tags ('' and [] for none). `trade`: `{ makes, lacks }` where the pack gives a market (trade.js), `beasts`: the names of what lives there (beasts.js), `storyMade`: no pack has it.
  * `guessed`: its point is only the map's guess (or told from one); `told`: the words that say where it lies.
@@ -257,7 +258,7 @@ function joinWorld(atlas, pack) {
     // A pack's route wins over the story's of the same kind between the same places (v1: the
     // pack is the reader's map, the story's figures drift).
     (pack.routes ?? []).forEach((route, index) => {
-        add({ id: `pack:route:${index}`, kind: route.kind, hours: route.hours, km: route.km, source: 'pack' }, find(route.from), find(route.to));
+        add({ id: `pack:route:${index}`, kind: route.kind, hours: route.hours, km: route.km, source: 'pack', ...(route.boatOnly ? { boatOnly: true } : {}) }, find(route.from), find(route.to));
     });
     for (const own of orderedRoutes(atlas)) {
         const hours = own.days === undefined && own.hours === undefined ? null : (own.days ?? 0) * 24 + (own.hours ?? 0);

@@ -63,6 +63,7 @@
 // And for the new rule mark `skillRoom` of 22 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule mark `trainMonths` of 22 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule mark `placeAt` of 22 Dec (state hashes, by script; with the mark left out every old hash matched, every other field too), then the place line's `at:` words, by script in place.
+// And for the new rule mark `bankPace` of 22 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

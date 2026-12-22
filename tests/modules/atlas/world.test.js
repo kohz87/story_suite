@@ -195,7 +195,7 @@ test('atlas.place: the trip from the current place by known routes (travel.js), 
     const state = story();
     const reed = query(state, 'atlas.place', { name: 'Reedmere' }, { pack: PACK });
     assert.equal(reed.here, false);
-    assert.deepEqual(reed.trip && { from: reed.trip.fromName, km: reed.trip.km, by: reed.trip.by, hops: reed.trip.hops }, { from: 'Bluewatch Village', km: 90, by: ['river'], hops: 1 });
+    assert.deepEqual(reed.trip && { from: reed.trip.fromName, km: reed.trip.km, by: reed.trip.by, hops: reed.trip.hops }, { from: 'Bluewatch Village', km: 90, by: ['river road'], hops: 1 });
     assert.equal(typeof reed.trip.text, 'string');
     assert.ok(reed.trip.text.length > 0);
     // Where you are: no trip. No route: no trip (no straight-line guess here).

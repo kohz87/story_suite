@@ -103,7 +103,7 @@ test('a ride goes at Story Block\'s mount pace when mounts.pace answers (the wal
     }
     const foot = setOut('~ trip Wolfmere Outpost | by: foot', pace({ pace: 25, mounts: 2, riders: 1, short: 0, slowest: 'Burr' }));
     assert.equal(goRecord(foot.state).pace, 20, 'the mounts do not speed up a walk');
-    // A river goes by boat whatever the trip rides.
+    // In a reply before the mark `bankPace` a river goes by boat whatever the trip rides (with it: river-pace.test.js).
     const river = setOut('~ trip Glassdock | by: riding', pace({ pace: 25, mounts: 1, riders: 1, short: 0, slowest: 'Burr' }));
     assert.deepEqual(goRecord(river.state).legs.map(leg => [leg.km, leg.days]), [[440, 13]]);
 });

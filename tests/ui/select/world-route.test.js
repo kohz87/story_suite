@@ -17,7 +17,7 @@ function reader(asked = [], extra = {}) {
     if (name === 'atlas.routes') return extra.routes ?? routes;
     if (name !== 'atlas.travel') return null;
     asked.push(args);
-    return extra.none ? null : { source: 'routes', hops: args.to === 'mp' ? ['r1'] : ['r1', 'r2'], text: DAYS[args.mode] };
+    return extra.none ? null : { source: 'routes', hops: args.to === 'mp' ? ['r1'] : ['r1', 'r2'], text: DAYS[args.mode], ...(extra.banks && args.mode !== 'boat' ? { banks: extra.banks } : {}) };
   };
 }
 
@@ -33,6 +33,15 @@ test('route: from, to, the way in words, one answer per travel type, half days a
   assert.deepEqual(TRAVEL_TYPES, ['On foot', 'Horse', 'Cart', 'Boat']);
   const water = routeBetween(reader([], { routes: [{ ...routes[0], kind: 'river' }, routes[1]] }), { from: places[0], to: places[2], places });
   assert.equal(water.modes.Boat.time, '1 day');
+});
+
+test('a river followed on its bank road says so on foot, and by river for the boat', () => {
+  const river = { routes: [{ ...routes[0], kind: 'river' }, routes[1]], banks: ['r1'] };
+  const { modes } = routeBetween(reader([], river), { from: places[0], to: places[2], places });
+  assert.equal(modes['On foot'].via, 'by north road and along the river road, via Milepost Four');
+  assert.equal(modes.Boat.via, 'by river and north road, via Milepost Four');
+  const only = routeBetween(reader([], { routes: [{ ...routes[0], kind: 'canal' }], banks: ['r1'] }), { from: places[0], to: places[1], places });
+  assert.equal(only.modes['On foot'].via, 'along the canal road');
 });
 
 test('no route without both ends, to where you stand, or when the atlas cannot say', () => {

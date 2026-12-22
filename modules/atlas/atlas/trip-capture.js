@@ -144,7 +144,7 @@ export function applyTripLine(ctx, line) {
     }
     // A ride goes at Story Block's mount pace (its slowest mount; the walking pace when there are too few), else the default ride pace.
     const ride = mode === 'ride' ? mountPace(ctx) : { pace: basePace(mode, modern), mount: '', short: false };
-    const plan = planTrip(world, { from, via: vias, to: end.id, mode, pace: mode === 'ride' ? ride.pace : null, modern, at: now, rest: atlas.tripRest === true });
+    const plan = planTrip(world, { from, via: vias, to: end.id, mode, pace: mode === 'ride' ? ride.pace : null, modern, at: now, rest: atlas.tripRest === true, old: ctx.carrier?.rules?.includes('bankPace') !== true });
     if (plan.error) return ctx.fail('REFUSED', plan.error);
     if (plan.legs.length > MAX_LEGS) return ctx.fail('REFUSED', 'That trip has too many stages.');
 

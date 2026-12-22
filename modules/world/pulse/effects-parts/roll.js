@@ -42,11 +42,13 @@ export function rollEntry({ ctx, director, state, query, scene, draw, at, clock,
     const agendas = offscreenAgendas(director, scene);
     const people = state.domains.cast?.people;
     // Reach (every new reply): only people who can be at the party's place now cross its path by chance; 2: road trips only, the party's place or town, from the last known place too;
-    // 3 (new steps): the place and its town by the atlas's ids and parent links, a road or wilderness only itself (cast/world.js `atPlace`). Reach 2 replays as it was (`old`).
+    // 3: the place and its town by the atlas's ids and parent links, a road or wilderness only itself (cast/world.js `atPlace`). Reach 2 replays as it was (`old`).
+    // 4 (new steps): as 3, with the travel times of 22 Dec (on foot beside a river at a walk's pace, estimates at the pack roads' scale); 1 to 3 keep the times they were rolled with.
     // {{user}} is never the subject of an event (the narrator would be ordered to write the player's actions): not a mood, not a chance meeting. Only a step that carries `persona` (every new reply) knows it; an older reply re-read keeps its rolls.
     const others = scene.people.filter(person => !isPersona(person, persona));
     const party = reach === 2 ? { ...partyPlace(query, state), old: true } : partyPlace(query, state);
-    const near = reach ? chanceCandidates(state.domains.cast, castOf(query), { party, now: clock, travel: reach >= 2 ? roadsOf(query) : travelOf(query), strict: reach >= 2, present: presentKeys(query, state), pinned: pinnedKeys(query) }).filter(item => !isPersona({ key: item.key, name: item.person?.name }, persona)) : null;
+    const times = { old: reach < 4 };
+    const near = reach ? chanceCandidates(state.domains.cast, castOf(query), { party, now: clock, travel: reach >= 2 ? roadsOf(query, times) : travelOf(query, times), strict: reach >= 2, present: presentKeys(query, state), pinned: pinnedKeys(query) }).filter(item => !isPersona({ key: item.key, name: item.person?.name }, persona)) : null;
     const unmet = Object.entries(isRecord(people) ? people : {}).filter(([key, person]) => isRecord(person) && person.alive !== false && !person.met && !isPersona({ key, name: person.name }, persona)).map(([, person]) => person);
     const open = ask(query, 'chronicle.events', { open: true }, []);
     // Old pulse rumours are closed first (their time is up, or the event they were about ended). Only the pulse's own are candidates for the facts, never its rumours.

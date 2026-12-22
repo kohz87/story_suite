@@ -4,10 +4,9 @@ import { keyOf } from '../domain.js';
 import { placeLine } from '../parent.js';
 import { isOutside } from './outside.js';
 import { iconFor, label } from './icons.js';
-import { DEFAULT_MAP, mapSettings } from '../../places-parts/settings.js';
 import { regionReader } from '../region-key.js';
 import { tradeAt } from '../trade.js';
-import { roadScale } from '../where.js';
+import { scaledMap } from '../where.js';
 
 const layerKey = (type, name) => `${type}:${keyOf(name)}`;
 
@@ -74,6 +73,6 @@ export function atlasView(world, current = '', { map = {}, regions = [] } = {}) 
         orient: { north: map?.north === 'down' ? 'down' : 'up', east: map?.east === 'left' ? 'left' : 'right' },
         // (how far one map unit is, so the page can say how far a district lies from its town's centre: the reader's own setting, else read from the pack's road lengths)
         // The default setting is no scale of the reader's (where.js), else a spot told as 300 m would read as 50.
-        kmPerUnit: mapSettings(map).kmPerUnit !== DEFAULT_MAP.kmPerUnit ? mapSettings(map).kmPerUnit : (roadScale(world, mapSettings(map).roadFactor) ?? mapSettings(map).kmPerUnit),
+        kmPerUnit: scaledMap(world, map).kmPerUnit,
     };
 }

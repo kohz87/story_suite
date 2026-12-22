@@ -4,15 +4,15 @@ import { flat } from '../domain.js';
 import { orderedThreads } from '../../../time/tracker/convert.js';
 import { ask } from './query.js';
 
-/** `(from, to)` → days of travel by the atlas's trip (`atlas.travel`), or null when nothing says. */
-export const travelOf = query => (from, to) => {
-    const trip = ask(query, 'atlas.travel', { from, to }, null);
+/** `(from, to)` → days of travel by the atlas's trip (`atlas.travel`), or null when nothing says. `old`: by the rules before 22 Dec (a pulse step stored before them). */
+export const travelOf = (query, { old = false } = {}) => (from, to) => {
+    const trip = ask(query, 'atlas.travel', { from, to, ...(old ? { old } : {}) }, null);
     return Number.isFinite(trip?.days) ? trip.days : null;
 };
 
 /** The same by known roads only (the reach rule's, world.js `reachDays`): a trip the atlas estimated from map coordinates (`source: 'map'`) is null. */
-export const roadsOf = query => (from, to) => {
-    const trip = ask(query, 'atlas.travel', { from, to }, null);
+export const roadsOf = (query, { old = false } = {}) => (from, to) => {
+    const trip = ask(query, 'atlas.travel', { from, to, ...(old ? { old } : {}) }, null);
     return trip?.source === 'routes' && Number.isFinite(trip.days) ? trip.days : null;
 };
 

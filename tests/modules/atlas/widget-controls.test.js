@@ -216,7 +216,7 @@ test('search: tolerant, unvisited places marked "not visited", hidden ones never
     assert.equal(handle.state.picked, reed.getAttribute('data-id'));
     assert.equal(reed.classList.contains('sd-map-picked'), true);
     assert.equal($('.sd-map-results').hidden, true);
-    assert.match($('.sd-map-details').textContent, /Reedmere.*Town · Locks.*Not visited yet\..*From Bluewatch Village: 90 km, .* by river\./);
+    assert.match($('.sd-map-details').textContent, /Reedmere.*Town · Locks.*Not visited yet\..*From Bluewatch Village: 90 km, .* by river road\./);
     // A result clicked: the knot's granary, zoomed so its neighbours stand apart; on "All" it stays on All.
     chooseRegion(root, 'all');
     input.value = 'granary';

@@ -9,10 +9,11 @@ const list = value => (Array.isArray(value) ? value : []);
 // The atlas writes "1.5 days"; the box and the list show "1½ days".
 const words = text => String(text ?? '').replace(/(^|\s)0\.5 day\b/, '$1½ day').replace(/(\d+)\.5 days\b/, '$1½ days');
 
-// The place ids along the hops from `start`, in order, and the route kinds used. A hop's far end is the one not already stood on.
-function walk(hops, byId, start) {
+// The place ids along the hops from `start`, in order, the route kinds used, and the rivers followed on their bank road (`banks`, the atlas's ids of those hops). A hop's far end is the one not already stood on.
+function walk(hops, byId, start, banks = []) {
   const path = [];
   const kinds = [];
+  const beside = [];
   const first = byId.get(hops[0]);
   const second = byId.get(hops[1]);
   let at = first && (first.from === start || first.to === start) ? start
@@ -24,15 +25,17 @@ function walk(hops, byId, start) {
     at = route.from === at ? route.to : route.from;
     path.push(at);
     const kind = String(route.kind ?? '').trim().toLowerCase();
-    if (kind && !kinds.includes(kind)) kinds.push(kind);
+    const water = banks.includes(id) ? /river|canal|stream/.exec(kind)?.[0] : null;
+    const seen = water ? beside : kinds;
+    if (kind && !seen.includes(water ?? kind)) seen.push(water ?? kind);
   }
-  return { path, kinds };
+  return { path, kinds, beside };
 }
 
 function viaWords(trip, walked, names) {
   if (trip.source !== 'routes') return 'no known road; judged from the map';
   const stops = walked.path.slice(1, -1).map(id => names.get(id)).filter(Boolean);
-  const road = walked.kinds.length ? `by ${walked.kinds.join(' and ')}` : '';
+  const road = [walked.kinds.length ? `by ${walked.kinds.join(' and ')}` : '', walked.beside.length ? `along the ${walked.beside.map(water => `${water} road`).join(' and the ')}` : ''].filter(Boolean).join(' and ');
   return [road, stops.length ? `via ${stops.join(', ')}` : ''].filter(Boolean).join(', ');
 }
 
@@ -40,7 +43,7 @@ function viaWords(trip, walked, names) {
 function answerFor(read, type, ctx) {
   const trip = read('atlas.travel', { from: ctx.fromId, to: ctx.toId, mode: MODES[type], map: ctx.map });
   if (!trip) return { time: 'unknown', via: '', path: [] };
-  const walked = walk(list(trip.hops), ctx.byId, ctx.fromId);
+  const walked = walk(list(trip.hops), ctx.byId, ctx.fromId, list(trip.banks));
   if (type === 'Boat' && !walked.kinds.some(kind => WATER.test(kind))) return { time: 'no water route', via: '', path: [] };
   return { time: words(trip.text), via: viaWords(trip, walked, ctx.names), path: walked.path };
 }

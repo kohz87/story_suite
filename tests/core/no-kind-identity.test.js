@@ -36,6 +36,7 @@
 // And for the rule mark `skillRoom` of 22 Dec only (two lines of the mark list), checked in the diff.
 // And for the rule mark `trainMonths` of 22 Dec only (two lines of the mark list), checked in the diff.
 // And for the rule mark `placeAt` of 22 Dec (two lines of the mark list) and the place line's `at:` words, by script in place, checked in the diff.
+// And for the rule mark `bankPace` of 22 Dec only (two lines of the mark list), by script, checked in the diff.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

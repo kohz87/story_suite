@@ -110,8 +110,8 @@ test('pulse: skipped (and the reason recorded) in a quiet scene, with no clock, 
 test('pulse: the hook asks for one step per reply written; a swipe is one below the chat length; a Continue, off and mode off ask for none', () => {
     const state = clocked();
     const view = (extra = {}) => ({ state, settings: {}, chat: { length: 5, lastUser: '' }, ...extra });
-    assert.deepEqual(pulseHook(view()), { commands: [{ type: PULSE, payload: { at: 5, age: 1, reach: 3, pulse: 2, unseen: 1, catchup: 1, persona: '' } }] });
-    assert.deepEqual(pulseHook(view({ chat: { length: 6 } }), { type: 'swipe' }), { commands: [{ type: PULSE, payload: { at: 5, age: 1, reach: 3, pulse: 2, unseen: 1, catchup: 1, persona: '' } }] });
+    assert.deepEqual(pulseHook(view()), { commands: [{ type: PULSE, payload: { at: 5, age: 1, reach: 4, pulse: 2, unseen: 1, catchup: 1, persona: '' } }] });
+    assert.deepEqual(pulseHook(view({ chat: { length: 6 } }), { type: 'swipe' }), { commands: [{ type: PULSE, payload: { at: 5, age: 1, reach: 4, pulse: 2, unseen: 1, catchup: 1, persona: '' } }] });
     assert.ok(pulseHook(view(), { type: 'regenerate' }));
     assert.equal(pulseHook(view(), { type: 'continue', commit: false }), undefined);
     assert.equal(pulseHook(view({ feature: id => id !== 'story-director.pulse' })), undefined);
@@ -279,7 +279,7 @@ test('chance meeting: the line never names the unmet person: a descriptive alias
 
 // ---- World pulse step version 2: intensity, the narrator brief, recent memory, wider fallback lines ----
 
-const V2 = { age: 1, reach: 3, pulse: 2 };
+const V2 = { age: 1, reach: 4, pulse: 2 };
 const pulseChain = (state, seeds, { settings = {}, payload = V2 } = {}) => {
     let current = state;
     for (let at = 1; at <= seeds; at += 1) current = pulseAt(current, at * 7 + 3, { at, settings, payload }).state;

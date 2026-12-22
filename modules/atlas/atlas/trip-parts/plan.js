@@ -7,16 +7,16 @@ import { MAX_LEGS } from '../trip-shape.js';
 import { DAY, tidy } from './shared-constants.js';
 import { modeWords } from './modes.js';
 
-// A hop's pace: its kind's own for water and air; the trip's for land, and Story Block's mount pace (when it answered) for a ride.
-function hopPace(kind, mode, { modern, pace }) {
-    const by = hopMode(kind, mode, { modern });
+// A hop's pace: its kind's own for water and air; the trip's for land and a river's bank road (`old`: a river by boat, as before the mark `bankPace`), and Story Block's mount pace (when it answered) for a ride.
+function hopPace(route, mode, { modern, pace, old }) {
+    const by = hopMode(route, mode, { modern, old });
     if (!by) return null;
     return pace && !modern && mode === 'ride' && by.mode === 'ride' ? pace : by.pace;
 }
 
 // One route as an edge for the planner: its km, and the days it takes (the route's own hours, else km at the pace).
 function edgeOf(route, mode, options) {
-    const pace = hopPace(route.kind, mode, options);
+    const pace = hopPace(route, mode, options);
     if (!pace) return null;
     const hours = route.hours !== null && route.hours !== undefined ? route.hours : null;
     const km = route.km > 0 ? route.km : hours !== null ? Math.max(1, Math.round((hours / 24) * pace)) : null;
@@ -27,7 +27,7 @@ function edgeOf(route, mode, options) {
 
 // The days for `km` of a road of `kind` (the part of a road still to go).
 function partDays(route, km, mode, options) {
-    const pace = hopPace(route.kind, mode, options);
+    const pace = hopPace(route, mode, options);
     if (!pace) return null;
     return legDays(km, pace, options.modern ? MODERN_RULES : DEFAULT_RULES);
 }
@@ -79,12 +79,12 @@ function shortestKm(world, start, goal, mode, options) {
  * Plans a trip. `from`: `{ node }` (a place id) or `{ road: { from, to, km, kind, along } }` ({{user}} is `along` km down the road
  * between two places, `from` and `to` as names, in the direction they are going: `along` counted from `from`); `via`: place ids to
  * pass through, in order; `to`: a place id; `rest`: count rest days as the estimate does (travel.js `travelTime`: `restDaysFor` over the trip's travelling
- * days, each leg taking the rests that fall within it, so the total is the estimate's), else the legs are travel days only (a trip from before rest days counted). `world` is the joined world (world.js). Starting on a road the party goes on to the road's end or back to its start,
+ * days, each leg taking the rests that fall within it, so the total is the estimate's), else the legs are travel days only (a trip from before rest days counted). `old`: rivers all go by boat (a reply before the rule mark `bankPace`). `world` is the joined world (world.js). Starting on a road the party goes on to the road's end or back to its start,
  * whichever gets there with the fewer km ("no turnings mid-leg"). Returns `{ legs, km, days }` (legs with `start` and `arrive`
  * in story minutes from `at`), or `{ error }` naming the gap (the two places no known route joins).
  */
-export function planTrip(world, { from, via = [], to, mode, pace = null, modern = false, at, rest = false }) {
-    const options = { modern, pace };
+export function planTrip(world, { from, via = [], to, mode, pace = null, modern = false, at, rest = false, old = false }) {
+    const options = { modern, pace, old };
     const name = id => world.find(id)?.name ?? id;
     const chain = (start, stops) => {
         const hops = [];
@@ -129,7 +129,10 @@ export function planTrip(world, { from, via = [], to, mode, pace = null, modern 
         if (!usable.length) return { error: `You are on the road between ${a.name} and ${b.name}, and it only goes on to ${b.name} or back to ${a.name}. ${choices[0].error} ${choices[1].error}` };
         usable.sort((a2, b2) => total(a2.hops, a2.remaining) - total(b2.hops, b2.remaining) || Number(b2.forward) - Number(a2.forward));
         const pick = usable[0];
-        const days = partDays({ kind: road.kind }, pick.remaining, mode, options);
+        // (the trip keeps the road's kind alone: whether a river has a bank road is read from the map again)
+        const kind = cleanWord(road.kind, { lower: true });
+        const known = world.routes.find(route => cleanWord(route.kind, { lower: true }) === kind && ((route.from === a.id && route.to === b.id) || (route.from === b.id && route.to === a.id)));
+        const days = partDays(known ?? { kind }, pick.remaining, mode, options);
         if (days === null) return { error: `The road between ${a.name} and ${b.name} cannot be travelled ${modeWords(mode)}.` };
         // The first leg runs the road in the direction of travel, `skip` km of it already behind.
         first = pick.forward

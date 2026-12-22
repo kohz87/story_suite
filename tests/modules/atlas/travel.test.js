@@ -60,11 +60,12 @@ test('along pack roads by km: the same days as v1\'s planRoute (per-leg round-up
     });
 });
 
-test('a river goes by boat whatever the trip: v1\'s boat days and no rest days', () => {
+test('a river: v1\'s boat days and no rest days by boat; on foot along it at a walk\'s pace, and by the boat\'s under the old rule', () => {
     const world = worldFor({ places: PLACES, routes: RIVER });
     const mine = travelTime(world, 'Auvoth', 'Ninebarge Crossing', { mode: 'boat' });
     assert.equal(mine.days, planRoute(v1Pack(RIVER), 'Auvoth', 'Ninebarge Crossing', { mode: 'boat' }).days);
-    assert.equal(travelTime(world, 'Auvoth', 'Ninebarge Crossing', { mode: 'foot' }).activeDays, legDays(140, DEFAULT_PACES.boat, DEFAULT_RULES));
+    assert.equal(travelTime(world, 'Auvoth', 'Ninebarge Crossing', { mode: 'foot' }).activeDays, legDays(140, DEFAULT_PACES.foot, DEFAULT_RULES));
+    assert.equal(travelTime(world, 'Auvoth', 'Ninebarge Crossing', { mode: 'foot', old: true }).activeDays, legDays(140, DEFAULT_PACES.boat, DEFAULT_RULES));
 });
 
 test('one leg by km is v1\'s legDays plus restDaysFor, also on a modern map', () => {

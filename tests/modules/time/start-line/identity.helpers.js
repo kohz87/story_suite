@@ -23,7 +23,7 @@ export const GREETINGS = { plain: 'Morning comes with tar on the air.', header: 
 const reply = (text, lines = []) => (lines.length ? `${text}\n<Changes>\n${lines.join('\n')}\n</Changes>` : text);
 
 // What rule marks newer than that build change and nothing else: their own names in a record's marks, and the state hashes kept beside them.
-const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount', 'itemHead', 'mountOwners', 'npcRole', 'giveMany', 'wornLine', 'sharedTraining', 'oneSkill', 'itemSibling', 'learnedIds', 'itemWeight', 'longTag', 'rankTasks', 'skillRoom', 'trainMonths', 'placeAt'];
+const NEWER_MARKS = ['greetingStart', 'twinBirthdays', 'stubKnows', 'npcRename', 'timeJoin', 'itemLenient', 'bagCarriers', 'giftOnGain', 'npcLooks', 'lookWhole', 'lookWear', 'lookForm', 'lookBase', 'itemsHere', 'itemsHere2', 'itemsHere3', 'namedPractice', 'packForms', 'youName', 'itemNear', 'kindGlued', 'beatLogCut', 'checkYou', 'rankFromTwo', 'npcForm', 'skillsPass', 'formKeepsWear', 'npcCondition', 'normalWord', 'rollChain', 'cartLoad', 'npcFirst', 'lookBodyless', 'keepsBody', 'itemLots', 'helpSteady', 'noBackfire', 'rollTeaches', 'killPractice', 'unreachedFrees', 'abilityRenamed', 'placeAbout', 'youngLooks', 'prologueNews', 'lookRoom', 'npcRoom', 'skillReword', 'oneMount', 'itemHead', 'mountOwners', 'npcRole', 'giveMany', 'wornLine', 'sharedTraining', 'oneSkill', 'itemSibling', 'learnedIds', 'itemWeight', 'longTag', 'rankTasks', 'skillRoom', 'trainMonths', 'placeAt', 'bankPace'];
 // A record's own `mv` and `reply: true` are newer than that build too (gear is always on), and the map's `atlas.here` of 18 Dec (where the story
 // went last; its op on a visit's record and the field in the state; checked: without these, only it differed).
 const HERE_OP = item => item?.path === '/domains/atlas/here';
@@ -39,9 +39,10 @@ const noHereSpans = value => JSON.parse(JSON.stringify(value ?? null, (key, item
     });
     return { ...item, spans };
 }));
-// (and the world pulse step's `catchup: 1` of 21 Dec, on every new reply's payload: a jump of a month or more is caught up, none here)
+// (and the world pulse step's `catchup: 1` of 21 Dec, on every new reply's payload: a jump of a month or more is caught up, none here; and its `reach: 4` of
+// 22 Dec, which was 3: the travel times it asks by)
 const plain = value => JSON.parse(JSON.stringify(noHereSpans(value), (key, item) => (key === 'stateHash' || key === 'mv' || (key === 'reply' && item === true) || (key === 'catchup' && item === 1) || (key === 'here' && typeof item === 'string' && /^pl_/.test(item)) ? undefined
-    : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : Array.isArray(item) && item.some(HERE_OP) ? item.filter(entry => !HERE_OP(entry)) : item)));
+    : key === 'reach' && item === 4 ? 3 : key === 'rules' && Array.isArray(item) ? item.filter(name => !NEWER_MARKS.includes(name)) : Array.isArray(item) && item.some(HERE_OP) ? item.filter(entry => !HERE_OP(entry)) : item)));
 export const digest = value => createHash('sha256').update(JSON.stringify(plain(value))).digest('hex');
 // An old chat's greeting that holds a start line: the earlier build sent it, this one hides it. Both builds' sends are compared without it.
 // (The items sentence the owner approved on 3 Dec, "When someone hands, lends or sells …", is new since that build: compared without it.)

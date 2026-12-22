@@ -55,7 +55,7 @@ export function pulseCommand(ctx, payload = {}, sources = undefined) {
     // A skipped reply still closes the rumours that are over (they would stay in the narrator's chronicle note otherwise).
     if (skipped && ask(query, 'chronicle.events', { open: true }, []).some(event => event?.rumour)) { try { ctx.call('chronicle.rumor', { at, expire: true }); } catch { /* the skip goes on */ } }
     const word = !skipped && payload?.word === 1 ? wordEntry(before, { ctx, state, query, payload, at, clock }, sources) : null;
-    const { cue = '', told = '', ...entry } = skipped ? { kind: 'SKIP', skipped, text: '' } : word ?? rollEntry({ ctx, director, state, query, scene, draw, at, clock, mode, reach: [1, 2, 3].includes(payload?.reach) ? payload.reach : 0, persona: typeof payload?.persona === 'string' ? payload.persona : '', v2, invents: settingsOf(ctx.settings).invents !== false, recent });
+    const { cue = '', told = '', ...entry } = skipped ? { kind: 'SKIP', skipped, text: '' } : word ?? rollEntry({ ctx, director, state, query, scene, draw, at, clock, mode, reach: [1, 2, 3, 4].includes(payload?.reach) ? payload.reach : 0, persona: typeof payload?.persona === 'string' ? payload.persona : '', v2, invents: settingsOf(ctx.settings).invents !== false, recent });
     const draft = ctx.draft('director');
     // (`caught: 1`: the skip was caught up in a line, for the Director screen)
     draft.pulse = toSlot({ results: [...resultsOf(draft).filter(item => item.at !== at), { at, clock, ...entry, ...(caught?.line ? { caught: 1 } : {}), ...(payload?.age === 1 && foes ? { foes } : {}) }].slice(-RESULTS_MAX) });

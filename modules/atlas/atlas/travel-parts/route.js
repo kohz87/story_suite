@@ -3,7 +3,8 @@
 import { DEFAULT_MAP, estimateTrip, mapSettings } from '../../places.js';
 import { parentOf } from '../parent.js';
 import { DEFAULT_RULES, MODERN_RULES, durationText, restDaysFor } from '../../routes.js';
-import { defaultMode, routeDays } from './modes.js';
+import { scaledMap } from '../where.js';
+import { defaultMode, hopMode, routeDays } from './modes.js';
 import { tidy } from './shared-math.js';
 
 /** What a hop between a place and the town it stands in takes: half an hour (a fixed short walk, whatever the offset on the map). */
@@ -20,11 +21,11 @@ export function townOf(world, place) {
     return !up || up.id === place.id ? null : up;
 }
 
-function shortest(world, start, goal, mode, modern) {
+function shortest(world, start, goal, mode, options) {
     const order = new Map(world.places.map((place, index) => [place.id, index]));
     const edges = new Map();
     for (const route of world.routes) {
-        const days = routeDays(route, mode, { modern });
+        const days = routeDays(route, mode, options);
         if (days === null) continue;
         for (const [a, b] of [[route.from, route.to], [route.to, route.from]]) {
             if (!edges.has(a)) edges.set(a, []);
@@ -65,9 +66,11 @@ function shortest(world, start, goal, mode, modern) {
  * The trip from `from` to `to` (ids, node ids or names in `world`):
  * `{ from, to, days, activeDays, restDays, unit: 'day' | 'hour', mode, source: 'routes' | 'map', hops, km, text }`
  * or null when nothing says how far it is. `map` is v1's map settings (era, km per unit, road
- * factor); `mode` v1's (default on foot, a car on a modern map).
+ * factor; at the default km per unit an estimate takes the scale of the pack's roads, where.js `scaledMap`); `mode` v1's (default on foot, a car
+ * on a modern map). `banks`, only when there are any: the hops gone along a river's bank road, not by boat. `old`: as before 22 Dec (rule mark
+ * `bankPace`): every river by boat, an estimate at the setting's scale alone.
  */
-export function travelTime(world, from, to, { map = DEFAULT_MAP, mode = null } = {}) {
+export function travelTime(world, from, to, { map = DEFAULT_MAP, mode = null, old = false } = {}) {
     const a = world?.find(from);
     const b = world?.find(to);
     if (!a || !b || a.id === b.id) return null;
@@ -79,7 +82,7 @@ export function travelTime(world, from, to, { map = DEFAULT_MAP, mode = null } =
     const [up, down] = [townOf(world, a), townOf(world, b)];
     const [start, goal] = [up ?? a, down ?? b];
     const extra = tidy((up ? TOWN_HOP_DAYS : 0) + (down ? TOWN_HOP_DAYS : 0));
-    const hops = start.id === goal.id ? (extra ? [] : null) : shortest(world, start.id, goal.id, trip, modern);
+    const hops = start.id === goal.id ? (extra ? [] : null) : shortest(world, start.id, goal.id, trip, { modern, old });
     if (hops) {
         const timed = hops.every(hop => hop.route.hours !== null && hop.route.hours !== undefined);
         const sum = add => tidy(hops.reduce((total, hop) => total + hop.days, add));
@@ -90,13 +93,15 @@ export function travelTime(world, from, to, { map = DEFAULT_MAP, mode = null } =
         const restDays = restDaysFor(trip, activeDays, rules);
         const days = tidy(activeDays + restDays);
         const km = hops.length && hops.every(hop => hop.route.km > 0) ? tidy(hops.reduce((sum, hop) => sum + hop.route.km, 0)) : null;
+        const byMode = (route, past) => hopMode(route, trip, { modern, old: past })?.mode;
+        const banks = hops.filter(({ route }) => !(route.hours > 0) && byMode(route, old) !== byMode(route, true)).map(hop => hop.route.id);
         return {
             from: a.id, to: b.id, days, activeDays, restDays, unit, mode: trip, source: 'routes',
-            hops: hops.map(hop => hop.route.id), km, text: durationText(days, unit),
+            hops: hops.map(hop => hop.route.id), km, text: durationText(days, unit), ...(banks.length ? { banks } : {}),
         };
     }
     if (a.x === null || b.x === null) return null;
-    const estimate = estimateTrip({ name: a.name, coords: { x: a.x, y: a.y } }, { name: b.name, coords: { x: b.x, y: b.y } }, { map: settings, mode: trip });
+    const estimate = estimateTrip({ name: a.name, coords: { x: a.x, y: a.y } }, { name: b.name, coords: { x: b.x, y: b.y } }, { map: old ? settings : scaledMap(world, settings), mode: trip });
     if (!estimate) return null;
     return {
         from: a.id, to: b.id, days: estimate.days, activeDays: tidy(estimate.days - estimate.restDays), restDays: estimate.restDays,

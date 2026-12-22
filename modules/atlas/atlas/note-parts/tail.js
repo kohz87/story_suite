@@ -6,7 +6,7 @@ import { parentOf } from '../parent.js';
 import { travelTime } from '../travel.js';
 import { TRIP_FEATURE, calendarOf, tripLines, tripView } from '../trip.js';
 import { TAIL_BUDGET } from './grammar.js';
-import { compassWords, kmScale, trustedPoint } from '../where.js';
+import { compassWords, kmScale, scaledMap, trustedPoint } from '../where.js';
 import { hereLine, mentionedLine, notedPlace } from './about-lines.js';
 import { beastsLine } from './beasts-line.js';
 import { marketLine } from './market-line.js';
@@ -38,6 +38,15 @@ export function scenePlace(view) {
 // Any point a place has (the default for a caller without the atlas): routesLine's own callers pass the vouched-for one (where.js).
 const anyPoint = place => (Number.isFinite(place?.x) && Number.isFinite(place?.y) ? { x: place.x, y: place.y } : null);
 
+// The time a route's item says, `{ days, text }`: on a river with a bank road both ways of going, "3 days by boat, 5 on foot" (`days` the shorter).
+function timeOf(world, route, from, to, map) {
+    const alone = { places: world.places, routes: [route], find: world.find };
+    const trip = travelTime(alone, from, to, { map });
+    if (!trip) return null;
+    const boat = trip.mode === 'foot' && trip.banks?.length ? travelTime(alone, from, to, { map, mode: 'boat' }) : null;
+    return boat ? { days: Math.min(trip.days, boat.days), text: `${boat.text} by boat, ${trip.text.replace(/ days?$/, '')} on foot` } : { days: trip.days, text: trip.text };
+}
+
 /** "Routes from Bluewatch Village: Old Weir (east) by road, 2 h · Thunder Ruins (north) by trail, ≈ 1.5 days." or ''. */
 export function routesLine(world, here, { map, pointOf = anyPoint } = {}) {
     const at = world.find(here);
@@ -61,12 +70,13 @@ export function routesLine(world, here, { map, pointOf = anyPoint } = {}) {
     });
     const from = !leaves && up && up.id !== at.id ? up : at;
     const inside = insideOf(from);
+    // (scaled on the whole map: one route alone tells no scale)
+    const scaled = scaledMap(world, map);
     const items = world.routes
         .filter(route => route.from === from.id || route.to === from.id)
         .map(route => {
             const other = otherEnd(route, from.id);
-            const trip = travelTime({ places: world.places, routes: [route], find: world.find }, from.id, other.id, { map });
-            return { other, route, trip };
+            return { other, route, trip: other ? timeOf(world, route, from.id, other.id, scaled) : null };
         })
         .filter(entry => entry.other && !inside(entry.other))
         .sort((a, b) => (a.trip?.days ?? Infinity) - (b.trip?.days ?? Infinity) || a.other.name.localeCompare(b.other.name));

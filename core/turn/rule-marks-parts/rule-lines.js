@@ -306,4 +306,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 22 Dec) `~ place Name | at: 12 km north of Place` (in a town `300 m east of Spot`) says where a new place lies: kept beside the place (scene/place.js) and saved
     // as its point at its visit (atlas capture-parts/told-place.js); one told in km is not filed inside the town the party is in. Static: an older reply's `at:` label stays unused.
     placeAt: () => false,
+    // (owner, 22 Dec) a `~ trip` on foot, riding or by wagon goes along a river or canal at its own pace, not the boat's, unless the pack says boats only or a ferry
+    // (atlas bank-road.js, trip-parts/plan.js). Static: an older reply's trip keeps its dates. (A pulse step has no mark: its stored `reach: 4` says the same.)
+    bankPace: () => false,
 });
