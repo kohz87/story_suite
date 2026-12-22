@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { command, deepFreeze, makeState, query } from '../modules/atlas/helpers/fake-ctx.js';
-import { roadScale } from '../../modules/atlas/atlas/where.js';
+import { kmScale } from '../../modules/atlas/atlas/where.js';
+import { mapSettings } from '../../modules/atlas/places.js';
 import { packWorld, worldOf } from '../../modules/atlas/atlas/world.js';
 import { placesLine } from '../../modules/atlas/atlas/note-parts/places-line.js';
 
@@ -27,7 +28,7 @@ test('no ward lies on its town\'s point, and no two wards of a town share one; t
 
 test('the roads still give 9.6 km a unit, and the narrator hears that Hulkrow lies 500 m south', () => {
     const world = worldFrom(PACK);
-    const scale = roadScale(world);
+    const scale = kmScale(world, mapSettings({}));
     assert.equal(scale, 9.6);
     const line = placesLine(world, 'Thousand Sails', { scale, pointOf: place => place, maxChars: 2000 });
     assert.match(line, /Hulkrow 500 m south\b/);
