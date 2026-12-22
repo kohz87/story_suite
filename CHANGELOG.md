@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: zoomed out, a camp just outside a city no longer drifts to the map's edge; it goes into the city's marker until you zoom in.
 - Arsveil-Type0 0.1.27: six districts lie where their streets say: Lockhead, River Yard, Charter Rise and Westgate nearer the centre of Thousand Sails, Red Lock Quay and the Oasis Gate; import the pack again.
 - Arsveil-Type0 0.1.26: every ward of a town now has its own place on the map, such as Hulkrow 500 m south of the centre, so distances and directions told from it are right; import the pack again.
 - Map: a spot told from a ward, such as 150 m east of Hulkrow, now hangs by that ward and moves with it, and its sheet says the exact distance; only a place the map guessed says it is not known yet.

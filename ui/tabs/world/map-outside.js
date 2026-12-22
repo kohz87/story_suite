@@ -3,7 +3,7 @@
 const CLEAR_PX = 30;    // px between two dots, so one's 24 px tap circle never covers the other's dot
 const RING_OUT_PX = 34; // px from a fanned ring to a place outside it
 const STEP_PX = 6;
-const STEPS = 60;
+const STEPS = 16;      // never farther than this from its true bearing's first spot: on a crowded, zoomed-out map it covers a dot rather than drift away
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**

@@ -31,8 +31,8 @@ test('a camp next to a town is no part of it and takes in nothing; without the f
 });
 
 test('folded or fanned, it is drawn clear of the town at its true bearing, its data as it was; a far one is not moved', () => {
-  const north = camp('North Camp', 40, -40.3), ne = camp('NE Camp', 40.3, -40.3), far = camp('Far Camp', 40, -140);
-  for (const wide of [1, 6]) {
+  for (const [wide, d] of [[1, 0.3], [6, 4]]) {
+    const north = camp('North Camp', 40, -40 - d), ne = camp('NE Camp', 40 + d, -40 - d), far = camp('Far Camp', 40, -140);
     const l = lay(town(north, ne, far), wide);
     const ring = l.fans[0] ? px(l, l.fans[0].hub, l.fans[0].subs[0]) : 0;
     assert.equal(l.fans.length, wide === 1 ? 1 : 0);
@@ -43,17 +43,27 @@ test('folded or fanned, it is drawn clear of the town at its true bearing, its d
       assert.ok(l.shown.every(o => o === drawn || px(l, o, drawn) >= 30 - 1e-6), 'covers nothing');
     }
     assert.equal(l.pos.get('Far Camp'), far);
+    assert.deepEqual([north.x, north.y], [40, -40 - d]);
   }
-  assert.deepEqual([north.x, north.y], [40, -40.3]);
 });
 
 test('two on one bearing, two on the town\'s very point and two on one another do not cover each other, the nearer one nearer', () => {
-  const l = lay(town(camp('A', 40, -40.2), camp('B', 40, -40.4), camp('C', 40, -40), camp('D', 40, -40)), 6);
+  const l = lay(town(camp('A', 40, -40.2), camp('B', 40, -40.4), camp('C', 40, -40), camp('D', 40, -40)));
   const at = ['A', 'B', 'C', 'D'].map(id => l.pos.get(id));
   for (let i = 0; i < 4; i += 1) for (let j = i + 1; j < 4; j += 1) assert.ok(px(l, at[i], at[j]) >= 30 - 1e-6);
   assert.ok(at[0].y > at[1].y, 'B is farther north');
   const pair = lay(town(camp('E', 140, -140), camp('F', 140, -140)));
   assert.ok(px(pair, pair.pos.get('E'), pair.pos.get('F')) >= 30 - 1e-6);
+});
+
+test('zoomed out, a camp that is one spot with its town goes into the town\'s marker with its rooms, and none drifts off through a crowd', () => {
+  const crowd = Array.from({ length: 200 }, (_, i) => P(`T${i}`, 'town', 40 + ((i * 7) % 40) - 20, -45 - (i % 100)));
+  const l = lay(town(camp('Copse', 40, -41.25, { here: true }), P('Copse / Tent', 'tent', 40, -41.26), camp('Mill Camp', 40, -44), ...crowd), 6);
+  const marker = l.pos.get('Copse');
+  assert.ok(marker.name.startsWith('Sails · ') && marker.here);
+  assert.deepEqual([marker.x, marker.y, l.alias.get('Copse'), l.alias.get('Copse / Tent')], [40, -40, 'Sails', 'Sails']);
+  const mill = l.pos.get('Mill Camp');
+  assert.ok(px(l, mill, { x: 40, y: -40 }) <= 30 + 16 * 6 + 1e-6, 'near its town');
 });
 
 test('its own rooms fold into it and go where it is drawn; the town still fans with a camp beside it', () => {
