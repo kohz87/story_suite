@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.26",
+	"version": "0.1.27",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -329,8 +329,8 @@
 				],
 				"region": "confederacy-heartland",
 				"kind": "district",
-				"x": 40.1,
-				"y": 40.2,
+				"x": 40.089,
+				"y": 40.177,
 				"note": "The great locks where the Ledger River meets the Grand Vein; barges queue day and night, lockmasters, tow teams, toll windows and passage north."
 			},
 			{
@@ -341,7 +341,7 @@
 				],
 				"region": "confederacy-heartland",
 				"kind": "district",
-				"x": 40.3,
+				"x": 40.198,
 				"y": 40,
 				"note": "The Council's river fleet: patrol skiffs, shipwrights, rope and sail lofts, the crew-hiring hall and the admirals' house."
 			},
@@ -353,8 +353,8 @@
 				],
 				"region": "confederacy-heartland",
 				"kind": "district",
-				"x": 39.9,
-				"y": 39.8,
+				"x": 39.911,
+				"y": 39.823,
 				"note": "Walled courts of the merchant houses and foreign agents on the high island; lenders, brokers, fine shops, private guards and clean streets."
 			},
 			{
@@ -377,8 +377,8 @@
 				],
 				"region": "confederacy-heartland",
 				"kind": "district",
-				"x": 39.7,
-				"y": 39.9,
+				"x": 39.812,
+				"y": 39.937,
 				"note": "The land gate in the flood-wall: toll barrier, carters' yards, stables and farriers; shanties and cheap stalls outside, the Highmark road beyond."
 			},
 			{
@@ -2849,8 +2849,8 @@
 				],
 				"region": "startrace-tower-region",
 				"kind": "district",
-				"x": -69.5,
-				"y": -20.6,
+				"x": -70.766,
+				"y": -19.848,
 				"note": "Caravan gate: water inspection, desert guides, entry permits."
 			},
 			{
@@ -2993,8 +2993,8 @@
 				],
 				"region": "shackles",
 				"kind": "district",
-				"x": -54.4,
-				"y": -5.7,
+				"x": -54.672,
+				"y": -5.377,
 				"note": "Riverward night smuggling quay; forged manifests."
 			},
 			{
@@ -6771,7 +6771,7 @@
 				"from": "Shackles City / Red Lock Quay",
 				"to": "Shackles City",
 				"kind": "street",
-				"km": 10,
+				"km": 6,
 				"note": "code L; internal access"
 			},
 			{
