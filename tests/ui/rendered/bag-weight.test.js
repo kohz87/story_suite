@@ -119,6 +119,18 @@ test.describe('at each width, four pages at a time', { concurrency: 4 }, () => {
         await settle(page);
         assert.equal(await page.evaluate(() => [...document.querySelector('.bt-root').childNodes].some(node => node.nodeType === 3)), false, 'no stray words');
       assert.match(await page.locator('.bt-win .bt-box').inputValue(), /Hammered copper trade bars \| 12 \| \| weight: 12/);
+        // (the text's colours are made for a dark ground, whatever the scheme: an item's name on what is behind it)
+        const pale = await page.evaluate(() => {
+          const light = rgb => { const [r, g, b] = rgb.match(/[\d.]+/g).map(Number).map(v => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const behind = node => { for (let at = node; at; at = at.parentElement) { const color = getComputedStyle(at).backgroundColor; if (!/, 0\)$|transparent/.test(color)) return color; } return 'rgb(255, 255, 255)'; };
+          const least = { '.bt-it': 4.5, '.bt-nt': 4.5, '.bt-qt': 4.5, '.bt-how': 4.5, '.bt-ln i': 1.8 };
+          return Object.entries(least).filter(([name, ratio]) => {
+            const node = document.querySelector(`.bt-win ${name}`);
+            const [a, b] = [light(getComputedStyle(node).color), light(behind(node))].sort((x, y) => y - x);
+            return (a + 0.05) / (b + 0.05) < ratio || light(behind(node)) > 0.05;
+          }).map(([name]) => name);
+        });
+        assert.deepEqual(pale, [], 'the text is read on its dark ground');
         await shot('edit-text');
         if (width === 390) await page.locator('.bt-seg button[data-show="preview"]').click();
         await page.locator('.bt-rw', { hasText: 'Hammered copper' }).scrollIntoViewIfNeeded();

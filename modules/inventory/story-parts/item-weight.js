@@ -11,7 +11,8 @@ import { marked } from './shared-marked.js';
 
 // (a name a mount kind ends, one word or two: "Packhorse", "Wheelbarrow", "Ox carts"; only for the weight: the name makes no mount, and a "Sawhorse" keeps its default too)
 const KIND_END = new RegExp(`(?:${[...Object.keys(KIND_CARRY), 'ponie'].join('|')})(?:e?s)?$`, 'u');
-const readsAsMount = name => mountKind(name) !== null || KIND_END.test(headNoun(name));
+/** Whether a name reads as a mount or cart, which has no weight of its own (the Bag's Edit asks it too). */
+export const readsAsMount = name => mountKind(name) !== null || KIND_END.test(headNoun(name));
 
 /** The line's `weight:` as a whole number 0..GEAR.weight.max, or null (no label, or anything else: "30 kg", "6.5", "100", "-1"). */
 export function lineWeight(line) {

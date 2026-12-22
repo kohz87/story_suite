@@ -2011,6 +2011,7 @@
   "modules/inventory/bag-weigh.js": "Weighs the lines of the Bag text, by the stacks they show or by the text as typed, and adds up what each bag, mount and cart holds.",
   "ui/tabs/bag/weight-cell.js": "Draws a Bag row's Weight cell: the line's total, with what one weighs beneath when there are several.",
   "tests/modules/inventory/bag-weigh-sums.test.js": "Tests in a real chat that the Bag's Weight column and bars sum to each person's load, and what bags, mounts and carts say they hold.",
+  "tests/modules/inventory/bag-weigh-saved.test.js": "Tests in a real chat that the load the Bag Edit's preview says is the load once saved: renamed, new, remembered, unweighted and given things.",
   "tests/modules/inventory/bag-text-weight.test.js": "Tests a weight in the Bag text: read and written back, what a Save sends, and the lines that may not have one or do not agree.",
   "tests/modules/inventory/bag-text-weight-replay.test.js": "Tests that a weight saved from the Bag's Edit replays as live through swipes, Re-reads and deletes, and goes back to the default when taken off.",
   "tests/ui/tabs/bag/bag-weight.test.js": "Tests the Weight cell, the bars' room and a weight typed in the Bag's Edit.",

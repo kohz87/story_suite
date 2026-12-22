@@ -62,8 +62,8 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     if (edited.note !== start.note) change.desc = edited.note;
     // (H26: a rarity written at the end of the name sets it; a name with none keeps the one it has)
     if (edited.rarity && edited.rarity !== (start.rarity ?? 'common')) change.rarity = edited.rarity;
-    // (what one weighs, its definition's: null puts it back to the default)
-    if ((edited.weight ?? null) !== (start.weight ?? null)) change.weight = edited.weight ?? null;
+    // (what one weighs, its definition's: null puts it back to the default; with a new name it is said again, as the name may be one the Bag used before, whose definition has its own)
+    if ((edited.weight ?? null) !== (start.weight ?? null) || (change.name !== undefined && edited.weight != null)) change.weight = edited.weight ?? null;
     const want = wantedPath(edited);
     if (want !== null && !samePath(want, was)) change.path = want;
     return change;

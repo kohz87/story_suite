@@ -11,6 +11,7 @@ import { lineOps } from './bag-text-ops.js';
 import { carrierOps } from './bag-text-carriers.js';
 import { limitOps } from './bag-text-limits.js';
 import { readPurse } from './bag-text-purse.js';
+import { markWas } from './bag-weigh.js';
 import { mountMoves } from './bag-text-mounts.js';
 import { mountRemoves, sameHeader } from './bag-text-mounts-gone.js';
 
@@ -127,6 +128,7 @@ export function planBagText(model, start, text, ctx = {}) {
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
   const matched = matchPiles(before.items, parsed.items, stack => items.get(stack)?.piece === true);
   const carriers = carrierOps(before, parsed, carrier => carrier.stack, matched.pairs, start.mounts, model);
+  markWas(parsed, { pairs: matched.pairs, ids: carriers.ids, renamed: new Set(carriers.renames.map(row => row.stack)), items });
   // (a line a header turned into its carrier is that header now: deleted, it changes nothing more; still written, it is a line error and the
   // preview and the loads count the thing once, as its header)
   const twice = new Set(matched.pairs.filter(([start]) => carriers.turned.has(start)).map(([, now]) => now));
@@ -140,7 +142,9 @@ export function planBagText(model, start, text, ctx = {}) {
   const taken = mountRemoves(before, parsed, matched.pairs);
   const errors = [...checks, ...carriers.errors, ...taken.errors, ...lines.errors];
   if (errors.length) return done(errors);
-  const table = { add: lines.table.add, edit: [...carriers.renames.map(row => ({ stack: row.stack, name: row.name })), ...lines.table.edit], delete: [...lines.table.delete, ...carriers.deletes] };
+  // (a renamed bag keeps its own weight too, whatever a name used before had)
+  const weightOf = stack => { const item = items.get(stack); return item?.ownWeight === undefined ? {} : { weight: item.ownWeight }; };
+  const table = { add: lines.table.add, edit: [...carriers.renames.map(row => ({ stack: row.stack, name: row.name, ...weightOf(row.stack) })), ...lines.table.edit], delete: [...lines.table.delete, ...carriers.deletes] };
   const limits = limitOps(model, before, parsed);
   const payload = {};
   if (carriers.adds.length) payload.containers = { add: carriers.adds };

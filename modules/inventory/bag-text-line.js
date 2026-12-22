@@ -37,7 +37,7 @@ function headerOf(inside) {
  * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels, number }` (the levels between the brackets, blank ones dropped; the
  * number after a bar, or null), `{ kind: 'item',
  * name, qty, note, rarity, weight }` (rarity: the one its name ends with, or null; weight: the one written, or null), or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
- * `roomy`: a line the Bag wrote itself, read without the name and note lengths (a companion's keepsake may say up to 200 characters).
+ * `roomy`: a line the Bag wrote itself, read without the name and note lengths (a companion's keepsake may say up to 200 characters), and with a note that reads as a weight.
  */
 export function readBagLine(raw, { roomy = false } = {}) {
   const line = String(raw ?? '').trim();
@@ -49,10 +49,11 @@ export function readBagLine(raw, { roomy = false } = {}) {
   const bar = line.indexOf('|');
   if (bar < 0) return { kind: 'bad', message: `an item needs a bar after its name, like ${example(line)}.` };
   const [first, ...fields] = line.split('|');
-  const { fields: [count = '', ...rest], weight, bad } = readWeight(fields);
+  const { fields: [count = '', ...rest], weight, bad, early } = readWeight(fields);
   const { name, rarity } = rarityOfName(first);
   if (!name) return { kind: 'bad', message: 'an item starts with its name, like Rope | 2.' };
   if (!roomy && [...name].length > MAX_NAME) return { kind: 'bad', message: `an item's name is at most ${MAX_NAME} characters.` };
+  if (early && !roomy) return { kind: 'bad', message: weightHelp(name, true) };
   const qtyText = tidy(count);
   const qty = qtyText ? Number(qtyText) : 1;
   if (!Number.isSafeInteger(qty) || qty < 1 || qty > QTY_MAX || !/^\d+$/.test(qtyText || '1')) {

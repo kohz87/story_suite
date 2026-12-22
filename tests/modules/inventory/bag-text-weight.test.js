@@ -25,11 +25,12 @@ const messages = plan => plan.errors.map(error => error.message);
 test('a line reads back as it was written: with and without a note, a weight and a rarity', () => {
   for (const note of ['', 'tin', 'weight: 3', 'weight: heavy']) for (const weight of [null, 0, 6, 99]) for (const rarity of [null, 'rare']) {
     const row = { name: 'Bathtub', qty: 2, note, rarity, weight };
-    assert.deepEqual(readBagLine(itemText(row)), { kind: 'item', ...row }, itemText(row));
+    assert.deepEqual(readBagLine(itemText(row), { roomy: true }), { kind: 'item', ...row }, itemText(row));
   }
   assert.equal(itemText({ name: 'Rope', qty: 2, note: '', weight: 6 }), 'Rope | 2 | | weight: 6');
   assert.deepEqual([readBagLine('Rope | weight: 3').qty, readBagLine('Rope | weight: 3').weight], [1, 3]);
   assert.deepEqual([readBagLine('Rope | 2 | Weight:4').note, readBagLine('Rope | 2 | Weight:4').weight], ['', 4]);
+  for (const early of ['Rope | 2 | weight: 6 |', 'Rope | 2 | weight: 6 | old', 'Rope | weight: 6 | 2']) assert.equal(readBagLine(early).message, 'the weight goes at the end of the line, like Rope | 1 | old | weight: 6.');
   for (const bad of ['100', '6.5', '-1', '6 kg', '']) assert.equal(readBagLine(`Rope | 2 | old | weight: ${bad}`).message, 'the weight is a whole number from 0 to 99, like Rope | 1 | | weight: 6.');
 });
 
@@ -62,11 +63,19 @@ test('lines of one thing agree on its weight; a further line with none has the w
   assert.deepEqual(fresh(' | weight: 2', ''), []);
 });
 
+test('a note the Bag wrote that reads as a weight stays; one typed so is an error', () => {
+  const { plan, start } = open((model, by) => { by('Fresh boar meat').desc = 'weight: 3'; });
+  assert.ok(start.text.includes('Fresh boar meat | 1 | weight: 3 |'));
+  assert.equal(plan('Oatcake', 'Oatcake').payload, null);
+  assert.deepEqual(messages(plan('spices | 1 |', 'spices | 1 | weight: 6 |')), ['Line 2: the weight goes at the end of the line, like Crock of salt and spices | 1 | old | weight: 6.']);
+});
+
 test('coins, mounts, carts and keepsakes take none', () => {
   const { plan } = open((model, by) => { by('Fresh boar meat').kind = 'money'; });
   const said = (from, to) => messages(plan(from, to)).map(text => text.replace(/^Line \d+: /, ''));
   assert.deepEqual(said('wrapped in dock leaves', 'wrapped in dock leaves | weight: 2'), ['coins weigh nothing.']);
   assert.deepEqual(said('Crock of salt', 'Reed handcart | 1 | | weight: 9\nCrock of salt'), ['Reed handcart is a mount or cart, which has no weight to set: take its weight off.']);
+  for (const name of ['Packhorse', 'Wheelbarrow']) assert.match(said('Crock of salt', `${name} | 1 | | weight: 9\nCrock of salt`)[0], /is a mount or cart/);
   assert.match(said('her own', 'her own | weight: 2')[0], /keeps this as it is/);
   assert.match(said('Herb satchel', 'Tin whistle | 1 | | weight: 2\nHerb satchel')[0], /is a keepsake there/);
 });

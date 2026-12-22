@@ -7,6 +7,11 @@
 .su-root .bt-win .ew-top { border-bottom-color: #24252e; }
 .su-root .bt-win .ew-body, .su-root .bt-win .ew-body > .bt-root { padding: 0; gap: 0; max-width: none; width: 100%; overflow: hidden; }
 .su-root .bt-root { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; height: 100%; color: #ecebf3; font: 400 15px/1.5 var(--su-font, Nunito, system-ui, sans-serif); }
+/* (the text's colours, the hints' and the preview's are made for a dark ground, so in light mode everything between the title and the buttons keeps it) */
+.su-root[data-scheme="light"] .bt-win .bt-root {
+  --g-field: #16171d; --g-fieldline: #3a3c48; --g-ink: #ecebf3; --g-text: #d8d8e2; --g-soft: #a3a6bb; --g-muted: #8f92ad; --g-accent: #8f7bff; --g-bad: #ff8a80;
+  background: #171717;
+}
 .su-root .bt-root code { font: 500 12px/1.5 var(--bt-mono); background: #1d1e26; border: 1px solid #2b2d3a; border-radius: 5px; padding: 0 5px; color: #d9ccff; }
 
 /* The help line and its chips; the phone's Text | Preview switch */

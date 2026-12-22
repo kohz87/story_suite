@@ -20,6 +20,12 @@ import { isPiece } from './bag-table-pieces.js';
 
 const settingsOf = env => { try { return env?.settings?.() ?? {}; } catch { return {}; } };
 const keepsakesOf = (state, id) => keepsakePeople(state).find(person => person.id === id)?.keepsakes ?? [];
+// The definitions nothing is of any more, and their names (`{ defs, aliases }`, as resolveDef reads them): a name written again is that item again (bag-again.js), so the preview weighs it so.
+function goneDefs(inv) {
+    const used = new Set(Object.values(inv?.stacks ?? {}).map(stack => stack.def));
+    const defs = Object.fromEntries(Object.entries(inv?.defs ?? {}).filter(([id]) => !used.has(id)).map(([id, { name, kind, slot, weight }]) => [id, { name, kind, slot, weight }]));
+    return { defs, aliases: Object.fromEntries(Object.entries(inv?.aliases ?? {}).filter(([, id]) => Object.hasOwn(defs, id))) };
+}
 const copy = value => (isPlainObject(value) ? { ...value } : {});
 // The scene's mounts and carts with the party that are `owner`'s (load-animals.js; own-load.js: a companion's when its `where` names them as rider or leader), as their carriers: `{ stack: null, name, kind: 'mount', carry, scene: true }`.
 const sceneMounts = (picture, owner = 'party') => picture.animals.filter(row => row.withParty && (row.owner ?? 'party') === owner).map(row => ({ stack: null, name: row.name, kind: 'mount', carry: row.carry, scene: true }));
@@ -32,7 +38,7 @@ const sceneMounts = (picture, owner = 'party') => picture.animals.filter(row => 
  * while the story has not begun: a purse set then is the starting purse). `storyMounts` (story-mounts.js; left out when there is none):
  * every mount and cart of the story, as the Bag shows it. An item not worn has its `pile` (pile-key.js): the Bag tab shows those alike as one row. Gear whose every piece is a stack
  * of its own has `piece: true`: the Edit shows those alike as one line. `skillRooms` (left out when there is none): the rooms the reader's skills give
- * containers of their names, and then `madeMount: true` on what was made a mount: a new name makes it no bag (bag-text-room.js).
+ * containers of their names, and then `madeMount: true` on what was made a mount: a new name makes it no bag (bag-text-room.js). `gone` (left out when there is none): goneDefs' answer.
  */
 export function bagEditAnswer(state, args, env, tools = null) {
     const inv = state?.domains?.inventory;
@@ -49,9 +55,11 @@ export function bagEditAnswer(state, args, env, tools = null) {
         ...(isPiece(inv, inv?.stacks?.[item.stack]) ? { piece: true } : {}),
         ...(rooms.length && (inv?.stacks?.[item.stack]?.mount === true || inv?.defs?.[item.def]?.mount === true) ? { madeMount: true } : {}),
     }));
+    const gone = goneDefs(inv);
     return {
         ...model,
         items,
+        ...(Object.keys(gone.defs).length ? { gone } : {}),
         ...(rooms.length ? { skillRooms: rooms } : {}),
         ...(mounts.length ? { storyMounts: mounts } : {}),
         people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id) })),

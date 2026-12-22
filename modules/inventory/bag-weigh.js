@@ -2,6 +2,10 @@
 // what an item line and a carrier itself weigh: by the stacks the lines show (the Bag tab, the same numbers as load-people.js), or by the
 // text as it is typed (the Edit's preview). A keepsake is 1; a story mount or cart is no item and weighs nothing. Pure over parseBagText's answer.
 
+import { weightFor, gearDefine } from './gear/stats.js';
+import { defaultDef } from './state-parts/shape.js';
+import { resolveDef } from '../scene/names-parts/resolve.js';
+
 const low = text => String(text ?? '').toLowerCase();
 const line = (unit, qty) => ({ weight: unit * qty, each: unit });
 const numbered = name => String(name ?? '').replace(/ \(\d+\)$/, '');
@@ -23,20 +27,62 @@ export function weighStacks(items, refs) {
   };
 }
 
-/** By the text: a weight written on a line of an item is every line's of that name; else what the item weighs with no words (`baseWeight`), a new one 1. */
+// What one of a name the Bag has nothing of weighs once saved: the item it was before (`gone`, bag-answers.js), else a new one by what its name says it is
+// (defineByName's own steps; a pack's item or a module's rules for a new thing are not known here).
+const goneOf = (gone, name) => (gone ? gone.defs[resolveDef(gone, name).ids[0]] : undefined);
+const newWeight = name => weightFor(gearDefine(defaultDef('story/new', String(name))));
+
+/**
+ * By the text, as the Save leaves it: a weight written on a line is that line's, and that of a new line of the same name; an item with no words weighs its default;
+ * a renamed one by its new name, a new one by its name. `was` (planBagText's, undefined in a text not matched to the Bag): what each line and header was.
+ */
 export function weighText(parsed, model = {}) {
   const items = parsed?.items ?? [];
   const written = new Set(items.map(item => low(item.name)));
-  const units = new Map((model.items ?? []).map(item => [low(item.name), (written.has(low(item.name)) ? item.baseWeight : undefined) ?? (Number.isSafeInteger(item.weight) ? item.weight : 1)]));
-  const known = new Set(units.keys());
-  for (const item of items) if (Number.isSafeInteger(item.weight)) units.set(low(item.name), item.weight);
-  const unit = name => units.get(low(name)) ?? units.get(low(numbered(name))) ?? 1;
-  const boxes = new Map((model.items ?? []).filter(item => item.carrier).map(item => [low(item.name), item.qty]));
-  const lots = name => boxes.get(low(name)) ?? boxes.get(low(numbered(name))) ?? 1;
-  const keepsakes = new Set((model.people ?? []).flatMap(person => (person.keepsakes ?? []).map(entry => `${person.id}\u0000${low(entry.name)}`)));
-  // (a keepsake is one item whatever it is called; a stack a companion owns and wears weighs what it does)
-  const kept = row => row.root.kind === 'keep' && !row.root.inventory && !row.carrier && (keepsakes.has(`${row.owner}\u0000${low(row.name)}`) || !known.has(low(row.name)));
-  return { item: row => line(kept(row) ? 1 : unit(row.name), row.qty), carrier: row => (row.story ? 0 : unit(row.name) * lots(row.name)) };
+  const typed = new Map(items.filter(item => Number.isSafeInteger(item.weight)).map(item => [low(item.name), item.weight]));
+  const byName = new Map((model.items ?? []).map(item => [low(item.name), item]));
+  const boxes = new Map((model.items ?? []).filter(item => item.carrier).map(item => [low(item.name), item]));
+  const named = name => byName.get(low(name)) ?? byName.get(low(numbered(name)));
+  const plain = item => item.baseWeight ?? (Number.isSafeInteger(item.weight) ? item.weight : 1);
+  const again = name => { const def = goneOf(model.gone, name); return def ? weightFor(def) : undefined; };
+  const renamed = (item, name) => again(name) ?? weightFor({ kind: item.kind, slot: item.slot, name });
+  const unit = row => {
+    if (Number.isSafeInteger(row.weight)) return row.weight;
+    const { item, newName } = row.was ?? {};
+    if (item && !newName) return plain(item);
+    // (its own weight taken off with the new name: the default of the item the name is)
+    if (item) return item.ownWeight === undefined ? renamed(item, row.name) : weightFor({ ...(goneOf(model.gone, row.name) ?? { kind: item.kind, slot: item.slot }), name: row.name, weight: undefined });
+    const other = named(row.name);
+    return typed.get(low(row.name)) ?? (other ? plain(other) : again(row.name) ?? newWeight(row.name));
+  };
+  const box = row => {
+    const { item, newName } = row.was ?? {};
+    if (item) return newName ? item.ownWeight ?? renamed(item, row.plain ?? row.name) : item.weight;
+    const other = named(row.name);
+    if (!other) return again(row.name) ?? newWeight(row.name);
+    return written.has(low(row.name)) ? typed.get(low(row.name)) ?? plain(other) : other.weight;
+  };
+  // (a keepsake is one item whatever it is called, and so is what is given; a stack a companion owns and wears weighs what it does)
+  const worn = new Set((model.items ?? []).filter(item => item.owner !== 'party' && item.worn && item.place === null).map(item => `${item.owner}\u0000${low(item.name)}`));
+  const kept = row => isWorn(row) && row.root.kind === 'keep' && (row.was === undefined ? !worn.has(`${row.owner}\u0000${low(row.name)}`) : row.was?.stays !== true);
+  const lots = row => (row.was ? row.was.item?.qty : (boxes.get(low(row.name)) ?? boxes.get(low(numbered(row.name))))?.qty) ?? 1;
+  return { item: row => line(kept(row) ? 1 : unit(row), row.qty), carrier: row => (row.story ? 0 : box(row) * lots(row)) };
+}
+
+const isWorn = row => !row.root.inventory && !row.carrier;
+
+/** Marks each line and header of the edited text with what it was (`was`: `{ item, newName, stays? }`, null for a new one), for weighText. `pairs` the lines matched, `ids` Map header key → stack, `renamed` the stacks a header renames, `items` Map stack → the model's. */
+export function markWas(parsed, { pairs, ids, renamed, items }) {
+  const starts = new Map(pairs.map(([start, now]) => [now.line, start]));
+  for (const row of parsed.items) {
+    const start = starts.get(row.line);
+    const item = items.get(start?.ref?.stack);
+    row.was = item ? { item, newName: row.name !== start.name, stays: start.root.kind === 'keep' && isWorn(start) && start.owner === row.owner } : null;
+  }
+  for (const row of parsed.carriers.values()) {
+    const item = items.get(ids.get(row.key));
+    row.was = item ? { item, newName: renamed.has(item.stack) } : null;
+  }
 }
 
 /** What each carrier of `parsed` holds, all the way down (a bag in it with its own weight): Map key → weight. */
