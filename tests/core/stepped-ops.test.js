@@ -57,6 +57,10 @@ test('`less`: the top is less what the named item of a list says where replay fi
     const landed = (rank, more) => rebaseOps(at(rank), [{ ...op, ...more }], { replayed: true }).ops[0].value;
     assert.deepEqual([2, 3, 4].map(rank => landed(rank, { op: 'replace', value: 194, was: 0 })), [194, 94, 10]);
     assert.deepEqual([2, 3, 4].map(rank => landed(rank, { op: 'add', path: '/domains/p/gain/y', value: 194 })), [194, 94, 0]);
+    const list = { op: 'replace', path: '/domains/p/list', value: [{ name: 'Ice', rank: 2 }] };
+    const after = (rank, before, more) => rebaseOps(at(rank), [...before, { ...op, ...more }], { replayed: true }).ops.at(-1).value;
+    assert.equal(after(3, [list], { op: 'replace', value: 199, was: 10 }), 199, 'the list as the block\'s earlier op leaves it');
+    assert.equal(after(3, [{ op: 'remove', path: '/domains/p/gain/x' }, { op: 'add', path: '/domains/p/gain/x', value: 50 }, list], { op: 'replace', value: 199, was: 50, by: 20 }), 70, 'and the count');
     const gone = { ...op.less, name: 'Fire' };
     assert.deepEqual([landed(3, { op: 'replace', value: 194, was: 0, less: gone }), landed(3, { op: 'add', path: '/domains/p/gain/y', value: 194, less: gone })], [10, 0], 'the item is not there: nothing is added');
     assert.equal(landed(3, { op: 'replace', value: 199, was: 10, max: 199, less: undefined }), 199, 'a step stored with a fixed top');

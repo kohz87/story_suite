@@ -129,3 +129,39 @@ test('the reply that taught a companion\'s ability deleted, and the ability lear
         }
     }
 });
+
+// (a stand-in for a story change of the rank of an ability they have, which no `~ npc` line makes: the real people.write, as the dossier's sender calls it)
+const ranker = { id: 'fake-rank', name: 'Fake rank line', version: '1.0.0', capture: { kinds: { rankup: { grammar: '~ rankup NAME' } }, apply: (ctx, line) => {
+    const view = structuredClone({ v: 1, order: ctx.read('people').order, npcs: ctx.read('people').npcs });
+    view.npcs.npc_sai.abilities.find(row => row.name === line.name).rank = Number(line.labels.to);
+    return ctx.call('people.write', { v: 1, source: { sid: ctx.source.sid, swipeKey: ctx.source.swipeKey }, view });
+} } };
+
+test('one reply that teaches an ability and trains it keeps the training: live, rebuild, Re-read, reload and swipe', async t => {
+    const learns = (name, rank) => `~ npc Sai | learns: ${name} (${rank}) — calls it`;
+    for (const [label, lines, want, had = []] of [
+        ['one', [learns('Frostcall', 'Adept'), train('Frostcall', 900, 'Sai')], { Frostcall: 399 }],
+        ['two', [learns('Frostcall', 'Adept'), learns('Emberhand', 'Expert'), train('Frostcall', 900, 'Sai'), train('Emberhand', 900, 'Sai')], { Frostcall: 362, Emberhand: 399 }],
+        ['rank raised', ['~ rankup Frostcall | to: 3', train('Frostcall', 900, 'Sai')], { Frostcall: 399 }, [{ name: 'Frostcall', description: 'calls ice', rank: 1, progress: 0 }]],
+        ['rank lowered', ['~ rankup Frostcall | to: 2', train('Frostcall', 900, 'Sai')], { Frostcall: 399 }, [{ name: 'Frostcall', description: 'calls ice', rank: 4, progress: 0 }]],
+    ]) {
+        const { host, companion, reread, live } = await start(t, [], [npc, ranker]);
+        await companion(had);
+        const now = () => Object.fromEntries(Object.keys(want).map(name => [name, abilityPoints(host, name)]));
+        const agree = async how => {
+            assert.deepEqual(now(), want, `${label}: ${how}`);
+            live(how);
+            await reread();
+            assert.deepEqual(now(), want, `${label}: ${how}, read again`);
+            live(`${how}, read again`);
+        };
+        await host.send('1.', skip('June 2, 1204', ...lines));
+        await agree('live');
+        await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)), `copy ${label}`);
+        await agree('reloaded');
+        await host.swipe(skip('June 2, 1204', ...lines));
+        await agree('swiped');
+        await host.cont(`\n${reply('Later.', train('Frostcall', 900, 'Sai'))}`);
+        await agree('continued');
+    }
+});
