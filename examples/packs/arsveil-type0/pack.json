@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.25",
+	"version": "0.1.26",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -57,8 +57,8 @@
 				],
 				"region": "highmark-empire",
 				"kind": "district",
-				"x": 15,
-				"y": -5,
+				"x": 15.031,
+				"y": -4.969,
 				"note": "Palace, Diet and War Office; imperial warrants and sealed petitions."
 			},
 			{
@@ -318,7 +318,7 @@
 				"region": "confederacy-heartland",
 				"kind": "district",
 				"x": 40,
-				"y": 40,
+				"y": 39.948,
 				"note": "The poorest ward: rotting lanes behind the tannery and old barges moored together as floating slums; the poor, the sick and those in hiding. Nobody asks names."
 			},
 			{
@@ -410,7 +410,7 @@
 				],
 				"region": "confederacy-heartland",
 				"kind": "district",
-				"x": 50,
+				"x": 49.948,
 				"y": 80,
 				"note": "The great banks behind armed vaults."
 			},
@@ -422,8 +422,8 @@
 				],
 				"region": "confederacy-heartland",
 				"kind": "district",
-				"x": 50,
-				"y": 80,
+				"x": 50.052,
+				"y": 80.052,
 				"note": "Every coin weighed, every note honoured or refused."
 			},
 			{
@@ -436,7 +436,7 @@
 				"region": "confederacy-heartland",
 				"kind": "district",
 				"x": 50,
-				"y": 80,
+				"y": 79.875,
 				"note": "Public auctions of debts, collateral and bondfolk."
 			},
 			{
@@ -489,7 +489,7 @@
 				"region": "bluewatch-reach",
 				"kind": "guild office",
 				"x": 64,
-				"y": 110,
+				"y": 110.01,
 				"tags": [
 					"river",
 					"frontier"
@@ -967,8 +967,8 @@
 				],
 				"region": "auvoth-compact",
 				"kind": "district",
-				"x": 59,
-				"y": 110,
+				"x": 58.971,
+				"y": 110.029,
 				"tags": [
 					"dungeon"
 				],
@@ -1075,7 +1075,7 @@
 				"region": "aurelion",
 				"kind": "district",
 				"x": 5,
-				"y": 25,
+				"y": 25.016,
 				"note": "The sacred flame that never went out; authorised offerings and ritual appointments."
 			},
 			{
@@ -1739,7 +1739,7 @@
 				"kind": "district",
 				"layer": "underground",
 				"x": -25,
-				"y": 65,
+				"y": 65.031,
 				"note": "Never-cold central forge and dwarven mint; clan commissions and masterwork repair."
 			},
 			{
@@ -1750,7 +1750,7 @@
 				],
 				"region": "ironanvil",
 				"kind": "district",
-				"x": -25,
+				"x": -25.073,
 				"y": 65,
 				"note": "Ancestor stones of every clan; the Citadel's own hall."
 			},
@@ -1949,8 +1949,8 @@
 				],
 				"region": "united-chieftainates",
 				"kind": "district",
-				"x": 85,
-				"y": 15,
+				"x": 84.89,
+				"y": 15.11,
 				"note": "Where the clans gather for war."
 			},
 			{
@@ -1961,7 +1961,7 @@
 				],
 				"region": "united-chieftainates",
 				"kind": "district",
-				"x": 85,
+				"x": 85.031,
 				"y": 15,
 				"note": "Where the Chieftain Council speaks law."
 			},
@@ -2149,7 +2149,7 @@
 				],
 				"region": "stormmere-isles",
 				"kind": "district",
-				"x": 190,
+				"x": 189.917,
 				"y": 10,
 				"note": "Warship docks and ropewalks."
 			},
@@ -2161,7 +2161,7 @@
 				],
 				"region": "stormmere-isles",
 				"kind": "district",
-				"x": 190,
+				"x": 190.042,
 				"y": 10,
 				"note": "Tidal Council and fleet command."
 			},
@@ -2455,7 +2455,7 @@
 				"region": "atlantis-region",
 				"kind": "district",
 				"x": 210,
-				"y": -40,
+				"y": -40.016,
 				"note": "Central ritual square; offerings and public proclamations."
 			},
 			{
@@ -2480,7 +2480,7 @@
 				"region": "atlantis-region",
 				"kind": "district",
 				"x": 210,
-				"y": -40,
+				"y": -39.25,
 				"note": "Defensive ward-ring inside the dome; warded diving armour and patrol supplies."
 			},
 			{
@@ -2802,7 +2802,7 @@
 				"region": "startrace-tower-region",
 				"kind": "district",
 				"x": -70,
-				"y": -20,
+				"y": -20.021,
 				"note": "Central archive, observatory and ritual hall; appointments only, no retail."
 			},
 			{
@@ -2814,7 +2814,7 @@
 				"region": "startrace-tower-region",
 				"kind": "district",
 				"x": -70,
-				"y": -20,
+				"y": -19.833,
 				"note": "Inner ring of dormitories, smithies, markets and storage courts."
 			},
 			{
@@ -2957,7 +2957,7 @@
 				"region": "shackles",
 				"kind": "district",
 				"layer": "underground",
-				"x": -55,
+				"x": -54.927,
 				"y": -5,
 				"note": "Tunnels under the old aqueducts; thieves' guild ground and smuggler passage."
 			},
@@ -3876,7 +3876,7 @@
 				"region": "ardelian-empire-and-southmarch",
 				"kind": "district",
 				"x": 20,
-				"y": -110,
+				"y": -109.984,
 				"note": "Where the electors meet and emperors are chosen."
 			},
 			{
@@ -3888,8 +3888,8 @@
 				],
 				"region": "ardelian-empire-and-southmarch",
 				"kind": "district",
-				"x": 20,
-				"y": -110,
+				"x": 19.933,
+				"y": -110.067,
 				"note": "Food and craft of nine peoples."
 			},
 			{
@@ -3900,8 +3900,8 @@
 				],
 				"region": "ardelian-empire-and-southmarch",
 				"kind": "district",
-				"x": 20,
-				"y": -110,
+				"x": 20.221,
+				"y": -109.779,
 				"note": "Sale yards for war captives, outside the walls."
 			},
 			{
@@ -4071,8 +4071,8 @@
 				],
 				"region": "emerald-coast",
 				"kind": "district",
-				"x": 140,
-				"y": -20,
+				"x": 140.089,
+				"y": -20.089,
 				"note": "Half-flooded lower harbour of smugglers and fences."
 			},
 			{
@@ -4085,7 +4085,7 @@
 				"region": "emerald-coast",
 				"kind": "district",
 				"x": 140,
-				"y": -20,
+				"y": -20.104,
 				"note": "Slave factors' houses and holding pens."
 			},
 			{
@@ -4096,8 +4096,8 @@
 				],
 				"region": "emerald-coast",
 				"kind": "district",
-				"x": 140,
-				"y": -20,
+				"x": 139.896,
+				"y": -19.896,
 				"note": "Pleasure wards run by ward compacts, each on its own terms."
 			},
 			{
@@ -4108,7 +4108,7 @@
 				],
 				"region": "emerald-coast",
 				"kind": "district",
-				"x": 140,
+				"x": 139.812,
 				"y": -20,
 				"note": "The Ashen Veil's tolerated temple and its buyers."
 			},
@@ -4205,7 +4205,7 @@
 				"region": "glass-wastes-and-ashkaran-dominion",
 				"kind": "district",
 				"x": -240,
-				"y": 0,
+				"y": 0.031,
 				"note": "The Glass Regent's palace of fused glass."
 			},
 			{
@@ -4216,7 +4216,7 @@
 				],
 				"region": "glass-wastes-and-ashkaran-dominion",
 				"kind": "district",
-				"x": -240,
+				"x": -240.115,
 				"y": 0,
 				"note": "Glass-steel, slaves and western luxuries under sun-veils."
 			},
@@ -4228,8 +4228,8 @@
 				],
 				"region": "glass-wastes-and-ashkaran-dominion",
 				"kind": "district",
-				"x": -240,
-				"y": 0,
+				"x": -239.798,
+				"y": 0.05,
 				"note": "Start of the road east to the Glass Pits."
 			},
 			{

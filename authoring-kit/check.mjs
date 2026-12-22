@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SB_V2 } from './scripts/sb-root.mjs';
+import { wardNote } from './scripts/ward-points.mjs';
 
 const { validatePack } = await import(new URL('packs/validate.js', SB_V2));
 const { HOST_CAPABILITIES } = await import(new URL('packs/limits.js', SB_V2));
@@ -26,6 +27,8 @@ export function checkPack(input, { withCapabilities = [] } = {}) {
         .map(name => `--with-capability: "${name}" is taken as provided by an installed module.`);
     const result = validatePack(value, { capabilities });
     for (const warning of result.warnings ?? []) notes.push(`Ignored ${warning.path || 'section'}: ${warning.message}`);
+    const wards = result.ok ? wardNote(result.pack.content) : '';
+    if (wards) notes.push(wards);
     if (result.ok) return { ok: true, errors: [], notes, hashes: result.packHash ? { packHash: result.packHash } : {} };
     return { ok: false, errors: result.errors ?? [], notes, capped: (result.errors?.length ?? 0) >= 20 };
 }
