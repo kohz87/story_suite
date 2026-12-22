@@ -49,12 +49,12 @@ function twins(list) {
     if (first) own.add(m.id);
     return first ? { ...m, up: first.id, twin: true } : m;
   });
-  const seen = new Map();
   return rows.map(m => {
     if (!m.twin) return m;
-    const n = seen.get(m.up) ?? 0, all = rows.filter(o => o.twin && o.up === m.up).length, a = Math.PI / 2 + (2 * Math.PI * n) / Math.max(all, 2);
-    seen.set(m.up, n + 1);
-    const r = Math.max(BESIDE_PX, (BESIDE_PX * all) / (2 * Math.PI));
+    // (in the order they stand round it in the fan, the first where it is: none has far to turn)
+    const first = rows.find(o => o.id === m.up).fan, way = o => { const d = less(o.fan, first); return Math.atan2(d.y, d.x); };
+    const ways = rows.filter(o => o.twin && o.up === m.up).sort((a, b) => way(a) - way(b)), n = ways.length;
+    const a = way(ways[0]) + (2 * Math.PI * ways.indexOf(m)) / n, r = Math.max(BESIDE_PX, (BESIDE_PX * n) / (2 * Math.PI));
     return { ...m, beside: { x: r * Math.cos(a), y: r * Math.sin(a) } };
   });
 }
@@ -81,15 +81,16 @@ function planned(members, first, last) {
   const steps = [];
   for (let k = first; k < last * RATIO; k *= RATIO) steps.push(Math.min(k, last));
   const out = new Map();
-  const tracks = [steps.map(() => ({ x: 0, y: 0 }))];
-  const cost = (track, best) => {
+  const tracks = new Map([['', steps.map(() => ({ x: 0, y: 0 }))]]);
+  const cost = (id, track, best) => {
     let c = 0;
     let far = 0;
     for (let i = 0; i < steps.length && c < best; i += 1) {
       const p = track(steps[i]), r = size(p);
       if (r < far) c += (far - r) * BACK_COST;
       far = r;
-      for (const other of tracks) {
+      for (const [who, other] of tracks) {
+        if (who === id) continue;
         const g = Math.hypot(other[i].x - p.x, other[i].y - p.y);
         if (g < HIDE_PX) c += (HIDE_PX - g) * 3;
         if (g < EASY_PX) c += (EASY_PX - g) / 16;
@@ -97,7 +98,7 @@ function planned(members, first, last) {
     }
     return c;
   };
-  for (const raw of members) {
+  const pick = raw => {
     const m = { ...raw, up: raw.up ? out.get(raw.up.id) : null };
     const begin = Math.min(Math.max(first, m.up && m.up.end < Infinity ? m.up.end : first), last);
     const width = m.least === Infinity ? 1 : 1 + TURN * Math.abs(turnOf(m.off, m.beside ?? less(m.truly, m.up?.truly ?? { x: 0, y: 0 })));
@@ -109,12 +110,15 @@ function planned(members, first, last) {
       const late = end === Infinity ? 0 : Math.log(end / soon) * LATE_COST;
       if (best && late >= best.c) continue;
       const tried = timed(m, from * (end / from) ** wait, end);
-      const c = late + cost(k => spot(tried, k), (best?.c ?? Infinity) - late);
+      const c = late + cost(m.id, k => spot(tried, k), (best?.c ?? Infinity) - late);
       if (!best || c < best.c) best = { c, tried };
     }
     out.set(m.id, best.tried);
-    tracks.push(steps.map(k => spot(best.tried, k)));
-  }
+    tracks.set(m.id, steps.map(k => spot(best.tried, k)));
+  };
+  for (const m of members) pick(m);
+  // Guessed ones turn far and may meet: each that nothing hangs from is timed once more, now that all the others are.
+  for (const m of members) if (m.guessed && !members.some(o => o.up?.id === m.id)) pick(m);
   return [...out.values()];
 }
 

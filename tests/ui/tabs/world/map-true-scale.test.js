@@ -91,6 +91,13 @@ test('the opening view keeps you, the camps and the wards clear of the label at 
       assert.ok(!(x > foot.x - 6 && x < foot.x + foot.w + 6 && y > foot.y - 6 && y < foot.y + foot.h + 6), `${W}: ${p.name} at ${Math.round(x)}, ${Math.round(y)}`);
     }
   }
+  // the tab's low map: with the label too you stay near the middle in town, and in view from the camp
+  for (const here of [SAILS, COPSE]) {
+    const low = sailsWorld(here), v = openingView(low, groupPlaces(low), { W: 390, H: 220, foot: { x: 8, y: 187, w: 318, h: 25 } });
+    const p = layoutGroups(low, groupPlaces(low), v, 390 / v.w, least).pos.get(low.find(q => q.here).id);
+    const x = ((p.x - v.x) * 390) / v.w, y = ((p.y - v.y) * 390) / v.w;
+    assert.ok(Math.abs(x - 195) <= 33 && y >= 27 && y <= 193, `${here}: ${x}, ${y}`);
+  }
   const c = card({ W: 362, H: 702 });
   const box = footBox(c.el.querySelector('[data-map="box"]'), 362, 702);
   assert.ok(box && box.w > 200 && box.w <= 346 && box.y + box.h <= 702, 'the label found from the map, sized from its words');

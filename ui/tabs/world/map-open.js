@@ -5,6 +5,7 @@ import { openBox, zoomLimits } from './map-view.js';
 
 const PAD_PX = 28;   // px kept between a dot and the map's edge
 const DOT_PX = 10;   // px kept between a dot and the label over the map's foot
+const ASIDE_PX = 32; // and at most this far aside for it: on the tab's low map you stay near the middle
 
 // The centre (px) on one axis: `at` (you) moved the least that brings each list of `wanted` (the last counts most) inside `half` px. A list too long for the map is
 // centred; but when not even the last, you and the camps, fits, you stay in the middle.
@@ -27,7 +28,7 @@ function clearOf(foot, c, dots, must, W, H) {
   const under = m => dots.filter(p => { const { x, y } = on(p, m); return x > foot.x - DOT_PX && x < foot.x + foot.w + DOT_PX && y > foot.y - DOT_PX && y < foot.y + foot.h + DOT_PX; }).length;
   let best = { m: c, cost: under(c) * 1000 };
   const kept = lost(must, c), all = lost(dots, c);
-  for (let up = 0; up <= foot.h + 4 * DOT_PX; up += 4) for (let right = 0; right <= foot.w / 2; right += 8) {
+  for (let up = 0; up <= foot.h + 4 * DOT_PX; up += 4) for (let right = 0; right <= ASIDE_PX; right += 8) {
     const m = { x: c.x - right, y: c.y + up };
     if (lost(must, m) > kept) continue;
     const cost = under(m) * 1000 + Math.max(0, lost(dots, m) - all) * 300 + up + right;

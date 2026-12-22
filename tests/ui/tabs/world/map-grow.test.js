@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { SAILS, SIZES, sailsWorld } from '../../helpers/sails.js';
 import { groupPlaces, layoutGroups } from '../../../../ui/tabs/world/map-groups.js';
 import { roomOf } from '../../../../ui/tabs/world/map-room.js';
+import { childOffset } from '../../../../modules/atlas/atlas/domain-parts/places.js';
 import { zoomLimits } from '../../../../ui/tabs/world/map-view.js';
 
 const STEP = 1.05;
@@ -65,6 +66,54 @@ test('the city starts to grow with the first step in, not only once the map has 
   const outer = list => size(list.dots.find(p => p.name.endsWith('Grand Bazaar')));   // the farthest ward leads
   const more = outer(rest.find(r => r.s > first.s * 2)) / outer(first);
   assert.ok(more > 1.2, String(more));
+});
+
+test('every other town of the pack grows the same way at every step', () => {
+  // (Shackles City and Dustbell first fan at a scale where they are drawn smaller than life, so they have to catch up with the map: up to twice its pace)
+  const shared = PLACES.filter(p => PLACES.some(q => q !== p && away(p, q) < 1e-6)).map(p => p.name);
+  const room = roomOf(PLACES, groupPlaces(PLACES), 940, 860);
+  for (const id of room.fansAt.keys()) {
+    const town = PLACES.find(p => p.id === id);
+    let last = null;
+    for (const { s, dots } of steps(PLACES, town.name, 940, 860)) {
+      for (const [a, b] of pairs([{ name: town.name, x: 0, y: 0 }, ...dots])) assert.ok(away(a, b) >= 26, `${a.name} and ${b.name} ${away(a, b)} px apart at ${s}`);
+      if (last) {
+        dots.forEach((p, i) => {
+          const was = last.dots[i];
+          assert.ok(away(p, was) <= 2 * (s / last.s - 1) * size(p) + 1e-6, `${p.name} jumps ${away(p, was)} px at ${s}`);
+          assert.ok(size(p) >= size(was) - 1, `${p.name} goes back at ${s}`);
+        });
+        // (the three worlds on the point of the Auvoth Depths stand beside it, so their own distance says nothing)
+        for (const w of wrong(dots.filter(p => !shared.includes(p.name)))) assert.ok(wrong(last.dots).has(w), `${w} at ${s}`);
+      }
+      last = { s, dots };
+    }
+  }
+});
+
+test('with ten guessed spots besides, all end at their points, none leaps, and dots cover each other on few steps only', () => {
+  const more = Array.from({ length: 10 }, (_, i) => {
+    const { dx, dy } = childOffset(`${SAILS} / Untold ${i}`);
+    return { id: `u${i}`, name: `${SAILS} / Untold ${i}`, kind: 'spot', x: 40 + dx, y: -40 + dy, visited: true, here: false, guessed: true };
+  });
+  for (const [W, H] of SIZES) {
+    const all = steps(sailsWorld(null, more), SAILS, W, H);
+    let covered = 0;
+    all.forEach(({ s, dots }, n) => {
+      if (pairs(dots).some(([a, b]) => away(a, b) < 26)) covered += 1;
+      // (a guess may have to turn half round the town, so it goes faster than a known place)
+      if (n) dots.forEach((p, i) => assert.ok(away(p, all[n - 1].dots[i]) <= 3.5 * (s / all[n - 1].s - 1) * size(p) + 1e-6, `${p.name} at ${s}`));
+    });
+    assert.ok(covered <= all.length * 0.05, `${W}x${H}: ${covered} of ${all.length} steps`);
+    assert.ok(all.at(-1).dots.every(p => p.exact && p.guess === p.name.includes('Untold')));
+  }
+});
+
+test('a spot told a stone\'s throw from the centre, nearer than any zoom can part from the fan, comes in slowly at the last and ends true', () => {
+  const well = { id: 'well', name: `${SAILS} / Well`, kind: 'spot', x: 40.005, y: -40, visited: true, here: false };
+  const all = steps(sailsWorld(null, [well]), SAILS, 940, 860), at = all.map(l => l.dots.find(p => p.id === 'well'));
+  at.forEach((p, i) => { if (i) assert.ok(size(at[i - 1]) - size(p) < 5, `${size(at[i - 1]) - size(p)} px at once`); });
+  assert.ok(at.at(-1).exact && size(at.at(-1)) >= 47.9);
 });
 
 test('every town of the pack ends true to scale; what shares one point with another stands beside it, marked', () => {
