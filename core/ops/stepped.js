@@ -3,7 +3,7 @@
 // applies `by` to the count it finds there and clamps the result, so a middle delete clamps later steps as a fresh telling would. `over: true`: the
 // upper bound holds this step only, so a count already past it stays where it is (training at Master). `less`: { list, name, by }, the
 // top is `max` less what the item called `name` in the list at pointer `list` then says ({ field: weight }: a companion's own rank and progress); a step with
-// it may also be an `add` (the count's first). Pure.
+// it may also be an `add` (the count's first), and adds nothing when that item is not there. Pure.
 
 import { valueAt } from './paths.js';
 
@@ -20,18 +20,20 @@ export const isFirstStep = op => op?.op === 'add' && Boolean(op.less) && Number.
 
 const low = text => String(text ?? '').trim().toLowerCase();
 
-// The top of the track on `state`: `max`, less what `less` names there (nothing when it is not there).
+// The top of the track on `state`: `max`, less what `less` names there; null when that is not there.
 function topOf({ max, less }, state) {
     if (!less || !Number.isSafeInteger(max)) return max;
     const list = valueAt(state, less.list);
     const item = Array.isArray(list) ? list.find(each => low(each?.name) === low(less.name)) : null;
-    return Object.entries(less.by).reduce((top, [field, weight]) => top - (Number.isSafeInteger(item?.[field]) ? item[field] * weight : 0), max);
+    if (!item) return null;
+    return Object.entries(less.by).reduce((top, [field, weight]) => top - (Number.isSafeInteger(item[field]) ? item[field] * weight : 0), max);
 }
 
 /** The value a stepped `{ by, min, max }` comes to from the count at `now` (a count not there counts from 0), kept between its bounds (`state`: what `less` is read from). */
 export function steppedValue({ by, min, max: most, over, less }, now, state = null) {
     const max = topOf({ max: most, less }, state);
     const base = Number.isSafeInteger(now) ? now : 0;
+    if (less && max === null) return base; // (what the count is about is gone: the reply that made it was deleted)
     let value = base + by;
     if (Number.isSafeInteger(min) && value < min) value = min;
     if (Number.isSafeInteger(max) && value > max) value = over === true && by > 0 ? Math.max(base, max) : max;

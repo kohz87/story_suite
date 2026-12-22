@@ -113,3 +113,19 @@ test('an earlier change of a companion\'s ability\'s own rank deleted: training 
         live('read again');
     }
 });
+
+test('the reply that taught a companion\'s ability deleted, and the ability learned again: the training that stood on it adds nothing', async t => {
+    for (const [rank, want] of [['Adept', 200], ['Expert', 300]]) {
+        const { host, early, now, reread, live, last } = await learned(t, { rank: 'Adept' });
+        const skipAt = last();
+        await host.st.deleteMessage(early);
+        await host.send('4.', reply('Ice again.', `~ npc Sai | learns: Frostcall (${rank}) — calls ice`));
+        assert.equal(now(), want, rank);
+        live('learned again');
+        for (const at of [last(), skipAt - 1]) {
+            await reread(at);
+            assert.equal(now(), want, `${rank}: read again`);
+            live('read again');
+        }
+    }
+});
