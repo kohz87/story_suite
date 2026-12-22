@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Skills: training over a time skip now pays by the time passed, 10 points a month and at most 360, shared by how much each skill was trained; training alone stops at Expert. Both numbers are settings.
 - Bag: a bag or box named after one of your skills now holds what the skill says, such as "holds 50" or "20 more per rank", and grows as the skill's rank does; the Edit shows where the number comes from.
 - Bag: anything used up (flasks, loaves, arrows, potions, torches) is counted by its pieces, so using one leaves one fewer; only things with no pieces, like a sack of grain, keep a note of how much is left.
 - Time skips: after a skip of a month or more, the next reply lets the time show: someone you knew has moved on, news of the region, what your own life built up; secrets waiting for a clue can bring one sooner.
@@ -55,7 +56,6 @@ What changed in each release, in short. The full record of every change is in [t
 - Inventory: after a day passes, the narrator is now told only which supplies were not already changed in that reply, so food is no longer taken down twice.
 - Rolls: the pre-roll helper now names the widest plain skill (athletics, animal handling, survival) so it makes fewer near-duplicates, may use a listed skill or a power for you, and sees up to 40 of your skills.
 - Skills: you can say two of your skills are one (Edit skills › "Same skill as…"): the practice adds up to the rank's limit, the higher rank is kept, and the old name still finds the skill, so the story no longer teaches it again.
-- Skills: one long time skip now pays at most 60 training points in all per person, shared between the skills they trained, so a skip no longer lifts every skill at once (a short skip pays as before).
 - Skills: the narrator is now told the name of every skill you have (the top eight with ranks, the rest by name), so it stops teaching a skill you already hold under another name.
 - Skills: removing a skill in You › Edit now holds when you later delete the reply that practised or taught it (it used to bring the skill back and lose the skill added with it), and deleting the reply an Edit stands on tells you.
 - People: a new person's Speech now says how they sound and hold back, plus one line in their own words of at most 12 words, instead of a long quote.

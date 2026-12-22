@@ -49,6 +49,8 @@
       "social": true,
       "strainBadWounds": 1,
       "strainSpentSteps": 2,
+      "trainMonth": 10,
+      "trainSkipMost": 360,
       "weightAdept": 90,
       "weightApprentice": 100,
       "weightExpert": 75,

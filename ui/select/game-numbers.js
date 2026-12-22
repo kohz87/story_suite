@@ -12,15 +12,16 @@ const signed = n => `${n < 0 ? '' : '+'}${n}`;
 // The checks module's own defaults, for Reset all to default.
 const DEFAULTS = {
   dcHard: 16, dcVeryHard: 18, levelNovice: 5, levelApprentice: 8, levelAdept: 11, levelExpert: 14, levelMaster: 17, levelGrandmaster: 20, levelLegend: 23, rankNovice: 2, rankApprentice: 4, rankAdept: 6, rankExpert: 8, rankMaster: 10, rankGrandmaster: 12, rankLegend: 14,
-  gearCommon: 0, gearUncommon: 1, gearRare: 2, gearEpic: 2, gearLegendary: 3, practiceTrivial: 1, practiceFailure: 5, practiceSuccess: 10, practiceHardSuccess: 20,
+  gearCommon: 0, gearUncommon: 1, gearRare: 2, gearEpic: 2, gearLegendary: 3, practiceTrivial: 1, practiceFailure: 5, practiceSuccess: 10, practiceHardSuccess: 20, trainMonth: 10, trainSkipMost: 360,
   weightNovice: 100, weightApprentice: 100, weightAdept: 90, weightExpert: 75, weightMaster: 60, weightGrandmaster: 40, strainSpentSteps: 2, strainBadWounds: 1,
 };
-const HINTS = { practiceHardSuccess: 'a success above the adept task level', levelAdept: 'also the difficulty when none is written' };
+const HINTS = { practiceHardSuccess: 'a success above the adept task level', levelAdept: 'also the difficulty when none is written', trainMonth: 'shared between the skills a person trained; under a week pays 1 point in all, and training alone stops at Expert', trainSkipMost: 'practice points for each person, however long the skip' };
 const GROUPS = [
   { id: 'levels', label: 'Task levels', keys: [['levelNovice', 'novice'], ['levelApprentice', 'apprentice'], ['levelAdept', 'adept'], ['levelExpert', 'expert'], ['levelMaster', 'master'], ['levelGrandmaster', 'grandmaster'], ['levelLegend', 'legend']], say: (word, n) => `${word} ${n}` },
   { id: 'ranks', label: 'Rank bonus (with skills on)', keys: [['rankNovice', 'Novice'], ['rankApprentice', 'Apprentice'], ['rankAdept', 'Adept'], ['rankExpert', 'Expert'], ['rankMaster', 'Master'], ['rankGrandmaster', 'Grandmaster'], ['rankLegend', 'Legend']], say: (word, n) => `${word} ${signed(n)}` },
   { id: 'gear', label: 'Gear bonus by rarity', keys: [['gearCommon', 'common'], ['gearUncommon', 'uncommon'], ['gearRare', 'rare'], ['gearEpic', 'epic'], ['gearLegendary', 'legendary']], say: (word, n) => `${word} ${signed(n)}` },
   { id: 'practice', label: 'Practice per result', keys: [['practiceTrivial', 'trivial'], ['practiceFailure', 'failure'], ['practiceSuccess', 'success'], ['practiceHardSuccess', 'hard success']], say: (word, n) => `${word} ${n}` },
+  { id: 'training', label: 'Practice from a time skip', keys: [['trainMonth', 'points a month'], ['trainSkipMost', 'most one skip can pay']], say: (word, n) => (word === 'points a month' ? `${n} a month` : `at most ${n} a skip`) },
   { id: 'weight', label: 'Practice weight by rank', keys: [['weightNovice', 'Novice'], ['weightApprentice', 'Apprentice'], ['weightAdept', 'Adept'], ['weightExpert', 'Expert'], ['weightMaster', 'Master'], ['weightGrandmaster', 'Grandmaster']], say: (_word, n) => String(n), tail: '%' },
   { id: 'strainFrom', label: 'Strain from difficulty', keys: [['dcHard', 'one step'], ['dcVeryHard', 'two steps']], say: (word, n) => `${word} from ${n}` },
   { id: 'strain', label: 'Strain and wounds', keys: [['strainSpentSteps', 'steps harder when Spent'], ['strainBadWounds', 'wound steps on a bad result']], say: (word, n) => (word === 'steps harder when Spent' ? `Spent: ${harder(n)}` : `a bad result costs ${wounds(n)}`) },

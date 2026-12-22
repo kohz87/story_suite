@@ -1,11 +1,14 @@
 // A companion's practice from a line with `| who: Name` (rule mark skillsPass), as the reader's skills.use and skills.train are:
 //   people.use { id, skill, gain }: `~ practice`, gain 1, 2 or 3 (practice from use, a lesson, a breakthrough); once per person and ability in a
 //   reply, and not for one a check of this reply already practised.
-//   people.train { id, skill, sessions, share? }: `~ train`, one point a session up to the days the clock moved and at most 60 (60 / share when the reply trains that many of the person's abilities: rule mark sharedTraining); once per person and ability.
+//   people.train { id, skill, sessions, share?, points? }: `~ train`, one point a session up to the days the clock moved and at most 60 (60 / share when the reply trains that many of the person's abilities: rule mark sharedTraining),
+//   or under the rule mark trainMonths the `points` the line brings (skills/train-pay.js), which stop at Expert; once per person and ability.
 // Only the skills lines may ask. `id` is the dossier's own id (npc_…); the ability must be one of the person's, by its name or (rule mark abilityRenamed)
 // by one it had before the reader renamed or merged it (./ability-meant.js).
 
 import { trainPoints } from '../../skills/gain.js';
+import { TRAIN_STOP } from '../../skills/train-pool.js';
+import { trainTold } from '../../skills/train-told.js';
 import { checkNumbers } from '../../skills/numbers.js';
 import { daysMoved } from '../../skills/condition-days.js';
 import { isRecord } from '../../skills/shape.js';
@@ -32,10 +35,10 @@ function replyOf(ctx) {
     return sid;
 }
 
-function done(command, id, name, verb, card, step) {
-    const reached = step.rankUp ? ` (reaches ${step.rankUp})` : '';
+// (`told`: the receipt's sentence and its card line)
+function done(command, id, told, step) {
     const result = { person: id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
-    return { summary: `${name} ${verb}: +${step.gained}${reached}.`, narrate: true, data: { v2: { key: `${command}:${id}`, result }, card: { line: `${name} +${step.gained} ${card}${step.rankUp ? `, reaches ${step.rankUp}` : ''}` } } };
+    return { summary: told.summary, narrate: true, data: { v2: { key: `${command}:${id}`, result }, card: { line: told.line } } };
 }
 
 /** The two commands for the people domain named `domain`. */
@@ -50,7 +53,9 @@ export function peopleSkillLines(domain) {
                 if (!mayGrow(ctx, usedKey(sid, payload.id, row))) ctx.fail('LIMITED', `${record.name}: ${row.name} already grew in this reply (a check or another practice line).`);
                 const numbers = checkNumbers(ctx);
                 const step = growAbility(ctx, domain, payload.id, row, numbers.practice.use[payload.gain - 1], numbers);
-                return done('people.use', payload.id, `${record.name}: ${row.name}`, 'practised', 'practice', step);
+                const name = `${record.name}: ${row.name}`;
+                const [reached, reaches] = step.rankUp ? [` (reaches ${step.rankUp})`, `, reaches ${step.rankUp}`] : ['', ''];
+                return done('people.use', payload.id, { summary: `${name} practised: +${step.gained}${reached}.`, line: `${name} +${step.gained} practice${reaches}` }, step);
             },
         },
         'people.train': {
@@ -59,11 +64,13 @@ export function peopleSkillLines(domain) {
                 const { record, row } = found(ctx, domain, payload, 'people.train');
                 if (!Number.isSafeInteger(payload.sessions) || payload.sessions < 1) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
                 if (payload.share !== undefined && (!Number.isSafeInteger(payload.share) || payload.share < 1)) ctx.fail('INVALID', 'share is a whole number of at least 1.');
+                const { points } = payload;
+                if (points !== undefined && (!Number.isSafeInteger(points) || points < 0)) ctx.fail('INVALID', 'points is a whole number, 0 or more.');
                 const sid = replyOf(ctx);
                 if (!ctx.claim(`people:train:${usedKey(sid, payload.id, row)}`)) ctx.fail('LIMITED', `${record.name}: ${row.name} was already trained in this reply.`);
                 const numbers = checkNumbers(ctx);
-                const step = growAbility(ctx, domain, payload.id, row, trainPoints(payload.sessions, daysMoved(ctx), payload.share), numbers);
-                return done('people.train', payload.id, `${record.name}: ${row.name}`, 'trained', 'training', step);
+                const step = growAbility(ctx, domain, payload.id, row, points ?? trainPoints(payload.sessions, daysMoved(ctx), payload.share), numbers, points === undefined ? null : TRAIN_STOP);
+                return done('people.train', payload.id, trainTold(`${record.name}: ${row.name}`, step, points), step);
             },
         },
     };

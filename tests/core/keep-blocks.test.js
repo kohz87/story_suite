@@ -61,6 +61,7 @@
 // And for the new rule mark `longTag` of 21 Dec (state hashes only, by script; every other field matched).
 // And for the new rule mark `rankTasks` of 21 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule mark `skillRoom` of 22 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
+// And for the new rule mark `trainMonths` of 22 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

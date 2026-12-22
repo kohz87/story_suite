@@ -1,6 +1,6 @@
 // Every number a check uses, as settings (Pulse and checks › Check numbers): the default difficulty, the difficulty words, the task levels
 // (rule mark rankTasks: a difficulty named by the rank the task takes; the default difficulty and the words are an older reply's), the rank bonus,
-// the gear bonus by rarity, the practice per result, the practice weight by rank, the Strain effects and how fast wounds heal. Flat keys, so each is one int setting.
+// the gear bonus by rarity, the practice per result, what training over a time skip pays, the practice weight by rank, the Strain effects and how fast wounds heal. Flat keys, so each is one int setting.
 // NPC State's social strength and most a check moves are NOT here (they are NPC State's settings; the social part arrives already scaled and capped).
 // Pure: the defaults and the schema only; reading them is numbers-read.js.
 
@@ -38,6 +38,8 @@ export const NUMBER_DEFAULTS = Object.freeze({
     practiceUse: 10,
     practiceLesson: 20,
     practiceBreakthrough: 30,
+    trainMonth: 10,
+    trainSkipMost: 360,
     weightNovice: 100,
     weightApprentice: 100,
     weightAdept: 90,
@@ -98,6 +100,8 @@ export const NUMBER_SCHEMA = Object.freeze({
     practiceUse: { type: 'int', label: 'Practice from use: meaningful use', hint: 'a practice line with gain 1, no roll needed', min: 0, max: 100 },
     practiceLesson: { type: 'int', label: 'Practice from use: a real lesson', hint: 'gain 2', min: 0, max: 100 },
     practiceBreakthrough: { type: 'int', label: 'Practice from use: a breakthrough', hint: 'gain 3', min: 0, max: 100 },
+    trainMonth: { type: 'int', label: 'Practice from a time skip, points a month', hint: 'shared between the skills a person trained, by how much they trained each; under a week pays 1 point in all, and training alone stops at Expert', min: 1, max: 100 },
+    trainSkipMost: { type: 'int', label: 'Most one time skip can pay', hint: 'practice points for each person, however long the skip', min: 1, max: 1000 },
     weightNovice: { type: 'int', label: 'Practice weight: Novice (%)', min: 0, max: 100 },
     weightApprentice: { type: 'int', label: 'Practice weight: Apprentice (%)', min: 0, max: 100 },
     weightAdept: { type: 'int', label: 'Practice weight: Adept (%)', min: 0, max: 100 },

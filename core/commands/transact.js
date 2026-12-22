@@ -288,6 +288,8 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         if (typeof carrier.atStart === 'function') Object.defineProperty(out, 'atStart', { value: carrier.atStart });
         // (what the line was decided by when it was first used, and how it is kept: capture-each.js)
         if (typeof carrier.decided?.keep === 'function') Object.defineProperty(out, 'decided', { value: carrier.decided });
+        // (what the rest of the reply was given: capture-each.js)
+        if (typeof carrier.held?.before === 'function') Object.defineProperty(out, 'held', { value: carrier.held });
         Object.defineProperty(out, 'toString', { value: () => key });
         return Object.freeze(out);
     }

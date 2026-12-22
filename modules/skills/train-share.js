@@ -2,7 +2,8 @@
 // per person, so each line of that person pays at most floor(60 / n) (gain.js trainPoints). `n` is counted over the lines of the capture that runs
 // the line (`ctx.carrier.lines()`), so it is the same for every line of the reply whatever their order. A line counts for the person whose skill it names,
 // once for a skill however many lines name it; a line that names no skill the person has, or a person who is not travelling with you, or that has bad
-// sessions, counts for nothing. A Continue's capture holds only its own new lines, so the lines it adds share a 60 of their own. Pure apart from reads.
+// sessions, counts for nothing. A Continue's capture holds only its own new lines, so the lines it adds share a 60 of their own.
+// A reply under the later mark trainMonths is paid by ./train-pay.js, which reads the lines the same way. Pure apart from reads.
 
 import { MAX_NAME } from './ids.js';
 import { cleanText } from './shape.js';
@@ -19,7 +20,16 @@ export function sessionsOf(line) {
     return Number.isSafeInteger(sessions) && sessions >= 1 ? sessions : NaN;
 }
 
-// → { owner, skill } of a line: 'you' or the dossier id of the person it trains, and the skill's own key; null when the line trains nobody's skill.
+/** → line => { owner, skill }: 'you' or the dossier id of the person it trains, and the skill's own key; null when the line trains nobody's skill. */
+export function claimReader(ctx) {
+    let walking = null;
+    const travelling = id => {
+        walking ??= ask(ctx, 'people.travelling', {}).value;
+        return Array.isArray(walking) && walking.some(row => row?.id === id);
+    };
+    return line => claimOf(ctx, line, travelling);
+}
+
 function claimOf(ctx, line, travelling) {
     if (line?.kind !== 'train' || Number.isNaN(sessionsOf(line))) return null;
     const name = cleanText(line.name, MAX_NAME + 1);
@@ -42,17 +52,13 @@ function claimOf(ctx, line, travelling) {
 export function trainShare(ctx, line) {
     const lines = ctx.carrier?.rules?.includes('sharedTraining') === true && typeof ctx.carrier.lines === 'function' ? ctx.carrier.lines() : null;
     if (!Array.isArray(lines)) return undefined;
-    let walking = null;
-    const travelling = id => {
-        walking ??= ask(ctx, 'people.travelling', {}).value;
-        return Array.isArray(walking) && walking.some(row => row?.id === id);
-    };
-    const own = claimOf(ctx, line, travelling);
+    const claim = claimReader(ctx);
+    const own = claim(line);
     if (!own) return undefined;
     const skills = new Set();
     for (const each of lines) {
-        const claim = claimOf(ctx, each, travelling);
-        if (claim?.owner === own.owner) skills.add(claim.skill);
+        const other = claim(each);
+        if (other?.owner === own.owner) skills.add(other.skill);
     }
     return Math.max(1, skills.size);
 }

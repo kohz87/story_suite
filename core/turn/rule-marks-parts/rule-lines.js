@@ -299,4 +299,8 @@ export const RULE_LINES = Object.freeze({
     // capture began, kept on the line's receipt (inventory/skill-room.js, lines-parts/carry.js), and a `~ skill` line whose new words say no number keeps the last one (skills/room.js, reword-command.js).
     // Static: an older reply's item lines count the carry the container has, and its reword keeps nothing.
     skillRoom: () => false,
+    // (owner, 22 Dec) a time skip pays each person who trained a pool by the time passed (10 points a month of 30 days, at most 360, both settings), split between their skills
+    // by sessions, at least 1 each from a week up and 1 in all under a week, and training alone stops at Expert (skills/train-pool.js, train-pay.js); each line's receipt keeps
+    // what it was paid. Static: an older reply's lines pay by sharedTraining, or up to 60 each, and pass Expert, as they did.
+    trainMonths: () => false,
 });

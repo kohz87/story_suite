@@ -20,6 +20,7 @@ function intOf(source, key, defaults = NUMBER_DEFAULTS) {
  * The check numbers from the settings (`settings` may be null or any object). → {
  *   defaultDc, words: { easy, fair, hard, 'very hard', 'near impossible' }, levels: [7 task levels, novice first], ranks: [7 bonuses, Novice first],
  *   gear: { common, uncommon, rare, epic, legendary }, practice: { trivial, failure, success, hardSuccess, use: [gain 1, gain 2, gain 3] },
+ *   training: { month, most } (what a time skip pays: points a month, and at most),
  *   weights: [7 percentages, Novice first; Legend is 0: no practice counts toward it], strain: { spentSteps, badWounds }, woundHealDays }.
  */
 export function numbersOf(settings, defaults = NUMBER_DEFAULTS) {
@@ -32,6 +33,7 @@ export function numbersOf(settings, defaults = NUMBER_DEFAULTS) {
         ranks: RANK_KEYS.map(read),
         gear: { common: read('gearCommon'), uncommon: read('gearUncommon'), rare: read('gearRare'), epic: read('gearEpic'), legendary: read('gearLegendary') },
         practice: { trivial: read('practiceTrivial'), failure: read('practiceFailure'), success: read('practiceSuccess'), hardSuccess: read('practiceHardSuccess'), use: [read('practiceUse'), read('practiceLesson'), read('practiceBreakthrough')] },
+        training: { month: read('trainMonth'), most: read('trainSkipMost') },
         weights: [...WEIGHT_KEYS.map(read), 0],
         strain: { spentSteps: read('strainSpentSteps'), badWounds: read('strainBadWounds') },
         woundHealDays: read('woundHealDays'),

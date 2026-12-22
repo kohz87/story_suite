@@ -20,11 +20,12 @@ export const usedKey = (sid, id, row) => `people:used:${sid}:${gainKey(id, row)}
 
 /**
  * Adds `points` (weighed by the rank) to ability `row` of person `id` in domain `domain`: the progressStep answer; nothing is written when it gains 0.
+ * `stop`: the rank the gain may not leave (progressStep).
  * Points below 0 take back that much of the counted practice as it is (no weight): { gained } is then the points taken.
  */
-export function growAbility(ctx, domain, id, row, points, numbers) {
+export function growAbility(ctx, domain, id, row, points, numbers, stop = null) {
     const slice = ctx.read(domain);
-    const step = points < 0 ? { gained: Math.max(points, -gainOf(slice, id, row)) } : progressStep(effective(slice, id, row), points, numbers);
+    const step = points < 0 ? { gained: Math.max(points, -gainOf(slice, id, row)) } : progressStep(effective(slice, id, row), points, numbers, stop);
     if (!step.gained) return step;
     const total = gainOf(slice, id, row) + step.gained;
     const draft = ctx.draft(domain);

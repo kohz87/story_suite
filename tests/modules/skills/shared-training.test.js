@@ -1,6 +1,7 @@
 // The rule mark sharedTraining (owner, 20 Dec): one time skip pays at most 60 training points in all per person. A `~ train` line pays at most floor(60 / n),
 // at least 1, n being the different skills of that person the reply trains, the same for every line whatever their order; the reader and a companion each
-// have their own 60; a short skip pays as before; a reply made without the mark pays each line up to 60.
+// have their own 60; a short skip pays as before; a reply made without the mark pays each line up to 60. Every reply here is made without the later mark
+// trainMonths (train-months.test.js), as a reply of 20 or 21 Dec was: these are the numbers it must keep.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { begin, reply } from './host-setup.js';
@@ -18,6 +19,7 @@ async function start(t) {
     const director = createModule({ host: { settings: id => sdk?.settings(id) ?? {}, substitute: text => text } });
     const made = await begin(t, [director]);
     sdk = made.host.sdk;
+    unmarked(made.host, 'trainMonths');
     await made.host.send('Begin.', reply('The yard is dark.', '~ time June 2, 1200, 08:00 am'));
     const skills = NAMES.slice(1).map(name => ({ name, rank: 'Novice' }));
     assert.equal((await sdk.command('skills.apply', { write: 'wr_train001', skills }, { cause: 'ui' })).ok, true);

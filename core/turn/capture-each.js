@@ -93,6 +93,14 @@ export function createCaptureEach(s, deps) {
         lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);
         // (the lines this capture runs, in order, for a line that depends on its sisters: skills/train-share.js)
         { const run = lines; carrier.lines = () => run; }
+        // (this reply's own receipts, for a line that must know what the rest of the reply was given, read only when one asks (skills/train-pay.js): `before()`, those of the
+        // parts read before this capture; `stood()`, on a Re-read, what this part had until now; `of(raw)`, the one of those a line made)
+        {
+            const receiptsNow = () => readRecord(message)?.receipts ?? [];
+            const count = base ? receipts.length : receiptsNow().length;
+            const stood = () => (base ? receiptsNow().filter(receipt => (receipt?.assist ?? null) === assist) : []);
+            carrier.held = { before: () => (base ? receipts : receiptsNow()).slice(0, count), stood, of: raw => { const mark = lineMark(raw); return stood().find(receipt => receipt?.line === mark) ?? null; } };
+        }
         if (assist && (marks.includes('assistPlace') || marks.includes('assistFaction'))) { carrier.assist = assist; carrier.assistLeft = []; const start = state; carrier.assistHas = (domain, table, id) => Object.hasOwn(start.domains?.[domain]?.[table] ?? {}, id); }
         const prior = carrier.assist && base === null && assist === NOW ? (readRecord(message)?.receipts ?? []) : [];
         const own = carrier.assist ? readBlock(index, extractBlock(String(message?.mes ?? ''), 'Changes', null, { heads: changeHeads() }) ?? '').lines : [];
