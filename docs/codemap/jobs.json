@@ -977,6 +977,7 @@
   "ui/theme/sky.js": "Time-of-day backdrop gradient (pack art replaces it).",
   "ui/theme/tokens.js": "Token names and the Glass dark and light values.",
   "ui/wizard/attach.js": "Puts the screens a plug-in module declares on the new view: answers the port's open of those screens itself and closes them when the chat changes.",
+  "modules/atlas/atlas/next-visit.js": "The map as the next message will save it, for the reader's eyes only: the scene's new place is put on a copy by the same visit, so the map can mark where you are at once; nothing is stored.",
   "modules/atlas/atlas/where.js": "Where a place lies for the narrator's lines: the point the code can vouch for (not a guessed one), the map's km per unit from the pack's roads, and the compass words between two points.",
   "modules/atlas/atlas/note-parts/places-line.js": "Builds the narrator's \"Where places lie\" line: direction and distance as the crow flies to the places the reader's message and the last reply name, then to the nearest city or capital each way.",
   "tests/modules/atlas/places-line.test.js": "Tests the \"Where places lie\" line, the map scale from the pack's roads and which points may give a compass word.",

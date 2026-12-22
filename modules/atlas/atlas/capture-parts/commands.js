@@ -58,6 +58,8 @@ export function edit(ctx, payload = {}) {
     const pack = packWorld(queryOf(ctx));
     if (!found && typeof ref === 'string' && ref.startsWith(PACK_NODE)) ref = ref.slice(PACK_NODE.length);
     const fromPack = !found ? worldOf(atlas, pack).find(ref) : null;
+    // (shown on the map before the next message saves it: next-visit.js NEW_PLACE)
+    if (!found && !fromPack && typeof ref === 'string' && ref.startsWith('new:')) return ctx.fail('NOT_FOUND', 'This place is new: it can be changed once your next message has put it on the map.');
     if (!found && !fromPack) return ctx.fail('NOT_FOUND', `There is no place "${asText(payload.place)}" on the map.`);
     const changes = [];
     const fields = {};

@@ -149,8 +149,8 @@ test('a spot the story just moved to marks its town as here until the next reply
     assert.equal(query(moved, 'atlas.map').current, town);
     assert.equal(query(moved, 'atlas.view').current, town);
     assert.equal(query(moved, 'atlas.place', { name: 'Bluewatch Village' }).here, true);
-    // A spot in a town the map has never heard of is still nowhere.
-    assert.equal(query(at(storyAtlas(), 'Gullhaven / Net-Loft'), 'atlas.map').current, '');
+    // A spot in a town the map has never heard of is shown where the next reply will put it (next-visit.test.js).
+    assert.equal(query(at(storyAtlas(), 'Gullhaven / Net-Loft'), 'atlas.map').current, 'new:gullhaven / net-loft');
     // Once the visit puts the spot on the map, the spot itself is here.
     const visited = command(moved, 'atlas.visit', { name: 'Bluewatch Village / Wagon-Shed', kind: 'yard', parents: true }).state;
     const spot = placeNamed(visited, 'Bluewatch Village / Wagon-Shed');
