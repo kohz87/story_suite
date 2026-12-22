@@ -55,6 +55,10 @@ test('Thousand Sails to Oxbow Court, 95 km of river: 5 days on foot, 3 riding or
     assert.equal(travelTime(boats, 'Glassdock', 'Bluewatch Village').banks, undefined);
     const timed = worldFor({ places: content.places, routes: [{ from: 'Oxbow Court', to: 'Thousand Sails', kind: 'river', km: 95, hours: 12 }] });
     assert.deepEqual([travelTime(timed, 'Oxbow Court', 'Thousand Sails').days, travelTime(timed, 'Oxbow Court', 'Thousand Sails').banks], [0.5, undefined]);
+    // A modern map has no pace for a horse or a cart: the ferry, as before; on foot, a walk.
+    const modern = mode => travelTime(arsveil, 'Thousand Sails', 'Oxbow Court', { mode, map: { era: 'modern' } });
+    assert.deepEqual(['ride', 'wagon'].map(mode => modern(mode).days), ['ride', 'wagon'].map(mode => travelTime(arsveil, 'Thousand Sails', 'Oxbow Court', { mode, old: true, map: { era: 'modern' } }).days));
+    assert.ok(modern('foot').days > modern('ferry').days);
     // The sea is as it was.
     assert.equal(travelTime(arsveil, 'Marisk', 'Tidesong Town').banks, undefined);
 });
@@ -73,6 +77,8 @@ test('the narrator is told both times on a river, one on a road, in the line\'s 
     const line = routesLine(arsveil, 'Thousand Sails', { map: {} });
     assert.match(line, /Oxbow Court \(north\) by river, 3 days by boat, 5 on foot(?: ·|\.)/);
     assert.ok(line.length <= TAIL_BUDGET * 4, `${line.length} characters`);
+    const near = worldFor({ places: [{ name: 'A', x: 0, y: 0 }, { name: 'B', x: 1, y: 0 }], routes: [{ from: 'A', to: 'B', kind: 'river', km: 8 }] });
+    assert.equal(routesLine(near, 'A', { map: {} }), 'Routes from A: B (east) by river, 0.5 day.', 'the same both ways: said once');
     assert.doesNotMatch(routesLine(arsveil, 'Glassdock', { map: {} }), /Bluewatch Village[^·]*on foot/, 'boats only: one time');
     assert.doesNotMatch(routesLine(arsveil, 'Thousand Sails', { map: { era: 'modern' } }), /on foot/);
 });

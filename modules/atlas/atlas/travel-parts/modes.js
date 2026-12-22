@@ -21,7 +21,7 @@ export function hopMode(route, mode, { modern = false, old = false } = {}) {
     const word = String(route?.kind ?? '').toLowerCase();
     const by = AIR.test(word) ? (modern ? 'plane' : 'flight')
         : SEA.test(word) ? 'ship'
-            : WATER.test(word) && (old || !ON_BANK.has(mode) || !hasBankRoad(route)) ? (modern ? 'ferry' : 'boat')
+            : WATER.test(word) && (old || !ON_BANK.has(mode) || !Object.hasOwn(paces, mode) || !hasBankRoad(route)) ? (modern ? 'ferry' : 'boat')
                 : mode;
     return Object.hasOwn(paces, by) ? { mode: by, pace: paces[by] } : null;
 }

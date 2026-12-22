@@ -44,7 +44,7 @@ function timeOf(world, route, from, to, map) {
     const trip = travelTime(alone, from, to, { map });
     if (!trip) return null;
     const boat = trip.mode === 'foot' && trip.banks?.length ? travelTime(alone, from, to, { map, mode: 'boat' }) : null;
-    return boat ? { days: Math.min(trip.days, boat.days), text: `${boat.text} by boat, ${trip.text.replace(/ days?$/, '')} on foot` } : { days: trip.days, text: trip.text };
+    return boat && boat.text !== trip.text ? { days: Math.min(trip.days, boat.days), text: `${boat.text} by boat, ${trip.text.replace(/ days?$/, '')} on foot` } : { days: trip.days, text: trip.text };
 }
 
 /** "Routes from Bluewatch Village: Old Weir (east) by road, 2 h · Thunder Ruins (north) by trail, ≈ 1.5 days." or ''. */

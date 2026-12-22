@@ -161,7 +161,7 @@ test('a line that cannot be used is a Problem and writes nothing: no route, no s
         assert.ok(texts.some(text => /^"~ trip Lonely Tower \| by: foot" was not used: No known route from Bluewatch Village to Lonely Tower\.$/.test(text)), texts.join(' | '));
         assert.ok(texts.some(text => /Atlantis is not on the map/.test(text)), texts.join(' | '));
         assert.ok(texts.some(text => /"teleport" is not a way of travelling here/.test(text)), texts.join(' | '));
-        // A river route is known: the boat takes it whatever the trip rides.
+        // A river route is known: a trip on foot takes it too.
         await host.send('River.', reply('River.', ['~ trip Glassdock | by: foot']));
         assert.deepEqual(goRecord(host).legs.map(leg => [leg.to, leg.km, leg.kind]), [['Glassdock', 440, 'river']]);
     } finally {
