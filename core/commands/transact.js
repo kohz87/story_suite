@@ -4,6 +4,7 @@
 
 import { apply, checkOps, clone, counterInside, deepFreeze, diff, equal, escapeKey, isCounterPath, isDeepFrozen, isJson, valueAt } from '../ops.js';
 import { DM_LIMITS } from '../../modules/data-modules/schema.js';
+import { firstStep } from './ctx-stepped.js';
 import { isSeed, rng as makeRng } from './rng.js';
 import { newRoot, occurrenceOf, receiptEvidence } from '../evidence.js';
 import { isPlainJson } from '../replay.js';
@@ -89,7 +90,8 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 if (typeof value !== 'number') continue;
                 const was = valueAt(tx.head, at);
                 const found = changes.find(change => change.path === at && change.op === 'replace');
-                const stepped = { value, by: mark.by, min: mark.min, max: mark.max, ...(mark.over ? { over: true } : {}) };
+                const stepped = { value, by: mark.by, min: mark.min, max: mark.max, ...(mark.over ? { over: true } : {}), ...(mark.less ? { less: mark.less } : {}) };
+                if (mark.less && firstStep(changes, at, stepped)) continue;
                 if (found) Object.assign(found, stepped);
                 else if (!changes.some(change => change.path === at || at.startsWith(`${change.path}/`))) changes.push({ op: 'replace', path: at, ...stepped, ...(typeof was === 'number' ? { was } : {}) });
             }

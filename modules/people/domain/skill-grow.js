@@ -28,9 +28,9 @@ export function growAbility(ctx, domain, id, row, points, numbers, stop = null) 
     const slice = ctx.read(domain);
     const step = points < 0 ? { gained: Math.max(points, -gainOf(slice, id, row)) } : progressStep(effective(slice, id, row), points, numbers, stop);
     if (!step.gained && !Object.hasOwn(slice?.skillGain ?? {}, gainKey(id, row))) return step; // (nothing to count, and no count a replay could move)
-    // (the count is the practice over the dossier's own row, so its top is the stop less that row; the replay holds it there, whatever an earlier reply became)
-    const top = stop === null ? -1 : stop * NEXT + NEXT - 1 - pointsOf(row);
-    if (step.asked > 0 && top >= 0) ctx.stepped?.(domain, `/skillGain/${escapeKey(gainKey(id, row))}`, step.asked, { min: 0, max: top, over: true });
+    // (the count is the practice over the dossier's own row, so its top is the stop less what that row says where the replay lands it, whatever an earlier reply became)
+    const less = { list: `/domains/${escapeKey(domain)}/npcs/${escapeKey(id)}/abilities`, name: row.name, by: { rank: NEXT, progress: 1 } };
+    if (step.asked > 0) ctx.stepped?.(domain, `/skillGain/${escapeKey(gainKey(id, row))}`, step.asked, { min: 0, max: stop * NEXT + NEXT - 1, over: true, less });
     if (!step.gained && !(step.asked > 0)) return step;
     const total = gainOf(slice, id, row) + step.gained;
     const draft = ctx.draft(domain);

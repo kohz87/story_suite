@@ -1,6 +1,7 @@
 // The stepped replay rule (core/ops/stepped.js): a step is applied to the count replay finds and clamped there, never copied from the landed value.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rebaseOps } from '../../core/ops.js';
 import { isStepped, steppedMove, steppedValue } from '../../core/ops/stepped.js';
 
 test('a step lands on the count and is clamped to its bounds, both ways', () => {
@@ -48,4 +49,14 @@ test('`over`: an upward step stops at the top but never takes back a count alrea
     assert.deepEqual([90, 99, 120, 10].map(now => steppedValue(op, now)), [99, 99, 120, 30]);
     assert.equal(steppedValue({ ...op, over: undefined }, 120), 99, 'without it, as before');
     assert.equal(steppedMove({ op: 'replace', path: '/c/w', value: 99, was: 90, ...op }, 120).over, true);
+});
+
+test('`less`: the top is less what the named item of a list says where replay finds it, a first step (an add) too; without it, as stored', () => {
+    const at = rank => ({ domains: { p: { list: [{ name: 'Other', rank: 6 }, { name: 'Ice', rank, progress: 5 }], gain: { x: 10 } } } });
+    const op = { path: '/domains/p/gain/x', by: 500, min: 0, max: 399, over: true, less: { list: '/domains/p/list', name: 'ice', by: { rank: 100, progress: 1 } } };
+    const landed = (rank, more) => rebaseOps(at(rank), [{ ...op, ...more }], { replayed: true }).ops[0].value;
+    assert.deepEqual([2, 3, 4].map(rank => landed(rank, { op: 'replace', value: 194, was: 0 })), [194, 94, 10]);
+    assert.deepEqual([2, 3, 4].map(rank => landed(rank, { op: 'add', path: '/domains/p/gain/y', value: 194 })), [194, 94, 0]);
+    assert.equal(landed(3, { op: 'replace', value: 199, was: 10, max: 199, less: undefined }), 199, 'a step stored with a fixed top');
+    assert.equal(landed(3, { op: 'add', path: '/domains/p/gain/y', value: 199, by: undefined, less: undefined }), 199, 'a first gain stored with none');
 });

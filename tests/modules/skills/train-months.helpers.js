@@ -13,10 +13,10 @@ export const train = (name, sessions, who) => `~ train ${name}${sessions ? ` | s
 export const skip = (date, ...lines) => reply('Time passes.', `~ time ${date}, 08:00 am`, ...lines);
 export const receipts = host => host.ctx.chat.at(-1).extra.storySuite?.receipts ?? [];
 
-export async function start(t, extra = []) {
+export async function start(t, extra = [], modules = []) {
     let sdk;
     const director = createModule({ host: { settings: id => sdk?.settings(id) ?? {}, substitute: text => text } });
-    const made = await begin(t, [director]);
+    const made = await begin(t, [director, ...modules]);
     sdk = made.host.sdk;
     made.host.settings.set('story-director', 'tracker.maxJump', 3650); // (the longest jump the reader allows is 30 days until they raise it)
     await made.host.send('Begin.', reply('The yard is dark.', '~ time June 2, 1200, 08:00 am'));

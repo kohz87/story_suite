@@ -6,7 +6,7 @@ import { escapeKey, parsePath, valueAt } from './paths.js';
 import { clone, equal, isPlainObject } from './json.js';
 import { apply } from './apply.js';
 import { anchoredMove, isAnchored } from './anchored.js';
-import { isStepped, steppedMove, steppedValue } from './stepped.js';
+import { isFirstStep, isStepped, steppedMove, steppedValue } from './stepped.js';
 import { remakeHolders } from './holders.js';
 import { conditionsHold } from './conditions.js';
 
@@ -284,14 +284,16 @@ export function rebaseOps(state, ops, { scratch = null, replayed = false, seed =
             moved(op.path);
             return { op: 'replace', path: at, value: now - op.was, was: now };
         }
+        // (a count's first step that carries its track, `less`: clamped as the state has it now)
+        if (isFirstStep(op)) return { ...op, value: steppedValue(op, 0, state) };
         // Rule (s): a stepped count takes its step on the value replay finds (none there: from 0), clamped (ops/stepped.js).
         if (isStepped(op)) {
             const at = earlier !== undefined ? earlier : valueAt(state, op.path);
             if (typeof at === 'number') {
                 if (at !== op.was) moved(op.path);
-                return steppedMove(op, at);
+                return steppedMove(op, at, state);
             }
-            if (at === undefined) return fit({ ...op, was: 0, value: steppedValue(op, 0), by: undefined });
+            if (at === undefined) return fit({ ...op, was: 0, value: steppedValue(op, 0, state), by: undefined });
         }
         // Rule (h): an anchored set is not a move; it is checked before the counter rule below reads its `was` as one.
         if (isAnchored(op)) {
