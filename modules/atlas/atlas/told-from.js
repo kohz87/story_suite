@@ -133,5 +133,5 @@ function follow(world, atlas, map) {
     };
     const places = world.places.map(rowNow);
     const find = ref => { const found = world.find(ref); return found ? now.get(found.id) ?? found : null; };
-    return Object.isFrozen(world) ? Object.freeze({ ...world, places: Object.freeze(places), find }) : { ...world, places, find };
+    return Object.isFrozen(world) ? Object.freeze({ ...world, places: Object.freeze(places), find, roadsAs: world }) : { ...world, places, find, roadsAs: world };
 }

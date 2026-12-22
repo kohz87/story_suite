@@ -22,8 +22,11 @@ export function trustedPoint(place, { atlas, world, packHas = () => false } = {}
 
 // A pack gives each road its length in km but no map scale: the median of km ÷ straight distance, less the road factor (roads wind), is the
 // map's km per unit; null with fewer than three measured roads. The median is kept for a frozen world (world.js keeps one per state).
+// (a world whose told places were put where their words say, told-from.js, measures by the points they were saved at, `roadsAs`: a pack's town told from a ward
+// would else change the scale its own words were just measured with)
 const medians = new WeakMap();
-function roadMedian(world) {
+function roadMedian(joined) {
+    const world = joined.roadsAs ?? joined;
     if (medians.has(world)) return medians.get(world);
     const byId = new Map(world.places.map(place => [place.id, place]));
     const ratios = [];

@@ -135,3 +135,12 @@ test('a chain out of town follows the ward it starts from; one that starts from 
     near(seen(state, 'Dell'), 40.1, 39.8);
     near(seen(state, 'Spring'), spring.x, spring.y);
 });
+
+test('a pack\'s town told from a ward does not change the scale the told distances are drawn with (found by the random chats)', () => {
+    let state = edit(start(), 'Weir', { at: '4 km south-east of Hulkrow' });
+    state = visit(edit(state, 'Sails / Hulkrow', { at: '3 km north of Sails' }), 'Sails / Cellar', '900 m north of House');
+    const { places, kmPerUnit } = query(state, 'atlas.view', {}, options);
+    const [house, cellar] = ['Sails / House', 'Sails / Cellar'].map(name => places.find(place => place.name === name));
+    const drawn = (cellar.y - house.y) * kmPerUnit * 1000;
+    assert.ok(Math.abs(drawn - 900) < 1, `drawn ${drawn} m from the house, not 900`);
+});
