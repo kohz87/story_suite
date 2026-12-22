@@ -7,7 +7,7 @@ import { fail } from './shared.js';
 
 const isBound = value => value === undefined || value === null || Number.isSafeInteger(value);
 
-/** Marks the count at `path` of `domain` as stepped by `by` on `tx` (a transaction): `bounds` is { min, max }, null or whole numbers. */
+/** Marks the count at `path` of `domain` as stepped by `by` on `tx` (a transaction): `bounds` is { min, max }, null or whole numbers, and `over` (a count already past max stays). */
 export function markStepped(tx, { registry, moduleId, domain, path, by, bounds = {} }) {
     const owner = registry.domainOwner(domain);
     if (owner !== moduleId) fail('NOT_OWNER', `${moduleId} cannot set a count in ${domain}: only its owner can.`);
@@ -17,10 +17,11 @@ export function markStepped(tx, { registry, moduleId, domain, path, by, bounds =
     const min = bounds.min ?? null;
     const max = bounds.max ?? null;
     if (min !== null && max !== null && min > max) fail('INVALID', 'The lower bound of a stepped count is not above its upper bound.');
+    const over = bounds.over === true;
     const at = `/domains/${escapeKey(domain)}${path}`;
     if (tx.absolute.has(at) || tx.anchored.has(at)) fail('CONFLICT', `${path} is already set (ctx.absolute or ctx.anchored); it cannot be stepped too.`);
     const held = tx.stepped.get(at);
     // (two steps the same way on the same track clamp to what their sum clamps to; opposite ways do not)
-    if (held && !(held.min === min && held.max === max && Math.sign(held.by) === Math.sign(by))) fail('CONFLICT', `${path} is already stepped the other way or on another track by this command; that step is a separate command.`);
-    tx.stepped.set(at, { by: (held?.by ?? 0) + by, min, max });
+    if (held && !(held.min === min && held.max === max && (held.over === true) === over && Math.sign(held.by) === Math.sign(by))) fail('CONFLICT', `${path} is already stepped the other way or on another track by this command; that step is a separate command.`);
+    tx.stepped.set(at, { by: (held?.by ?? 0) + by, min, max, ...(over ? { over: true } : {}) });
 }

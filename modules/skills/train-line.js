@@ -18,9 +18,9 @@ export function applyTrainLine(ctx, line) {
     const sessions = sessionsOf(line);
     if (Number.isNaN(sessions)) ctx.fail('INVALID', 'sessions is a whole number of at least 1.');
     // (rule mark trainMonths: this skill's share of the pool; sharedTraining alone: one skip pays 60 points in all per person; a reply without the mark pays every line as it did)
-    const points = trainPay(ctx, line);
-    const share = points === undefined ? trainShare(ctx, line) : undefined;
-    const shared = points !== undefined ? { points } : share === undefined ? {} : { share };
+    const paid = trainPay(ctx, line);
+    const share = paid === undefined ? trainShare(ctx, line) : undefined;
+    const shared = paid !== undefined ? paid : share === undefined ? {} : { share };
     const id = companionOf(ctx, line);
     if (id) return { ...ctx.call('people.train', { id, skill: cleanText(line.name, BUILT_IN_LIMITS.name), sessions, ...shared }), narrate: false };
     const row = skillCalled(ctx.read('skills'), name);

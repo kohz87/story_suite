@@ -13,7 +13,7 @@ import { standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { daysMoved } from './condition-days.js';
 
-const FIELDS = ['skill', 'sessions', 'share', 'points'];
+const FIELDS = ['skill', 'sessions', 'share', 'points', 'given'];
 
 /** `skills.train` as a command handler: → { summary, narrate, data }. */
 export function trainSkill(ctx, payload) {
@@ -36,7 +36,9 @@ export function trainSkill(ctx, payload) {
     // (counted: replayed as this gain alone; passed over when the reply that taught the skill is gone)
     ctx.ifThere('skills', `/skills/${row.id}`);
     slice.skills[row.id] = { ...row, points: step.rank * NEXT + step.progress };
+    // (the whole gain is stored, held at the stop where the replay lands it, so an edited or deleted earlier reply never lets training pass Expert)
+    if (step.asked > 0) ctx.stepped?.('skills', `/skills/${row.id}/points`, step.asked, { min: 0, max: TRAIN_STOP * NEXT + NEXT - 1, over: true });
     const result = { skill: row.id, gained: step.gained, rank: step.rank, progress: step.progress, rankUp: step.rankUp };
-    const told = trainTold(row.name, step, points);
+    const told = trainTold(row.name, step, points, payload.given === true);
     return { summary: told.summary, narrate: true, data: { v2: { key: `skills.train:${row.id}`, result }, card: { line: told.line } } };
 }

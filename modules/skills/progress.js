@@ -21,7 +21,7 @@ export function weightOf(rank, numbers) {
 /**
  * One gain of `points` on a skill row ({ rank, progress }) → { rank, progress, gained, rankUp }: `rankUp` is the new rank's name when the
  * gain passed at least one rank, else null. `gained` is the weighted points added (0 when the weight is 0 or the points are not above 0).
- * `stop`: a rank this gain may fill (progress 99) but not leave; `stopped: true` when that cut it. A row already there or above gains nothing.
+ * `stop`: a rank this gain may fill (progress 99) but not leave; `stopped: true` when that cut it, `asked` the points it had without the cut. A row already there or above gains nothing.
  */
 export function progressStep(row, points, numbers, stop = null) {
     const start = clampRank(row.rank);
@@ -37,5 +37,5 @@ export function progressStep(row, points, numbers, stop = null) {
         rank += 1;
     }
     if (rank === RANK_NAMES.length - 1) progress = 0;
-    return { rank, progress, gained, rankUp: rank > start ? RANK_NAMES[rank] : null, ...(stopped ? { stopped } : {}) };
+    return { rank, progress, gained, rankUp: rank > start ? RANK_NAMES[rank] : null, ...(stop === null ? {} : { asked: full }), ...(stopped ? { stopped } : {}) };
 }

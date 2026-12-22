@@ -2,7 +2,8 @@
 // where an ability stands in a dossier, the claim one person's ability shares between a check and a practice line, and one gain written.
 // `skillGain["<id> <ability>"]` is a count a replay adds and takes away, so deleting a reply takes back only its own practice.
 
-import { progressStep } from '../../skills/progress.js';
+import { NEXT, progressStep } from '../../skills/progress.js';
+import { escapeKey } from '../../../core/ops.js';
 import { pointsOf, rowOfPoints } from './skill-points.js';
 
 const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
@@ -26,7 +27,10 @@ export const usedKey = (sid, id, row) => `people:used:${sid}:${gainKey(id, row)}
 export function growAbility(ctx, domain, id, row, points, numbers, stop = null) {
     const slice = ctx.read(domain);
     const step = points < 0 ? { gained: Math.max(points, -gainOf(slice, id, row)) } : progressStep(effective(slice, id, row), points, numbers, stop);
-    if (!step.gained) return step;
+    // (the count is the practice over the dossier's own row, so its top is the stop less that row; the replay holds it there, whatever an earlier reply became)
+    const top = stop === null ? -1 : stop * NEXT + NEXT - 1 - pointsOf(row);
+    if (step.asked > 0 && top >= 0) ctx.stepped?.(domain, `/skillGain/${escapeKey(gainKey(id, row))}`, step.asked, { min: 0, max: top, over: true });
+    if (!step.gained && !(step.asked > 0)) return step;
     const total = gainOf(slice, id, row) + step.gained;
     const draft = ctx.draft(domain);
     draft.skillGain ??= {};

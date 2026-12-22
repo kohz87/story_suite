@@ -17,8 +17,10 @@ test('a skip pays by the time passed, split by sessions; a line without sessions
     await host.send('3.', skip('Sep 13, 1200', train('Stealth', 2), train('Tracking', 6)));
     assert.deepEqual(all(host), [21, 11, 2], '6 days: 1 in all');
     assert.match(cards(host)[0], /Stealth: no training gain, a skip under a week pays one point in all, to the skill trained most/u);
-    await host.send('4.', skip('Oct 13, 1200', train('Stealth', 9), train('Lockpicking')));
+    await host.send('4.', skip('Oct 13, 1200', train('Stealth', 900), train('Lockpicking')));
     assert.deepEqual(all(host), [30, 12, 2], '30 days: 10 in all, 9 and 1');
+    await host.send('5.', skip('June 2, 1203', train('Tracking', 3)));
+    assert.deepEqual(all(host), [30, 12, 5], 'three sessions in years: 3');
     live('skips');
 });
 
@@ -33,17 +35,17 @@ test('both numbers are settings, kept with the reply: changing them later change
     const { host, live, reread } = await start(t);
     host.settings.set('checks', 'trainMonth', 20);
     host.settings.set('checks', 'trainSkipMost', 50);
-    await host.send('1.', skip('Aug 31, 1200', train('Stealth', 9), train('Tracking', 9)));
+    await host.send('1.', skip('Aug 31, 1200', train('Stealth', 900), train('Tracking', 900)));
     assert.deepEqual(all(host), [25, 0, 25], '60 for 90 days, at most 50');
     const kept = receipts(host).find(receipt => receipt.type === 'capture.train').decided;
-    assert.deepEqual([kept.points, kept.days, kept.month, kept.most], [25, 90, 20, 50]);
+    assert.deepEqual([kept.points, kept.month, kept.most], [25, 20, 50]);
     host.settings.set('checks', 'trainMonth', 1);
     await reread();
     assert.deepEqual(all(host), [25, 0, 25]);
     live('settings changed');
     // (an edited reply is split anew, by the numbers it was made with)
     const message = host.ctx.chat.at(-1);
-    message.mes = message.mes.replace('Tracking | sessions: 9', 'Tracking | sessions: 36');
+    message.mes = message.mes.replace('Tracking | sessions: 900', 'Tracking | sessions: 3600');
     await reread();
     assert.deepEqual(all(host), [10, 0, 40]);
     live('edited');
@@ -51,11 +53,11 @@ test('both numbers are settings, kept with the reply: changing them later change
 
 test('training alone stops at Expert, and the receipt says so; a practice line still raises it', async t => {
     const { host, live } = await start(t, [{ name: 'Riding', rank: 'Master' }]);
-    await host.send('1.', skip('June 2, 1204', train('Archery', 9), train('Riding', 1)));
+    await host.send('1.', skip('June 2, 1204', train('Archery', 900), train('Riding', 100)));
     assert.deepEqual([points(host, 'Archery'), points(host, 'Riding')], [399, 400], '324 points at 90% from Adept');
-    assert.match(cards(host)[0], /^Archery \+199 training, reaches Expert, less than paid: training alone stops at Expert$/u);
+    assert.match(cards(host)[0], /^Archery \+199 training, reaches Expert, cut short: training alone stops at Expert$/u);
     assert.match(cards(host)[1], /^Riding: no training gain, training alone stops at Expert, only real use takes it further$/u);
-    await host.send('2.', skip('June 2, 1205', train('Archery', 9)));
+    await host.send('2.', skip('June 2, 1205', train('Archery', 900)));
     assert.equal(points(host, 'Archery'), 399);
     live('full');
     await host.send('3.', reply('A hard shot.', '~ practice Archery — the wind | gain: 2'));
@@ -67,18 +69,18 @@ test('a companion has a pool of their own, by the same rule and the same stop', 
     const { host, live, companion } = await start(t);
     await companion([{ name: 'Lightning', description: 'calls it down', rank: 3, progress: 95 }, { name: 'Singing', description: '' }]);
     const [spark, song] = ['Lightning', 'Singing'].map(name => abilityPoints(host, name));
-    await host.send('1.', skip('Aug 31, 1200', train('Stealth', 9), train('Lightning', 60, 'Sai'), train('Singing', 30, 'Sai'), train('Dancing', 30, 'Sai')));
+    await host.send('1.', skip('Aug 31, 1200', train('Stealth', 900), train('Lightning', 60, 'Sai'), train('Singing', 30, 'Sai'), train('Dancing', 30, 'Sai')));
     assert.deepEqual(all(host), [30, 0, 0]);
     assert.equal(abilityPoints(host, 'Singing') - song, 10);
     assert.equal(abilityPoints(host, 'Lightning'), 399);
-    assert.ok(spark < 399 && cards(host).some(line => /^Sai: Lightning \+\d+ training, less than paid/u.test(line)), JSON.stringify(cards(host)));
+    assert.ok(spark < 399 && cards(host).some(line => /^Sai: Lightning \+\d+ training, cut short/u.test(line)), JSON.stringify(cards(host)));
     live('companion');
 });
 
 test('a companion at Expert 99 or above gains nothing from training, and the receipt says why', async t => {
     const { host, live, companion, reread } = await start(t);
     await companion([{ name: 'Lightning', description: 'calls it down', rank: 3, progress: 99 }, { name: 'Singing', description: '', rank: 4, progress: 10 }]);
-    await host.send('1.', skip('Aug 31, 1200', train('Lightning', 9, 'Sai'), train('Singing', 9, 'Sai')));
+    await host.send('1.', skip('Aug 31, 1200', train('Lightning', 900, 'Sai'), train('Singing', 900, 'Sai')));
     const now = () => ['Lightning', 'Singing'].map(name => abilityPoints(host, name));
     assert.deepEqual(now(), [399, 410]);
     assert.deepEqual(cards(host), ['Lightning', 'Singing'].map(name => `Sai: ${name}: no training gain, training alone stops at Expert, only real use takes it further`));

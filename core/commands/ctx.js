@@ -177,7 +177,7 @@ export function createCtxTools({
                 tx.anchored.set(at, to === undefined ? { period, roll } : { period, roll, to });
             },
             // A count this command moves by a number of steps and keeps on a track (a wound level): the step is stored as asked, and replay clamps it
-            // on the count it finds (ops/stepped.js), so a deleted reply leaves later steps as a fresh telling would. `bounds` is { min, max }.
+            // on the count it finds (ops/stepped.js), so a deleted reply leaves later steps as a fresh telling would. `bounds` is { min, max, over } (`over`: a count already past max stays).
             stepped(domain, path, by, bounds) {
                 open();
                 markStepped(tx, { registry, moduleId, domain, path, by, bounds });

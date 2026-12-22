@@ -70,7 +70,7 @@ export function peopleSkillLines(domain) {
                 if (!ctx.claim(`people:train:${usedKey(sid, payload.id, row)}`)) ctx.fail('LIMITED', `${record.name}: ${row.name} was already trained in this reply.`);
                 const numbers = checkNumbers(ctx);
                 const step = growAbility(ctx, domain, payload.id, row, points ?? trainPoints(payload.sessions, daysMoved(ctx), payload.share), numbers, points === undefined ? null : TRAIN_STOP);
-                return done('people.train', payload.id, trainTold(`${record.name}: ${row.name}`, step, points), step);
+                return done('people.train', payload.id, trainTold(`${record.name}: ${row.name}`, step, points, payload.given === true), step);
             },
         },
     };

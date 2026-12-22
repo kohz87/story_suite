@@ -100,7 +100,7 @@ export const NUMBER_SCHEMA = Object.freeze({
     practiceUse: { type: 'int', label: 'Practice from use: meaningful use', hint: 'a practice line with gain 1, no roll needed', min: 0, max: 100 },
     practiceLesson: { type: 'int', label: 'Practice from use: a real lesson', hint: 'gain 2', min: 0, max: 100 },
     practiceBreakthrough: { type: 'int', label: 'Practice from use: a breakthrough', hint: 'gain 3', min: 0, max: 100 },
-    trainMonth: { type: 'int', label: 'Practice from a time skip, points a month', hint: 'shared between the skills a person trained, by how much they trained each; under a week pays 1 point in all, and training alone stops at Expert', min: 1, max: 100 },
+    trainMonth: { type: 'int', label: 'Practice from a time skip, points a month', hint: 'shared between the skills a person trained, by how much they trained each; under a week pays 1 point in all, and training alone stops at Expert; “Longest time jump” (30 days unless changed) limits how much time one reply can pass', min: 1, max: 100 },
     trainSkipMost: { type: 'int', label: 'Most one time skip can pay', hint: 'practice points for each person, however long the skip', min: 1, max: 1000 },
     weightNovice: { type: 'int', label: 'Practice weight: Novice (%)', min: 0, max: 100 },
     weightApprentice: { type: 'int', label: 'Practice weight: Apprentice (%)', min: 0, max: 100 },

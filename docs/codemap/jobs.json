@@ -95,6 +95,7 @@
   "tests/modules/skills/train-pool.test.js": "Tests the time skip's pool and split: the owner's table, each boundary, unequal sessions, what was already paid, and the stop at Expert.",
   "tests/modules/skills/train-months.test.js": "Tests what a time skip pays on the real host: sessions, repeats, settings changed later, the stop at Expert and its receipt, companions, an older reply.",
   "tests/modules/skills/train-months-replay.test.js": "Tests that one skip keeps one pool over Continue, Re-read, swipe, a deleted earlier reply and an edited one.",
+  "tests/modules/skills/train-stop-replay.test.js": "Tests that training never passes Expert when an earlier reply is edited, read again or deleted, for the reader and a companion.",
   "tests/modules/skills/train-months.helpers.js": "The host the train-months tests run on: three Novice skills, a story clock, Sai travelling along.",
   "tests/modules/skills/skills-pass-days.test.js": "Tests that a roll's practice is in neither the day facts nor the [Earlier days] lines, while the reply's Rolls show it.",
   "tests/modules/skills/skills-pass-strain.test.js": "Tests under skillsPass that a roll with no matching skill strains from hard, and that a wound at Spent is told; unmarked replies do neither.",

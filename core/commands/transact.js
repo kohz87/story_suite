@@ -89,7 +89,7 @@ export function createTransact({ store, registry, resolve, internal, internalMes
                 if (typeof value !== 'number') continue;
                 const was = valueAt(tx.head, at);
                 const found = changes.find(change => change.path === at && change.op === 'replace');
-                const stepped = { value, by: mark.by, min: mark.min, max: mark.max };
+                const stepped = { value, by: mark.by, min: mark.min, max: mark.max, ...(mark.over ? { over: true } : {}) };
                 if (found) Object.assign(found, stepped);
                 else if (!changes.some(change => change.path === at || at.startsWith(`${change.path}/`))) changes.push({ op: 'replace', path: at, ...stepped, ...(typeof was === 'number' ? { was } : {}) });
             }

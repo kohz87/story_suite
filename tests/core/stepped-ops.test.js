@@ -42,3 +42,10 @@ test('isStepped takes only a replace with a whole-number step, a numeric value a
     assert.equal(isStepped({ op: 'replace', path: '/c/w', value: 2, by: 2, max: '5' }), false);
     assert.equal(isStepped(null), false);
 });
+
+test('`over`: an upward step stops at the top but never takes back a count already past it', () => {
+    const op = { by: 20, min: 0, max: 99, over: true };
+    assert.deepEqual([90, 99, 120, 10].map(now => steppedValue(op, now)), [99, 99, 120, 30]);
+    assert.equal(steppedValue({ ...op, over: undefined }, 120), 99, 'without it, as before');
+    assert.equal(steppedMove({ op: 'replace', path: '/c/w', value: 99, was: 90, ...op }, 120).over, true);
+});

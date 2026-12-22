@@ -15,7 +15,7 @@ const DEFAULTS = {
   gearCommon: 0, gearUncommon: 1, gearRare: 2, gearEpic: 2, gearLegendary: 3, practiceTrivial: 1, practiceFailure: 5, practiceSuccess: 10, practiceHardSuccess: 20, trainMonth: 10, trainSkipMost: 360,
   weightNovice: 100, weightApprentice: 100, weightAdept: 90, weightExpert: 75, weightMaster: 60, weightGrandmaster: 40, strainSpentSteps: 2, strainBadWounds: 1,
 };
-const HINTS = { practiceHardSuccess: 'a success above the adept task level', levelAdept: 'also the difficulty when none is written', trainMonth: 'shared between the skills a person trained; under a week pays 1 point in all, and training alone stops at Expert', trainSkipMost: 'practice points for each person, however long the skip' };
+const HINTS = { practiceHardSuccess: 'a success above the adept task level', levelAdept: 'also the difficulty when none is written', trainMonth: 'shared between the skills a person trained; under a week pays 1 point in all, and training alone stops at Expert; “Longest time jump” (30 days unless changed) limits how much time one reply can pass', trainSkipMost: 'practice points for each person, however long the skip' };
 const GROUPS = [
   { id: 'levels', label: 'Task levels', keys: [['levelNovice', 'novice'], ['levelApprentice', 'apprentice'], ['levelAdept', 'adept'], ['levelExpert', 'expert'], ['levelMaster', 'master'], ['levelGrandmaster', 'grandmaster'], ['levelLegend', 'legend']], say: (word, n) => `${word} ${n}` },
   { id: 'ranks', label: 'Rank bonus (with skills on)', keys: [['rankNovice', 'Novice'], ['rankApprentice', 'Apprentice'], ['rankAdept', 'Adept'], ['rankExpert', 'Expert'], ['rankMaster', 'Master'], ['rankGrandmaster', 'Grandmaster'], ['rankLegend', 'Legend']], say: (word, n) => `${word} ${signed(n)}` },
