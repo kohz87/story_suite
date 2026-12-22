@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.27",
+	"version": "0.1.28",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -7149,25 +7149,25 @@
 				"from": "Highmark Capital / Crown Keep",
 				"to": "Highmark Capital",
 				"kind": "street",
-				"note": "code L; internal access; under 1 km, shared anchor; extra"
+				"note": "code L; internal access; under 1 km; extra"
 			},
 			{
 				"from": "Holy City of Aurelion / First Brazier",
 				"to": "Holy City of Aurelion",
 				"kind": "street",
-				"note": "code L; internal access; under 1 km, shared anchor; extra"
+				"note": "code L; internal access; under 1 km; extra"
 			},
 			{
 				"from": "Ironanvil Citadel / Molten Core Great Forge",
 				"to": "Ironanvil Citadel",
 				"kind": "street",
-				"note": "code L; internal access; under 1 km, shared anchor; extra"
+				"note": "code L; internal access; under 1 km; extra"
 			},
 			{
 				"from": "Shackles City / Rust-Corroded Pipes",
 				"to": "Shackles City",
 				"kind": "street",
-				"note": "code L; internal access; under 1 km, shared anchor; extra"
+				"note": "code L; internal access; under 1 km; extra"
 			},
 			{
 				"from": "Shackles City / Mute Sparrow Ward",
@@ -7180,7 +7180,7 @@
 				"from": "Auvoth / Seventh Seal Terrace",
 				"to": "Auvoth",
 				"kind": "street",
-				"note": "code L; internal access; under 1 km, shared anchor; extra"
+				"note": "code L; internal access; under 1 km; extra"
 			},
 			{
 				"from": "Auvoth / Sealcrown",
@@ -7193,7 +7193,7 @@
 				"from": "Atlantis / Tidevoice Plaza",
 				"to": "Atlantis",
 				"kind": "street",
-				"note": "code L; internal access; under 1 km, shared anchor; extra"
+				"note": "code L; internal access; under 1 km; extra"
 			},
 			{
 				"from": "Atlantis / Coralya's Crown",
@@ -7206,7 +7206,7 @@
 				"from": "Startrace Tower / Tower of Origin",
 				"to": "Startrace Tower",
 				"kind": "street",
-				"note": "code L; internal access; under 1 km, shared anchor; extra"
+				"note": "code L; internal access; under 1 km; extra"
 			},
 			{
 				"from": "Startrace Tower / Ring of Knowledge",
