@@ -44,7 +44,7 @@ function declared(lines, ctx, known, isMount, fail) {
  * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, root, owner,
  * carrier, path, key }` (rarity: the one its name ends with, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
  * `{ value, line }` (a person's base); `caps`: Map place key → `{ place, value, line }`. An error: `{ line, message }`. `ctx` = `{ reader,
- * people, known, mounts }`: `known` is a Map key → `{ carry, kind }` of the carriers the Bag has (the start text's); `mounts` the story's
+ * people, known, mounts }`: `known` is a Map key → `{ carry, kind, skill? }` of the carriers the Bag has (the start text's); `mounts` the story's
  * mounts as bagText answers them: a carrier that is one has `story` (its name). `roomy`: true for a text the Bag wrote, or the Set of its
  * lines (trimmed) that keep their length when written again unchanged (readBagLine's).
  */
@@ -111,7 +111,7 @@ export function parseBagText(text, ctx = {}) {
         carriers.set(link.key, {
           key: link.key, name: link.name, plain: depth ? link.name : plainName(link.name, read.root, ctx.people), owner, root: read.root, parent, line: said?.line ?? index + 1,
           carry: said?.number ?? had?.carry ?? knownCarrier(link.name)?.carry ?? 0, explicit: Boolean(said),
-          kind: had?.kind ?? kindOfNew(link.name),
+          kind: had?.kind ?? kindOfNew(link.name), ...(had?.skill ? { skill: had.skill } : {}),
         });
       });
       const carrier = levels.chain.at(-1)?.key ?? null;

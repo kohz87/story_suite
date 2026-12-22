@@ -15,6 +15,7 @@ import { WALLET_KEY, resolveCurrency } from './money.js';
 import { kitOpen } from './edit-parts/kit.js';
 import { listItems } from './queries-parts/list.js';
 import { pileKey } from './pile-key.js';
+import { skillRooms } from './skill-room.js';
 import { isPiece } from './bag-table-pieces.js';
 
 const settingsOf = env => { try { return env?.settings?.() ?? {}; } catch { return {}; } };
@@ -34,7 +35,7 @@ const sceneMounts = (picture, owner = 'party') => picture.animals.filter(row => 
  */
 export function bagEditAnswer(state, args, env, tools = null) {
     const inv = state?.domains?.inventory;
-    const model = bagTableModel(inv, { people: Array.isArray(args?.people) ? args.people : [] });
+    const model = bagTableModel(inv, { people: Array.isArray(args?.people) ? args.people : [], roomFor: skillRooms((name, asked) => tools?.query?.(name, asked)) });
     const mounts = storyMountsOf(state, tools, env, { people: model.people, known: [...new Set([...model.items.map(item => item.place).filter(Boolean), ...Object.keys(inv?.caps ?? {})])] });
     // (a stack on a story mount carries that mount's key, `mount`: the Bag text writes it under the mount's header, mount-load.js)
     const keys = new Set(mounts.map(mount => mount.key));
@@ -76,8 +77,9 @@ export function loadsAnswer(state, tools, env) {
     };
     const npcs = state?.domains?.people?.npcs ?? {};
     // (a companion's own mounts add to their limit, and what is loaded on them is their load)
+    const roomFor = skillRooms(query);
     const others = membersOf(query, { withAway: true }).map(member => {
-        const own2 = personLoad(inv, member.id, { fixed, keepsakes: keepsakesOf(state, member.id).length, also: stack => own.heldBy?.[stack.id] === member.id });
+        const own2 = personLoad(inv, member.id, { fixed, keepsakes: keepsakesOf(state, member.id).length, roomFor, also: stack => own.heldBy?.[stack.id] === member.id });
         const mounts = sceneMounts(own, member.id);
         const limit = own2.limit + mounts.reduce((sum, row) => sum + row.carry, 0);
         return { ...own2, carriers: [...own2.carriers, ...mounts], limit, encumbered: atLimit(own2.load, limit), name: member.name, gender: String(npcs[member.id]?.gender ?? '') };

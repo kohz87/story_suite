@@ -98,7 +98,9 @@ export function carrierOps(before, parsed, refOf, pairs = [], mounts = []) {
     }
     // ("Equipment (2)" is the name Equipment: a header still written as it opened, or as the old text wrote it, renames nothing)
     if (e.name !== s.name && e.plain !== s.plain) out.renames.push({ stack: id, name: e.plain });
-    if (e.explicit && e.carry !== s.carry) out.sets.push({ stack: id, carry: e.carry });
+    // (a container called as a skill of yours holds what the skill says: its number is no setting of the Bag's; one renamed to something else takes its own)
+    if (e.explicit && e.carry !== s.carry && s.skill && low(e.plain) === low(s.plain)) out.errors.push({ line: e.line, message: `Line ${e.line}: ${e.name} holds ${s.carry} by your skill ${s.skill}: change the skill's description under You, not the number here.` });
+    else if (e.explicit && e.carry !== s.carry) out.sets.push({ stack: id, carry: e.carry });
     // (yours under Carried or under your Equipment is the same: you have it)
     if (destKey(dest) !== destKey(destOf(s, key => startIds.get(key)))) out.moves.push({ stack: id, ...dest });
   }

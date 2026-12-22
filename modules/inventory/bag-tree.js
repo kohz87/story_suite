@@ -17,8 +17,8 @@ function topTag(group, { here }, isBase) {
   return [];
 }
 
-// The tag of a carrier: "bag +10", "mount +120", ", stabled" when it is at a place.
-const carrierTag = (carrier, asset) => ({ text: `${carrier.kind} +${carrier.carry}${asset && carrier.kind === 'mount' ? ', stabled' : ''}`, tone: 'car' });
+// The tag of a carrier: "bag +10", "mount +120", ", stabled" when it is at a place, ", from your skill Hollow" when a skill says its number.
+const carrierTag = (carrier, asset) => ({ text: `${carrier.kind} +${carrier.carry}${asset && carrier.kind === 'mount' ? ', stabled' : ''}${carrier.skill ? `, from your skill ${carrier.skill}` : ''}`, tone: 'car' });
 
 /**
  * `parsed` (parseBagText's) → `[{ key, kind, title, tags, count, fresh, rows, subs }]`, a sub `{ key, title, level, carrier, tags, count,

@@ -9,6 +9,7 @@ import { isRecord } from './shape.js';
 import { MAX_FORMER } from './former.js';
 import { NEXT } from './progress.js';
 import { standingOf } from './row.js';
+import { keptRoom } from './room.js';
 
 const low = text => String(text ?? '').trim().toLowerCase();
 const pointsPath = id => `/skills/${id}/points`;
@@ -38,7 +39,9 @@ export function mergeRows(ctx, slice, merges, held, result) {
         else if (a.rank > b.rank) { points = from.points; mark.absolute = true; }
         mark.points = points;
         moved.set(into.id, mark);
-        slice.skills[into.id] = { ...into, points, was: namesAfter(from, into) };
+        // (a container of either name keeps its room: the number of `from` when `into` says none)
+        const room = keptRoom(into, '') ? into.room : keptRoom(from, '');
+        slice.skills[into.id] = { ...into, points, was: namesAfter(from, into), ...(room ? { room } : {}) };
         delete slice.skills[from.id];
         ctx.absolute('skills', pointsPath(from.id));
         result.merged.push({ from: from.id, into: into.id });

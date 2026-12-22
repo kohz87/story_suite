@@ -92,10 +92,12 @@ function readStart(model, start, ctx = {}) {
   const before = parseBagText(start.text, { ...ctx, mounts: start.mounts, roomy: true });
   for (const item of before.items) item.ref = start.refs[item.line - 1] ?? null;
   const kinds = new Map((model?.items ?? []).filter(item => item.carrier).map(item => [item.stack, item.carrier.kind]));
+  const skills = new Map((model?.items ?? []).filter(item => item.carrier?.skill).map(item => [item.stack, item.carrier.skill]));
   const known = new Map();
   for (const carrier of before.carriers.values()) {
     carrier.stack = start.refs[carrier.line - 1]?.carrier ?? null;
-    known.set(carrier.key, { carry: carrier.carry, kind: kinds.get(carrier.stack) ?? carrier.kind });
+    known.set(carrier.key, { carry: carrier.carry, kind: kinds.get(carrier.stack) ?? carrier.kind, ...(skills.has(carrier.stack) ? { skill: skills.get(carrier.stack) } : {}) });
+    if (skills.has(carrier.stack)) carrier.skill = skills.get(carrier.stack);
     if (kinds.has(carrier.stack)) carrier.kind = kinds.get(carrier.stack);
   }
   return { before, known };

@@ -7,6 +7,7 @@ import { skillFields } from './fields.js';
 import { findSkill } from './state.js';
 import { draftSkills } from './draft.js';
 import { formerNames } from './former.js';
+import { keptRoom } from './room.js';
 
 const FIELDS = ['skill', 'name', 'description'];
 
@@ -32,7 +33,12 @@ export function rewordSkill(ctx, payload) {
         if (was.length) row.was = was;
         else delete row.was;
     }
-    if (reworded) row.description = description;
+    if (reworded) {
+        // (rule mark skillRoom, a story's line only: words that no longer say what the skill's container holds leave it the last number read)
+        const room = ctx.cause !== 'story' || ctx.carrier?.rules?.includes('skillRoom') === true ? keptRoom(row, description) : row.room;
+        if (room) row.room = room;
+        row.description = description;
+    }
     const result = { skill: row.id, from, name: row.name, renamed, reworded };
     const told = renamed ? `Skill renamed: ${from} is now ${row.name}${reworded ? ', with a new description' : ''}` : reworded ? `Skill reworded: ${row.name}` : '';
     // (the words taken away are told, so the reader can put them back under Edit)

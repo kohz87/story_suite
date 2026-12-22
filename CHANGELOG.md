@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: a bag or box named after one of your skills now holds what the skill says, such as "holds 50" or "20 more per rank", and grows as the skill's rank does; the Edit shows where the number comes from.
 - Bag: anything used up (flasks, loaves, arrows, potions, torches) is counted by its pieces, so using one leaves one fewer; only things with no pieces, like a sack of grain, keep a note of how much is left.
 - Time skips: after a skip of a month or more, the next reply lets the time show: someone you knew has moved on, news of the region, what your own life built up; secrets waiting for a clue can bring one sooner.
 - Secrets: a new setting on the Story page, Secrets in play at once, lets the Director keep 3, 4 or 5 people's secrets ready to come out (3 by default); it still brings in at most one a reply.

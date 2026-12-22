@@ -33,6 +33,7 @@
 // And the item teaching of 21 Dec that counts what is used up by its pieces, with the coin, desc, gift, arrows, camp and tidy words trimmed to make room, patched by script in place.
 // And its fix round of 21 Dec (restock with ~, what one piece gives; the gift and arrows words back as before, the supply, desc and coin words trimmed instead), patched by script in place.
 // And its second fix round of 21 Dec (restock a listed one with ~, the supply's grain example shortened to make room), patched by script in place.
+// And for the rule mark `skillRoom` of 22 Dec only (two lines of the mark list), checked in the diff.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

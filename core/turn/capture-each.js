@@ -88,6 +88,9 @@ export function createCaptureEach(s, deps) {
         if (marks.includes('youName')) carrier.you = () => pinnedName(index, base === null);
         // The reply's state as it began, read-only, by domain: a line read after the reply's own move still knows where it began (inventory reach.js).
         { const start = state; carrier.atStart = domain => start?.domains?.[domain] ?? null; }
+        // The state before the whole reply, by domain: the same in its first capture, a Continue and a Re-read (inventory lines-parts/carry.js). A reply that holds no
+        // change yet starts from the state at hand; else it is looked up, once, when a line asks.
+        { let began = readRecord(message)?.ops?.length ? undefined : state; carrier.beforeReply = domain => { if (began === undefined) began = store.before?.(index) ?? null; return began?.domains?.[domain] ?? null; }; }
         // (static mark kindGlued: "! beatDawn Gate Tally" with no kind "beatdawn" is read as "! beat Dawn Gate Tally")
         if (marks.includes('kindGlued')) lines = lines.map(line => (kindOf(line.kind, marks) ? line : ungluedLine(line, word => kindOf(word, marks)) ?? line));
         lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);

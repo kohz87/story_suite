@@ -13,6 +13,7 @@ import { formerNames } from './former.js';
 import { skillRow, standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { mergeRows } from './merge-rows.js';
+import { keptRoom } from './room.js';
 import { WRITE_ID, fingerprintOf, idFrom, remember, retryOf } from '../world/writes.js';
 
 const FIELDS = ['write', 'skills', 'remove', 'merge', 'reader'];
@@ -80,7 +81,7 @@ function setOne(ctx, slice, entry, result, held) {
     if (taken) ctx.fail('REFUSED', `The reader already has ${fields.name}.`);
     // (matched by name, the skill keeps the spelling it has)
     if (entry.id === undefined) delete fields.name;
-    slice.skills[row.id] = skillRow({ ...row, ...standingOf(row), ...fields, was: formerNames(row, fields.name ?? row.name) });
+    slice.skills[row.id] = skillRow({ ...row, ...standingOf(row), ...fields, was: formerNames(row, fields.name ?? row.name), room: keptRoom(row, fields.description ?? row.description) });
     // (a rank or practice the reader sets is what it says, whatever replies before it are deleted)
     if (fields.rank !== undefined || fields.progress !== undefined) { ctx.absolute('skills', `/skills/${row.id}/points`); held.add(row.id); }
     result.changed.push(row.id);
