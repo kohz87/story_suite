@@ -34,6 +34,8 @@ test('an earlier reply edited to practise more, then less: training rests at Exp
         await reread(early);
         await agree([399, 399], to);
     }
+    await host.st.loadChat(JSON.parse(JSON.stringify(host.ctx.chat)), 'copy');
+    await agree([399, 399], 'loaded from its file');
 });
 
 test('an earlier reply deleted: the skip pays what a fresh telling would, up to the stop', async t => {

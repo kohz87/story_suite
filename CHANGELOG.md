@@ -4,7 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
-- Skills: training over a time skip now pays by the time passed, 10 points a month and at most 360, shared by how much each skill was trained; training alone stops at Expert. Both numbers are settings.
+- Skills: training over a time skip now pays 10 points a month (at most 360, both settings), shared by sessions; no skill earns more points than its sessions, and training alone stops at Expert.
 - Bag: a bag or box named after one of your skills now holds what the skill says, such as "holds 50" or "20 more per rank", and grows as the skill's rank does; the Edit shows where the number comes from.
 - Bag: anything used up (flasks, loaves, arrows, potions, torches) is counted by its pieces, so using one leaves one fewer; only things with no pieces, like a sack of grain, keep a note of how much is left.
 - Time skips: after a skip of a month or more, the next reply lets the time show: someone you knew has moved on, news of the region, what your own life built up; secrets waiting for a clue can bring one sooner.

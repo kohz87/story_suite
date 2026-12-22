@@ -83,6 +83,7 @@ test('a companion at Expert 99 or above gains nothing from training, and the rec
     await host.send('1.', skip('Aug 31, 1200', train('Lightning', 900, 'Sai'), train('Singing', 900, 'Sai')));
     const now = () => ['Lightning', 'Singing'].map(name => abilityPoints(host, name));
     assert.deepEqual(now(), [399, 410]);
+    assert.deepEqual(host.head().domains.people.skillGain, {}, 'no count is made for nothing');
     assert.deepEqual(cards(host), ['Lightning', 'Singing'].map(name => `Sai: ${name}: no training gain, training alone stops at Expert, only real use takes it further`));
     const kept = () => receipts(host).filter(receipt => receipt.type === 'capture.train').map(receipt => receipt.decided?.points);
     assert.deepEqual(kept(), [15, 15]);
