@@ -7,7 +7,7 @@ import { nestCheck } from './container-nest.js';
 import { BAG_PLACE } from './state.js';
 import { carrierOf, holdersOf } from './carrier-of.js';
 import { withRoom } from './skill-room.js';
-import { weightFor } from './gear/stats-parts/weight.js';
+import { ownWeightOf, weightFor } from './gear/stats-parts/weight.js';
 import { defCarry } from './queries-parts/carry.js';
 import { bagLike } from './gear/carry-parts/bag-like.js';
 
@@ -20,7 +20,7 @@ const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.stack <
 
 /**
  * `{ items, containers, places, people }`. An item: `{ stack, def, name, qty, kind, owner, inside, worn, place, slot, rarity, holds, boxes,
- * carrier, weight }` (`inside`: the container's stack ID or null; `boxes`: the carried stacks it may go inside, `[{ stack, name }]`; `carrier`:
+ * carrier, weight, ownWeight?, baseWeight? }` (`ownWeight` only when its definition has a weight of its own, with what it weighs without it as `baseWeight`; `inside`: the container's stack ID or null; `boxes`: the carried stacks it may go inside, `[{ stack, name }]`; `carrier`:
  * `{ kind, carry }` or null, with `skill` when the reader's skill of its name says the number: `roomFor`, skill-room.js). Your stacks are all there; a companion's (one of `people`, `[{ id, name }]`, those travelling with you) too, at the place where they left them. `containers`: your things not left at a place that are carriers, hold something, or are a single
  * bag by the game's rule (`bagLike`).
  */
@@ -40,7 +40,7 @@ export function bagEditModel(inv, { people = [], roomFor = null } = {}) {
         return {
             stack: stack.id, def: def.id, name: def.name, qty: stack.qty, kind: def.kind, owner: stack.owner ?? 'party',
             inside: holderOf(inv, stack), worn: stack.equipped ?? null, place: stack.place ?? null, slot: def.slot ?? null, rarity: def.rarity ?? 'common',
-            holds: contentsOf(inv, stack.id).length, boxes, carrier: withRoom(carrierOf(inv, stack, holders), stack, def.name, roomFor), weight: weightFor(def),
+            holds: contentsOf(inv, stack.id).length, boxes, carrier: withRoom(carrierOf(inv, stack, holders), stack, def.name, roomFor), weight: weightFor(def), ...ownWeightOf(def),
         };
     }).sort(byName);
     const containers = items.filter(item => item.owner === 'party' && item.place === null && (item.carrier || item.holds > 0 || isBox(inv.defs[item.def], item.qty))).map(item => ({ stack: item.stack, name: item.name, holds: item.holds }));

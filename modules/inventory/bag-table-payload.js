@@ -1,6 +1,6 @@
 // The free-form table's part of a Save (H17): `table: { add, edit, delete }`, checked before anything changes. Lists keep the order given.
-//   add:    [{ ref, name, qty, desc, path, rarity?, more? }]  a new carried item (`more`: one more of an item you have); `ref` names it for the moves of this Save (as `new:<ref>`)
-//   edit:   [{ stack, qty?, name?, desc?, path?, rarity? }]   qty is the stack's; name, desc, path and rarity (H26) are its definition's
+//   add:    [{ ref, name, qty, desc, path, rarity?, weight?, more? }]  a new carried item (`more`: one more of an item you have); `ref` names it for the moves of this Save (as `new:<ref>`)
+//   edit:   [{ stack, qty?, name?, desc?, path?, rarity?, weight? }]   qty is the stack's; name, desc, path, rarity (H26) and weight (what one weighs, null: the default) are its definition's
 //   delete: [stack]                                   the item goes (a container's contents go Carried, loose)
 // A `path` is a list of up to three level names ([] = the kind's group). Refusals are ctx.fail.
 
@@ -37,6 +37,7 @@ function addArg(ctx, row) {
     return {
         ref: text(ctx, item.ref, 'A ref'), name, qty: qtyOf(ctx, item.qty ?? 1, 'A new item\'s quantity'), desc: blankOk(ctx, item.desc, 'A description', 200),
         path: pathArg(ctx, item.path ?? [], 'A category'), ...(item.rarity !== undefined ? { rarity: rarityOf(ctx, item.rarity) } : {}),
+        ...(item.weight !== undefined ? { weight: item.weight } : {}),
         ...(item.more === true ? { more: true } : {}),
     };
 }
@@ -49,6 +50,8 @@ function editArg(ctx, row) {
     if (change.desc !== undefined) out.desc = blankOk(ctx, change.desc, 'A description', 200);
     if (change.path !== undefined) out.path = pathArg(ctx, change.path, 'A category');
     if (change.rarity !== undefined) out.rarity = rarityOf(ctx, change.rarity);
+    // (its number is checked where it is set: edit-parts/number-edit.js)
+    if (change.weight !== undefined) out.weight = change.weight;
     if (Object.keys(out).length === 1) ctx.fail('INVALID', 'An item change names what it changes.');
     return out;
 }

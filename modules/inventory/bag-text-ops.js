@@ -1,9 +1,10 @@
 // The changes each matched, removed and added line of the Bag text makes (H20; H22 Bag v4), in the shape of `inventory.bagEdit`: an item's
-// name, count, rarity and note (its description), its group, and where it is (a move: loose, in or on a carrier, worn, given, or at a place); a new
+// name, count, rarity, weight and note (its description), its group, and where it is (a move: loose, in or on a carrier, worn, given, or at a place); a new
 // item; a deleted item; a keepsake taken back (and moved, changed or let go). New things are named `new:<ref>` so the moves and changes of
 // the same Save can reach them. The carriers' own changes are bag-text-carriers.js's. Pure.
 
 import { wantedPath, samePath, isMore } from './bag-text-checks.js';
+import { noWeight } from './bag-text-weight.js';
 
 const low = text => String(text ?? '').toLowerCase();
 const LOOSE = 'carried|||||';
@@ -61,11 +62,14 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     if (edited.note !== start.note) change.desc = edited.note;
     // (H26: a rarity written at the end of the name sets it; a name with none keeps the one it has)
     if (edited.rarity && edited.rarity !== (start.rarity ?? 'common')) change.rarity = edited.rarity;
+    // (what one weighs, its definition's: null puts it back to the default)
+    if ((edited.weight ?? null) !== (start.weight ?? null)) change.weight = edited.weight ?? null;
     const want = wantedPath(edited);
     if (want !== null && !samePath(want, was)) change.path = want;
     return change;
   };
   const oneKeepsake = edited => { if (isKeepsakeLine(edited) && (edited.whole ?? edited.qty) !== 1) fail(edited.line, 'a keepsake is one item: give one at a time.'); };
+  const mayWeigh = (edited, item, dest) => { const why = edited.weight == null ? '' : noWeight(edited, item, items.values(), dest.to === 'give'); if (why) fail(edited.line, why); };
   for (const [start, edited] of pairs) {
     const id = lineIds.get(edited);
     const dest = nowDest(edited);
@@ -74,9 +78,10 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
       const { person, name } = start.ref.keep;
       if (keeps(edited, person)) {
         const rerated = edited.rarity && edited.rarity !== (start.rarity ?? 'common');
-        if (edited.name !== start.name || edited.qty !== start.qty || edited.note !== start.note || rerated) fail(edited.line, `${start.root.person.name} keeps this as it is; move it out of their Equipment to change it.`);
+        if (edited.name !== start.name || edited.qty !== start.qty || edited.note !== start.note || rerated || edited.weight != null) fail(edited.line, `${start.root.person.name} keeps this as it is; move it out of their Equipment to change it.`);
         continue;
       }
+      mayWeigh(edited, null, dest);
       const change = changes({ ...start, qty: 1 }, edited, []);
       const alone = destKey(dest) !== LOOSE || Object.keys(change).some(key => key !== 'path');
       takeBack.push({ ref: id.slice(4), person, name, ...(alone ? { alone: true } : {}), ...(ownerOf(edited, dest) ? { owner: ownerOf(edited, dest) } : {}) });
@@ -85,6 +90,8 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
       continue;
     }
     const item = items.get(id);
+    const gives = dest.to === 'give' && destKey(dest) !== destKey(lineDest(start, key => startIds.get(key)));
+    if ((edited.weight ?? null) !== (start.weight ?? null)) mayWeigh(edited, item, gives ? dest : {});
     edit(id, changes(start, edited, wantedPath(start) ?? item?.ownPath ?? []));
     // (a line that stays in the same carrier goes where its carrier goes)
     const stays = start.carrier && edited.carrier && startIds.get(start.carrier) === ids.get(edited.carrier);
@@ -109,7 +116,9 @@ export function lineOps({ items, pairs, removed, added, ids, startIds }) {
     const id = lineIds.get(edited);
     const dest = nowDest(edited);
     oneKeepsake(edited);
-    table.add.push({ ref: id.slice(4), name: edited.name, qty: edited.qty, desc: edited.note, path: wantedPath(edited) ?? [], ...(edited.rarity && edited.rarity !== 'common' ? { rarity: edited.rarity } : {}), ...(pairs.some(pair => isMore(pair, edited)) ? { more: true } : {}) });
+    mayWeigh(edited, null, dest);
+    const more = pairs.some(pair => isMore(pair, edited));
+    table.add.push({ ref: id.slice(4), name: edited.name, qty: edited.qty, desc: edited.note, path: wantedPath(edited) ?? [], ...(edited.rarity && edited.rarity !== 'common' ? { rarity: edited.rarity } : {}), ...(more ? { more: true } : edited.weight != null ? { weight: edited.weight } : {}) });
     if (destKey(dest) !== LOOSE) moves.push({ stack: id, ...dest });
   }
   return { table, moves, takeBack, errors };

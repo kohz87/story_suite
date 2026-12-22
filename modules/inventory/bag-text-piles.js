@@ -6,12 +6,12 @@ import { matchBagLines } from './bag-text-match.js';
 
 const low = text => String(text ?? '').toLowerCase();
 
-/** `rows` (`{ qty, note, rarity, pile?, piece?, ref: { stack } }`, one group's) with the alike pieces (the same `pile`, note and rarity) as one, its `ref.pile` the stacks: `[{ stack }]`. */
+/** `rows` (`{ qty, note, rarity, weight, pile?, piece?, ref: { stack } }`, one group's) with the alike pieces (the same `pile`, note, rarity and written weight) as one, its `ref.pile` the stacks: `[{ stack }]`. */
 export function joinPiles(rows) {
   const at = new Map();
   const out = [];
   for (const row of rows) {
-    const key = row.piece && row.pile !== undefined ? JSON.stringify([row.pile, row.note, row.rarity ?? null]) : null;
+    const key = row.piece && row.pile !== undefined ? JSON.stringify([row.pile, row.note, row.rarity ?? null, row.weight ?? null]) : null;
     const first = key === null ? undefined : at.get(key);
     if (!first) {
       out.push({ ...row });

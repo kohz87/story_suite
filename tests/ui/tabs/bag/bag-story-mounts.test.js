@@ -20,7 +20,7 @@ test('the tab shows each mount as a bar under its owner or place, a stabled one 
   assert.deepEqual(el.querySelectorAll('details.bag-tree').map(fold => fold.querySelector('.su-fold-title').textContent), ['Marlow', 'Place › Low Ford']);
   const bars = el.querySelectorAll('details.bag-sub');
   assert.deepEqual(bars.map(bar => [bar.querySelector('.bag-sub-title').textContent, bar.querySelector('.bag-tag').textContent, bar.getAttribute('open') !== null]),
-    [['Piebald ox', 'mount +70', true], ['Bramble', 'mount +60, stabled', false]]);
+    [['Piebald ox', 'mount 0 / 70', true], ['Bramble', 'mount 0 / 60, stabled', false]]);
 });
 
 test('the Edit window saves a moved mount alone, and unchanged text sends nothing', async () => {

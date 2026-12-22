@@ -41,8 +41,8 @@ function declared(lines, ctx, known, isMount, fail) {
 /**
  * `text` → `{ groups, items, errors, carriers, limits, caps, bases, purse }`. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
  * null when none is written; a second one is an error. A group: `{ line, root, owner, chain, carrier, path, key, number, items }`
- * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, root, owner,
- * carrier, path, key }` (rarity: the one its name ends with, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
+ * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, weight, root, owner,
+ * carrier, path, key }` (rarity: the one its name ends with, or null; weight: the one written, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
  * `{ value, line }` (a person's base); `caps`: Map place key → `{ place, value, line }`. An error: `{ line, message }`. `ctx` = `{ reader,
  * people, known, mounts }`: `known` is a Map key → `{ carry, kind, skill? }` of the carriers the Bag has (the start text's); `mounts` the story's
  * mounts as bagText answers them: a carrier that is one has `story` (its name). `roomy`: true for a text the Bag wrote, or the Set of its
@@ -126,7 +126,7 @@ export function parseBagText(text, ctx = {}) {
       if (!broken) fail(index, 'put a group header above this item, like [Inventory > You].');
       return;
     }
-    const item = { line: index + 1, name: line.name, qty: line.qty, note: line.note, rarity: line.rarity ?? null, root: group.root, owner: group.owner, carrier: group.carrier, path: group.path, key: group.key };
+    const item = { line: index + 1, name: line.name, qty: line.qty, note: line.note, rarity: line.rarity ?? null, weight: line.weight ?? null, root: group.root, owner: group.owner, carrier: group.carrier, path: group.path, key: group.key };
     group.items.push(item);
     items.push(item);
   });

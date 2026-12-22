@@ -19,7 +19,7 @@ export const isMore = ([start, edited], added) => Boolean(start.ref?.stack) && l
 
 /**
  * The errors `{ line, message }` of `pairs` (`[[start, edited]]`, start items with `ref`) and `added`: lines of one item (`defOf(stack)`) that
- * ask for different names, notes, groups or rarities, a line renamed onto the name another item's line has (the Save would make it that item and
+ * ask for different names, notes, groups, rarities or weights, a line renamed onto the name another item's line has (the Save would make it that item and
  * change that one too), and an added line named as another line is. `nameOf(stack)` is the item's own name
  * (a bag written "Leather pack (2)" is still a Leather pack).
  */
@@ -38,7 +38,7 @@ export function bagTextChecks(pairs, added, defOf, nameOf = () => null) {
     if (lines.length < 2) continue;
     const path = item => (wantedPath(item) ? JSON.stringify(wantedPath(item)) : null);
     // (each field as a line asks for it, `item` being the line now or as it opened)
-    const fields = [['name', (start, item) => real(start, item)], ['note', (start, item) => item.note], ['group', (start, item) => path(item)], ['rarity', (start, item) => item.rarity ?? null]];
+    const fields = [['name', (start, item) => real(start, item)], ['note', (start, item) => item.note], ['group', (start, item) => path(item)], ['rarity', (start, item) => item.rarity ?? null], ['weight', (start, item) => item.weight ?? 'none']];
     for (const [word, read] of fields) {
       const now = ([start, edited]) => read(start, edited);
       const asked = new Set(lines.map(now).filter(value => value !== null));
@@ -67,6 +67,7 @@ export function bagTextChecks(pairs, added, defOf, nameOf = () => null) {
   const named = new Map();
   for (const pair of pairs) named.set(low(pair[1].name), [...(named.get(low(pair[1].name)) ?? []), pair]);
   const fresh = new Map();
+  const weighed = new Map();
   const at = edited => JSON.stringify([edited.key ?? '', low(edited.name)]);
   for (const edited of added) {
     const lines = named.get(low(edited.name)) ?? [];
@@ -74,8 +75,11 @@ export function bagTextChecks(pairs, added, defOf, nameOf = () => null) {
     const line = other?.[1].line ?? fresh.get(at(edited));
     const noted = lines.find(([, has]) => edited.note && edited.note !== has.note);
     const rated = lines.find(([, has]) => edited.rarity && edited.rarity !== (has.rarity ?? 'common'));
+    const heavy = lines.find(([, has]) => edited.weight != null && edited.weight !== (has.weight ?? null))?.[1] ?? (edited.weight != null && weighed.get(low(edited.name))?.weight !== edited.weight ? weighed.get(low(edited.name)) : undefined);
+    if (edited.weight != null && !weighed.has(low(edited.name))) weighed.set(low(edited.name), edited);
     if (other === undefined && noted) fail(edited.line, `${edited.name} is also on line ${noted[1].line}; one item has one note, so give both lines the same note.`);
     else if (other === undefined && rated) fail(edited.line, `${edited.name} is also on line ${rated[1].line}; one item has one rarity, so give both lines the same rarity.`);
+    else if (other === undefined && heavy) fail(edited.line, `${edited.name} is also on line ${heavy.line}; one item has one weight, so give both lines the same weight.`);
     else if (line !== undefined) fail(edited.line, `${edited.name} is already on line ${line}; one line per item, so change the count there.`);
     else fresh.set(at(edited), edited.line);
   }

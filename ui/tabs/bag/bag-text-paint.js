@@ -1,7 +1,7 @@
 // The colours of one line of the Bag text (H20; H22 Bag v4), for the highlighted copy behind the text box: a header's brackets and ">"
 // quiet, its root coloured by where it is (Inventory or the old Carried violet, the old Equipment or Belongings amber, Place or the old Assets teal; a root it cannot read red), its
 // groups light violet, a carrier it makes ("> Leather pack | 10") bold with its number violet, and a person's or a place's number gold; an
-// item's name, its bars quiet, its count gold and its note grey; the purse line's "Purse:" amber and its amount gold. Every character of
+// item's name, its bars quiet, its count gold, its note grey and a weight at its end gold; the purse line's "Purse:" amber and its amount gold. Every character of
 // the line keeps its cell (">" shows as "›"), so the copy lines up with the text typed over it.
 
 import { h } from '../../kit/dom.js';
@@ -45,7 +45,8 @@ export function paintLine(raw, people = []) {
   }
   if (raw.includes('|')) {
     const parts = around(raw, '|');
-    const cls = n => (n === 0 ? 'bt-it' : n === 2 ? 'bt-qt' : 'bt-nt');
+    const weighs = n => n === parts.length - 1 && /^\s*weight\s*:/i.test(parts[n]);
+    const cls = n => (n === 0 ? 'bt-it' : weighs(n) ? 'bt-qt' : n === 2 ? 'bt-qt' : 'bt-nt');
     return parts.map((part, n) => (n % 2 ? span('bt-pp', part) : span(cls(n), part))).filter(Boolean);
   }
   return [raw];

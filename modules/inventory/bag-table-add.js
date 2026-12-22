@@ -6,6 +6,7 @@ import { cleanDesc } from './desc.js';
 import { defineByName, addStack } from './stacks.js';
 import { resolveDef } from '../scene/names.js';
 import { goneDef } from './bag-again.js';
+import { numberEdit } from './edit-parts/number-edit.js';
 import { isPiece } from './bag-table-pieces.js';
 
 // One stack of the row's count; of gear that does not stack, one piece (the Save makes the others once it is where it goes: bag-table-pieces.js).
@@ -16,10 +17,17 @@ function put(ctx, inv, def, qty) {
 }
 
 /**
- * Makes the row `{ name, qty, desc, path, rarity?, more? }` as a new carried item; returns its stack ID. `made` (a Set of definition IDs this Save made):
+ * Makes the row `{ name, qty, desc, path, rarity?, weight?, more? }` as a new carried item; returns its stack ID. `made` (a Set of definition IDs this Save made):
  * a second row of a name this Save made is another stack of it (owner, 3 Dec: the same new shawl for each twin), not a refusal.
  */
 export function addTableRow(ctx, inv, env, row, made = null) {
+    const id = makeRow(ctx, inv, env, row, made);
+    if (row.weight !== undefined) numberEdit(ctx, inv, inv.stacks[id], { weight: row.weight });
+    return id;
+}
+
+// The row's stack and, for a new item, its definition.
+function makeRow(ctx, inv, env, row, made) {
     const qty = row.qty ?? 1;
     const found = resolveDef(inv, row.name);
     if (found.status === 'found' && (made?.has(found.id) || row.more === true)) return put(ctx, inv, inv.defs[found.id], qty);

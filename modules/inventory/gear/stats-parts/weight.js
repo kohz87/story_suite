@@ -26,6 +26,9 @@ export function defaultWeight(def) {
     return GEAR.weight.byKind[def?.kind] ?? GEAR.weight.other;
 }
 
+/** For the Bag's Edit: `{ ownWeight, baseWeight }` (its own weight, and what it would weigh with none) of a `def` that has a weight of its own, else {}. */
+export const ownWeightOf = def => (def?.kind !== 'money' && whole(def?.weight) ? { ownWeight: def.weight, baseWeight: defaultWeight(def) } : {});
+
 /** What one unit of `def` weighs: 0 for money; else its own `weight`, else its default. */
 export function weightFor(def) {
     if (def?.kind === 'money') return 0;

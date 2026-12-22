@@ -1,4 +1,4 @@
-// Composes the Bag tab as a table: Edit, each person's load (H22), a header (Item | Qty | Description), then the folding groups. With the
+// Composes the Bag tab as a table: Edit, each person's load (H22), a header (Item | Qty | Weight | Description), then the folding groups. With the
 // Bag v4 tree (vm.tree) the groups are its owners with their carriers and categories folded in (bag-tree-table.js), as the Edit's preview
 // shows them; without it, the older top categories: Carried, Equipment (You, then each person with keepsakes) and one "Left at <place>" per
 // place. A category with nothing in it is left out. Draws the `bagView` view-model.
@@ -21,6 +21,7 @@ export function bagTable(vm = {}, ctx = {}) {
     h('div', { class: 'bag-head', role: 'row' },
       h('span', { role: 'columnheader' }, 'Item'),
       h('span', { role: 'columnheader' }, 'Qty'),
+      h('span', { role: 'columnheader' }, 'Weight'),
       h('span', { role: 'columnheader' }, 'Description')),
     tops,
     left);

@@ -2,10 +2,11 @@
 // the note may be left out: "Item |" is one, with no note), or a blank line. A header may end with a number after a bar (H22): "[Inventory > You >
 // Leather pack | 10]" (a carrier), "[Inventory > Ys | 30]" (a base limit). Spaces around ">" and "|" do not matter; the text the Bag writes
 // has one on each side. An item's name may end with its rarity in brackets (H26): "Horn-nocked yew bow (uncommon)"; any other bracket stays
-// part of the name. Pure.
+// part of the name. A last field "weight: 6" is what one weighs (bag-text-weight.js). Pure.
 
 import { MAX_NAME, CARRY_MAX } from './state.js';
 import { rarityOfName } from './bag-text-rarity.js';
+import { readWeight, weightField, weightHelp } from './bag-text-weight.js';
 
 export const NOTE_MAX = 120;
 const QTY_MAX = 99999;
@@ -35,7 +36,7 @@ function headerOf(inside) {
 /**
  * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels, number }` (the levels between the brackets, blank ones dropped; the
  * number after a bar, or null), `{ kind: 'item',
- * name, qty, note, rarity }` (rarity: the one its name ends with, or null), or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
+ * name, qty, note, rarity, weight }` (rarity: the one its name ends with, or null; weight: the one written, or null), or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
  * `roomy`: a line the Bag wrote itself, read without the name and note lengths (a companion's keepsake may say up to 200 characters).
  */
 export function readBagLine(raw, { roomy = false } = {}) {
@@ -47,7 +48,8 @@ export function readBagLine(raw, { roomy = false } = {}) {
   }
   const bar = line.indexOf('|');
   if (bar < 0) return { kind: 'bad', message: `an item needs a bar after its name, like ${example(line)}.` };
-  const [first, count = '', ...rest] = line.split('|');
+  const [first, ...fields] = line.split('|');
+  const { fields: [count = '', ...rest], weight, bad } = readWeight(fields);
   const { name, rarity } = rarityOfName(first);
   if (!name) return { kind: 'bad', message: 'an item starts with its name, like Rope | 2.' };
   if (!roomy && [...name].length > MAX_NAME) return { kind: 'bad', message: `an item's name is at most ${MAX_NAME} characters.` };
@@ -56,9 +58,10 @@ export function readBagLine(raw, { roomy = false } = {}) {
   if (!Number.isSafeInteger(qty) || qty < 1 || qty > QTY_MAX || !/^\d+$/.test(qtyText || '1')) {
     return { kind: 'bad', message: `the count is a whole number from 1, like ${name} | 2.` };
   }
+  if (bad) return { kind: 'bad', message: weightHelp(name) };
   const note = tidy(rest.join('|'));
   if (!roomy && [...note].length > NOTE_MAX) return { kind: 'bad', message: `a note is at most ${NOTE_MAX} characters.` };
-  return { kind: 'item', name, qty, note, rarity };
+  return { kind: 'item', name, qty, note, rarity, weight };
 }
 
 /** A header's text: `[A > B > C]`, or `[A > B | 10]` with a number, `[A > B | base]` or `[A > B | 10 | base]` for a place that is the reader's base. */
@@ -66,9 +69,9 @@ export const headerText = (levels, number = null, base = false) => `[${levels.jo
 
 /**
  * An item's text: `Name | Qty | Note`, or `Name | Qty |` when it has no note (the bar shows where a note goes); a rarity other than common
- * is written after the name, `Name (rare) | 1 |`.
+ * is written after the name, `Name (rare) | 1 |`, a weight of its own last, `Name | 1 | | weight: 6`.
  */
-export const itemText = ({ name, qty, note, rarity = null }) => {
+export const itemText = ({ name, qty, note, rarity = null, weight = null }) => {
   const named = rarity && rarity !== 'common' ? `${name} (${rarity})` : name;
-  return note ? `${named} | ${qty} | ${note}` : `${named} | ${qty} |`;
+  return `${note ? `${named} | ${qty} | ${note}` : `${named} | ${qty} |`}${weightField(weight, note)}`;
 };

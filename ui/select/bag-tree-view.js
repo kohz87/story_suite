@@ -1,10 +1,11 @@
 // The Bag tab's tree (H22, Bag v4): the same nesting as the Edit's preview, from the same text: the Bag written as text (bagText), read back
 // (parseBagText) and folded into its owners (bagTree), each row with the stack it shows (or the keepsake), its description and whether the
 // head reply changed it. Things that lie together and are alike (the model's `pile`, with the same description and rarity) are one row with
-// their count summed (the text has gear so already; here goods in several lots too). Pure.
+// their count and weight summed (the text has gear so already; here goods in several lots too). Pure.
 
 import { bagText } from '../../modules/inventory/bag-text-serialize.js';
 import { parseBagText } from '../../modules/inventory/bag-text-parse.js';
+import { weighStacks } from '../../modules/inventory/bag-weigh.js';
 import { bagTree } from '../../modules/inventory/bag-tree.js';
 import { rarityOfKeepsake } from '../../modules/inventory/try-keepsake.js';
 import { stacksLeftAt } from './bag-left-stacks.js';
@@ -19,6 +20,8 @@ function joined(rows, pileOf) {
     const first = at.get(key);
     if (!first) { at.set(key, row); return true; }
     first.qty += row.qty;
+    first.weight += row.weight;
+    if (first.each !== row.each) first.each = null;
     first.isNew = first.isNew || row.isNew;
     return false;
   });
@@ -26,7 +29,7 @@ function joined(rows, pileOf) {
 
 /**
  * `edit` (the inventory.bagEdit answer), `reader` (your name), `newStacks` (the stacks the head reply changed) → `[top]` as bagTree gives
- * them (a place's top with `place`, and when a base is marked `base` and `stacks`), each row with `stack` (or `keep: { person, name }`), `desc`, `isNew`, its `rarity` (null when common), `role` and `where`; null
+ * them (a place's top with `place`, and when a base is marked `base` and `stacks`), each row with `stack` (or `keep: { person, name }`), `desc`, `isNew`, its `rarity` (null when common), `role`, `where`, `weight` and `each` (what one weighs, null when they differ); null
  * without a model.
  */
 export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
@@ -54,5 +57,5 @@ export function bagTabTree(edit, { reader = '', newStacks = [] } = {}) {
     return node;
   };
   // (with a base marked, each place's top also carries the stacks Remove all takes: `stacks`)
-  return bagTree(parsed, { reader, people: edit.people ?? [], here: edit.here ?? '' }).map(shape).map(top => (top.base === undefined ? top : { ...top, stacks: stacksLeftAt(edit, top) }));
+  return bagTree(parsed, { reader, people: edit.people ?? [], here: edit.here ?? '', weigh: weighStacks(edit.items, refs) }).map(shape).map(top => (top.base === undefined ? top : { ...top, stacks: stacksLeftAt(edit, top) }));
 }

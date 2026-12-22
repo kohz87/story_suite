@@ -14,6 +14,7 @@ import { bagTextPreview } from './bag-text-preview.js';
 import { bagTextChips } from './bag-text-chips.js';
 import { bagTextStatus } from './bag-text-status.js';
 import { textLoads } from '../../../modules/inventory/bag-tree-loads.js';
+import { weighText } from '../../../modules/inventory/bag-weigh.js';
 import { purseWords } from '../../../modules/inventory/bag-text-purse.js';
 
 const code = text => h('code', null, text);
@@ -50,11 +51,11 @@ export function openBagText(ctx, model, { reader = '', outfit = null, onSave = n
   } }, label);
   root.append(
     h('div', { class: 'bt-bar' },
-      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · ', code('(rare)'), ' after a name sets its rarity · roots: Inventory > person (> Equipment: what they wear or wield), Place > place · ', code('| 10'), ' on a sub-group makes a bag or mount · ', code('| base'), ' on a place marks it as your base'),
+      h('span', { class: 'bt-how' }, code('[Group > Sub]'), ' starts a group · ', code('Item | Qty | Note'), ' is an item · ', code('(rare)'), ' after a name sets its rarity · ', code('| weight: 6'), ' at the end sets what one weighs · roots: Inventory > person (> Equipment: what they wear or wield), Place > place · ', code('| 10'), ' on a sub-group makes a bag or mount · ', code('| base'), ' on a place marks it as your base'),
       chips,
       h('div', { class: 'bt-seg', role: 'group', 'aria-label': 'Show' }, tab('Text', 'text'), tab('Preview', 'preview'))),
     ask,
-    dress ? h('div', { class: 'bt-outfit' }, editField('Outfit', dress, { hint: OUTFIT_HINT })) : null,
+    ...(dress ? [h('div', { class: 'bt-outfit' }, editField('Outfit', dress, { hint: OUTFIT_HINT }))] : []),
     h('div', { class: 'bt-split' }, editor.el, preview.el));
   const status = h('span', { class: 'bt-status' });
 
@@ -62,7 +63,7 @@ export function openBagText(ctx, model, { reader = '', outfit = null, onSave = n
     plan = planBagText(model, start, editor.box.value, people);
     editor.paint(editor.box.value, plan.errors);
     const loads = textLoads(plan.parsed, model, reader);
-    preview.draw(plan.parsed, plan.fresh, loads, Number.isFinite(plan.purse) ? purseWords(plan.purse, model?.currency) : '');
+    preview.draw(plan.parsed, plan.fresh, loads, Number.isFinite(plan.purse) ? purseWords(plan.purse, model?.currency) : '', weighText(plan.parsed, model));
     const next = bagTextStatus(plan, loads);
     status.replaceChildren(next.el);
     // (after a Save that only partly worked the window's text is no longer the Bag: its message stays and Save stays off)

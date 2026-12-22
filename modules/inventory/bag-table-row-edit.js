@@ -1,4 +1,4 @@
-// Edits one row of the free-form table (H17): the stack's quantity, and its definition's name, description, category path and rarity (so every stack
+// Edits one row of the free-form table (H17): the stack's quantity, and its definition's name, description, category path, rarity and weight (so every stack
 // of that definition shows it). A name renames the definition for every stack of it (a pack item, or one someone else carries too, gets a copy of its own that its owner's stacks
 // move to), as the table shows; a name another item has points this stack at that item (H20). Refusals are ctx.fail.
 
@@ -8,6 +8,7 @@ import { MAX_NAME } from './state.js';
 import { BAG_PATH_DEPTH, BAG_SEGMENT_MAX } from './bag-path.js';
 import { refuseBound, stackIn, take, freeId, storeDef } from './stacks.js';
 import { descEdit } from './edit-parts/desc-edit.js';
+import { numberEdit } from './edit-parts/number-edit.js';
 import { isPiece } from './bag-table-pieces.js';
 
 // The quantity change: fewer takes the difference off the stack, more adds it (a definition that does not stack takes only one; more pieces of
@@ -62,7 +63,7 @@ function setPath(ctx, inv, defId, path) {
 }
 
 /**
- * Applies `change` (`{ qty?, name?, desc?, path?, rarity? }`) to the stack `stackId` (a rarity, H26, is its definition's, as the name is). A name that is blank is refused by the rename (INVALID); a
+ * Applies `change` (`{ qty?, name?, desc?, path?, rarity?, weight? }`) to the stack `stackId` (a rarity, H26, is its definition's, as the name is). A name that is blank is refused by the rename (INVALID); a
  * description that is blank clears it. Returns the stack ID.
  */
 export function editTableRow(ctx, inv, stackId, change) {
@@ -75,5 +76,7 @@ export function editTableRow(ctx, inv, stackId, change) {
     if (change.desc !== undefined) descEdit(ctx, inv, stack, { desc: change.desc ?? '' });
     if (change.path !== undefined) setPath(ctx, inv, stack.def, change.path);
     if (change.rarity !== undefined) inv.defs[stack.def].rarity = change.rarity;
+    // (`inventory.edit`'s own rules: 0 to 99, never coins, never a cast member's piece; null is the default)
+    if (change.weight !== undefined) numberEdit(ctx, inv, stack, { weight: change.weight });
     return stackId;
 }

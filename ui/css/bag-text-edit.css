@@ -89,12 +89,16 @@
 .su-root .bt-sh em { margin-left: auto; font-style: normal; color: #8f92ad; font-size: 12px; }
 .su-root .bt-sh small { margin-left: 2px; }
 .su-root .bt-sh small.bt-car { background: none; padding: 0; font-weight: 700; }
+.su-root .bt-sh small.over { color: #ff8b8b; }
+.su-root .bt-sh small.bt-own { flex: none; padding: 0; white-space: nowrap; font-weight: 700; color: #a4a7b6; }
 .su-root .bt-sh:focus-visible { outline: 2px solid #8b6cff; outline-offset: -2px; }
-.su-root .bt-rw { --lv: 0; display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 0.9fr); gap: 10px; padding: 7px 12px; border-top: 1px solid #202129; font-size: 13.5px; overflow-wrap: anywhere; }
+.su-root .bt-rw { --lv: 0; display: grid; grid-template-columns: minmax(0, 1fr) 40px 48px minmax(0, 0.9fr); grid-template-areas: 'name qty weight desc'; gap: 0 10px; padding: 7px 12px; border-top: 1px solid #202129; font-size: 13.5px; overflow-wrap: anywhere; }
 .su-root .bt-rw .bt-nm { padding-left: calc(var(--lv) * 18px); }
 .su-root .bt-stl.at { color: #f6c77a; }
 .su-root .bt-stl.over { color: #ff8b8b; }
-.su-root .bt-rw .bt-q { text-align: right; color: #f6d38a; font-weight: 800; }
+.su-root .bt-rw .bt-nm { grid-area: name; }
+.su-root .bt-rw .bt-d { grid-area: desc; }
+.su-root .bt-rw .bt-q { grid-area: qty; text-align: right; color: #f6d38a; font-weight: 800; }
 .su-root .bt-rw .bt-d { color: #9a9db3; }
 
 /* The footer: the status on the left, Cancel and Save on the right */
@@ -116,4 +120,5 @@
   .su-root .bt-ed { border-right: 0; }
   .su-root .bt-root[data-show="text"] .bt-pv, .su-root .bt-root[data-show="preview"] .bt-ed { display: none; }
   .su-root .bt-win .ew-btn { padding: 0 14px; }
+  .su-root .bt-rw { grid-template-columns: minmax(0, 1fr) 46px minmax(0, 0.9fr); grid-template-areas: 'name qty desc' 'name weight desc'; grid-template-rows: auto 1fr; }
 }

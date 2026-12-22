@@ -42,7 +42,7 @@ function editModel() {
     { ...worn('bow', 'Horn-nocked yew bow', 'on the back', 'weapon'), rarity: 'uncommon' }, row('armour', 'Boiled leather armour', { worn: 'worn', desc: 'scuffed', weight: 5 }),
     worn('knife', 'Skinning knife', 'belt', 'accessory-1'),
     row('mare', 'Brown mare', { owner: 'npc_ys', carrier: { kind: 'mount', carry: 120 }, holds: 2, weight: 10 }),
-    row('bags', 'Saddlebags', { owner: 'npc_ys', inside: 'mare', weight: 5 }), row('arrows', 'Steel hunting arrows', { owner: 'npc_ys', qty: 20, inside: 'mare', desc: 'in the saddle quiver' }),
+    row('bags', 'Saddlebags', { owner: 'npc_ys', inside: 'mare', weight: 5 }), row('arrows', 'Steel hunting arrows', { owner: 'npc_ys', qty: 20, inside: 'mare', desc: 'in the saddle quiver', weight: 1 }),
     row('strings', 'Spare bowstrings', { qty: 3, place: 'Bluewatch cottage' }), row('cloak', 'Winter cloak', { place: 'Bluewatch cottage', desc: 'on the peg' }),
     row('mule', 'Grey mule', { place: 'North-Mire stable', carrier: { kind: 'mount', carry: 50 }, holds: 1 }), row('net', 'Fishing net', { place: 'North-Mire stable', inside: 'mule' }),
   ];

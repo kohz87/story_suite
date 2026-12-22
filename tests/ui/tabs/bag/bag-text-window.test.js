@@ -31,7 +31,7 @@ test('the window: its title, the help line and chips, the numbered text, the pre
   const el = activeEditWindow();
   assert.ok(el.className.includes('bt-win'));
   assert.equal(el.querySelector('.ew-title').textContent, 'Edit the Bag');
-  assert.equal(el.querySelector('.bt-how').textContent, '[Group > Sub] starts a group · Item | Qty | Note is an item · (rare) after a name sets its rarity · roots: Inventory > person (> Equipment: what they wear or wield), Place > place · | 10 on a sub-group makes a bag or mount · | base on a place marks it as your base');
+  assert.equal(el.querySelector('.bt-how').textContent, '[Group > Sub] starts a group · Item | Qty | Note is an item · (rare) after a name sets its rarity · | weight: 6 at the end sets what one weighs · roots: Inventory > person (> Equipment: what they wear or wield), Place > place · | 10 on a sub-group makes a bag or mount · | base on a place marks it as your base');
   assert.deepEqual([...el.querySelectorAll('.bt-chip')].map(chip => chip.textContent), ['Copy', 'Paste', 'Undo all']);
   assert.deepEqual([...el.querySelectorAll('.bt-seg button')].map(chip => chip.textContent), ['Text', 'Preview']);
   assert.equal(win.text(), MOCK_TEXT);
@@ -39,7 +39,7 @@ test('the window: its title, the help line and chips, the numbered text, the pre
   assert.equal(el.querySelector('.bt-ln i').textContent, '1');
   assert.deepEqual([...el.querySelectorAll('.bt-who')].map(chip => chip.textContent), ['Rav 18 / 4030 + pack 10', 'Ys 23 / 15030 + mare 120']);
   assert.deepEqual([...el.querySelectorAll('.bt-gh > span')].map(node => node.textContent), ['Rav', 'Ys', 'Place › Bluewatch cottage', 'Place › North-Mire stable']);
-  assert.deepEqual([...el.querySelectorAll('.bt-sh')].map(node => node.textContent), ['▾Equipment3', '▾Leather packbag +103', '▾Food1', '▾Equipment1', '▾Brown maremount +1202', '▸Grey mulemount +50, stabled1'], 'a stabled mount starts folded');
+  assert.deepEqual([...el.querySelectorAll('.bt-sh')].map(node => node.textContent), ['▾Equipment3', '▾Leather packbag 7 / 10weighs 13', '▾Food1', '▾Equipment1', '▾Brown maremount 21 / 120weighs 12', '▸Grey mulemount 1 / 50, stabledweighs 11'], 'a stabled mount starts folded');
   assert.deepEqual([...el.querySelectorAll('.bt-rw')].slice(5, 8).map(node => [node.getAttribute('style'), node.querySelector('.bt-nm').textContent]), [['--lv:1', 'Brass shears and sewing roll'], ['--lv:1', 'Children\'s wool cowls'], ['--lv:2', 'Oatcake rations']]);
   assert.deepEqual([...el.querySelectorAll('.bt-gh small')].map(node => node.textContent), ['base 30', 'not here', 'here']);
   assert.equal(status(), '✓ 14 items · Rav 18 / 40 · Ys 23 / 150 · ready to save');

@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: a Weight column shows what each line weighs, each bag, mount and cart shows what it holds of its room, and the Edit can set an item's weight, such as "weight: 6".
 - Skills: training over a time skip now pays 10 points a month (at most 360, both settings), shared by sessions; no skill earns more points than its sessions, and training alone stops at Expert.
 - Bag: a bag or box named after one of your skills now holds what the skill says, such as "holds 50" or "20 more per rank", and grows as the skill's rank does; the Edit shows where the number comes from.
 - Bag: anything used up (flasks, loaves, arrows, potions, torches) is counted by its pieces, so using one leaves one fewer; only things with no pieces, like a sack of grain, keep a note of how much is left.

@@ -1,5 +1,5 @@
 // The Bag tab as Bag v4 (H22): the same nesting as the Edit's preview, from the same text: one fold per owner with its tags, carriers and
-// categories as bars at their level inside it ("bag +10", "mount +120", a stabled mount folded), rows indented by level that open their
+// categories as bars at their level inside it ("bag 7 / 10", "mount 21 / 120", a stabled mount folded), rows indented by level that open their
 // details when tapped, with their rarity and armour or shield tags (H26), and a load chip per person.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +31,7 @@ test('the tab draws the owners, the bars at their level with their tags, the row
   assert.deepEqual(el.querySelectorAll('details.bag-tree > summary .bag-tag').map(tag => tag.textContent), ['base 30', 'not here', 'here']);
   const bars = el.querySelectorAll('details.bag-sub > summary');
   assert.deepEqual(bars.map(bar => [bar.getAttribute('style'), bar.querySelector('.bag-sub-title').textContent, bar.querySelector('.bag-tag')?.textContent ?? '']),
-    [['--lv:1', 'Equipment', ''], ['--lv:1', 'Leather pack', 'bag +10'], ['--lv:2', 'Food', ''], ['--lv:1', 'Equipment', ''], ['--lv:1', 'Brown mare', 'mount +120'], ['--lv:1', 'Grey mule', 'mount +50, stabled']]);
+    [['--lv:1', 'Equipment', ''], ['--lv:1', 'Leather pack', 'bag 7 / 10'], ['--lv:2', 'Food', ''], ['--lv:1', 'Equipment', ''], ['--lv:1', 'Brown mare', 'mount 21 / 120'], ['--lv:1', 'Grey mule', 'mount 1 / 50, stabled']]);
   assert.equal(el.querySelectorAll('details.bag-sub').at(-1).open, false, 'a stabled mount starts folded');
   const oat = el.querySelector('.bag-row[data-stack="oat"]');
   assert.equal(oat.style.getPropertyValue('--lv'), '2');

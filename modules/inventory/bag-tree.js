@@ -1,12 +1,13 @@
 // The Bag as a tree (H22, Bag v4), as the Edit's preview and the Bag tab draw it: one group per person (you, then each companion) and one per
 // place (Place › each place); inside a person the loose things as its rows, then Equipment and the categories, the bags and mounts they have, folded
-// in, each with its level (a bag in a bag, a category in a bag), its rows and its tag ("bag +10", "mount +120", "mount +50, stabled"). Two headers of one
+// in, each with its level (a bag in a bag, a category in a bag), its rows and its tag ("bag 7 / 10", "mount 25 / 120", "mount 1 / 50, stabled"). Two headers of one
 // place are one node, and the old roots ([Carried], [Equipment › person]) land in the same groups. A row (H26) carries its rarity when it is not
 // common, and what the game reads it as ("armour" or "shield") when a person wears or holds it (in their Equipment, not in a carrier). Pure over
 // parseBagText's answer.
 
 import { rootLevels, rootKey, ownerKey } from './bag-text-root-names.js';
 import { samePlace } from './reach.js';
+import { heldWeights } from './bag-weigh.js';
 import { gearRoleOf } from './gear-role.js';
 
 const low = text => String(text ?? '').toLowerCase();
@@ -17,16 +18,19 @@ function topTag(group, { here }, isBase) {
   return [];
 }
 
-// The tag of a carrier: "bag +10", "mount +120", ", stabled" when it is at a place, ", from your skill Hollow" when a skill says its number.
-const carrierTag = (carrier, asset) => ({ text: `${carrier.kind} +${carrier.carry}${asset && carrier.kind === 'mount' ? ', stabled' : ''}${carrier.skill ? `, from your skill ${carrier.skill}` : ''}`, tone: 'car' });
+// The tag of a carrier: what it holds against its room, "bag 31 / 40", "mount 45 / 120" ("bag +40" when the lines are not weighed), ", stabled" when it is at a place, ", from your skill Hollow" when a skill says its number; `over` when it holds more than its room (one with no room of its own is only a place to put things).
+const carrierTag = (carrier, asset, held) => ({ text: `${carrier.kind} ${held === null ? `+${carrier.carry}` : `${held} / ${carrier.carry}`}${asset && carrier.kind === 'mount' ? ', stabled' : ''}${carrier.skill ? `, from your skill ${carrier.skill}` : ''}`, tone: 'car', ...(held !== null && carrier.carry > 0 && held > carrier.carry ? { over: true } : {}) });
+// (its own weight, which is in its owner's load as its things' are)
+const ownTag = own => (own > 0 ? [{ text: `weighs ${own}`, tone: 'own' }] : []);
 
 /**
  * `parsed` (parseBagText's) → `[{ key, kind, title, tags, count, fresh, rows, subs }]`, a sub `{ key, title, level, carrier, tags, count,
- * fresh, rows, subs }` (`carrier`: `{ kind, carry }` or null for a category), a row `{ name, qty, note, line, level, rarity, role, where }`
+ * fresh, rows, subs }` (`carrier`: `{ kind, carry }` or null for a category), a row `{ name, qty, note, line, level, rarity, role, where, weight?, each? }`
  * (a place's top also has `place` and `base` when the reader has marked a base; `rarity` null when common or not written; `role` 'armour', 'shield' or null; `where` the titles above it, "Rav › Equipment"). `ctx` = `{ reader,
- * people, here (the scene's place), fresh (Set of group keys new in this text) }`. A top group with nothing in it is kept (its count 0).
+ * people, here (the scene's place), fresh (Set of group keys new in this text), weigh (bag-weigh.js: each row gets its `weight` and what one weighs, `each`; each carrier's tag what it holds) }`. A top group with nothing in it is kept (its count 0).
  */
-export function bagTree(parsed, { reader = '', people = [], here = '', fresh = new Set() } = {}) {
+export function bagTree(parsed, { reader = '', people = [], here = '', fresh = new Set(), weigh = null } = {}) {
+  const held = weigh ? heldWeights(parsed, weigh) : null;
   const tops = new Map();
   const topOf = group => {
     const asset = group.root.kind === 'asset';
@@ -66,7 +70,7 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
       const carrier = parsed.carriers.get(key);
       level += 1;
       const at = level;
-      node = subIn(node, key, () => ({ title: carrier.name, level: at, carrier: { kind: carrier.kind, carry: carrier.carry }, tags: [carrierTag(carrier, group.root.kind === 'asset')] }));
+      node = subIn(node, key, () => ({ title: carrier.name, level: at, carrier: { kind: carrier.kind, carry: carrier.carry }, tags: [carrierTag(carrier, group.root.kind === 'asset', held?.get(key) ?? null), ...ownTag(weigh?.carrier(carrier) ?? 0)] }));
       trail.push(node);
     }
     group.path.forEach(name => {
@@ -80,7 +84,7 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
     const where = trail.map(step => step.title).join(' › ');
     for (const item of group.items) {
       const rarity = item.rarity && item.rarity !== 'common' ? item.rarity : null;
-      node.rows.push({ name: item.name, qty: item.qty, note: item.note, line: item.line, level, rarity, role: worn ? gearRoleOf(item.name) : null, where });
+      node.rows.push({ name: item.name, qty: item.qty, note: item.note, line: item.line, level, rarity, role: worn ? gearRoleOf(item.name) : null, where, ...(weigh?.item(item) ?? {}) });
       for (const step of trail) step.count += 1;
     }
   }

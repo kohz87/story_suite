@@ -1,11 +1,11 @@
-// Each person's load as the Bag text says it (H22, Bag v4), for the preview's chips and the status line: what their lines weigh (a line of a
-// thing the Bag has weighs what it does; a new line 1 a unit; a keepsake 1) and their carriers, against their base plus their carriers'
-// numbers (and the scene's mounts and carts with you, each under whoever's inventory has it). What is at a place counts to nobody. Pure over parseBagText's answer and the Bag Edit model.
+// Each person's load as the Bag text says it (H22, Bag v4), for the preview's chips and the status line: what their lines and their
+// carriers weigh (bag-weigh.js), against their base plus their carriers' numbers (and the scene's mounts and carts with you, each under whoever's inventory has it). What is at a place counts to nobody. Pure over parseBagText's answer and the Bag Edit model.
 
 import { PERSON_BASE } from './load-people.js';
 import { atLimit } from './gear/carry-parts/load.js';
 import { travelsWith } from './gear/carry-parts/mount-travel.js';
 import { stabledAt } from './story-mounts.js';
+import { weighText } from './bag-weigh.js';
 import { oldLayout } from './bag-text-mounts-gone.js';
 
 const low = text => String(text ?? '').toLowerCase();
@@ -38,18 +38,16 @@ export const shortName = name => low(String(name ?? '').trim().split(/\s+/).at(-
  * carriers: [{ name, carry }], level: 'normal' | 'at' | 'over', over }]`: you first, then each person who has a group in the text.
  */
 export function textLoads(parsed, model = {}, reader = '') {
-  const weights = new Map((model.items ?? []).map(item => [low(item.name), Number.isSafeInteger(item.weight) ? item.weight : 1]));
-  const weightOf = name => weights.get(low(name)) ?? 1;
-  // (a keepsake is one item whatever it is called; a stack a companion owns and wears weighs what it does)
-  const keepsakes = new Set((model.people ?? []).flatMap(person => (person.keepsakes ?? []).map(entry => `${person.id}\u0000${low(entry.name)}`)));
+  const weigh = weighText(parsed, model);
   const owners = new Map([['party', reader || 'You']]);
   for (const group of parsed?.groups ?? []) if (group.root.kind === 'keep') owners.set(group.owner, group.root.person.name);
   const mounts = sceneMounts(parsed, model, reader);
   return [...owners].map(([owner, name]) => {
     let load = 0;
-    for (const item of parsed?.items ?? []) if (item.owner === owner) load += item.qty * (item.root.kind === 'keep' && !item.root.inventory && !item.carrier && (keepsakes.has(`${owner}\u0000${low(item.name)}`) || !weights.has(low(item.name))) ? 1 : weightOf(item.name));
-    const carriers = [...(parsed?.carriers?.values() ?? [])].filter(row => row.owner === owner && !row.story).map(row => ({ name: row.name, carry: row.carry }));
-    for (const row of carriers) load += weightOf(row.name);
+    for (const item of parsed?.items ?? []) if (item.owner === owner) load += weigh.item(item).weight;
+    const own = [...(parsed?.carriers?.values() ?? [])].filter(row => row.owner === owner && !row.story);
+    for (const row of own) load += weigh.carrier(row);
+    const carriers = own.map(row => ({ name: row.name, carry: row.carry }));
     // (the scene's mounts and carts with you add to the limit of whoever's inventory has them and weigh nothing in the text: they are not lines of it)
     for (const row of mounts) if (row.owner === owner) carriers.push({ name: row.name, carry: row.carry });
     const stored = model.limits?.[owner];

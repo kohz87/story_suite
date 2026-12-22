@@ -81,7 +81,7 @@ export function bagText(model, { reader = '' } = {}) {
   const rows = entries => entries.forEach(entry => { lines.push(itemText(entry)); refs.push(entry.ref); });
   // (a category called Equipment right under a person would read as what they wear: it is written "Equipment (2)")
   const pathOf = (item, reserve) => (item.ownPath ?? []).map((name, n) => (reserve && n === 0 && reserve.has(low(name)) ? `${name} (2)` : name));
-  const row = (item, reserve = null) => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, ref: { stack: item.stack }, path: pathOf(item, reserve), ...(item.piece ? { pile: item.pile, piece: true } : {}) });
+  const row = (item, reserve = null) => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, weight: item.ownWeight ?? null, ref: { stack: item.stack }, path: pathOf(item, reserve), ...(item.piece ? { pile: item.pile, piece: true } : {}) });
   // A group: its own header (when it holds loose things with no path, has a number, or must be written: `always`), each path of its loose
   // things under a header of its own; `holding` then its carriers.
   const loose = (base, list, { number = null, always = false, ref = null, reserve = null, mark = false } = {}) => {

@@ -45,9 +45,11 @@ export function bagEditWitness(inv, payload, people = []) {
     const defIds = [...new Set(stackIds.map(id => inv.stacks[id].def))].sort();
     // (H26: a Save that sets a rarity reads it too; a Save without one keeps the witness it always had)
     const rarity = (payload?.table?.edit ?? []).some(row => row?.rarity !== undefined);
+    // (and one that sets a weight, or puts it back to the default, reads the weight)
+    const weight = (payload?.table?.edit ?? []).some(row => row?.weight !== undefined);
     const defs = defIds.filter(id => inv.defs?.[id]).map(id => {
         const def = inv.defs[id];
-        return [id, { ...tableDefWitness(def), kind: def.kind, group: def.group ?? null, stack: def.stack, slot: def.slot ?? null, ...(rarity ? { rarity: def.rarity ?? 'common' } : {}) }];
+        return [id, { ...tableDefWitness(def), kind: def.kind, group: def.group ?? null, stack: def.stack, slot: def.slot ?? null, ...(rarity ? { rarity: def.rarity ?? 'common' } : {}), ...(weight ? { weight: def.weight ?? null } : {}) }];
     });
     const given = (payload?.moves ?? []).filter(move => move?.to === 'give').map(move => String(move.person));
     // (H22: a carrier handed to a companion, and the limits and caps a Save writes, are read by the Save too)

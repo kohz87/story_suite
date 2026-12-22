@@ -1,6 +1,6 @@
 // The Bag tab's folding groups (H22, Bag v4), the nesting of the Edit's preview: one fold per person (you, each
 // companion) and per place (Place › each place) with its tags ("base 30", "here" / "not here"), and inside it each carrier and category as a tinted bar
-// indented 18px a level ("bag +10", "mount +120", "mount +50, stabled") that folds on its own, then the rows with their names indented by
+// indented 18px a level ("bag 7 / 10", "mount 25 / 120", "mount 1 / 50, stabled": what it holds of its room, red when over; then what it weighs itself) that folds on its own, then the rows with their names indented by
 // level, each with Edit and Drop (a keepsake with Take back). Every fold keeps its open state on this device. Draws ui/select/bag-tree-view.js.
 
 import { h } from '../../kit/dom.js';
@@ -10,8 +10,8 @@ import { keepsakeLine } from './keepsake-line.js';
 import { leftBehind } from './bag-left-behind.js';
 import { baseTap } from './bag-base-tap.js';
 
-const TAG = { base: 'bag-tag base', away: 'bag-tag away', here: 'bag-tag here', car: 'bag-tag car' };
-const tagsOf = node => node.tags.map(tag => h('small', { class: TAG[tag.tone] ?? 'bag-tag' }, tag.text));
+const TAG = { base: 'bag-tag base', away: 'bag-tag away', here: 'bag-tag here', car: 'bag-tag car', own: 'bag-tag own' };
+const tagsOf = node => node.tags.map(tag => h('small', { class: `${TAG[tag.tone] ?? 'bag-tag'}${tag.over ? ' over' : ''}` }, tag.text));
 
 // One row at its level, an item or a keepsake: tapping it opens its details (H26: no buttons on a row).
 function rowOf(row, ctx) {
