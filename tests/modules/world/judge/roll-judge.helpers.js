@@ -5,6 +5,7 @@ import { createHost } from '../../../../testkit/index.js';
 import { createModule } from '../../../../modules/director/module.js';
 import { overrideWorld } from '../../../../modules/world/chronicle/world-daily/read-world.js';
 import { rollAsker } from '../../../../modules/arc/judge/roll-ask.js';
+import { seedCrypto } from '../../../suite/qa/helpers/seeded.js';
 import { FEATURE, reply, settle } from './judge-host.helpers.js';
 
 const PACK = JSON.stringify({ id: 'roll-world', version: '1.0.0', name: 'Roll world', format: 4, kind: 'world', requires: { suite: '^0.1' }, content: { places: [{ name: 'Highmark', region: 'The March', x: 0, y: 0, kind: 'town' }] } });
@@ -23,6 +24,7 @@ export function rollModel(answers) {
 }
 
 export async function rollHost(model, settings, spec = SPEC) {
+    const unseed = seedCrypto(1);   // (the days' rolls follow the IDs: by chance one in ninety runs had a 10 % event happen before it was asked about)
     const undo = overrideWorld(world => ({ ...world, ...spec }));
     rollAsker.clear();
     let host = null;
@@ -30,7 +32,7 @@ export async function rollHost(model, settings, spec = SPEC) {
     host = await createHost({ modules: [module], settings: SETTINGS(settings) });
     host.features.set(FEATURE, true);
     assert.equal((await host.packs.packs.install(PACK, { origin: 'pack.json' })).ok, true);
-    host.done = () => { host.close(); undo(); rollAsker.clear(); };
+    host.done = () => { unseed(); host.close(); undo(); rollAsker.clear(); };
     host.spec = spec;
     host.settingsGiven = settings;
     return host;

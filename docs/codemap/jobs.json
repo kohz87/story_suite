@@ -118,6 +118,7 @@
   "tests/suite/qa/helpers/random/steps.js": "Random chats: draws the whole chat from a seed as plain data.",
   "tests/suite/qa/helpers/random/told-again.js": "Random chats: compares a chat with every reply Re-read against a new chat told the same texts.",
   "tests/suite/qa/helpers/random/world.js": "Random chats: the small world, purse and people they are told in, opened new or as a copy.",
+  "tests/suite/qa/random-by-hand.test.js": "Tests chats written by hand against the random chats' rules: part of a pile put down, a loaded thing put down, a gain and a put-down read again.",
   "tests/suite/qa/random-chats.test.js": "Tests a few fixed seeds of the random chats: every state rule holds after every step.",
   "tests/suite/qa/random-rules.test.js": "Tests the random chats' own tools: the same seed gives the same chat, the shrinker and the ledger.",
   "tests/ui/settings/model-calls-copy.test.js": "Tests Copy in Diagnostics › Model calls on an http page: the text-box fallback copies every kept call and the button says Copied or Could not copy.",

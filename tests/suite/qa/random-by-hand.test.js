@@ -1,0 +1,22 @@
+// Chats written by hand for the random chats' rules (helpers/random/run.js): cases a few seeds seldom draw, each played with every rule checked after every step.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { runChat } from './helpers/random/run.js';
+
+const line = (op, kind, name, ...labels) => ({ op, kind, name, text: '', labels });
+const reply = (...lines) => ({ do: 'reply', lines });
+const REREAD = pick => ({ do: 'reread', pick });
+const CHATS = {
+    'part of a pile put down, then taken up again': [reply(line('+', 'item', 'Rope', ['qty', 5])), reply(line('-', 'item', 'Rope', ['qty', 2], ['left at', 'Weir'])), REREAD(0.99), reply(line('~', 'place', 'Weir')), reply(line('+', 'item', 'Rope', ['qty', 2], ['from', 'Weir'])), REREAD(0.5)],
+    'a thing loaded on a horse put down': [reply(line('+', 'item', 'Brown mare', ['mount', ''])), reply(line('+', 'item', 'Tent', ['on', 'Brown mare'])), reply(line('-', 'item', 'Tent', ['left at', 'Weir'])), REREAD(0.99), { do: 'rebuild' }],
+    'gained and put down in one reply, read again with another after it': [reply(), reply(line('+', 'item', 'Lamp'), line('+', 'item', 'Rope'), line('-', 'item', 'Rope', ['left at', 'Weir'])), reply(line('+', 'coin', '3')), REREAD(0.5), { do: 'reload' }],
+};
+
+for (const [title, steps] of Object.entries(CHATS)) {
+    test(title, async () => {
+        const { failure, stats } = await runChat(steps, { seed: 3, reloadEvery: 2 });
+        assert.equal(failure, null, failure && `${failure.rule}: ${failure.message} (step ${failure.step})`);
+        assert.equal(stats.idle, 0);
+        assert.equal(stats.refusedLines, 0, 'every line was used');
+    });
+}

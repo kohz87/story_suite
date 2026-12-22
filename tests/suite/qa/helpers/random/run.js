@@ -33,6 +33,7 @@ export async function runChat(steps, { seed = 1, reloadEvery = 4, story = false 
     let host = null, n = 0, set = false, step = null, failure = null;
     const fail = (rule, message) => { failure ??= { rule, message, step: n }; };
     const kept = new Map();      // a reply's name → the state it had when last seen
+    let altered = false;         // a reply deleted or edited before now: a Re-read of another may rightly count anew
     let mended = false;          // a delete, an edit or a Re-read before now: a later reply's change may rightly no longer apply (REPLAY.md)
     try {
         host = await openWorld();
@@ -47,6 +48,9 @@ export async function runChat(steps, { seed = 1, reloadEvery = 4, story = false 
             if (['reply', 'swipe'].includes(step.do)) set = false;
             if (['setting', 'deleteMiddle', 'swipeBack', 'deleteLast'].includes(step.do) || (['editReply', 'reread'].includes(step.do) && played.index !== last)) set = true;
             if (step.do === 'reread' && played.index === last && !set) { const diff = differs(unnumbered(before), unnumbered(now)); if (diff) fail('reread', diff); }
+            // (a Re-read of any reply, whatever was set since, leaves what the Bag and the purse hold)
+            if (step.do === 'reread' && !altered) { const diff = differs(countsOf(before.state), countsOf(now.state)); if (diff) fail('recount', diff); }
+            if (['deleteMiddle', 'editReply'].includes(step.do)) altered = true;
             if (['rebuild', 'reload'].includes(step.do)) { const diff = differs(before, now); if (diff) fail(step.do, diff); }
             if (['reply', 'swipe'].includes(step.do)) {
                 const prior = plain(host.store.at(last - 2));
