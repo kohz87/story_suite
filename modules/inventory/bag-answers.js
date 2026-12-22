@@ -15,7 +15,7 @@ import { WALLET_KEY, resolveCurrency } from './money.js';
 import { kitOpen } from './edit-parts/kit.js';
 import { listItems } from './queries-parts/list.js';
 import { pileKey } from './pile-key.js';
-import { skillRooms } from './skill-room.js';
+import { skillRooms, skillRows } from './skill-room.js';
 import { isPiece } from './bag-table-pieces.js';
 
 const settingsOf = env => { try { return env?.settings?.() ?? {}; } catch { return {}; } };
@@ -31,11 +31,13 @@ const sceneMounts = (picture, owner = 'party') => picture.animals.filter(row => 
  * carry }]`: they add to your limit); (H25) `purse` (your wallet in the smallest unit), `currency` (inventory.currency's) and `starting` (true
  * while the story has not begun: a purse set then is the starting purse). `storyMounts` (story-mounts.js; left out when there is none):
  * every mount and cart of the story, as the Bag shows it. An item not worn has its `pile` (pile-key.js): the Bag tab shows those alike as one row. Gear whose every piece is a stack
- * of its own has `piece: true`: the Edit shows those alike as one line.
+ * of its own has `piece: true`: the Edit shows those alike as one line. `skillRooms` (left out when there is none): the rooms the reader's skills give
+ * containers of their names, and then `madeMount: true` on what was made a mount: a new name makes it no bag (bag-text-room.js).
  */
 export function bagEditAnswer(state, args, env, tools = null) {
     const inv = state?.domains?.inventory;
-    const model = bagTableModel(inv, { people: Array.isArray(args?.people) ? args.people : [], roomFor: skillRooms((name, asked) => tools?.query?.(name, asked)) });
+    const rooms = skillRows((name, asked) => tools?.query?.(name, asked));
+    const model = bagTableModel(inv, { people: Array.isArray(args?.people) ? args.people : [], roomFor: skillRooms(null, rooms) });
     const mounts = storyMountsOf(state, tools, env, { people: model.people, known: [...new Set([...model.items.map(item => item.place).filter(Boolean), ...Object.keys(inv?.caps ?? {})])] });
     // (a stack on a story mount carries that mount's key, `mount`: the Bag text writes it under the mount's header, mount-load.js)
     const keys = new Set(mounts.map(mount => mount.key));
@@ -45,10 +47,12 @@ export function bagEditAnswer(state, args, env, tools = null) {
         ...(keys.has(inv?.stacks?.[item.stack]?.on) ? { mount: inv.stacks[item.stack].on } : {}),
         ...(piles.has(item.stack) ? { pile: piles.get(item.stack) } : {}),
         ...(isPiece(inv, inv?.stacks?.[item.stack]) ? { piece: true } : {}),
+        ...(rooms.length && (inv?.stacks?.[item.stack]?.mount === true || inv?.defs?.[item.def]?.mount === true) ? { madeMount: true } : {}),
     }));
     return {
         ...model,
         items,
+        ...(rooms.length ? { skillRooms: rooms } : {}),
         ...(mounts.length ? { storyMounts: mounts } : {}),
         people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id) })),
         limits: copy(inv?.limits), caps: copy(inv?.caps), ...(Array.isArray(inv?.bases) ? { bases: [...inv.bases] } : {}), here: String(state?.domains?.scene?.place?.name ?? ''),

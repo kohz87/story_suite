@@ -6,9 +6,8 @@ import { SKILL_ID, MAX_DESC, MAX_NAME, MAX_SKILLS } from './ids.js';
 import { isRecord } from './shape.js';
 import { COSTS } from './strain.js';
 import { MAX_FORMER } from './former.js';
-import { isRoom } from './room.js';
 
-const ROW_FIELDS = ['id', 'name', 'description', 'cost', 'points', 'was', 'room'];
+const ROW_FIELDS = ['id', 'name', 'description', 'cost', 'points', 'was', 'said', 'first'];
 // (Legend starts at 600; a replay after a deleted lowering of a skill may count a little past it, which reads as Legend)
 const MAX_POINTS = 100000;
 // (the same holds for a counted wound or strain step: a replay after a deleted reply may pass the track's ends, which reads as the end)
@@ -31,7 +30,7 @@ function rowProblems(id, row) {
     if (!COSTS.includes(row.cost)) errors.push(`${at}.cost is free, straining or very straining.`);
     if (!Number.isSafeInteger(row.points) || row.points < 0 || row.points > MAX_POINTS) errors.push(`${at}.points is a whole number from 0 to ${MAX_POINTS}.`);
     if (row.was !== undefined && !(Array.isArray(row.was) && row.was.length > 0 && row.was.length <= MAX_FORMER && row.was.every(name => typeof name === 'string' && name.trim() && name.length <= MAX_NAME))) errors.push(`${at}.was is 1 to ${MAX_FORMER} former names.`);
-    if (row.room !== undefined && !isRoom(row.room)) errors.push(`${at}.room is { holds, per }, whole numbers from 0 to 1000.`);
+    for (const key of ['said', 'first']) if (row[key] !== undefined && !(typeof row[key] === 'string' && row[key] && row[key].length <= MAX_DESC)) errors.push(`${at}.${key} is text of 1 to ${MAX_DESC} characters.`);
     for (const key of Object.keys(row)) if (!ROW_FIELDS.includes(key)) errors.push(`${at} has an unknown field "${key}".`);
     return errors;
 }

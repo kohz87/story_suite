@@ -13,7 +13,7 @@ import { formerNames } from './former.js';
 import { skillRow, standingOf } from './row.js';
 import { draftSkills } from './draft.js';
 import { mergeRows } from './merge-rows.js';
-import { keptRoom } from './room.js';
+import { keptWords } from './room.js';
 import { WRITE_ID, fingerprintOf, idFrom, remember, retryOf } from '../world/writes.js';
 
 const FIELDS = ['write', 'skills', 'remove', 'merge', 'reader'];
@@ -73,7 +73,7 @@ function setOne(ctx, slice, entry, result, held) {
     if (!row) {
         if (fields.name === undefined) ctx.fail('INVALID', 'A new skill needs a name.');
         const id = idFrom(ctx, 'sk', slice.skills);
-        slice.skills[id] = skillRow({ id, name: fields.name, description: fields.description ?? '', cost: fields.cost ?? 'free', rank: fields.rank ?? 0, progress: fields.progress ?? 0 });
+        slice.skills[id] = skillRow({ id, name: fields.name, description: fields.description ?? '', cost: fields.cost ?? 'free', rank: fields.rank ?? 0, progress: fields.progress ?? 0, ...keptWords(null, fields.description) });
         result.added.push(id);
         return;
     }
@@ -81,7 +81,8 @@ function setOne(ctx, slice, entry, result, held) {
     if (taken) ctx.fail('REFUSED', `The reader already has ${fields.name}.`);
     // (matched by name, the skill keeps the spelling it has)
     if (entry.id === undefined) delete fields.name;
-    slice.skills[row.id] = skillRow({ ...row, ...standingOf(row), ...fields, was: formerNames(row, fields.name ?? row.name), room: keptRoom(row, fields.description ?? row.description) });
+    slice.skills[row.id] = skillRow({ ...row, ...standingOf(row), ...fields, was: formerNames(row, fields.name ?? row.name), ...keptWords(row, fields.description ?? row.description) });
+    ctx.bring?.('skills', `/skills/${row.id}/first`);
     // (a rank or practice the reader sets is what it says, whatever replies before it are deleted)
     if (fields.rank !== undefined || fields.progress !== undefined) { ctx.absolute('skills', `/skills/${row.id}/points`); held.add(row.id); }
     result.changed.push(row.id);

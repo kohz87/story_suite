@@ -146,17 +146,17 @@ test('a story line is held to the skill\'s room; an older reply to the container
   await same(t, old, 'older');
 });
 
-test('a rank gained in the reply decides as the reply began: live, in a Continue, on Re-read, swipe and middle delete', async t => {
+test('a rank gained in the reply counts from its Continue on, as the Bag shows, and a Re-read keeps it; swipe and middle delete', async t => {
   const host = await story(t, { rank: 'Novice', progress: 99, description: WORDS });
   await host.send('I practise.', reply('You reach in.', ['~ practice Hollow — held it open | gain: 3']));
   assert.equal(limit(host), 70, 'Apprentice now');
   await host.cont(`\n\n${reply('More.', ['+ item Brick | qty: 60'])}`);
   const at = host.ctx.chat.length - 1;
   const notes = () => (summaries(host).match(/past what you can carry/g) ?? []).length;
-  assert.equal(notes(), 1, 'judged by the 50 the reply began with');
+  assert.equal(notes(), 0, 'judged by the 70 the Bag showed');
   const live = await same(t, host, 'continued');
   assert.equal((await host.sdk.reread(at)).ok, true);
-  assert.deepEqual([notes(), limit(host), await same(t, host, 're-read') === live], [1, 70, true]);
+  assert.deepEqual([notes(), limit(host), await same(t, host, 're-read') === live], [0, 70, true]);
   await host.swipe(reply('Other.', ['+ coin 1']));
   assert.equal(limit(host), 50);
   await host.st.swipeTo(at, 0);
@@ -170,19 +170,20 @@ test('a rank gained in the reply decides as the reply began: live, in a Continue
   await same(t, host, 're-read after');
 });
 
-test('a skill changed before the take in the same block: the take is judged as the reply began, live and on Re-read; the Bag follows at once; an unchanged skill is not sent along', async t => {
+test('a skill changed before the take in the same block: the take is judged as the reply began, live and on Re-read; the Bag follows at once', async t => {
   const asked = [];
-  const carry = { id: 'zz-carry', name: 'Carry', queries: { 'items.carry': (_state, args) => { if (args?.add) asked.push(args.skills); return null; } } };
+  const carry = { id: 'zz-carry', name: 'Carry', queries: { 'items.carry': (_state, args) => { if (args?.add) asked.push(args.rooms); return null; } } };
   t.mock.method(console, 'warn', () => {});
   const host = await createHost({ modules: [skillsModule, carry] });
   t.after(() => host.close());
   await host.send('Hello.', reply('The road.', ['+ item Hollow | kind: bag']));
   await setSkill(host, { rank: 'Novice', description: WORDS });
+  asked.length = 0;
   await host.send('Take.', reply('Taken.', ['+ item Tile']));
-  assert.deepEqual(asked.splice(0).filter(Boolean), []);
+  assert.deepEqual(asked.splice(0), [[{ name: 'Hollow', room: 20 }]]);
   await host.send('(OOC: change the description of Hollow to: holds 500)', reply('Done.', ['~ skill Hollow | desc: holds 500', '+ item Brick | qty: 60']));
   assert.equal(limit(host), 530, 'the Bag follows at once');
-  assert.deepEqual(asked.splice(0).map(rows => Object.values(rows)[0].description), [WORDS]);
+  assert.deepEqual(asked.splice(0), [[{ name: 'Hollow', room: 20 }]]);
   const notes = () => (summaries(host).match(/past what you can carry/g) ?? []).length;
   assert.equal(notes(), 1);
   const live = await same(t, host, 'one block');

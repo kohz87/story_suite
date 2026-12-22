@@ -26,7 +26,7 @@ export const mountRowsOf = tools => { try { const rows = tools?.query?.('mounts.
  * Each animal has `owner` (mount-owner.js, owner 15 Dec): 'party', a companion's ID when its `where` names them as rider or leader, null when
  * stabled. Only the reader's add to `capacity`, and what is loaded on a companion's is not the reader's load: `heldBy` maps each such stack
  * to that companion. `how.mountOwners: false` (a story line of a reply without the `mountOwners` mark) reads every mount with the party as the reader's.
- * `how.skillRoom: false` (one without the `skillRoom` mark) gives a container called as a skill its own carry; `how.skills`: the skill rows to read its room from.
+ * `how.skillRoom: false` (one without the `skillRoom` mark) gives a container called as a skill its own carry; `how.rooms`: the `skills.rooms` rows to use instead of the present ones.
  */
 export function readerLoad(state, tools, env, how = {}) {
     const query = (name, args) => tools?.query?.(name, args);
@@ -51,7 +51,7 @@ export function readerLoad(state, tools, env, how = {}) {
         if (owner !== 'party' && typeof stack?.id === 'string') heldBy[stack.id] = owner;
     }
     const away = stands ? stack => standOf(inv, stands, stack)?.withParty === false || heldBy[stack.id] !== undefined : null;
-    const picture = personLoad(inv, 'party', { fixed: settings.loadLimit, away, roomFor: how.skillRoom === false ? null : skillRooms(query, how.skills) });
+    const picture = personLoad(inv, 'party', { fixed: settings.loadLimit, away, roomFor: how.skillRoom === false ? null : skillRooms(query, Array.isArray(how.rooms) ? how.rooms : null) });
     if (how.legacy === true) {
         const fixed = loadLimitOf(settings.loadLimit);
         const capacity = fixed + animalsCarry(animals);
@@ -74,7 +74,7 @@ const weightOf = (add, defs) => (Array.isArray(add) ? add : []).reduce((sum, ent
     return sum + (isPlainObject(defs?.[entry?.defId]) ? weightFor(defs[entry.defId]) * qty : qty);
 }, 0);
 
-/** `items.carry { owner?, add?, stored?, riders?, legacy?, skillRoom?, skills? }`: the picture, or with `add` whether it fits ({ ok } | { ok: false, message }); only the reader's own takes are held to it. */
+/** `items.carry { owner?, add?, stored?, riders?, legacy?, skillRoom?, rooms? }`: the picture, or with `add` whether it fits ({ ok } | { ok: false, message }); only the reader's own takes are held to it. */
 export function loadAnswer(state, args, tools, env) {
     const picture = readerLoad(state, tools, env, args ?? {});
     if (!Array.isArray(args?.add)) return picture;

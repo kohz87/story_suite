@@ -16,7 +16,7 @@ export function standingOf(row) {
 }
 
 /** The stored row of a skill, with every field kept in range (a missing cost is free). */
-export function skillRow({ id, name, description = '', cost = 'free', rank = 0, progress = 0, was = [], room }) {
+export function skillRow({ id, name, description = '', cost = 'free', rank = 0, progress = 0, was = [], said, first }) {
     return {
         id,
         name: cleanText(name, MAX_NAME),
@@ -24,7 +24,8 @@ export function skillRow({ id, name, description = '', cost = 'free', rank = 0, 
         cost: costOf(cost) ?? 'free',
         points: clampRank(rank) * NEXT + (clampRank(rank) === RANK_NAMES.length - 1 ? 0 : progressOf(progress)),
         ...(was.length ? { was: [...was] } : {}),   // (its former names: former.js)
-        ...(room ? { room: { ...room } } : {}),   // (the last room its words gave, once they no longer say it: room.js)
+        ...(said ? { said: cleanText(said, MAX_DESC) } : {}),   // (the last words that gave its container a number, and an older row's first: room.js)
+        ...(first ? { first: cleanText(first, MAX_DESC) } : {}),
     };
 }
 

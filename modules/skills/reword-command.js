@@ -7,7 +7,7 @@ import { skillFields } from './fields.js';
 import { findSkill } from './state.js';
 import { draftSkills } from './draft.js';
 import { formerNames } from './former.js';
-import { keptRoom } from './room.js';
+import { keptWords } from './room.js';
 
 const FIELDS = ['skill', 'name', 'description'];
 
@@ -35,8 +35,15 @@ export function rewordSkill(ctx, payload) {
     }
     if (reworded) {
         // (rule mark skillRoom, a story's line only: words that no longer say what the skill's container holds leave it the last number read)
-        const room = ctx.cause !== 'story' || ctx.carrier?.rules?.includes('skillRoom') === true ? keptRoom(row, description) : row.room;
-        if (room) row.room = room;
+        if (ctx.cause !== 'story' || ctx.carrier?.rules?.includes('skillRoom') === true) {
+            Object.assign(row, keptWords(row, description));
+            // (what a skill made before this rule said first stays when the reply that kept it is deleted)
+            ctx.bring?.('skills', `/skills/${row.id}/first`);
+        } else {
+            // (an older reply keeps nothing: the words it gives are all the skill says)
+            delete row.said;
+            delete row.first;
+        }
         row.description = description;
     }
     const result = { skill: row.id, from, name: row.name, renamed, reworded };

@@ -286,8 +286,8 @@ export function createTransact({ store, registry, resolve, internal, internalMes
         if (typeof carrier.lines === 'function') Object.defineProperty(out, 'lines', { value: carrier.lines });
         // (the reply's state as it began, by domain: capture-each.js)
         if (typeof carrier.atStart === 'function') Object.defineProperty(out, 'atStart', { value: carrier.atStart });
-        // (the state before the whole reply, by domain: capture-each.js)
-        if (typeof carrier.beforeReply === 'function') Object.defineProperty(out, 'beforeReply', { value: carrier.beforeReply });
+        // (what the line was decided by when it was first used, and how it is kept: capture-each.js)
+        if (typeof carrier.decided?.keep === 'function') Object.defineProperty(out, 'decided', { value: carrier.decided });
         Object.defineProperty(out, 'toString', { value: () => key });
         return Object.freeze(out);
     }

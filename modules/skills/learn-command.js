@@ -7,6 +7,7 @@ import { RANK_NAMES } from './ranks.js';
 import { isRecord } from './shape.js';
 import { skillRow } from './row.js';
 import { skillFields } from './fields.js';
+import { keptWords } from './room.js';
 import { findSkill, skillsOf } from './state.js';
 import { skillCalled } from './former.js';
 import { draftSkills } from './draft.js';
@@ -40,7 +41,9 @@ export function learnSkill(ctx, payload) {
     if (skillsOf(slice).length >= MAX_SKILLS) ctx.fail('LIMITED', `The reader can keep at most ${MAX_SKILLS} skills.`);
     const id = idFrom(ctx, 'sk', slice.skills);
     if (!SKILL_ID.test(id)) ctx.fail('FAILED', 'No skill id.');
-    const row = skillRow({ id, name: fields.name, description: fields.description ?? '', cost: fields.cost ?? 'free', rank: fields.rank ?? 0 });
+    // (rule mark skillRoom, for a story's line: the words that say its container's room are kept: room.js)
+    const kept = ctx.cause !== 'story' || ctx.carrier?.rules?.includes('skillRoom') === true ? keptWords(null, fields.description) : {};
+    const row = skillRow({ id, name: fields.name, description: fields.description ?? '', cost: fields.cost ?? 'free', rank: fields.rank ?? 0, ...kept });
     slice.skills[id] = row;
     const result = { skill: id, name: row.name, rank: fields.rank ?? 0, cost: row.cost };
     if (isReader) remember(slice.writes, payload.write, fingerprint, result);

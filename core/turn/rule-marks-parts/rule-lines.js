@@ -296,7 +296,7 @@ export const RULE_LINES = Object.freeze({
     // the narrator it was no clumsy one (checks/difficulty.js, rank-pass.js, roll-command.js). A pre-roll carries it in its stored payload. Static: an older reply reads, rolls and practises as it did.
     rankTasks: () => false,
     // (owner, 22 Dec) a container of the reader's called as one of their skills holds what the skill's description and rank say ("holds 50", "20 more per rank"), as the
-    // reply began (inventory/skill-room.js, lines-parts/carry.js), and a `~ skill` line whose new words say no number keeps the last one (skills/room.js, reword-command.js).
+    // capture began, kept on the line's receipt (inventory/skill-room.js, lines-parts/carry.js), and a `~ skill` line whose new words say no number keeps the last one (skills/room.js, reword-command.js).
     // Static: an older reply's item lines count the carry the container has, and its reword keeps nothing.
     skillRoom: () => false,
 });

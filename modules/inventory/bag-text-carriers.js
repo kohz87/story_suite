@@ -6,6 +6,7 @@
 // kept, or the header a rename too, is a line error). Pure over parseBagText's answers.
 
 import { turnedLines, keptTurns } from './bag-text-turn.js';
+import { settleRooms } from './bag-text-room.js';
 import { lineDest, mountId, mountOfId } from './bag-text-ops.js';
 
 const low = text => String(text ?? '').toLowerCase();
@@ -63,9 +64,10 @@ export function leftIn(before, parsed, pairs, row) {
  * `startIds` Map start key → stack; `adds` `[{ ref, name, carry, mount }]`; `sets` `[{ stack, carry }]`; `renames` `[{ stack, name }]`;
  * `moves` the carriers' moves (bagEdit's shape); `deletes` the stacks to delete; `errors` `[{ line, message }]`. `pairs` (the item lines
  * matched, `[[start, edited]]`) tell whether a gone header still holds lines; `turned` (the start item lines a header turned into its carrier)
- * leave the lines' own changes.
+ * leave the lines' own changes. `model` (the Bag Edit model) says which carriers a skill of the reader's gives their number: the edited carriers get
+ * the number they have once saved (bag-text-room.js).
  */
-export function carrierOps(before, parsed, refOf, pairs = [], mounts = []) {
+export function carrierOps(before, parsed, refOf, pairs = [], mounts = [], model = null) {
   const start = [...before.carriers.values()].map(row => ({ ...row, stack: refOf(row) })).filter(row => row.stack);
   const startIds = new Map(start.map(row => [row.key, row.stack]));
   // (a story mount's header is a place things are loaded: `mount:<its row key>`, so a line under it knows where it is)
@@ -80,27 +82,27 @@ export function carrierOps(before, parsed, refOf, pairs = [], mounts = []) {
   let made = 0;
   for (const e of edited) ids.set(e.key, matched.get(e.key)?.stack ?? turns.turned.get(e.key)?.ref.stack ?? `new:c${made += 1}`);
   for (const row of parsed.carriers.values()) if (row.story && mountKey(row.story)) ids.set(row.key, mountId(mountKey(row.story)));
+  const { asked, errors } = settleRooms(edited, e => matched.get(e.key), model);
+  out.errors.push(...errors);
   for (const e of edited) {
     const id = ids.get(e.key);
     const s = matched.get(e.key);
     const dest = destOf(e, key => ids.get(key));
     const line = turns.turned.get(e.key);
     if (line) {
-      out.sets.push({ stack: id, carry: e.carry, ...(e.kind === 'mount' ? { mount: true } : {}) });
+      out.sets.push({ stack: id, carry: asked.get(e.key), ...(e.kind === 'mount' ? { mount: true } : {}) });
       if (e.plain !== line.name) out.renames.push({ stack: id, name: e.plain });
       if (destKey(dest) !== destKey(lineDest(line, key => startIds.get(key)))) out.moves.push({ stack: id, ...dest });
       continue;
     }
     if (!s) {
-      out.adds.push({ ref: id.slice(4), name: e.plain, carry: e.carry, mount: e.kind === 'mount' });
+      out.adds.push({ ref: id.slice(4), name: e.plain, carry: asked.get(e.key), mount: e.kind === 'mount' });
       if (destKey(dest) !== destKey({ to: 'carried', container: '' })) out.moves.push({ stack: id, ...dest });
       continue;
     }
     // ("Equipment (2)" is the name Equipment: a header still written as it opened, or as the old text wrote it, renames nothing)
     if (e.name !== s.name && e.plain !== s.plain) out.renames.push({ stack: id, name: e.plain });
-    // (a container called as a skill of yours holds what the skill says: its number is no setting of the Bag's; one renamed to something else takes its own)
-    if (e.explicit && e.carry !== s.carry && s.skill && low(e.plain) === low(s.plain)) out.errors.push({ line: e.line, message: `Line ${e.line}: ${e.name} holds ${s.carry} by your skill ${s.skill}: change the skill's description under You, not the number here.` });
-    else if (e.explicit && e.carry !== s.carry) out.sets.push({ stack: id, carry: e.carry });
+    if (asked.has(e.key)) out.sets.push({ stack: id, carry: asked.get(e.key) });
     // (yours under Carried or under your Equipment is the same: you have it)
     if (destKey(dest) !== destKey(destOf(s, key => startIds.get(key)))) out.moves.push({ stack: id, ...dest });
   }

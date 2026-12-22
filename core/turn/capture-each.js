@@ -88,9 +88,6 @@ export function createCaptureEach(s, deps) {
         if (marks.includes('youName')) carrier.you = () => pinnedName(index, base === null);
         // The reply's state as it began, read-only, by domain: a line read after the reply's own move still knows where it began (inventory reach.js).
         { const start = state; carrier.atStart = domain => start?.domains?.[domain] ?? null; }
-        // The state before the whole reply, by domain: the same in its first capture, a Continue and a Re-read (inventory lines-parts/carry.js). A reply that holds no
-        // change yet starts from the state at hand; else it is looked up, once, when a line asks.
-        { let began = readRecord(message)?.ops?.length ? undefined : state; carrier.beforeReply = domain => { if (began === undefined) began = store.before?.(index) ?? null; return began?.domains?.[domain] ?? null; }; }
         // (static mark kindGlued: "! beatDawn Gate Tally" with no kind "beatdawn" is read as "! beat Dawn Gate Tally")
         if (marks.includes('kindGlued')) lines = lines.map(line => (kindOf(line.kind, marks) ? line : ungluedLine(line, word => kindOf(word, marks)) ?? line));
         lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);
@@ -142,6 +139,11 @@ export function createCaptureEach(s, deps) {
                 if (!read.ok) found.push(problem(asNotUsed({ module: entry.moduleId, index, line: line.raw, code: read.code, message: `"${line.raw}" was not used: ${read.message}.` }, read.message)));
                 continue;
             }
+            // What a line decides by that a Re-read must not decide anew (inventory lines-parts/carry.js): `keep(value)` stores it on the line's receipt (`decided`), and
+            // the same line run again reads it (`again`: it was used before, `value`: what it kept, undefined for nothing).
+            let decided;
+            const past = again ? standingReceipts?.find(receipt => receipt?.seed === seed && receipt.line === mark) : null;
+            carrier.decided = { again: Boolean(past), value: past?.decided, keep: value => { decided = value; } };
             let result;
             try {
                 const operation = { type: `${CAPTURE_PREFIX}${entry.kind}`, payload: { ...line, kind: entry.kind, word: line.kind } };
@@ -152,7 +154,7 @@ export function createCaptureEach(s, deps) {
                 if (again && !entry.off && result?.code === 'FEATURE_OFF') result = await run({ again: true });
                 // The receipt remembers which line made it (`line`), so a Re-read can give the line its seed again.
                 // The safety net's lines are marked as its (receipt `assist`: 'now' | 'late', and the line).
-                if (result?.ok) result = { ...result, receipt: { ...result.receipt, line: mark, ...(assist ? { assist, assistLine: cutAt(line.raw, 200) } : {}) } };
+                if (result?.ok) result = { ...result, receipt: { ...result.receipt, line: mark, ...(decided === undefined ? {} : { decided }), ...(assist ? { assist, assistLine: cutAt(line.raw, 200) } : {}) } };
                 if (result?.ok && base) {
                     collected.push(...result.ops);
                     if (plan) {
