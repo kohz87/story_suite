@@ -1,7 +1,7 @@
 // Where a new place lies as the story or the reader says it (capture-parts/told-place.js): outside a town a point of its own, inside one an offset from the town.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { command, deepFreeze, makeState, placeNamed, query, queryFor } from './helpers/fake-ctx.js';
+import { command, deepFreeze, line, makeState, placeNamed, query, queryFor } from './helpers/fake-ctx.js';
 import { beforeGenerate } from '../../../modules/atlas/atlas/queries.js';
 import { toldAt } from '../../../modules/atlas/atlas/capture-parts/told-words.js';
 import { atlasTail } from '../../../modules/atlas/atlas/note-parts/tail.js';
@@ -168,4 +168,17 @@ test('a renamed anchor breaks nothing: the old name still finds it, and a loop t
     assert.equal(edit(state, 'Willow Wood', { at: '1 km west of Flats' }).ok, false);
     const run = edit(state, 'Flats', { at: '2 km east of Copse' });
     near(seen(run.state, 'Flats'), 40.2, 41.2);
+});
+
+test('a wild place told without at: is asked for each turn until a landmark line says where it lies; the reminder ends the places line', () => {
+    const tail = (state, name, feature) => atlasTail({ state: at(state, name), query: (query_, args) => queryFor(PACK)(state, query_ === 'scene.place' ? 'none' : query_, args), settings: () => ({}), chat: {}, ...(feature ? { feature } : {}) }).optional.join('\n');
+    const guessed = visit(start(), 'Copse', '', 'wild');
+    assert.match(tail(guessed, 'Copse'), /^The map does not know where Copse lies\. [^\n]*\+ landmark Copse \| at: /);
+    assert.doesNotMatch(tail(guessed, 'Copse', () => false), /does not know/);
+    const told = line(guessed, '+ landmark Copse | at: 12 km north of Sails', { ...options, carrier: { rules: ['placeAt'] } }).state;
+    assert.doesNotMatch(tail(told, 'Copse'), /does not know/);
+    assert.match(tail(told, 'Copse'), /Where places lie from Copse[^\n]* must say at: how far and which way from a known one\.$/m);
+    assert.doesNotMatch(tail(visit(start(), 'Ridge', '3 km east of Sails', 'wild'), 'Ridge'), /does not know/);
+    assert.doesNotMatch(tail(start(), 'Sails'), /does not know/);
+    assert.doesNotMatch(tail(visit(start(), 'Sails / Attic', '', 'house'), 'Sails / Attic'), /does not know/);
 });

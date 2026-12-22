@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- **The map asks where a new place lies** (owner's export of 22 Dec: `~ place Oxbow Outer Hazel-Ridge` came without `at:`). The "Where places lie" line ends each turn with a reminder of `at:`, and while the scene is at a wild place the map only guessed, the tail's first line asks for `+ landmark <place> | at: …`. Tail only: no state, no mark.
 - **Two gaps in told places** (fix check of 22 Dec). `+ landmark … | at: 1,650 km south of Place` was read as the point (1, 650); on a reply marked `placeAt` the words win. Out of town, a place told from a place that hangs from a ward now follows that ward too (told-from.js); a chain that starts from a town stays.
 - **The place line is short again** (the full test of 22 Dec): with `at:` the default static prompt had grown 68 characters, enough for the CONTEXT_SMALL notice (40 % of the context) at 8,192 tokens. The same rules in 67 fewer characters: "… | at: 12 km north of known Place as travelled, in town 300 m east of Spot (these four only if new to the map) | with: who came (the rest stay). A spot in a town is Town / Spot, own kind (…)".
 - **Arsveil-Type0 0.1.28: seven street notes no longer say "shared anchor"**: their wards have had points of their own since 0.1.26. Nothing else changed; no code reads the words.

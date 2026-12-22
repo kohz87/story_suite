@@ -8,9 +8,10 @@ import { TRIP_FEATURE, calendarOf, tripLines, tripView } from '../trip.js';
 import { TAIL_BUDGET } from './grammar.js';
 import { compassWords, kmScale, scaledMap, trustedPoint } from '../where.js';
 import { hereLine, mentionedLine, notedPlace } from './about-lines.js';
+import { THREADS_FEATURE } from '../../../time/tracker/threads.js';
 import { beastsLine } from './beasts-line.js';
 import { marketLine } from './market-line.js';
-import { PLACES_TAIL_BUDGET, placesLine } from './places-line.js';
+import { NEW_PLACE_AT, PLACES_TAIL_BUDGET, askWhere, placesLine } from './places-line.js';
 import { anchorOf, packRegions } from '../anchor.js';
 
 // Characters the line may take: Story Block estimates tokens as characters / 4.
@@ -116,8 +117,11 @@ export function atlasTail(view) {
     // What this place is and what is cheap and dear there (in the wild: what lives there), and where places lie (as the crow flies) with what the named ones are: each its own room in the part's budget; the last optional line is the first to go when the tail is full.
     const noted = notedPlace(world, here);
     const said = [view?.chat?.lastUser, view?.chat?.lastReply].filter(text => typeof text === 'string').join('\n');
-    const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4 });
-    return { lines: [], optional: [hereLine(noted), marketLine(world, here) || beastsLine(world, here), line, where, mentionedLine(world, said, noted ?? world.find(here))].filter(Boolean) };
+    const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4 - NEW_PLACE_AT.length - 1 });
+    // (a place the narrator gave no `at:` is asked for while the scene is there; the landmark line that answers is the threads feature's)
+    const canTell = typeof view?.feature !== 'function' || view.feature(THREADS_FEATURE) !== false;
+    const ask = canTell ? askWhere(world, here, pointOf) : '';
+    return { lines: [], optional: [ask, hereLine(noted), marketLine(world, here) || beastsLine(world, here), line, where && `${where} ${NEW_PLACE_AT}`, mentionedLine(world, said, noted ?? world.find(here))].filter(Boolean) };
 }
 
 /**
