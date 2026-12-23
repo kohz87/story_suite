@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: food and goods on your wagon are used up and sold again when the story says so on the road or outside a town; before, a long description of where the wagon stood could make its load out of reach.
 - Map: when you or the story name a far place, the narrator is told the way there, stop by stop with the days, before you set out; before, it could make up a road. "Bluewatch" now also means Bluewatch Village.
 - Bag: horses and carts left at one place now stand together under that place's own name, and when you are there their load is at hand; before, each had a place made of how it was, like "rested in the pen".
 - Mounts: when the story names your horse, the Bag now takes the new name and keeps its load, rider and place; the narrator's old name for it still works, also after you rename it by hand.

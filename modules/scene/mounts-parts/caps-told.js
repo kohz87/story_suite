@@ -1,6 +1,9 @@
-// The caps on what the story tells of one mount beyond its row: its description and the names it had before.
+// The caps on what the story tells of one mount beyond its row: its description, the names it had before and how much of its `where` is shown.
 
 export const MAX_DESC = 160;
 
 /** How many names a mount had before are remembered, the newest first. */
 export const MAX_WAS = 4;
+
+/** What is shown of a `where` (the narrator's line, the Bag, a summary), and what a reply without the `mountWhole` mark kept of it. */
+export const WHERE_SHOWN = 80;

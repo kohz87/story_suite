@@ -67,6 +67,7 @@
 // And for the new rule mark `mountTold` of 23 Dec (state hashes, by script; with the mark left out every old hash matched), then the mount line's name:, desc: and age: words, by script in place.
 // And for the new rule mark `absentGift` of 23 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule mark `mountPlace` of 23 Dec (state hashes, by script; with the mark left out every old hash matched), then the mount line's words for `where:` and `condition:`, by script in place.
+// And for the new rule mark `mountWhole` of 23 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

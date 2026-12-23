@@ -1013,10 +1013,13 @@ where?, carry?, desc?, age? })` (the reader's pencil, `ui` only, on the latest r
 names stay in `was` and a story line by one finds it (a present name wins; one that two rows had finds none). `Grey filly (Sleet)` and `Sleet (grey filly)`
 mean the known row and name it when the other part is a proper name. `desc:` (`note:`, `look:`; 160 characters, the last one stands) and `age:` (`4`, `19
 months`, `about 6`; animals only) are kept as `desc` and `age`, a birth date in the story's calendar, or the months told while the story has no date.
-Where a mount with nobody stands is worked out from its `where`, which stays as written: a place the story knows (left things, caps, bases, the scene, the map, the
+Where a mount with nobody stands is worked out from its `where`, which stays as written (200 characters are kept, 80 are shown and told; one kept cut inside the
+scene's place's name, `… the bank of Otterbri…`, names it): a place the story knows (left things, caps, bases, the scene, the map, the
 packs), a town with a telling word of its only fitting spot (`rested inside the east-wall pen in Tarn` is `Tarn / East-Wall Meadows`), else the words after the last
 at, in, inside or outside. One whose place is the scene's is with the party. For a story line this, and `(named Sleet, …)` or `(now called Sleet)` in the `where` as a
-rename, are under the rule mark `mountPlace`. The narrator's tail line,
+rename, are under the rule mark `mountPlace`. Rule mark `mountWhole` (a reply without it keeps 80 characters and reads a cut one as it did): a `- item` line, or a
+`~ item` line with a count or note, whose `on:` names the mount that very item lies on changes that load wherever the mount stands, with no carry limit there and nothing
+moved; not somebody else's animal, nor with `in:`, `from:` or `left at:`. `+ item … | on:` still needs the mount at hand. The narrator's tail line,
 only while there is a mount: `Mounts: Grey Mare (horse, 35 km/day, ridden by Wessel); Burr (mule, 25 km/day, tired, led)`. Rows of one kind and pace that are
 with the party and say no more than who rides (an empty `where`, `with the party`, `ridden by …` or a list of members only) are said once,
 `horse ×5 (35 km/day) with the party (Wessel): Grey Mare, Guild remounts ×4`, as are rows left at one same `where`; a row with a condition keeps its own entry.

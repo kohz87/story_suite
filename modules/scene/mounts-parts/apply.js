@@ -5,7 +5,8 @@ import { escapeKey } from '../../../core/ops.js';
 import { MAX_ROWS } from './caps-count.js';
 import { paceOfKind } from './pace.js';
 import { nameKey, rowKey } from './shared-keys.js';
-import { MAX_WAS } from './caps-told.js';
+import { MAX_WAS, WHERE_SHOWN } from './caps-told.js';
+import { trimText } from '../names.js';
 import { ageClock, ageShown, ageTold, isCart } from './age.js';
 import { mountOnceNamed } from './known-name.js';
 
@@ -89,7 +90,7 @@ export function apply(ctx, { match, rename: to = null, kind, count, pace, condit
     setAge(ctx, row, age, notes);
     const ageWords = () => ageShown(row, ageClock((name, args) => ctx.query(name, args)));
     const changed = FIELDS.filter(field => row[field] !== before[field]);
-    const parts = changed.filter(field => field !== 'name').map(field => (field === 'pace' ? `${row.pace} km/day` : field === 'count' ? `×${row.count}` : field === 'carry' ? (row.carry ? `carry ${row.carry}` : fill(M.cleared, { field })) : field === 'desc' ? row.desc ?? fill(M.cleared, { field: 'description' }) : field === 'age' ? ageWords() || fill(M.cleared, { field }) : row[field] || fill(M.cleared, { field })));
+    const parts = changed.filter(field => field !== 'name').map(field => (field === 'pace' ? `${row.pace} km/day` : field === 'count' ? `×${row.count}` : field === 'carry' ? (row.carry ? `carry ${row.carry}` : fill(M.cleared, { field })) : field === 'desc' ? row.desc ?? fill(M.cleared, { field: 'description' }) : field === 'age' ? ageWords() || fill(M.cleared, { field }) : field === 'where' && row.where ? trimText(row.where, WHERE_SHOWN) : row[field] || fill(M.cleared, { field })));
     const rename = changed.includes('name') ? fill(M.renamed, { old: before.name, name: row.name }) : '';
     return {
         summary: changed.length ? `${[rename, parts.length ? `${row.name}: ${parts.join(', ')}` : ''].filter(Boolean).join('; ')}.` : fill(M.same, { name: row.name }),

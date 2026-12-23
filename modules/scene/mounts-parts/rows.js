@@ -7,6 +7,8 @@ import { isPlainObject } from '../domains/common.js';
 import { DEFAULT_PACE, WALK_PACE } from './pace.js';
 import { ridersOf } from './riders.js';
 import { ageClock, ageShown } from './age.js';
+import { trimText } from '../names.js';
+import { WHERE_SHOWN } from './caps-told.js';
 import { samePlace } from '../../inventory/reach.js';
 import { cutAt } from '../../../core/text.js';
 
@@ -95,8 +97,10 @@ export function mountsTail(state, crew = [], query = null) {
     const place = state?.domains?.scene?.place?.name ?? '';
     const spots = knownSpots(state.domains, query);
     const groups = new Map();
-    for (const row of rows) {
-        const { withParty, place: at } = standing(row.where, { here: place, crew, spots });
+    for (const whole of rows) {
+        const { withParty, place: at } = standing(whole.where, { here: place, crew, spots });
+        // (where it stands is read from the whole of it; the line tells its start)
+        const row = { ...whole, where: trimText(whole.where, WHERE_SHOWN) };
         const key = JSON.stringify([foldKey(row.kind), row.pace, withParty ? null : row.where]);
         if (!groups.has(key)) groups.set(key, { withParty, seen: withParty || samePlace(place, at), rows: [] });
         groups.get(key).rows.push(row);

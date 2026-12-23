@@ -5,6 +5,8 @@ import { foldKey } from '../../../core/text.js';
 import { CORE_FEATURE } from '../../../core/features.js';
 import { labelOf } from '../../scene/domains/common.js';
 import { cleanName, resolveDef } from '../../scene/names.js';
+import { MAX_WHERE } from '../../scene/mounts-parts/caps-text.js';
+import { WHERE_SHOWN } from '../../scene/mounts-parts/caps-told.js';
 import { captureMount } from '../../scene/mounts-parts/capture.js';
 import { namesMember } from '../../scene/mounts-parts/riders.js';
 import { mountOnceNamed } from '../../scene/mounts-parts/known-name.js';
@@ -43,17 +45,18 @@ export function asMountLine(ctx, inv, line, name) {
     const query = (ask, args) => ctx.query(ask, args);
     const ours = to => Boolean(to) && namesMember(to, partyNames(query, { persona: false }));
     const left = label('left at');
+    const leftAt = left ? stabledAt(left, marked(ctx, 'mountWhole') ? MAX_WHERE : WHERE_SHOWN) : '';
     const to = label('to');
     if (line.op === '-') {
         // (part of a string left or given: which of them cannot be said on one entry)
         if (qty > row.count || (qty < row.count && (left || ours(to)))) return null;
-        if (left) return move('~', { where: stabledAt(left) });
+        if (left) return move('~', { where: leftAt });
         if (ours(to)) return move('~', { where: `led by ${to}` });
         // (one of a string: the others stay)
         return qty < row.count ? move('~', { count: String(row.count - qty) }) : move('-');
     }
     if (!gain && !(line.op === '+' && qty === 1 && label('from')) && !(line.op === '~' && mountMark(line).mount)) return null;
-    if (left) return move('~', { where: stabledAt(left) });
+    if (left) return move('~', { where: leftAt });
     if (ours(to)) return move('~', { where: `led by ${to}` });
     if (line.op === '+' && standsOf({ domains: { scene } }, query, true, spotsFor(ctx, inv)).get(key)?.withParty === false) return move('~', { where: 'with the party' });
     if (held) move('~');

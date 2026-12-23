@@ -5,6 +5,8 @@
 import { spotWords } from './known-spots.js';
 import { placeWords } from './mount-load.js';
 import { saidAt } from './said-at.js';
+import { trimText } from '../scene/names.js';
+import { WHERE_SHOWN } from '../scene/mounts-parts/caps-told.js';
 
 const COMPASS = new Set(['north', 'south', 'east', 'west', 'northern', 'southern', 'eastern', 'western', 'upper', 'lower', 'outer', 'inner', 'old', 'new', 'great', 'little', 'main', 'back', 'front', 'side']);
 const COMMON = new Set(['gate', 'wall', 'yard', 'stable', 'square', 'market', 'street', 'lane', 'road', 'house', 'hall', 'inn', 'tavern', 'camp', 'dock', 'quay', 'wharf', 'bridge', 'tower', 'mill', 'farm', 'shop', 'shed', 'barn', 'pen', 'paddock', 'field', 'green', 'post', 'court', 'room', 'and', 'of', 'at', 'in', 'by', 'with', 'for', 'on', 'to', 'its', 'their', 'his', 'her']);
@@ -107,7 +109,7 @@ export function spotOf(where, known) {
         const all = mentions(text, known);
         let n = all.findLastIndex(each => FIRM.test(text.slice(0, each.start)));
         if (n < 0) n = all.length - 1;
-        if (n < 0) return { place: phraseOf(text), somewhere: false };
+        if (n < 0) return { place: trimText(phraseOf(text), WHERE_SHOWN), somewhere: false };
         // ("the Drag-Shoe in Frostgate": both are known, the first is where it stands)
         while (n > 0 && LINK.test(text.slice(all[n - 1].end, all[n].start)) && (all[n - 1].town === null || all[n - 1].town === spotWords(all[n].name).join(' '))) n -= 1;
         // ("Bluewatch / North Ditch", a spot of its own though only the town is known)

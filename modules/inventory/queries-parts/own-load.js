@@ -28,6 +28,7 @@ export const mountRowsOf = tools => { try { const rows = tools?.query?.('mounts.
  * stabled. Only the reader's add to `capacity`, and what is loaded on a companion's is not the reader's load: `heldBy` maps each such stack
  * to that companion. `how.mountOwners: false` (a story line of a reply without the `mountOwners` mark) reads every mount with the party as the reader's.
  * `how.mountPlaces: false` (one without the `mountPlace` mark) reads a mount's place from its words alone, not from the places the story knows.
+ * `how.mountCuts: false` (one without the `mountWhole` mark) reads a `where` cut inside the scene's place's name as another place.
  * `how.skillRoom: false` (one without the `skillRoom` mark) gives a container called as a skill its own carry; `how.rooms`: the `skills.rooms` rows to use instead of the present ones.
  */
 export function readerLoad(state, tools, env, how = {}) {
@@ -42,7 +43,7 @@ export function readerLoad(state, tools, env, how = {}) {
     // (the owner is read from the names held in the chat only, as the Bag reads it, so the live persona name never changes it)
     const who = split ? { party: partyNames(query, { persona: false }), people: membersOf(query, { withAway: true }) } : null;
     const ownerOf = where => (who ? mountOwnerOf(where, who) : 'party');
-    const spots = rows.length && how.mountPlaces !== false && how.legacy !== true ? knownSpots(state.domains, query) : null;
+    const spots = rows.length && how.mountPlaces !== false && how.legacy !== true ? { ...knownSpots(state.domains, query), ...(how.mountCuts === false ? { cuts: false } : {}) } : null;
     const animals = animalsOf(rows, { place: state?.domains?.scene?.place?.name ?? '', crew, spots }).map(animal => ({ ...animal, owner: animal.withParty ? ownerOf(animal.where) : null }));
     // (a stabled mount's load is at its place: what is on it weighs nothing on the reader)
     const inv = state?.domains?.inventory;
@@ -80,7 +81,7 @@ const weightOf = (add, defs) => (Array.isArray(add) ? add : []).reduce((sum, ent
     return sum + (isPlainObject(defs?.[entry?.defId]) ? weightFor(defs[entry.defId]) * qty : qty);
 }, 0);
 
-/** `items.carry { owner?, add?, stored?, riders?, legacy?, skillRoom?, mountPlaces?, rooms? }`: the picture, or with `add` whether it fits ({ ok } | { ok: false, message }); only the reader's own takes are held to it. */
+/** `items.carry { owner?, add?, stored?, riders?, legacy?, skillRoom?, mountPlaces?, mountCuts?, rooms? }`: the picture, or with `add` whether it fits ({ ok } | { ok: false, message }); only the reader's own takes are held to it. */
 export function loadAnswer(state, args, tools, env) {
     const picture = readerLoad(state, tools, env, args ?? {});
     if (!Array.isArray(args?.add)) return picture;

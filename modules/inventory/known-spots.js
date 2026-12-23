@@ -79,7 +79,10 @@ export function knownSpots({ scene, inventory, atlas }, query = null) {
 
 /** The known places for a story line or a command (`inventory` the draft when there is one), or null for a line of a reply without the `mountPlace` mark: it reads as it did. */
 export function spotsFor(ctx, inventory = null) {
-    if (ctx.cause === 'story' && !ctx.carrier?.rules?.includes('mountPlace')) return null;
+    const old = mark => ctx.cause === 'story' && !ctx.carrier?.rules?.includes(mark);
+    if (old('mountPlace')) return null;
     const read = name => { try { return ctx.read(name); } catch { return null; } };
-    return knownSpots({ scene: read('scene'), inventory: inventory ?? read('inventory'), atlas: read('atlas') }, (name, args) => ctx.query(name, args));
+    const spots = knownSpots({ scene: read('scene'), inventory: inventory ?? read('inventory'), atlas: read('atlas') }, (name, args) => ctx.query(name, args));
+    // (a reply without the `mountWhole` mark reads a where cut inside a name as it did: mount-stand.js)
+    return old('mountWhole') ? { ...spots, cuts: false } : spots;
 }

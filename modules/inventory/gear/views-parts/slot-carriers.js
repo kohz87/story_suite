@@ -3,6 +3,8 @@
 // (left behind, no seat free, bound to someone) are read from these rows; the commands (mounts.ride, inventory.bag) say them too.
 
 import { ridersOf } from '../../../scene/mounts-parts/riders.js';
+import { WHERE_SHOWN } from '../../../scene/mounts-parts/caps-told.js';
+import { trimText } from '../../../scene/names.js';
 import { kindCarry } from '../carry-parts/mount-kinds.js';
 import { bagLike } from '../carry-parts/bag-like.js';
 import { BAG_PLACE } from '../../state-parts/carry.js';
@@ -18,7 +20,7 @@ export function slotCarriers({ owner, stacks, defs, mounts, away, names, carryOf
     const who = fold(names(owner) || owner);
     const rows = (Array.isArray(mounts) ? mounts : []).filter(row => row && typeof row.name === 'string').map(row => ({
         name: row.name, kind: String(row.kind ?? ''), pace: whole(row.pace, 0), count: whole(row.count, 1),
-        carry: whole(row.carry, kindCarry(row.kind)) * whole(row.count, 1), riders: ridersOf(row.where, crew), withParty: !away.has(row.name), where: String(row.where ?? '').trim(),
+        carry: whole(row.carry, kindCarry(row.kind)) * whole(row.count, 1), riders: ridersOf(row.where, crew), withParty: !away.has(row.name), where: trimText(row.where, WHERE_SHOWN),
     }));
     const ridden = rows.find(row => row.riders.some(name => fold(name) === who)) ?? null;
     const packs = stacks.filter(stack => bagLike(defs[stack.def], carryOf(defs[stack.def]) ?? 0)).map(stack => ({
