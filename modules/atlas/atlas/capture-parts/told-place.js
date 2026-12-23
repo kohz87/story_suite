@@ -7,8 +7,8 @@ import { revOf } from '../domain.js';
 import { anchorPlace, townOf } from '../told-from.js';
 import { kmScale, trustedPoint } from '../where.js';
 import { packPlace, worldOf } from '../world.js';
-import { toldDistance } from './told-distance.js';
-import { stepOf, toldAt } from './told-words.js';
+import { lessTown, toldDistance } from './told-distance.js';
+import { stepOf, toldAt, wayOf } from './told-words.js';
 
 /** The most characters of the words that are kept. */
 export const MAX_TOLD = 120;
@@ -21,7 +21,7 @@ const round6 = value => Math.round(value * 1e6) / 1e6;
 
 // The words as they are kept and shown: without "about", or a full stop that is no part of the name.
 export function plainWords(text, from) {
-    const plain = toldDistance(text).plain;
+    const plain = toldDistance(text)?.plain ?? lessTown(text);
     return [from.name, ...(from.aliases ?? [])].some(name => name.endsWith('.')) ? plain : plain.replace(/\s*\.$/, '');
 }
 
@@ -35,20 +35,32 @@ function leansOn(world, place, id, seen = new Set()) {
     return leansOn(world, town, id, seen) || (Boolean(said) && leansOn(world, anchorPlace(world, said.of, town), id, seen));
 }
 
+// "north side of the square" in a town, with no distance: a short way that way, km.
+const SIDE_KM = 0.15;
+const SIDE = /^(?:on\s+|at\s+)?(?:the\s+)?(\S+(?:\s\S+)?)\s+(?:side|end|edge|corner|part|quarter)\s+of\s+(\S.*)$/i;
+function sideOf(text) {
+    const match = lessTown(text).match(SIDE);
+    const way = match ? wayOf(match[1].replace(/ern$/i, '')) : null;
+    return way ? { km: SIDE_KM, way, of: match[2].trim() } : null;
+}
+
 /**
  * Puts the atlas place `place` (a draft) where `words` say; returns '' when it did, else why not, in plain words (nothing is changed then).
- * `reader`: the reader said it, so the point is known whatever it was told from; the story's is known only when the anchor's is.
+ * `reader`: the reader said it, so the point is known whatever it was told from; the story's is known only when the anchor's is. In a town the story may also
+ * tell it from a thing the map has not ("150 m north of the top lock") or say only its side: it is put that way from the town's point, as a guess, with its words.
  */
 export function tellPlace(ctx, atlas, pack, place, words, { reader = false } = {}) {
     const text = String(words ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_TOLD);
-    const said = toldAt(text);
+    const side = !reader && place.parent ? sideOf(text) : null;
+    const said = toldAt(text) ?? side;
     if (!said) return `"${text}" cannot be read as where a place lies: write it like 300 m east of Lockhead, or 12 km north of Thousand Sails.`;
     const map = mapSettings(typeof ctx?.settings === 'function' ? ctx.settings()?.map : undefined);
     // (with each spot where it is now: one told from a ward that was moved since lies by that ward)
     const world = worldOf(atlas, pack, map);
     const self = world.find(place.id);
     const town = townOf(world, self);
-    const from = anchorPlace(world, said.of, town);
+    const named = anchorPlace(world, said.of, town);
+    const from = named ?? (!reader && place.parent ? town : null);
     if (!from) return `There is no place called "${said.of.replace(/\s*\.$/, '')}" on the map.`;
     if (from.id === self.id) return `${self.name} cannot be told from itself.`;
     if (leansOn(world, from, self.id)) return `${from.name} is itself told from ${self.name}: tell where one of them lies from another place.`;
@@ -66,7 +78,7 @@ export function tellPlace(ctx, atlas, pack, place, words, { reader = false } = {
     const vouched = entry => !entry.guessed && Boolean(trustedPoint(entry, { atlas, world, packHas }));
     // (inside a town it is the way from the town that counts: the town itself, or a known spot of it, whatever the town's own point is worth)
     const near = saved && (from.id === saved.id || (townOf(world, from)?.id === saved.id && !from.guessed));
-    const known = reader || near || (vouched(from) && (!saved || vouched(saved)));
+    const known = reader || (Boolean(named) && !side && (near || (vouched(from) && (!saved || vouched(saved)))));
     Object.assign(place, { x: round6(point.x), y: round6(point.y), told: plainWords(text, from) });
     if (saved) place.off = { dx: round6(point.x - saved.x), dy: round6(point.y - saved.y) };
     else delete place.off;

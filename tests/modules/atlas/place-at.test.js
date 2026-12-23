@@ -58,6 +58,21 @@ test('a wild place lies the told way from a known one, and so does the next camp
     }
 });
 
+test('"in town" before the distance is passed over; a thing the map has not, or only a side, puts a spot that way from the town as a guess with its words', () => {
+    let state = visit(start(), 'Sails / Rag Barge', 'in town 300 m east of Lockhead', 'barge');
+    near(seen(state, 'Sails / Rag Barge'), 40.13, 40.2);
+    assert.deepEqual([seen(state, 'Sails / Rag Barge').told, placeNamed(state, 'Sails / Rag Barge').auto], ['300 m east of Lockhead', undefined]);
+    assert.deepEqual(['in the town, 300 m east of X', 'in Sails, 300 m east of X', 'in town: 300 m east of X'].map(toldAt), Array(3).fill({ km: 0.3, way: 'e', of: 'X' }));
+    state = visit(state, 'Sails / Tap House', 'in town 200 m north of the top lock', 'tavern');
+    near(seen(state, 'Sails / Tap House'), 40, 40.02);
+    assert.deepEqual([seen(state, 'Sails / Tap House').told, placeNamed(state, 'Sails / Tap House').auto], ['200 m north of the top lock', true]);
+    state = visit(state, 'Sails / Watch', 'in town north side of the square', 'building');
+    near(seen(state, 'Sails / Watch'), 40, 40.015);
+    assert.deepEqual([seen(state, 'Sails / Watch').told, placeNamed(state, 'Sails / Watch').auto], ['north side of the square', true]);
+    // (the reader's own words must name a place the map has)
+    assert.equal(edit(state, 'Sails / Watch', { at: '200 m north of the top lock' }).ok, false);
+});
+
 test('told from a guessed camp it lies the told way, but nothing vouches for it', () => {
     let state = visit(start(), 'Copse', '', 'wild');
     const from = seen(state, 'Copse');

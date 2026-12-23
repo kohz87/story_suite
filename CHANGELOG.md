@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: a new place inside a town goes where the story says again, such as "in town 120 m east of the Watchhouse"; before, words that began with "in town" were passed over and the spot was a guess.
 - Bag: a wagon you left in another town, or one stolen, impounded or ridden off, no longer gives its goods when the story uses some up; if the story uses more than you carry, the rest comes off your wagon in town.
 - Bag: when the story takes something off your wagon, it now leaves the wagon; before, new ones appeared and the wagon kept its own.
 - The narrator is now told what your wagon carries while it is parked elsewhere in the same town.
