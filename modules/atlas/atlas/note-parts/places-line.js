@@ -5,15 +5,12 @@
 import { mapSettings } from '../../places.js';
 import { parentOf } from '../parent.js';
 import { compassWords } from '../where.js';
+import { namedPlaces } from './named-places.js';
 
 /** The line's room in tokens (characters / 4), after the routes in the atlas's tail. */
 export const PLACES_TAIL_BUDGET = 100;
 
 const MAJOR = new Set(['capital', 'city']);
-// Text folded for finding a name in it: every run of characters other than letters and digits one space; the case is kept, so a name counts
-// only as written with its capital ("we rest at dawn" is not the village Rest).
-const fold = text => ` ${String(text ?? '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
-const proper = name => /^\p{Lu}/u.test(name.trim());
 
 /** "about 70 km", rounded as a traveller would say it (to 1 km under 20, 5 under 100, 10 under 1,000, then 50). */
 export function aboutKm(km) {
@@ -21,26 +18,10 @@ export function aboutKm(km) {
     return `about ${(Math.max(1, Math.round(km / step) * step)).toLocaleString('en-US')} km`;
 }
 
-// The places `said` names, in the order it first names them: a place's name or one of its other names, whole words with the capital, at least
-// 3 letters; an other name two places share names neither. A town's part ("Shackles City / Veil Market") is not looked for: the town is.
-function namedIn(said, places) {
-    const text = fold(said);
-    if (!text.trim()) return [];
-    const owners = new Map();
-    for (const place of places) for (const alias of new Set((place.aliases ?? []).map(fold))) owners.set(alias, (owners.get(alias) ?? 0) + 1);
-    const found = [];
-    for (const place of places) {
-        if (place.name.includes('/')) continue;
-        let first = -1;
-        for (const name of [place.name, ...(place.aliases ?? [])]) {
-            const folded = fold(name);
-            if (folded.trim().length < 3 || !proper(name) || (name !== place.name && owners.get(folded) > 1)) continue;
-            const at = text.indexOf(folded);
-            if (at >= 0 && (first < 0 || at < first)) first = at;
-        }
-        if (first >= 0) found.push({ place, first });
-    }
-    return found.sort((a, b) => a.first - b.first).map(entry => entry.place);
+// The places `said` names (named-places.js). A town's part written in full ("Shackles City / Veil Market") tells of the town; by its own other name alone it is left out.
+function namedIn(world, said) {
+    const towns = namedPlaces(world, said).map(({ place, alias }) => (!place.name.includes('/') ? place : alias ? null : world.find(place.name.split('/')[0].trim())));
+    return [...new Set(towns.filter(Boolean))];
 }
 
 // "Rag Barge 300 m east": the known spots of the town the scene is in, nearest first, at most five, so a distance once told stays the same.
@@ -94,7 +75,7 @@ export function placesLine(world, here, { said = '', map, pointOf, scale = null,
         const plane = (place.layer || '') !== layer ? ` (${place.layer || 'surface'})` : '';
         return { place, km: km ?? units, way, text: `${place.name}${plane} ${km === null ? '' : `${aboutKm(km)} `}${way}` };
     };
-    const named = namedIn(said, others).map(item).filter(Boolean);
+    const named = namedIn(world, said).filter(place => others.includes(place)).map(item).filter(Boolean);
     const shown = new Set(named.map(entry => entry.place.id));
     const nearestEachWay = new Map();
     for (const place of sameLayer) {

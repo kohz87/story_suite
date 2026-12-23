@@ -13,13 +13,15 @@ import { beastsLine } from './beasts-line.js';
 import { marketLine } from './market-line.js';
 import { NEW_PLACE_AT, askWhere } from './ask-place.js';
 import { PLACES_TAIL_BUDGET, placesLine } from './places-line.js';
+import { wayLine } from './way-line.js';
 import { anchorOf, packRegions } from '../anchor.js';
 
 // Characters the line may take: Story Block estimates tokens as characters / 4.
 const MAX_CHARS = TAIL_BUDGET * 4;
 
 const settingsOf = view => (typeof view?.settings === 'function' ? view.settings() : view?.settings) ?? {};
-const packOf = view => packWorld(typeof view?.query === 'function' ? (name, args) => view.query(name, args) : null);
+const queryOf = view => (typeof view?.query === 'function' ? (name, args) => view.query(name, args) : null);
+const packOf = view => packWorld(queryOf(view));
 // The world-events switch, read by name (the world module's feature; off when the host cannot say).
 function worldEventsOn(view) {
     try { return typeof view?.feature === 'function' && view.feature('story-director.world-events') === true; } catch { return false; }
@@ -112,7 +114,7 @@ export function atlasTail(view) {
     let line = routesLine(world, here, { map, pointOf });
     // World events on (LAB2-3): a place with no routes of its own the story made (a tavern) gives the routes of the pack place it stands for (anchor.js), as the news and conditions do.
     if (!line && worldEventsOn(view)) {
-        const anchor = anchorOf(world, atlas, packOf(view), here, { region: scenePlace(view).region, regions: packRegions(typeof view?.query === 'function' ? (name, args) => view.query(name, args) : null) });
+        const anchor = anchorOf(world, atlas, packOf(view), here, { region: scenePlace(view).region, regions: packRegions(queryOf(view)) });
         if (anchor?.name && anchor.via !== 'pack') line = routesLine(world, anchor.name, { map, pointOf });
     }
     // What this place is and what is cheap and dear there (in the wild: what lives there), and where places lie (as the crow flies) with what the named ones are: each its own room in the part's budget; the last optional line is the first to go when the tail is full.
@@ -122,22 +124,27 @@ export function atlasTail(view) {
     // (a place the narrator gave no `at:` is asked for while the scene is there; the landmark line that answers is the threads feature's)
     const canTell = typeof view?.feature !== 'function' || view.feature(THREADS_FEATURE) !== false;
     const ask = canTell ? askWhere(world, here, pointOf) : '';
-    return { lines: [], optional: [ask, hereLine(noted), marketLine(world, here) || beastsLine(world, here), line, where && `${where} ${NEW_PLACE_AT}`, mentionedLine(world, said, noted ?? world.find(here))].filter(Boolean) };
+    // (the way to a far place just named: before the trip there is on, whose own line then tells it)
+    const { now, shown } = tripNow(view);
+    const way = wayLine(world, here, said, { atlas, pack, query: queryOf(view), map, pointOf, now, trip: shown });
+    return { lines: [], optional: [ask, hereLine(noted), marketLine(world, here) || beastsLine(world, here), line, way, where && `${where} ${NEW_PLACE_AT}`, mentionedLine(world, said, noted ?? world.find(here))].filter(Boolean) };
+}
+
+// The trip that is on, `{ now, shown }`: the story minute and trip.js tripView's (null for none); both null while trips are off or the clock is not set.
+function tripNow(view) {
+    const none = { now: null, shown: null };
+    const atlas = view?.state?.domains?.atlas;
+    if (!atlas?.trips || (typeof view?.feature === 'function' && view.feature(TRIP_FEATURE) === false)) return none;
+    const query = queryOf(view);
+    let asked = null;
+    try { asked = query ? query('director.time', {}) : null; } catch { asked = null; }
+    const minutes = Number.isSafeInteger(asked?.minutes) ? asked.minutes : view?.state?.domains?.director?.time?.minutes;
+    if (!Number.isSafeInteger(minutes)) return none;
+    return { now: minutes, shown: tripView(atlas, { now: minutes, here: scenePlace(view).name, calendar: calendarOf(query) }) };
 }
 
 /**
  * The trip's tail lines (a context part under feature `story-director.trip`): while a trip is on, "On the road: …", and when a stage's
  * arrival has passed and the story has not moved the place, the cue to write `~ place` (trip.js `tripLines`). `{ lines, optional }`.
  */
-export function tripTail(view) {
-    const none = { lines: [], optional: [] };
-    const atlas = view?.state?.domains?.atlas;
-    if (!atlas?.trips || (typeof view?.feature === 'function' && view.feature(TRIP_FEATURE) === false)) return none;
-    const query = typeof view?.query === 'function' ? (name, args) => view.query(name, args) : null;
-    let asked = null;
-    try { asked = query ? query('director.time', {}) : null; } catch { asked = null; }
-    const minutes = Number.isSafeInteger(asked?.minutes) ? asked.minutes : view?.state?.domains?.director?.time?.minutes;
-    if (!Number.isSafeInteger(minutes)) return none;
-    const shown = tripView(atlas, { now: minutes, here: scenePlace(view).name, calendar: calendarOf(query) });
-    return { lines: tripLines(shown), optional: [] };
-}
+export const tripTail = view => ({ lines: tripLines(tripNow(view).shown), optional: [] });

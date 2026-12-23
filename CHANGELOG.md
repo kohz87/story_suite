@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: when you or the story name a far place, the narrator is told the way there, stop by stop with the days, before you set out; before, it could make up a road. "Bluewatch" now also means Bluewatch Village.
 - Bag: horses and carts left at one place now stand together under that place's own name, and when you are there their load is at hand; before, each had a place made of how it was, like "rested in the pen".
 - Mounts: when the story names your horse, the Bag now takes the new name and keeps its load, rider and place; the narrator's old name for it still works, also after you rename it by hand.
 - Mounts: a horse, mule or cart now has a description, and an animal an age that grows with the story's date; the Bag shows both under its name and its Edit changes them.

@@ -4,6 +4,7 @@
 
 import { nearestByName } from '../by-name.js';
 import { cleanAbout } from '../domain.js';
+import { namedPlaces } from './named-places.js';
 
 const HERE_CHARS = 360;
 const NAMED_CHARS = 420;
@@ -29,39 +30,10 @@ export function hereLine(place) {
     return text ? `${head}${text}${text.endsWith('…') ? '' : '.'}` : '';
 }
 
-const wordsOf = text => String(text ?? '').match(/[\p{L}\p{N}]+/gu) ?? [];
-
-// The places `said` names, in the order it first names them: whole words, the case kept, the longest name at each spot ("Auvoth Depths" is not Auvoth).
-// An other name two places share names neither, and one of a single word does not count where it starts a sentence ("Shackles clinked").
-function mentioned(said, world) {
-    const names = new Map();
-    const add = (name, place, alias) => {
-        const words = wordsOf(name);
-        if (!/^\p{Lu}/u.test(name.trim()) || words.join(' ').length < 3) return;
-        const list = names.get(words[0]) ?? names.set(words[0], []).get(words[0]);
-        const same = list.find(entry => entry.key === words.join(' '));
-        if (!same) list.push({ key: words.join(' '), words, place, alias });
-        else if (same.alias && !alias) Object.assign(same, { place, alias });
-        else if (same.alias && same.place !== place) same.place = null;
-    };
-    for (const place of world.places) add(place.name, place, false);
-    for (const place of world.places) for (const alias of place.aliases ?? []) add(alias, place, true);
-    const tokens = [...said.matchAll(/[\p{L}\p{N}]+/gu)];
-    const starts = i => i === 0 || /[.!?\n"“*:]/.test(said.slice(tokens[i - 1].index + tokens[i - 1][0].length, tokens[i].index));
-    const found = new Set();
-    for (let i = 0; i < tokens.length; i += 1) {
-        const fits = (names.get(tokens[i][0]) ?? []).filter(entry => entry.words.every((word, n) => tokens[i + n]?.[0] === word)).sort((a, b) => b.words.length - a.words.length)[0];
-        if (!fits) continue;
-        if (fits.place && !(fits.alias && fits.words.length === 1 && starts(i))) found.add(fits.place);
-        i += fits.words.length - 1;
-    }
-    return [...found];
-}
-
 /** "Mentioned: Coinwater — Mint town on the Ledger · Auvoth — Guild city." or '': at most three places `said` names, a town's part by its own name too; never `here` or a hidden place. */
 export function mentionedLine(world, said, here) {
     let text = '';
-    const list = mentioned(String(said ?? ''), world).filter(place => !place.hidden && place.id !== here?.id && cleanAbout(place.note));
+    const list = namedPlaces(world, said).filter(({ sure }) => sure).map(({ place }) => place).filter(place => !place.hidden && place.id !== here?.id && cleanAbout(place.note));
     for (const place of list.slice(0, MAX_NAMED)) {
         const item = `${place.name} — ${told(place, NOTE_CHARS)}`;
         const next = text ? `${text} · ${item}` : `Mentioned: ${item}`;

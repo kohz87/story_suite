@@ -9,10 +9,11 @@
 // moves Story Block's place: when a leg's arrival passes, the narrator is asked to write the `~ place` line (trip.js `tripLines`).
 // A line the rules cannot use fails with a plain sentence, which Story Block keeps in its problems list; nothing is saved for it.
 
-import { DEFAULT_MAP, DEFAULT_PACES, mapSettings, parseLocation } from '../places.js';
+import { DEFAULT_MAP, mapSettings, parseLocation } from '../places.js';
 import { MAX_NAME, cleanName, revOf } from './domain.js';
 import { MAX_DELAYS, MAX_DELAY_DAYS, MAX_LEGS, basePace, goKeyOf, modeOf, modeWords, planTrip, positionOf, startOf, tripOf } from './trip.js';
 import { packRegions } from './anchor.js';
+import { mountPace } from './trip-parts/pace.js';
 import { startNode } from './trip-start.js';
 import { packWorld, worldOf } from './world.js';
 import { replyKey } from '../../world/reply-keys.js';
@@ -32,20 +33,6 @@ function sceneName(ctx) {
     } catch {
         return '';
     }
-}
-
-// Story Block's mount pace for a ride: `mounts.pace` → { pace, mounts, riders, short, slowest } or null (no mount, or no such query).
-function mountPace(ctx) {
-    let out = null;
-    try {
-        out = typeof ctx?.query === 'function' ? ctx.query('mounts.pace', {}) : null;
-    } catch {
-        out = null;
-    }
-    const pace = Number(out?.pace);
-    if (!(pace > 0) || !Number.isFinite(pace)) return { pace: DEFAULT_PACES.ride, mount: '', short: false };
-    const short = Number(out.short) > 0;
-    return { pace: Math.round(pace * 100) / 100, mount: short ? '' : asText(out.slowest).replace(/\s+/g, ' ').trim().slice(0, MAX_NAME), short };
 }
 
 // The story time the line is told at: the Director's minutes, or null while the clock is not set.
@@ -143,7 +130,7 @@ export function applyTripLine(ctx, line) {
         from = { node: start.id };
     }
     // A ride goes at Story Block's mount pace (its slowest mount; the walking pace when there are too few), else the default ride pace.
-    const ride = mode === 'ride' ? mountPace(ctx) : { pace: basePace(mode, modern), mount: '', short: false };
+    const ride = mode === 'ride' ? mountPace(queryOf(ctx)) : { pace: basePace(mode, modern), mount: '', short: false };
     const plan = planTrip(world, { from, via: vias, to: end.id, mode, pace: mode === 'ride' ? ride.pace : null, modern, at: now, rest: atlas.tripRest === true, old: ctx.carrier?.rules?.includes('bankPace') !== true });
     if (plan.error) return ctx.fail('REFUSED', plan.error);
     if (plan.legs.length > MAX_LEGS) return ctx.fail('REFUSED', 'That trip has too many stages.');

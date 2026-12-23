@@ -40,7 +40,7 @@ test('a route\'s way puts a new place on the map from the known one, and later l
     const fern = place(state, 'Fernhollow');
     // 20 km of trail, 16 km straight, 1.6 units north of (64, 110)
     assert.deepEqual([fern.x, fern.y, fern.auto], [64, 111.6, undefined]);
-    assert.match(where(state, 'Auvoth', 'Is Fernhollow far?')[1], /Fernhollow about 50 km east\./);
+    assert.match(where(state, 'Auvoth', 'Is Fernhollow far?').find(line => line.startsWith('Where ')), /Fernhollow about 50 km east\./);
     // the first place the new one: the way still reads from the first to the second
     state = lines(state, '+ route Greywater — Auvoth | hours: 5 | kind: road | way: west', opts).state;
     const grey = place(state, 'Greywater');
