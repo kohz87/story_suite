@@ -33,7 +33,7 @@ that was wrong, not as a seed.
 | `reread` | a Re-read of the last reply gives what it gave live |
 | `told` | with `--story`: every reply Re-read, oldest first, gives the same things, purse, scene and mounts as a new chat sent the same texts |
 | `ledger` | an item's count and the purse move by what the reply's lines say, and by nothing else |
-| `ghost` | a place edited out of a reply is on the map after its Re-read only while something names it or the reader changed it |
+| `ghost` | a place edited out of a reply is on the map after its Re-read only while something names it (a spot also by its own name alone, as a line writes it) or the reader changed it |
 | `refused` | a refused edit changes nothing |
 | `things` | whole counts, no negative purse, each thing once in the Bag, no container in itself, one mount of a name |
 | `places` | every place told from another in town lies where its words say from where that one is now; no loop; numbers finite |

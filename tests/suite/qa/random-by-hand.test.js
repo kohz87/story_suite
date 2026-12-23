@@ -13,6 +13,7 @@ const CHATS = {
     'gained and put down in one reply, read again with another after it': [reply(), reply(line('+', 'item', 'Lamp'), line('+', 'item', 'Rope'), line('-', 'item', 'Rope', ['left at', 'Weir'])), reply(line('+', 'coin', '3')), REREAD(0.5), { do: 'reload' }],
     'a place edited out of its reply, the story gone on': [reply(), reply(line('~', 'place', 'Stone Ring')), reply(line('~', 'place', 'Weir')), reply(), EDIT(0, line('+', 'coin', '3')), REREAD(0.4), { do: 'reload' }, reply(line('~', 'place', 'Stone Ring')), reply()],
     'a place edited out of its reply while a thing lies there': [reply(line('+', 'item', 'Rope')), reply(line('~', 'place', 'Stone Ring')), reply(line('-', 'item', 'Rope', ['left at', 'Stone Ring'])), reply(line('~', 'place', 'Weir')), EDIT(0, line('+', 'coin', '3')), { do: 'rebuild' }],
+    'a reply edited that still goes to a spot by its own name alone': [reply(line('~', 'place', 'Sails')), reply(line('~', 'place', 'Deep Cave', ['kind', 'building'])), reply(line('~', 'place', 'Sails / Loft')), { ...EDIT(0.4), keep: true }],
     'a pile given to someone who is there': [reply(line('+', 'item', 'Rope', ['qty', 5])), reply(line('-', 'item', 'Rope', ['qty', 2], ['to', 'Joost']), line('+', 'present', 'Joost')), REREAD(0.99), reply(line('-', 'item', 'Rope', ['qty', 2], ['to', 'Joost'])), { do: 'reload' }],
     'a pile given to someone who is not there': [reply(line('+', 'item', 'Rope', ['qty', 5])), reply(line('-', 'item', 'Rope', ['qty', 3], ['to', 'Joost'])), REREAD(0.99), { do: 'rebuild' }],
 };

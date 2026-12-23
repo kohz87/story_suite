@@ -17,9 +17,12 @@ export function ghostsOf(host, index) {
     // (the reader's own change of a place may be stored on this very reply, and makes a pack's place the map's own)
     const byHand = new Set(receipts.filter(receipt => receipt.type === 'atlas.edit').map(receipt => receipt.data?.place));
     const made = ops.filter(op => op.op === 'add' && PLACE.test(op.path)).map(op => op.value);
-    const texts = `${chat.filter(message => !message.is_user).map(message => message.mes).join('\n')}\n${beside(state)}`.toLowerCase();
+    const told = chat.filter(message => !message.is_user).map(message => message.mes).join('\n').toLowerCase();
+    const texts = `${told}\n${beside(state)}`;
+    // (a spot is written by its own name: "~ place Deep Cave", told in Sails, is "Sails / Deep Cave" on the map)
+    const named = name => texts.includes(name) || told.includes(name.split(' / ').at(-1));
     const others = JSON.stringify(chat.filter((_, at) => at !== index).map(message => recordOf(message)?.ops ?? []));
     // (a visit that made a spot and its town goes or stays whole)
-    if (made.some(({ id, name }) => byHand.has(id) || PACK_PLACES.includes(name) || texts.includes(name.toLowerCase()) || others.includes(id))) return '';
+    if (made.some(({ id, name }) => byHand.has(id) || PACK_PLACES.includes(name) || named(name.toLowerCase()) || others.includes(id))) return '';
     return made.filter(({ id }) => state.domains.atlas.places[id]).map(({ name }) => name).join(', ');
 }
