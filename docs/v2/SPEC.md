@@ -1002,7 +1002,7 @@ an earlier reply was deleted passes over a change to a mount that is no longer t
 `mounts` is a `scratch` field (§2.2), so a mount added after the reply that first wrote the field was deleted still lands.
 Older chats have no `mounts` and read as none. Names match as other story names do (case and spaces do not matter).
 Capture kind `mount`: `+ mount Grey Mare | kind: horse | count: 1 | pace: 35 | where: ridden by Wessel` (a mount the
-party already has is updated by what the line gives; the grammar asks for one line per animal or vehicle, named for what tells it apart, and `count` only for
+party already has is updated by what the line gives; the grammar asks for one line per animal or vehicle, named by what sets it apart, and `count` only for
 a string of pack animals that is never split), `~ mount Burr | condition: lame | where: stabled at the Stray Oar`
 (only what it names changes; an empty label clears), `- mount Burr`. A missing `pace` takes the kind's usual one: horse 35,
 pony 30, camel 30, mule 25, donkey 20, ox 15, cart 18, wagon 18, else 30 (km a day); a count or pace out of range is held
@@ -1012,7 +1012,11 @@ where?, carry?, desc?, age? })` (the reader's pencil, `ui` only, on the latest r
 `desc` or `age`). Rule mark `mountTold`: `~ mount Grey filly | name: Sleet` (or `rename:`) renames a row, which keeps its key, load and place; its last four
 names stay in `was` and a story line by one finds it (a present name wins; one that two rows had finds none). `Grey filly (Sleet)` and `Sleet (grey filly)`
 mean the known row and name it when the other part is a proper name. `desc:` (`note:`, `look:`; 160 characters, the last one stands) and `age:` (`4`, `19
-months`, `about 6`; animals only) are kept as `desc` and `age`, a birth date in the story's calendar, or the months told while the story has no date. The narrator's tail line,
+months`, `about 6`; animals only) are kept as `desc` and `age`, a birth date in the story's calendar, or the months told while the story has no date.
+Where a mount with nobody stands is worked out from its `where`, which stays as written: a place the story knows (left things, caps, bases, the scene, the map, the
+packs), a town with a telling word of its only fitting spot (`rested inside the east-wall pen in Tarn` is `Tarn / East-Wall Meadows`), else the words after the last
+at, in, inside or outside. One whose place is the scene's is with the party. For a story line this, and `(named Sleet, …)` or `(now called Sleet)` in the `where` as a
+rename, are under the rule mark `mountPlace`. The narrator's tail line,
 only while there is a mount: `Mounts: Grey Mare (horse, 35 km/day, ridden by Wessel); Burr (mule, 25 km/day, tired, led)`. Rows of one kind and pace that are
 with the party and say no more than who rides (an empty `where`, `with the party`, `ridden by …` or a list of members only) are said once,
 `horse ×5 (35 km/day) with the party (Wessel): Grey Mare, Guild remounts ×4`, as are rows left at one same `where`; a row with a condition keeps its own entry.

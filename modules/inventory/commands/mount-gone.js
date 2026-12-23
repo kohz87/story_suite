@@ -3,6 +3,7 @@
 // deletes the row), so a button never runs it.
 
 import { standsOf } from '../mount-load.js';
+import { spotsFor } from '../known-spots.js';
 import { storedPlace } from '../place-resolve.js';
 import { contentsOf } from '../container-holder.js';
 
@@ -14,7 +15,7 @@ export function createMountGoneCommands() {
             const inv = ctx.draft('inventory');
             const load = Object.values(inv.stacks).filter(stack => stack.on === key).sort((a, b) => (a.id < b.id ? -1 : 1));
             if (!load.length) return { summary: 'Nothing was on it.', data: { key, n: 0 }, narrate: false };
-            const stand = standsOf({ domains: { scene: ctx.read('scene') } }, (name, args) => ctx.query(name, args), true).get(key);
+            const stand = standsOf({ domains: { scene: ctx.read('scene') } }, (name, args) => ctx.query(name, args), true, spotsFor(ctx, inv)).get(key);
             const place = stand && !stand.withParty ? storedPlace(ctx, inv, stand.place) : null;
             // (each stack's own changes only make sense while it is there: a reply that made one deleted later leaves it out and the mount still goes)
             for (const stack of load) {

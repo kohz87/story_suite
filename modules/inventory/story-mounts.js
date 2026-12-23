@@ -8,13 +8,11 @@ import { MAX_WHERE } from '../scene/mounts-parts/caps-text.js';
 import { travelsWith } from './gear/carry-parts/mount-travel.js';
 import { partyNames } from './gear/carry-parts/party-names.js';
 import { mountRowsOf, readerLoad } from './queries-parts/own-load.js';
-import { placeWords } from './mount-load.js';
 
 const placeKey = text => foldKey(text).replace(/^the\s+/, '');
 
-// The place a `where` names: one the Bag already has when it is that one (a leading "the" does not count).
-function placeOf(where, known) {
-    const said = placeWords(where);
+// The place a mount stands at (mount-stand.js): one the Bag already has when it is that one (a leading "the" does not count).
+function placeOf(said, known) {
     const found = known.find(place => placeKey(place) === placeKey(said));
     if (found === undefined) known.push(said);
     return found ?? said;
@@ -37,7 +35,7 @@ export function storyMountsOf(state, tools, env, { people = [], known = [] } = {
     return rows.map((row, n) => {
         const where = String(row.where ?? '');
         const withParty = animals[n].withParty;
-        return { key: keys[n], name: row.name, carry: animals[n].carry, where, owner: withParty ? ownerOf(where, people, query) : 'party', place: withParty ? null : placeOf(where, places), ...(row.desc ? { desc: row.desc } : {}), ...(row.age ? { age: row.age } : {}) };
+        return { key: keys[n], name: row.name, carry: animals[n].carry, where, owner: withParty ? ownerOf(where, people, query) : 'party', place: withParty ? null : placeOf(animals[n].place, places), ...(row.desc ? { desc: row.desc } : {}), ...(row.age ? { age: row.age } : {}) };
     });
 }
 

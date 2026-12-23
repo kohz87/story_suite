@@ -18,6 +18,7 @@ import { samePlace } from '../reach.js';
 import { BAG_PLACE } from '../state.js';
 import { carrierOf } from '../carrier-of.js';
 import { mountStands, standOf } from '../mount-load.js';
+import { knownSpots } from '../known-spots.js';
 import { condText, owners, promptNote } from './phrases.js';
 import { pack } from './packing.js';
 import { isSupply } from './supply.js';
@@ -61,12 +62,12 @@ const of = load => (load ? ` (${oneLine(String(load.name ?? '')).slice(0, 80)}, 
  * things while they fit in `chars` characters (supplies first, with more of their note), the rest in `optional` (dropped first by the host)
  * up to `optionalChars`, after what is at each place; then a count of what is left out. When `days` story days have just passed, the new-day
  * line (the supplies the reply did not change, against the state `before` it) is a required line after your carried things. `loads` is the `inventory.loads` answer (each person's load and
- * limit; without it the lines carry no numbers and companions' things are told as "Carried (name)").
+ * limit; without it the lines carry no numbers and companions' things are told as "Carried (name)"); `query(name, args)` answers the host's queries (the packs' places, for where a mount stands).
  */
-export function inventoryTail(state, { currency, chars, optionalChars, days = 0, before = null, first = false, lookTellsWorn = false, loads = null }) {
+export function inventoryTail(state, { currency, chars, optionalChars, days = 0, before = null, first = false, lookTellsWorn = false, loads = null, query = null }) {
     const inventory = state?.domains?.inventory;
     // What is on a story mount (a stack's `on`): with the party it is told "on <mount>", stabled it is told at the mount's place, not carried.
-    const stands = mountStands(state?.domains?.scene, (Array.isArray(loads) ? loads : []).map(row => row.name));
+    const stands = mountStands(state?.domains?.scene, (Array.isArray(loads) ? loads : []).map(row => row.name), knownSpots(state?.domains ?? {}, query));
     const standOfRow = row => (typeof row.on === 'string' || row.in ? standOf(inventory, stands, inventory.stacks[row.stack]) : null);
     const everything = listItems(inventory, null, null, true);
     const away = new Map(everything.map(row => [row, standOfRow(row)]).filter(([, stand]) => stand?.withParty === false).map(([row, stand]) => [row.stack, stand]));

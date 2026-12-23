@@ -12,6 +12,7 @@ import { itemMount } from '../../scene/mounts-parts/one-mount.js';
 import { partyNames } from '../gear/carry-parts/party-names.js';
 import { featureOn } from '../state.js';
 import { standsOf } from '../mount-load.js';
+import { spotsFor } from '../known-spots.js';
 import { stabledAt } from '../story-mounts.js';
 import { lineQty } from '../lines.js';
 import { marked } from './shared-marked.js';
@@ -54,7 +55,7 @@ export function asMountLine(ctx, inv, line, name) {
     if (!gain && !(line.op === '+' && qty === 1 && label('from')) && !(line.op === '~' && mountMark(line).mount)) return null;
     if (left) return move('~', { where: stabledAt(left) });
     if (ours(to)) return move('~', { where: `led by ${to}` });
-    if (line.op === '+' && standsOf({ domains: { scene } }, query).get(key)?.withParty === false) return move('~', { where: 'with the party' });
+    if (line.op === '+' && standsOf({ domains: { scene } }, query, true, spotsFor(ctx, inv)).get(key)?.withParty === false) return move('~', { where: 'with the party' });
     if (held) move('~');
     return { summary: `${row.name} is already with you.`, data: { mount: key }, narrate: false };
 }

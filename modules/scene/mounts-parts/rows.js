@@ -1,13 +1,13 @@
 // Reads the mount rows, the party's pace and the narrator's mounts line from the state.
 
 import { foldKey } from '../../../core/text.js';
-import { travelsWith } from '../../inventory/gear/carry-parts/mount-travel.js';
+import { standing } from '../../inventory/mount-stand.js';
+import { knownSpots } from '../../inventory/known-spots.js';
 import { isPlainObject } from '../domains/common.js';
 import { DEFAULT_PACE, WALK_PACE } from './pace.js';
 import { ridersOf } from './riders.js';
 import { ageClock, ageShown } from './age.js';
 import { samePlace } from '../../inventory/reach.js';
-import { placeWords } from '../../inventory/mount-load.js';
 import { cutAt } from '../../../core/text.js';
 
 /**
@@ -84,7 +84,7 @@ function groupEntry(rows, crew, withParty, seen) {
 
 /**
  * The narrator's line for the tail, or null with no mount: "Mounts: Grey Mare (horse, 35 km/day, ridden by Wessel);
- * Burr (mule, 25 km/day, tired, led)". Rows of one kind and pace that travel with the party (travelsWith, as the bag judges it)
+ * Burr (mule, 25 km/day, tired, led)". Rows of one kind and pace that travel with the party (mount-stand.js, as the bag judges it)
  * are said as one, "horse ×3 (35 km/day) with the party (Rav, Torka): Bay Gelding, Roan (lame), Dun (led by Tam)", as are rows
  * left at one same where. A row with the party or where the scene is also says its age and the start of its description. `crew`: the party's names;
  * `query` as mountRows has it.
@@ -93,11 +93,12 @@ export function mountsTail(state, crew = [], query = null) {
     const rows = mountRows(state, query);
     if (!rows.length) return null;
     const place = state?.domains?.scene?.place?.name ?? '';
+    const spots = knownSpots(state.domains, query);
     const groups = new Map();
     for (const row of rows) {
-        const withParty = travelsWith(row.where, place, crew);
+        const { withParty, place: at } = standing(row.where, { here: place, crew, spots });
         const key = JSON.stringify([foldKey(row.kind), row.pace, withParty ? null : row.where]);
-        if (!groups.has(key)) groups.set(key, { withParty, seen: withParty || samePlace(place, placeWords(row.where)), rows: [] });
+        if (!groups.has(key)) groups.set(key, { withParty, seen: withParty || samePlace(place, at), rows: [] });
         groups.get(key).rows.push(row);
     }
     const text = [...groups.values()].map(group => (group.rows.length > 1 ? groupEntry(group.rows, crew, group.withParty, group.seen) : entryOf(group.rows[0], group.seen)));

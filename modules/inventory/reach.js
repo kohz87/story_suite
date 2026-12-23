@@ -5,6 +5,7 @@
 
 import { foldKey } from '../../core/text.js';
 import { standFinder } from './mount-away.js';
+import { saidAt } from './said-at.js';
 
 const keyOf = text => foldKey(text).replace(/^the\s+/, '');
 
@@ -15,20 +16,13 @@ export function samePlace(a, b) {
   return Boolean(x && y) && (x === y || x.startsWith(`${y} / `) || y.startsWith(`${x} / `));
 }
 
-// What may stand right before a place's name when a thing is there ("on Oxbow Court's green", "by the east gate of Far Ford"), not "north of" or "near" it …
-const AT_NAME = /(?:^|[,;(]|(?<![\p{L}])(?:at|in|on|inside|within|by|beside|behind|under)|(?<![\p{L}])(?:gates?|edge|side|end|walls?|square|yard|market|green|docks?|quays?|stables?|outskirts|middle|cent(?:re|er)|heart|foot|streets?) of)\s*(?:the\s+)?$/iu;
-// … with no distance told before it …
-const AFAR = /(?<![\p{L}])(?:hours?|days?|miles?|leagues?|ride|walk|march|far)(?![\p{L}])[^,;]*$/iu;
-// … and what after it makes it another name or the way there: "Oxbow Mill", "the Far Ford road".
-const OTHER_NAME = /^(?:[\p{L}\p{N}]|[\s-]+(?:\p{Lu}|(?:road|way|trail|track|path|turn|fork|crossroads)(?![\p{L}])))/u;
-
 /** Whether a mount's `where` words ("halted beside the hay-shed on Oxbow Court's green") plainly put it at the place `scene`, or the one around it. */
 export function namesPlace(where, scene) {
   const name = String(scene ?? '').split(' / ')[0].replace(/^the\s+/i, '').trim();
   const text = String(where ?? '');
   if (name.length < 4) return false;
   for (let at = text.indexOf(name); at >= 0; at = text.indexOf(name, at + 1)) {
-    if (AT_NAME.test(text.slice(0, at)) && !AFAR.test(text.slice(0, at)) && !OTHER_NAME.test(text.slice(at + name.length))) return true;
+    if (saidAt(text, at, at + name.length)) return true;
   }
   return false;
 }

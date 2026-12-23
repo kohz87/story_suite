@@ -11,6 +11,7 @@ import { itemMount } from './one-mount.js';
 import { nameKey } from './shared-keys.js';
 import { MAX_DESC } from './caps-told.js';
 import { mountMeant } from './known-name.js';
+import { namedIn } from './named-in.js';
 
 const M = STRINGS.mounts;
 
@@ -19,6 +20,7 @@ const M = STRINGS.mounts;
  * here is updated by what the line gives), `~ mount Burr | condition: lame | where: stabled at the Stray Oar`, `- mount Burr`.
  * Under the `mountTold` mark also `~ mount Burr | name: Sorrel` (its load, rider and place stay), `desc:` (`note:`, `look:`) and `age:`, and a name it had
  * before or "Burr (Sorrel)" finds it (known-name.js).
+ * Under the `mountPlace` mark "(named Sorrel)" in its `where` is the rename too (named-in.js).
  * A missing pace takes the kind's usual one. A thirteenth row is refused (a seventh on a reply without the `mountRiders` mark).
  */
 export function captureMount(ctx, line) {
@@ -54,7 +56,7 @@ export function captureMount(ctx, line) {
     };
     if (tells) {
         const rename = cleanName(labelOf(line, 'name', 'rename') ?? '');
-        fields.rename = rename ? held(rename) : meant?.name ?? null;
+        fields.rename = rename ? held(rename) : meant?.name ?? namedIn(ctx, scene, Object.values(scene?.mounts ?? {}).find(row => nameKey(row.name) === nameKey(name)) ?? null, name, wrote);
         fields.nameAsDesc = !rename && Boolean(meant?.name);
         // (a label with nothing after it says nothing)
         fields.desc = textOf(labelOf(line, 'desc', 'description', 'note', 'look') || null, MAX_DESC);

@@ -17,7 +17,7 @@ export function hereStacks(ctx, inv, defId) {
     const orStart = marked(ctx, 'itemsHere3');
     const stand = standFinder(ctx, inv);
     // (what is on a stabled mount is left where the mount is)
-    const here = stack => (stack.place !== undefined ? atPlace(ctx, stack.place, orStart) : stand(stack)?.withParty === false && atPlace(ctx, stand(stack).place, orStart));
+    const here = stack => (stack.place !== undefined ? atPlace(ctx, stack.place, orStart) : stand(stack)?.withParty === false && atPlace(ctx, stand(stack).reach ?? stand(stack).place, orStart));
     return Object.values(inv.stacks).filter(stack => stack.def === defId && here(stack))
         .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }

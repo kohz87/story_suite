@@ -32,8 +32,8 @@ export function mountOnceNamed(scene, name) {
     return typeof at === 'string' && nameKey(scene.mounts[at].name) !== nameKey(name) ? at : null;
 }
 
-// Whether the bracket's other part names the animal: written as a name, and no one of the story, no place or rider the line or a row says a mount is with.
-function namesIt(ctx, scene, text, where) {
+/** Whether `text` reads as an animal's own name: written as a proper name, no word for how it is or looks, and no one of the story and no place on the map. */
+export function ownName(ctx, scene, text) {
     if (!NAME.test(text) || /['’]s$/u.test(text) || NO_NAME.test(text) || mountKind(text) !== null) return false;
     const ask = (name, args) => { try { return ctx.query(name, args); } catch { return null; } };
     let npcs = {};
@@ -44,8 +44,11 @@ function namesIt(ctx, scene, text, where) {
     const present = (scene.present ?? []).map(person => (typeof person === 'string' ? person : person?.name));
     // (never the live persona name: a rename of it would change what a Re-read decides)
     const people = [...partyNames(ask, { persona: false }), ...present, ...Object.values(npcs).map(npc => npc?.name)].filter(name => typeof name === 'string' && name);
-    return !places.includes(nameKey(text)) && !namesMember(text, people) && ![scene.place?.name, where, ...rowsOf(scene).map(([, row]) => row.where)].some(said => namesMember(said, [text]));
+    return !places.includes(nameKey(text)) && !namesMember(text, people) && !namesMember(scene.place?.name, [text]);
 }
+
+// Whether the bracket's other part names the animal: its own name, and no place or rider the line or a row says a mount is with.
+const namesIt = (ctx, scene, text, where) => ownName(ctx, scene, text) && ![where, ...rowsOf(scene).map(([, row]) => row.where)].some(said => namesMember(said, [text]));
 
 /**
  * `{ key, once, old, name }` for the mount a line means by `written`, or null when none or more than one fits: `once`, the name is one it had before; `old`, so is every

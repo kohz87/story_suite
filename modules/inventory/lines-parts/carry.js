@@ -34,11 +34,13 @@ function roomsHeld(ctx, skills) {
 // → { ok, message }, or null when nothing answers (no limit). Only the reader's own load has one.
 // `how`: a mount's riders left out (`riders: false`); `stored`: a story line, whose riders are judged without the live persona name.
 // A story line of a reply made before Bag v4 (no `bagCarriers` mark, core turn/rule-marks.js) is held to the limit as it was then (`legacy`);
-// one of a reply without the `mountOwners` mark (15 Dec) counts a companion's mount with the party as the reader's, as it did then.
+// one of a reply without the `mountOwners` mark (15 Dec) counts a companion's mount with the party as the reader's, as it did then,
+// and one without the `mountPlace` mark (23 Dec) reads where a mount stands from its words alone.
 export function carryFits(ctx, add, owner, how = {}) {
     const legacy = ctx?.cause === 'story' && !marked(ctx, 'bagCarriers');
     const shared = ctx?.cause === 'story' && !marked(ctx, 'mountOwners');
-    const fits = carryAnswer((name, args) => ctx.query(name, args), { owner, add, ...(legacy ? { legacy: true } : {}), ...(shared ? { mountOwners: false } : {}), ...skillHow(ctx), ...how });
+    const words = ctx?.cause === 'story' && !marked(ctx, 'mountPlace');
+    const fits = carryAnswer((name, args) => ctx.query(name, args), { owner, add, ...(legacy ? { legacy: true } : {}), ...(shared ? { mountOwners: false } : {}), ...(words ? { mountPlaces: false } : {}), ...skillHow(ctx), ...how });
     if (!fits) return null;
     const message = typeof fits.message === 'string' && fits.message ? fits.message : 'There is no room to carry that.';
     return { ok: fits.ok !== false, message };

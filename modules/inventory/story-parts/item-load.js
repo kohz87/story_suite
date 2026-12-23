@@ -8,6 +8,7 @@ import { cleanName } from '../../scene/names.js';
 import { atPlace } from '../reach.js';
 import { contentsOf } from '../container-holder.js';
 import { standsOf } from '../mount-load.js';
+import { spotsFor } from '../known-spots.js';
 import { mountMeant } from '../../scene/mounts-parts/known-name.js';
 import { marked } from './shared-marked.js';
 import { boxNear } from './item-box-near.js';
@@ -16,8 +17,8 @@ import { boxNear } from './item-box-near.js';
 function loadable(ctx) {
     let scene = null;
     try { scene = ctx.read('scene'); } catch { scene = null; }
-    const stands = standsOf({ domains: { scene } }, (name, args) => ctx.query(name, args), true);
-    return [...stands].filter(([, stand]) => stand.withParty || atPlace(ctx, stand.place, true)).map(([key, stand]) => ({ key, name: stand.name, withParty: stand.withParty }));
+    const stands = standsOf({ domains: { scene } }, (name, args) => ctx.query(name, args), true, spotsFor(ctx));
+    return [...stands].filter(([, stand]) => stand.withParty || atPlace(ctx, stand.reach ?? stand.place, true)).map(([key, stand]) => ({ key, name: stand.name, withParty: stand.withParty }));
 }
 
 /** `{ key, name, withParty }` for the story mount the name means (`near`: by near names, only when one is near), `{ many: [names] }` when several are near, or null. */

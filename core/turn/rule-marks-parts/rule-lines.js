@@ -315,4 +315,8 @@ export const RULE_LINES = Object.freeze({
     // (owner, 23 Dec) `- item X | qty: 3 | to: Person` for someone NPC State holds who is neither with the party nor in the scene, and whom no line of the reply tells of,
     // is refused and the things stay in the Bag (inventory story-parts/item-absent.js); before it they were gone and nobody had them. Static: an older reply's are lost as they were (giveMany).
     absentGift: () => false,
+    // (owner, 23 Dec) where a mount with nobody stands is a place the story knows when its `where` names one ("rested inside the west-wall grass-pen in Shorn" is
+    // "Shorn / West-Wall Paddocks"; inventory/mount-spot.js), for its load, what is in reach and the carry limit; and "(named Asta, …)" in it names the mount
+    // (scene/mounts-parts/named-in.js). Static: an older reply's lines read the words as they did.
+    mountPlace: () => false,
 });

@@ -80,10 +80,9 @@ export function gearView(state, args, { condOf, carryOf, penalty, picture, mount
         .sort((a, b) => (a.value === 'party' ? -1 : b.value === 'party' ? 1 : a.label.localeCompare(b.label, 'en')));
     // What someone who left still holds is marked with their name, so the Bag can offer to take it back.
     for (const [id, name] of goneOwners(state, stacks, roster, names)) for (const stack of stacks) if (stack.owner === id) rows[stack.id].gone = name;
-    const place = state?.domains?.scene?.place?.name ?? '';
     const heldBags = stacks.filter(stack => carryOf(defs[stack.def]) && stack.owner === 'party' && (defs[stack.def].kind !== 'equipment' || stack.equipped !== null));
     // The Mount and Bag slots of the Party paper-doll: what `owner` rides and carries, and every mount and bag the pickers list.
-    const doll = slotCarriers({ owner, stacks, defs, mounts, place, names, carryOf, crew });
+    const doll = slotCarriers({ owner, stacks, defs, mounts, away: new Set((Array.isArray(picture.animals) ? picture.animals : []).filter(animal => !animal.withParty).map(animal => animal.name)), names, carryOf, crew });
     // "Carries 30 · Leather pack +10 · Brown mare +120 · Grey +40 (with the party)" (H22): the reader's base, what each of their carriers adds
     // (load-people.js), then the scene's mounts and carts with the party that are yours (load-animals.js, the picture's `animals`: a companion's adds to theirs); those left behind are dim.
     const carriers = Array.isArray(picture.carriers) ? picture.carriers : [];

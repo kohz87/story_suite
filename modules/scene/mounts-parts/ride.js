@@ -6,7 +6,8 @@
 import { STRINGS, fill } from '../../../core/strings.js';
 import { foldKey } from '../../../core/text.js';
 import { cleanName } from '../names.js';
-import { travelsWith } from '../../inventory/gear/carry-parts/mount-travel.js';
+import { standing } from '../../inventory/mount-stand.js';
+import { spotsFor } from '../../inventory/known-spots.js';
 import { partyNames } from '../../inventory/gear/carry-parts/party-names.js';
 import { MAX_WHERE } from './caps-text.js';
 import { listWithout, ridersOf } from './riders.js';
@@ -42,7 +43,7 @@ export function ride(ctx, payload = {}) {
     if (target) {
         const riders = ridersOf(target.where, crew);
         if (riders.some(same)) ctx.fail('REFUSED', fill(M.rideAlready, { who, name: target.name }));
-        if (!travelsWith(target.where, scene.place?.name ?? '', crew)) ctx.fail('REFUSED', fill(M.rideAway, { name: target.name, where: target.where }));
+        if (!standing(target.where, { here: scene.place?.name ?? '', crew, spots: spotsFor(ctx) }).withParty) ctx.fail('REFUSED', fill(M.rideAway, { name: target.name, where: target.where }));
         if (riders.length >= target.count) ctx.fail('REFUSED', fill(M.rideFull, { name: target.name, riders: nameList(riders) }));
         where = whereWith(target.where, [...riders, who]);
         if (Array.from(where).length > MAX_WHERE) ctx.fail('REFUSED', fill(M.rideLong, { name: target.name }));

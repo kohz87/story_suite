@@ -12,5 +12,5 @@ export const onStabled = (ctx, inv, stack) => standFinder(ctx, inv)(stack)?.with
 export function notAway(ctx, inv, stacks) {
     if (!stacks.some(stack => stack.on !== undefined || stack.in !== undefined)) return stacks;
     const stand = standFinder(ctx, inv);
-    return stacks.filter(stack => { const at = stand(stack); return at?.withParty !== false || atPlace(ctx, at.place, true); });
+    return stacks.filter(stack => { const at = stand(stack); return at?.withParty !== false || atPlace(ctx, at.reach ?? at.place, true); });
 }
