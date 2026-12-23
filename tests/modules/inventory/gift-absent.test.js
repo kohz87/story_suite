@@ -49,6 +49,7 @@ test('someone who was here in an earlier reply and left is not here', async t =>
 });
 
 const THERE = {
+    'whose place is the scene\'s, with no line now': [['~ npc Joost | where: Sails'], [GIVE]],
     'in the scene': [['+ present Joost'], [GIVE]],
     'arriving, told after the gift': [[], [GIVE, '+ present Joost']],
     'arriving, told before it': [[], ['+ present Joost', GIVE]],

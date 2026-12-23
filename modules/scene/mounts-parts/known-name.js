@@ -11,7 +11,7 @@ const BRACKETS = /^(.+?)\s*\(([^()]+)\)$/u;
 // A proper name: one to four words with a capital first ("Sleet", "Queen of Thorns").
 const NAME = /^\p{Lu}[\p{L}\p{M}'’-]+(?: (?:(?:of|the|von|van|de) )*\p{Lu}[\p{L}\p{M}'’-]+){0,3}$/u;
 // … and not a word for how an animal is, looks or is kept.
-const NO_NAME = /^(?:(?:lame|tired|sore|hurt|injured|wounded|sick|ill|dead|sold|lost|stolen|missing|hired|rented|borrowed|stabled|tethered|loaded|saddled|unsaddled|ridden|led|resting|rested|pregnant|young|old|new|male|female|mount|riding|pack|spare|grey|gray|black|white|brown|bay|dun|roan|chestnut|dapple|piebald|skewbald|palomino|sorrel)(?: |$))+$/iu;
+const NO_NAME = /^(?:(?:lame|tired|sore|hurt|injured|wounded|sick|ill|dead|sold|lost|stolen|missing|hired|rented|borrowed|stabled|tethered|loaded|saddled|unsaddled|ridden|led|resting|rested|exhausted|weary|healthy|sound|unnamed|nameless|left|right|front|rear|stables?|pregnant|young|old|new|male|female|mount|riding|pack|spare|grey|gray|black|white|brown|bay|dun|roan|chestnut|dapple|piebald|skewbald|palomino|sorrel)(?: |$))+$/iu;
 
 const MANY = Symbol('several rows');
 const rowsOf = scene => Object.entries(scene?.mounts ?? {});
@@ -38,20 +38,25 @@ function namesIt(ctx, scene, text, where) {
     const ask = (name, args) => { try { return ctx.query(name, args); } catch { return null; } };
     let npcs = {};
     try { npcs = ctx.read('people')?.npcs ?? {}; } catch { npcs = {}; }
+    // (nor a place on the map)
+    let places = [];
+    try { places = Object.values(ctx.read('atlas')?.places ?? {}).map(place => nameKey(place?.name)); } catch { places = []; }
     const present = (scene.present ?? []).map(person => (typeof person === 'string' ? person : person?.name));
     // (never the live persona name: a rename of it would change what a Re-read decides)
     const people = [...partyNames(ask, { persona: false }), ...present, ...Object.values(npcs).map(npc => npc?.name)].filter(name => typeof name === 'string' && name);
-    return !namesMember(text, people) && ![scene.place?.name, where, ...rowsOf(scene).map(([, row]) => row.where)].some(said => namesMember(said, [text]));
+    return !places.includes(nameKey(text)) && !namesMember(text, people) && ![scene.place?.name, where, ...rowsOf(scene).map(([, row]) => row.where)].some(said => namesMember(said, [text]));
 }
 
 /**
- * `{ key, once, name }` for the mount a line means by `written`, or null when none or more than one fits: `once`, the name is one it had before; `name`,
+ * `{ key, once, old, name }` for the mount a line means by `written`, or null when none or more than one fits: `once`, the name is one it had before; `old`, so is every
+ * part of it that fits (also in brackets); `name`,
  * the proper name in brackets it is to take now, else null. `where`: the line's own.
  */
 export function mountMeant(ctx, scene, written, where = '') {
     const at = fitting(scene, written);
     if (at === MANY) return null;
-    if (at !== null) return { key: at, once: nameKey(scene.mounts[at].name) !== nameKey(written), name: null };
+    const had = (key, text) => nameKey(scene.mounts[key].name) !== nameKey(text);
+    if (at !== null) return { key: at, once: had(at, written), old: had(at, written), name: null };
     const parts = BRACKETS.exec(written)?.slice(1).map(cleanName);
     if (!parts) return null;
     const found = parts.map(part => fitting(scene, part));
@@ -62,5 +67,5 @@ export function mountMeant(ctx, scene, written, where = '') {
     const known = found.findIndex(each => each !== null);
     const other = parts[1 - known];
     const takes = found[1 - known] === null && nameKey(parts[known]) === nameKey(row.name) && namesIt(ctx, scene, other, where);
-    return { key, once: false, name: takes ? other : null };
+    return { key, once: false, old: parts.every(part => had(key, part)), name: takes ? other : null };
 }

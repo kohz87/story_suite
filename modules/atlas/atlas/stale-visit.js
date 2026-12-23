@@ -40,7 +40,8 @@ export function outdated(view, { receipt, ops = [], elsewhere }) {
     const names = new Set([...made.map(place => keyOf(place.name)), ...ops.filter(op => ids.has(op.value) && under(op, KEYS)).map(op => under(op, KEYS))]);
     if (names.has(keyOf(parseLocation(scenePlace(view).name).name))) return false;
     const named = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[...names].map(escaped).join('|')})(?![\\p{L}\\p{N}])`, 'u');
-    const uses = text => [...ids].some(id => text.includes(id)) || named.test(keyOf(text));
+    // ("the Stone Ring's gate" names it too)
+    const uses = text => [...ids].some(id => text.includes(id)) || named.test(keyOf(text)) || (/['’]s(?!\p{L})/iu.test(text) && named.test(keyOf(text.replace(/['’]s(?!\p{L})/giu, ''))));
     const { lines, changes } = elsewhere();
     return !some(lines, uses) && !changes.some(op => !noted(String(op?.path)) && some(op, uses)) && !some(view.state?.domains, uses, '/domains');
 }

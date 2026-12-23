@@ -51,6 +51,6 @@ test('the narrator\'s line says rows of one kind, pace and with-you state once, 
 test('the grammar asks for one line per animal or cart, count only for a string never split', () => {
     const grammar = CORE_KINDS.mount.grammar();
     assert.match(grammar, /^\+ mount Name \| kind: horse\|mule\|cart\|… \| pace: km\/day \| where: /);
-    assert.match(grammar, /one line per animal or cart, named for what tells it apart/);
+    assert.match(grammar, /one line per animal, cart or boat, named for what tells it apart/);
     assert.match(grammar, /count: only for pack animals never split/);
 });

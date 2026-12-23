@@ -22,7 +22,8 @@ import { cartByName } from './item-here.js';
 export function asMountLine(ctx, inv, line, name) {
     if (!marked(ctx, 'oneMount') || !featureOn(ctx, CORE_FEATURE.mounts)) return null;
     const scene = ctx.read('scene');
-    const once = marked(ctx, 'mountTold') ? mountOnceNamed(scene, name) : null;
+    // (a gain that is no fetching is a new animal, though another had the name once)
+    const once = marked(ctx, 'mountTold') && (line.op !== '+' || labelOf(line, 'from')) ? mountOnceNamed(scene, name) : null;
     const [key, row] = once ? [once, scene.mounts[once]] : Object.entries(scene?.mounts ?? {}).find(([, each]) => foldKey(each?.name) === foldKey(name)) ?? [];
     const said = mountMark(line).mount || cartByName(name);
     // (most lines: no mount is meant, so the Bag is not looked through)

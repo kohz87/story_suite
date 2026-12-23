@@ -73,6 +73,7 @@ const KEPT = {
     'a mount stabled there': [['+ mount Brown mare | kind: horse'], ['~ mount Brown mare | where: Stone Ring'], ['~ place Weir']],
     'a place told from it': [['~ place Heron Flats | kind: wild | at: 3 km north of Stone Ring'], ['~ place Weir']],
     'a spot in it': [['~ place Stone Ring / Cellar'], ['~ place Weir']],
+    'only its possessive': [['~ place Weir'], ['+ quest Old stones — learn the Stone Ring\'s secret']],
     'a quest that names it': [['~ place Weir'], ['+ quest Old stones — find what lies under Stone Ring']],
 };
 for (const [what, later] of Object.entries(KEPT)) {

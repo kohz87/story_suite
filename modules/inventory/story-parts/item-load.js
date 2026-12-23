@@ -8,7 +8,7 @@ import { cleanName } from '../../scene/names.js';
 import { atPlace } from '../reach.js';
 import { contentsOf } from '../container-holder.js';
 import { standsOf } from '../mount-load.js';
-import { mountOnceNamed } from '../../scene/mounts-parts/known-name.js';
+import { mountMeant } from '../../scene/mounts-parts/known-name.js';
 import { marked } from './shared-marked.js';
 import { boxNear } from './item-box-near.js';
 
@@ -25,8 +25,8 @@ export function mountNamed(ctx, written, near = false) {
     const name = cleanName(written);
     const rows = loadable(ctx);
     const exact = rows.filter(row => foldKey(row.name) === foldKey(name));
-    // (mountTold: the name it had before is that mount too)
-    const once = !exact.length && marked(ctx, 'mountTold') ? mountOnceNamed(ctx.read('scene'), name) : null;
+    // (mountTold: the name it had before is that mount too, and so is "Its name (Sleet)")
+    const once = !exact.length && marked(ctx, 'mountTold') ? mountMeant(ctx, ctx.read('scene'), name)?.key ?? null : null;
     if (once) return rows.find(row => row.key === once) ?? null;
     if (!near) return exact[0] ?? null;
     const close = rows.filter(row => boxNear(name, row.name));

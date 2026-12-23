@@ -30,7 +30,9 @@ export function captureMount(ctx, line) {
     const item = itemMount(ctx, written);
     const wrote = labelOf(line, 'where', 'at', 'with');
     // (the one your Bag holds as an item has that name now, so it comes before a mount that had it once)
-    const meant = tells && !here && !item ? mountMeant(ctx, scene, written, wrote ?? '') : null;
+    const known = tells && !here && !item ? mountMeant(ctx, scene, written, wrote ?? '') : null;
+    // (`+` with a kind is an animal the party gets: when only a name another had before fits, it is a new one of that name)
+    const meant = known?.old && line.op === '+' && labelOf(line, 'kind', 'type') ? null : known;
     const name = meant && !(meant.once && line.op === '-') ? scene.mounts[meant.key].name : written;
     const held = text => { if (Array.from(text).length > MAX_NAME) ctx.fail('INVALID', fill(M.longName, { max: MAX_NAME })); return text; };
     held(name);

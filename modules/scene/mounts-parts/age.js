@@ -8,7 +8,7 @@ import { storyDate } from '../you-parts/age.js';
 import { mountKind } from '../../inventory/mount-name.js';
 import { ageText, parseAge } from './age-words.js';
 
-const CARTS = /(?<!\p{L})(?:(?:hand)?carts?|barrows?|wheelbarrows?|sledges?|sleds?|sleighs?|carriages?|coach(?:es)?|chariots?|wagons?|boats?|barges?|ships?|rafts?|canoes?)(?!\p{L})/iu;
+const CARTS = /(?<!\p{L})(?:(?:hand)?carts?|barrows?|wheelbarrows?|sledges?|sleds?|sleighs?|carriages?|coach(?:es)?|chariots?|wagons?|boats?|barges?|ships?|rafts?|canoes?|skiffs?)(?!\p{L})(?![ -]?(?:horse|pony|mule|donkey|ox|dog|hound)s?(?!\p{L}))/iu;
 
 /** Whether a row is a cart, a wagon, a boat …: by its kind, else by what its name says. */
 export const isCart = row => CARTS.test(row.kind ? String(row.kind) : mountKind(row.name) ?? '');

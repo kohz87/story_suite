@@ -173,3 +173,19 @@ test('the reader changes all three by hand and clears them; what is no age is re
     assert.deepEqual([row(host, 'Burr').desc, row(host, 'Burr').age], [undefined, undefined]);
     rebuilt(host);
 });
+
+test('a new animal by a renamed one\'s old name is a new row; without a kind the line still means the renamed one', async t => {
+    const host = await dated(t);
+    await say(host, FILLY);
+    await say(host, '~ mount Dapple-grey filly | name: Sleet');
+    await say(host, '+ mount Dapple-grey filly | kind: horse | where: stabled at Weir');
+    assert.deepEqual(names(host).sort(), ['Dapple-grey filly', 'Sleet']);
+    assert.equal(row(host, 'Sleet').where, 'with the party');
+    await say(host, '- mount Dapple-grey filly');
+    assert.deepEqual(names(host), ['Sleet']);
+    await say(host, '+ mount Dapple-grey filly | condition: lame');
+    assert.deepEqual([names(host), row(host, 'Sleet').condition], [['Sleet'], 'lame']);
+    await say(host, '+ item Oat sack | on: Dapple-grey filly (Sleet)');
+    const { stacks } = host.head().domains.inventory;
+    assert.equal(Object.values(stacks).filter(stack => stack.on === Object.keys(rows(host))[0]).length, 1, 'loaded by its name with the other in brackets');
+});

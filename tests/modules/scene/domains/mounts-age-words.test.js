@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ageText, parseAge } from '../../../../modules/scene/mounts-parts/age-words.js';
-import { ageClock, ageShown, ageTold } from '../../../../modules/scene/mounts-parts/age.js';
+import { isCart, ageClock, ageShown, ageTold } from '../../../../modules/scene/mounts-parts/age.js';
 
 test('ages as people write them', () => {
     const read = text => { const age = parseAge(text); return age && [age.years, age.months, age.about]; };
@@ -30,4 +30,9 @@ test('with no story date the told age stands; told again on a dated day it start
     assert.deepEqual([show(dated, now), show(dated, now + 300 * day), show(dated, now + 330 * day)], ['19 months', '29 months', '3 years'], 'ten months are a year');
     assert.equal(show(dated, now - 900 * 30 * day), '', 'before its birth');
     assert.equal(ageTold('19 months', dated, at(now + 5 * day)), dated, 'the same age keeps its birth date');
+});
+
+test('ages in words and weeks; a cart horse is a horse', () => {
+    assert.deepEqual(['four years', 'yearling', '10 weeks', 'two-year-old'].map(parseAge), [{ years: 4, months: 0, about: false }, { years: 1, months: 0, about: true }, { years: 0, months: 2, about: true }, { years: 2, months: 0, about: false }]);
+    assert.deepEqual(['cart horse', 'sled dog', 'cart', 'horse cart', 'skiff'].map(kind => isCart({ kind, name: 'X' })), [false, false, true, true, true]);
 });
