@@ -28,7 +28,8 @@ function some(value, test, path = null) {
  * `hooks.outdated`: true for an `atlas.visit` that put a place on the map which the reply, as it reads now, does not go to, and which nothing else
  * names or uses: no line of any reply, no change stored elsewhere in the chat (a road, a thing left there, a mount, a person's place, a place told
  * from it, the reader's own Edit; what only notes the day apart) and nothing in the story as it stands there. A place a pack has always stays. A name that is also a plain word
- * ("Camp") counts as named wherever the word stands: then the place stays, as it did.
+ * ("Camp") counts as named wherever the word stands: then the place stays, as it did. A spot is named by its own name too ("Deep Cave" for "Sails / Deep Cave"),
+ * as the story writes it.
  */
 export function outdated(view, { receipt, ops = [], elsewhere }) {
     if (receipt?.type !== 'atlas.visit') return false;
@@ -37,7 +38,7 @@ export function outdated(view, { receipt, ops = [], elsewhere }) {
     const pack = packWorld(view.query ?? null);
     const ids = new Set(made.map(place => place.id));
     if (made.some(place => packPlace(pack, place.name)) || ops.some(op => ids.has(under(op, REFS)) && op.value !== under(op, REFS))) return false;
-    const names = new Set([...made.map(place => keyOf(place.name)), ...ops.filter(op => ids.has(op.value) && under(op, KEYS)).map(op => under(op, KEYS))]);
+    const names = new Set([...made.flatMap(place => [place.name, place.name.split(' / ').at(-1)]).map(keyOf).filter(Boolean), ...ops.filter(op => ids.has(op.value) && under(op, KEYS)).map(op => under(op, KEYS))]);
     if (names.has(keyOf(parseLocation(scenePlace(view).name).name))) return false;
     const named = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[...names].map(escaped).join('|')})(?![\\p{L}\\p{N}])`, 'u');
     // ("the Stone Ring's gate" names it too)

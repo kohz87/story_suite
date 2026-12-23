@@ -87,6 +87,16 @@ for (const [what, later] of Object.entries(KEPT)) {
     });
 }
 
+test('a spot stays while its own name alone is used, and leaves when nothing names it', async t => {
+    const CAVE = '~ place Deep Cave | kind: building';
+    for (const later of [['+ quest Old stones — find the way down in Deep Cave'], ['~ npc Joost | where: Deep Cave'], []]) {
+        const { host, edit } = await chat(t, ['~ place Sails | kind: city'], [CAVE], ['~ place Weir'], later, []);
+        assert.ok(has(host, 'Sails / Deep Cave'), names(host).join());
+        await edit(2, '+ coin 2');
+        assert.equal(has(host, 'Sails / Deep Cave'), later.length > 0, later[0] ?? 'nothing');
+    }
+});
+
 test('it stays when an earlier reply left a thing there, or the edited reply still names it', async t => {
     const first = await chat(t, ['+ item Rope'], ['- item Rope | left at: Stone Ring'], [RING], ['~ place Weir'], []);
     await first.edit(3, '+ coin 2');
