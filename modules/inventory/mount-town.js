@@ -26,21 +26,26 @@ function townKey(ctx, name) {
     return keyOf(at);
 }
 
-/** The keys (rows of the scene's mounts) of the party's mounts away from the scene's place but in its town now, or in the one the reply began in. */
-export function townMounts(ctx, inv) {
+// (each place is asked of the map once in a line)
+const once = read => { const had = new Map(); return name => { if (!had.has(name)) had.set(name, read(name)); return had.get(name); }; };
+
+/** The keys (rows of the scene's mounts) of the party's mounts (of `only`, when given) away from the scene's place but in its town now, or in the one the reply began in. */
+export function townMounts(ctx, inv, only = null) {
     let scene = null;
     try { scene = ctx.read('scene'); } catch { return new Set(); }
     let start = null;
     try { start = ctx.carrier?.atStart?.('scene') ?? null; } catch { start = null; }
     const spots = spotsFor(ctx, inv);
     const stands = standsOf({ domains: { scene } }, (name, args) => ctx.query(name, args), true, spots);
-    const away = [...stands].filter(([key, stand]) => !stand.withParty && !notYours(ctx, scene.mounts[key]));
+    const away = [...stands].filter(([key, stand]) => !stand.withParty && (!only || only.has(key)) && !notYours(ctx, scene.mounts[key]));
     if (!away.length || !spots) return new Set();
-    const towns = new Set([scene, start].map(each => cleanName(each?.place?.name ?? '')).filter(Boolean).map(name => townKey(ctx, name)));
-    const here = name => towns.has(townKey(ctx, name));
+    const townOf = once(name => townKey(ctx, name));
+    const towns = new Set([scene, start].map(each => cleanName(each?.place?.name ?? '')).filter(Boolean).map(townOf));
+    const here = name => towns.has(townOf(name));
     const mapped = typeof ask(ctx, 'atlas.line', { name: 'Here' }) === 'string';
     // (the map or a pack has the place, or the town it is written in; with no map, what the story has named)
-    const known = name => [name, name.split(' / ')[0]].some(each => knownPlace(ctx, each) !== null || (!mapped && spots.named(keyOf(each)) !== null));
+    const found = once(name => knownPlace(ctx, name) !== null || (!mapped && spots.named(keyOf(name)) !== null));
+    const known = name => found(name) || (name.includes(' / ') && found(name.split(' / ')[0]));
     const near = ([key, stand]) => {
         const where = String(scene.mounts[key].where ?? '');
         const place = [stand.place, spotOf(where, spots).place].find(known);

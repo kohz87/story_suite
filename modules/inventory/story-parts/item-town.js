@@ -53,7 +53,7 @@ export function townReach(ctx, inv, line, name) {
     const stand = standFinder(ctx, inv);
     const away = Object.values(inv.stacks).filter(stack => stack.def === known.id && (stack.owner ?? 'party') === 'party' && !boundId(ctx, stack) && stand(stack)?.withParty === false);
     if (!away.length) return null;
-    const keys = townMounts(ctx, inv);
+    const keys = townMounts(ctx, inv, new Set(away.map(stack => stand(stack).key)));
     const load = away.filter(stack => keys.has(stand(stack).key) && !elsewhere(ctx, inv, line, stack, stand(stack).place));
     if (!load.length) return null;
     if (down !== null) {
