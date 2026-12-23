@@ -54,7 +54,7 @@ test('the mounts of one place are one group, with the things left there and a ba
   const same2 = planBagText(model, start, start.text, { reader: 'Marlow', people: [] });
   assert.deepEqual([same2.errors, same2.mounts], [[], []]);
   const moved = planBagText(model, start, start.text.replace('[Place > Tarn / East-Wall Meadows > Bay mare', '[Place > Quill Court > Bay mare'), { reader: 'Marlow', people: [] });
-  assert.deepEqual([moved.errors, moved.mounts], [[], [{ mount: 'Bay mare', where: 'Quill Court' }]]);
+  assert.deepEqual([moved.errors, moved.mounts], [[], [{ mount: 'Bay mare', where: 'Quill Court', placed: true }]]);
   await same(t, host, 'one place');
 });
 

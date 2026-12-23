@@ -3,7 +3,7 @@
 // "stabled at <the scene's place>" always was; without them it reads as before the mark. Pure.
 
 import { travelsWith } from './gear/carry-parts/mount-travel.js';
-import { bareWhere, spotOf } from './mount-spot.js';
+import { bareOnce, bareWhere, spotOf } from './mount-spot.js';
 import { placeWords } from './mount-load.js';
 import { spotWords } from './known-spots.js';
 
@@ -26,13 +26,21 @@ function cutStand(where, here) {
     return spot.length && endsIn(cut, town) ? { withParty: false, place: town } : null;
 }
 
+// The place the reader typed in the Bag's Edit for it ("Shed in Tarn", kept as "stabled at …" when it would read as travelling): its own words, or a known place so called.
+function placedAt(where, spots) {
+    const typed = String(where).replace(/^stabled at /u, '');
+    return spots.named(spotWords(typed).join(' ')) ?? typed;
+}
+
 /**
  * `{ withParty, place, reach? }` for a `where` (`place` null while it is with the party; `reach`: what the scene's place is held to for its load when that is
- * not `place`, its own words for a spot of the town nobody knows, as before the mark): `here` the scene's place, `crew` the party's names, `spots` the known places or null (`spots.cuts` false: a reply without the `mountWhole` mark).
+ * not `place`, its own words for a spot of the town nobody knows, as before the mark): `here` the scene's place, `crew` the party's names, `spots` the known places or null (`spots.cuts` false: a reply without the `mountWhole` mark),
+ * `placed` whether the reader typed the `where` as a place in the Bag's Edit.
  */
-export function standing(where, { here = '', crew = [], spots = null } = {}) {
+export function standing(where, { here = '', crew = [], spots = null, placed = false } = {}) {
     if (!spots) return travelsWith(where, here, crew) ? { withParty: true, place: null } : { withParty: false, place: placeWords(where) };
-    if (travelsWith(bareWhere(where), here, crew)) return { withParty: true, place: null };
+    if (travelsWith(spots.cuts === false ? bareOnce(where) : bareWhere(where, crew), here, crew)) return { withParty: true, place: null };
+    if (placed) return { withParty: false, place: placedAt(where, spots) };
     const { place, somewhere } = spotOf(String(where), spots);
     const cut = spots.cuts !== false && here && CUT.test(String(where)) && spots.named(spotWords(place).join(' ')) === null ? cutStand(String(where), here) : null;
     if (cut) return cut;

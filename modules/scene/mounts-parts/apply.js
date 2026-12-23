@@ -42,8 +42,8 @@ function setAge(ctx, row, text, notes) {
 }
 
 // `match` is the mount the line names; `rename` (the pencil, a story line under the `mountTold` mark) is the name it should have now, its old one kept in `was`;
-// `nameAsDesc`: the old name is its description from now on when it has none.
-export function apply(ctx, { match, rename: to = null, kind, count, pace, condition, where, carry = null, desc = null, age = null, nameAsDesc = false }, { create, notes = [] }) {
+// `nameAsDesc`: the old name is its description from now on when it has none; `placed`: `where` is a place the reader typed in the Bag's Edit, its own words the place's name.
+export function apply(ctx, { match, rename: to = null, kind, count, pace, condition, where, carry = null, desc = null, age = null, nameAsDesc = false, placed = false }, { create, notes = [] }) {
     const scene = ctx.draft('scene');
     const [key, found] = rowOf(scene, match);
     if (!found) {
@@ -83,7 +83,10 @@ export function apply(ctx, { match, rename: to = null, kind, count, pace, condit
     if (count !== null && count !== undefined) row.count = count;
     if (pace !== null && pace !== undefined) row.pace = pace;
     if (condition !== null && condition !== undefined) row.condition = condition;
-    if (where !== null && where !== undefined) row.where = where;
+    if (where !== null && where !== undefined && (placed || where !== row.where)) {
+        row.where = where;
+        if (placed) row.placed = true; else delete row.placed;
+    }
     // The reader's own carry (0 or empty clears it, back to the kind's usual one).
     if (carry !== null && carry !== undefined) { if (carry > 0) row.carry = carry; else delete row.carry; }
     if (desc !== null && desc !== undefined) { if (desc) row.desc = desc; else delete row.desc; }

@@ -2102,6 +2102,8 @@
   "modules/inventory/mount-stand.js": "Says whether a mount is with the party or at which place it stands, the one reading of the Bag, the carry limit, the narrator's lines and a story line.",
   "tests/modules/inventory/mount-spot.test.js": "Tests reading a mount's place from its where over made-up maps: known places, a town's spot, no guesses, state words, brackets, and a big map read once.",
   "modules/inventory/story-parts/item-told-load.js": "Finds the load an item line names outright by its mount (on: Road-wagon) while that mount stands elsewhere, under the mountWhole mark.",
+  "tests/modules/inventory/mount-spot-fits.test.js": "Tests which words of a mount's where fit a place: a shared word is not enough, outside a longer town name, brackets that say who has it, typed places, and older replies.",
+  "tests/modules/inventory/mount-typed.test.js": "Tests in a chat that a place typed in a Bag header keeps its words, a bracket after an inn names the inn, a wagon at another spot is away, and replay equals live.",
   "tests/modules/inventory/mount-whole.test.js": "Tests the mountWhole mark in a chat: a long where kept whole and shown short, a cut one, a named load far away, older replies, and replay equal to live.",
   "tests/modules/inventory/mount-place.test.js": "Tests the mountPlace mark in a chat: one place group in the Bag, the load at the scene's place, names in brackets, older replies, and replay equal to live.",
   "modules/inventory/bag-text-mount-info.js": "Reads and writes a story mount's description and age after the number in its Bag text header, and the mounts.edit changes they make.",

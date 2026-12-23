@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: a horse or wagon left at another spot of a town no longer counts as with you because the names share a word, and a place you type in the Bag's Edit for one keeps the words you gave it.
+- Mounts: "at the inn (named The Brass Eel)" no longer gives your horse the inn's name, and "(You riding)" or "(your name's mount)" counts as with you again.
 - Bag: food and goods on your wagon are used up and sold again when the story says so on the road or outside a town; before, a long description of where the wagon stood could make its load out of reach.
 - Map: when you or the story name a far place, the narrator is told the way there, stop by stop with the days, before you set out; before, it could make up a road. "Bluewatch" now also means Bluewatch Village.
 - Bag: horses and carts left at one place now stand together under that place's own name, and when you are there their load is at hand; before, each had a place made of how it was, like "rested in the pen".

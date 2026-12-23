@@ -24,7 +24,7 @@ function carryArg(ctx, value) {
     return n;
 }
 
-/** `mounts.edit({ mount, name?, kind?, count?, pace?, condition?, where?, carry?, desc?, age? })`: the reader's pencil on a row, kept on the latest reply ('' clears a description or an age). */
+/** `mounts.edit({ mount, name?, kind?, count?, pace?, condition?, where?, placed?, carry?, desc?, age? })`: the reader's pencil on a row, kept on the latest reply ('' clears a description or an age); `placed: true`: its `where` is a place typed in the Bag's Edit. */
 function editRow(ctx, payload = {}) {
     if (ctx.cause !== 'ui' || ctx.caller !== null) ctx.fail('REFUSED', M.readerOnly);
     const mount = cleanName(payload.mount);
@@ -42,6 +42,7 @@ function editRow(ctx, payload = {}) {
     const result = apply(ctx, {
         match: mount, rename: name, kind: text('kind', MAX_KIND), count: number('count', MAX_COUNT, parseCount), pace: number('pace', MAX_PACE, paceNumber),
         condition: text('condition', MAX_CONDITION), where: text('where', MAX_WHERE), carry: carryArg(ctx, payload.carry), desc: text('desc', MAX_DESC), age: text('age', MAX_DESC),
+        placed: payload.placed === true,
     }, { create: false, notes });
     return { ...result, data: { ...result.data, edit: true } };
 }
