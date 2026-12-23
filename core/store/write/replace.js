@@ -24,12 +24,14 @@ export function createReplace(s, deps) {
         // the new story ops, before the reader's actions; without `settled` such a block is kept as any other
         // system step. `blocks` ([{ n, block?, receipt }], one per story line, `n` its ops): what the lines'
         // guarded transactions handed over (REPLAY.md), so each of them is stored as a block of its own.
+        // `outdated(receipt, ops, state, near)`: asked of each kept plain system step on the state before it (`near`: this reply's other changes);
+        // true takes it out with its receipt (turn/outdated-steps.js: the line it followed was edited out).
         // The kept blocks are replayed as a rebuild replays them (step with `replayed: true`): a guarded one
         // whose guard no longer holds stays stored and inactive instead of stopping the Re-read.
         // Later carriers are replayed on top so their checkpoints stay true (and their guarded system blocks
         // that carry a `replan` are planned again with `rerun`, REPLAY.md "Reconciling"); if any later change
         // no longer applies, nothing is written and this throws.
-        replaceStory(index, { ops, receipts = [], rerun = null, settled = null, blocks: lines = null } = {}) {
+        replaceStory(index, { ops, receipts = [], rerun = null, settled = null, blocks: lines = null, outdated = null } = {}) {
             writable();
             const arr = list();
             const message = carrierAt(arr, index);
@@ -177,6 +179,9 @@ export function createReplace(s, deps) {
                     if (!paired) for (const gone of receiptsFor({ receipts: keptReceipts }, block)) keptReceipts.splice(keptReceipts.indexOf(gone), 1);
                     continue;
                 }
+                // (a step whose line was edited out, when its module says nothing else stands on it)
+                if (typeof outdated === 'function' && receipt?.cause === 'system' && !isMetaSpan(was)
+                    && outdated(receipt, block, state, [...nextOps, ...blocks.slice(n + 1).flatMap(later => later.ops)])) continue;
                 let blockOps;
                 let kept = receipt;
                 let again = null;      // the block as planned again, when it was

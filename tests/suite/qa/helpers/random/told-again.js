@@ -18,8 +18,8 @@ function story(state, loose) {
     return { things: canon(things), coin: wallets.party?.coin ?? 0, place: named(place?.name), present: canon(present), mounts: Object.values(mounts).map(({ name, where, desc = '', was = [] }) => `${name}: ${named(where)} (${desc}; ${was.join(', ')})`).sort() };
 }
 
-// The places on the map before a reply. An edited reply keeps the visit its old text led to (a step between replies: atlas.visit), so its place stays
-// known, and a later line that names it is no longer about a new spot to file in the town. Where the two maps differ so, only the names are compared.
+// The places on the map before a reply. An edited reply keeps the visit its old text led to (a step between replies: atlas.visit) while anything names its
+// place, so a later line that names it is no longer about a new spot to file in the town. Where the two maps differ so, only the names are compared.
 const mapped = state => Object.values(state?.domains?.atlas?.places ?? {}).map(place => place.name).sort().join();
 
 /** The first difference in words, or ''. */

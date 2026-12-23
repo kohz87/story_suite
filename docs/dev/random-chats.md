@@ -24,7 +24,7 @@ that was wrong, not as a seed.
 - **Not played:** Continue, stopped replies, factions, agenda, events, clocks, secrets, trackers, what people know, quest rewards, background model calls.
   `scripts/core/fuzz-replay.mjs`, `tests/suite/qa/state-fuzz-*.test.js` and `tests/director` play some of those.
 
-## The rules (`run.js`, `rules.js`, `ledger.js`, `told-again.js`)
+## The rules (`run.js`, `rules.js`, `ledger.js`, `ghosts.js`, `told-again.js`)
 
 | Rule | What must hold |
 | --- | --- |
@@ -33,6 +33,7 @@ that was wrong, not as a seed.
 | `reread` | a Re-read of the last reply gives what it gave live |
 | `told` | with `--story`: every reply Re-read, oldest first, gives the same things, purse, scene and mounts as a new chat sent the same texts |
 | `ledger` | an item's count and the purse move by what the reply's lines say, and by nothing else |
+| `ghost` | a place edited out of a reply is on the map after its Re-read only while something names it or the reader changed it |
 | `refused` | a refused edit changes nothing |
 | `things` | whole counts, no negative purse, each thing once in the Bag, no container in itself, one mount of a name |
 | `places` | every place told from another in town lies where its words say from where that one is now; no loop; numbers finite |
@@ -47,8 +48,8 @@ that was wrong, not as a seed.
 - `reread` is left out once a setting or an earlier reply changed since the reply was read: it may rightly read otherwise. The revs and the pulse's
   counters are not compared: a Re-read numbers on.
 - `told` leaves out what a new roll or the step between replies decides: checks and what they teach, weather, day notes, the map's visits.
-- An edited reply keeps the visit its old text led to (`atlas.visit`, a step between replies), so a place only the old text named stays on the map, and a
+- An edited reply keeps the visit its old text led to (`atlas.visit`, a step between replies) while another line or the state still names the place, so a
   later line about it no longer files it in the town: where the two maps differ so, `told` compares places without their town.
 - Steps the code settles between two replies are written on the earlier one, so `earlier` compares only while its receipts are the same.
-- `- item X | left at:` with nothing after it is read as a plain loss; the ledger allows it. A pile given to someone who does
-  not travel with you leaves the Bag; only a single thing is kept by them.
+- `- item X | left at:` with nothing after it is read as a plain loss; the ledger allows it. A pile given to someone the reply meets who does
+  not travel with you leaves the Bag, and only a single thing is kept by them; a pile for someone who is not there is refused and stays.

@@ -6,6 +6,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 - Mounts: when the story names your horse, the Bag now takes the new name and keeps its load, rider and place; the narrator's old name for it still works, also after you rename it by hand.
 - Mounts: a horse, mule or cart now has a description, and an animal an age that grows with the story's date; the Bag shows both under its name and its Edit changes them.
+- Bag: several things the story gives to someone you know who is not there now stay in your Bag, and the Problems list says so; before, they were gone and nobody had them.
+- Map: a place you edit out of a reply now leaves the map when the reply is read again, unless something else in the story names or uses it, or you changed the place yourself.
 - Map: when you say where a whole town lies from one of your wards, the spots in town keep the distances the story gave them.
 - Re-read: a building you entered in town stays in that town when its reply is read again, also when the reply ends with a long time skip.
 - Re-read: a reply that gave you a thing and also left it somewhere no longer loses everything that reply gave when it is read again.

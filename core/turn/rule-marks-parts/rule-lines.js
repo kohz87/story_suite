@@ -312,4 +312,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 23 Dec) a mount line can rename (`~ mount Grey filly | name: Sleet`, or "Grey filly (Sleet)"), describe (`desc:`, `note:`, `look:`) and age (`age: 4 years`) a mount, and a line
     // by a name the mount had before finds it, also an item line's `on:` (scene/mounts-parts/known-name.js, age.js). Static: an older reply's labels stay unused and its old names unknown.
     mountTold: () => false,
+    // (owner, 23 Dec) `- item X | qty: 3 | to: Person` for someone NPC State holds who is neither with the party nor in the scene, and whom no line of the reply tells of,
+    // is refused and the things stay in the Bag (inventory story-parts/item-absent.js); before it they were gone and nobody had them. Static: an older reply's are lost as they were (giveMany).
+    absentGift: () => false,
 });

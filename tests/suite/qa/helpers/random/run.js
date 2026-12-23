@@ -3,6 +3,7 @@
 // (ledger.js), and the state holds its own rules (rules.js). Randomness, IDs included, follows the seed, so a run repeats exactly.
 import { seedCrypto } from '../seeded.js';
 import { firstDiff } from '../retell.js';
+import { ghostsOf } from './ghosts.js';
 import { countsOf, unexplained } from './ledger.js';
 import { written } from './lines.js';
 import { playStep, repliesOf } from './play.js';
@@ -50,6 +51,7 @@ export async function runChat(steps, { seed = 1, reloadEvery = 4, story = false 
             if (step.do === 'reread' && played.index === last && !set) { const diff = differs(unnumbered(before), unnumbered(now)); if (diff) fail('reread', diff); }
             // (a Re-read of any reply, whatever was set since, leaves what the Bag and the purse hold)
             if (step.do === 'reread' && !altered) { const diff = differs(countsOf(before.state), countsOf(now.state)); if (diff) fail('recount', diff); }
+            if (step.do === 'editReply' && played.result?.ok) { const ghosts = ghostsOf(host, played.index); if (ghosts) fail('ghost', `${ghosts}: on the map, and nothing names it`); }
             if (['deleteMiddle', 'editReply'].includes(step.do)) altered = true;
             if (['rebuild', 'reload'].includes(step.do)) { const diff = differs(before, now); if (diff) fail(step.do, diff); }
             if (['reply', 'swipe'].includes(step.do)) {

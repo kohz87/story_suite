@@ -7,6 +7,7 @@ import { contentText, contextRoom } from '../turn/text.js';
 import { createSession } from '../turn/session.js';
 import { createCaptureFlow } from '../turn/capture-flow.js';
 import { createReread } from '../turn/reread.js';
+import { createOutdated } from '../turn/outdated-steps.js';
 import { createDiscard } from '../turn/discard.js';
 import { createPromptBuild } from '../turn/prompt-build.js';
 import { createPromptHooks } from '../turn/prompt-hooks.js';
@@ -148,7 +149,7 @@ export function createTurn({ ctx, live = () => ctx, store, bus, registry, settin
     const interactionError = watch.errorOf;
     // The capture flow (turn/capture-flow.js): wired here, after the session's `problem` it is given and before the Re-read that calls it.
     const { changeHeads, readBlock, strayProblems, capped, assistRoom, lateLines, nowLines, captureLines, afterCapture, stepSeeds, captureEach, storySeeds, heldInReply, withCaps, LATE, NOW } = createCaptureFlow(s, { ctx, store, bus, registry, settings, events, hostSettings, view, viewReader, lateReader, problem, isCarrier, HOOK_TIMEOUT_MS, isolated, interactionError });
-    const { reread, saveText, redraw } = createReread(s, { ctx, metadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, problem, openReceipts, trySave });
+    const { reread, saveText, redraw } = createReread(s, { ctx, metadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, outdatedOn: createOutdated({ ctx, store, registry, settings }), problem, openReceipts, trySave });
 
     const { discardRepair } = createDiscard({ ctx, reread, refusal });
 

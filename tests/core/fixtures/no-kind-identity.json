@@ -399,6 +399,7 @@
    },
    "rules": [
     "abilityRenamed",
+    "absentGift",
     "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
@@ -528,6 +529,7 @@
    },
    "rules": [
     "abilityRenamed",
+    "absentGift",
     "ageAnchor",
     "assistFaction",
     "assistFactionFresh",
