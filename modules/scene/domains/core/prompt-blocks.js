@@ -32,5 +32,5 @@ export const CORE_PROMPT_BLOCKS = Object.freeze([
         '; ~ you body: {{user}}\'s lasting build, height, face, scars (when first described or changed; at most [[body]] characters); ~ you age: {{user}}\'s age in years (when the story first states it)',
         () => ({ body: YOU_BODY_CHARS })),
     block('scene.mount.line', 'Mount line', 'format',
-        '+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, who rides it, or where it was left (one line for each animal or vehicle, named for what tells it apart, like Grey Mare or Bay Gelding with the white blaze; count: only for a string of pack animals that is never split; ~ mount Name | condition: lame; - mount Name when lost or sold; at most 12)'),
+        '+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, rider, or where left | desc: looks | age: 4 years (one line per animal or cart, named for what tells it apart, like Grey Mare; count: only for pack animals never split; ~ mount Name | condition: lame; ~ mount Grey Mare | name: Sleet when named; - mount Name when lost or sold; at most 12)'),
 ]);

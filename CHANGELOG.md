@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Mounts: when the story names your horse, the Bag now takes the new name and keeps its load, rider and place; the narrator's old name for it still works, also after you rename it by hand.
+- Mounts: a horse, mule or cart now has a description, and an animal an age that grows with the story's date; the Bag shows both under its name and its Edit changes them.
 - Map: when you say where a whole town lies from one of your wards, the spots in town keep the distances the story gave them.
 - Re-read: a building you entered in town stays in that town when its reply is read again, also when the reply ends with a long time skip.
 - Re-read: a reply that gave you a thing and also left it somewhere no longer loses everything that reply gave when it is read again.

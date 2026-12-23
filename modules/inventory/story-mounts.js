@@ -24,7 +24,7 @@ function placeOf(where, known) {
 // (the names held in the chat only, never the live persona name: a story line's carry check reads the same owner)
 const ownerOf = (where, people, query) => mountOwnerOf(where, { party: partyNames(query, { persona: false }), people });
 
-/** `[{ key, name, carry, where, owner, place }]` for every mount row (`key`: its row's key under /domains/scene/mounts, what a stack's `on` holds), in story order: `place` null while it is with the party (`owner` 'party' or a companion's ID), else where it is stabled. `people`: `[{ id, name }]`; `known`: the places the Bag has. */
+/** `[{ key, name, carry, where, owner, place, desc?, age? }]` for every mount row (`key`: its row's key under /domains/scene/mounts, what a stack's `on` holds), in story order: `place` null while it is with the party (`owner` 'party' or a companion's ID), else where it is stabled. `people`: `[{ id, name }]`; `known`: the places the Bag has. */
 export function storyMountsOf(state, tools, env, { people = [], known = [] } = {}) {
     const held = state?.domains?.scene?.mounts;
     if (!held || !Object.keys(held).length) return [];
@@ -37,7 +37,7 @@ export function storyMountsOf(state, tools, env, { people = [], known = [] } = {
     return rows.map((row, n) => {
         const where = String(row.where ?? '');
         const withParty = animals[n].withParty;
-        return { key: keys[n], name: row.name, carry: animals[n].carry, where, owner: withParty ? ownerOf(where, people, query) : 'party', place: withParty ? null : placeOf(where, places) };
+        return { key: keys[n], name: row.name, carry: animals[n].carry, where, owner: withParty ? ownerOf(where, people, query) : 'party', place: withParty ? null : placeOf(where, places), ...(row.desc ? { desc: row.desc } : {}), ...(row.age ? { age: row.age } : {}) };
     });
 }
 

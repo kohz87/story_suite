@@ -5,15 +5,25 @@ import { travelsWith } from '../../inventory/gear/carry-parts/mount-travel.js';
 import { isPlainObject } from '../domains/common.js';
 import { DEFAULT_PACE, WALK_PACE } from './pace.js';
 import { ridersOf } from './riders.js';
+import { ageClock, ageShown } from './age.js';
+import { samePlace } from '../../inventory/reach.js';
+import { placeWords } from '../../inventory/mount-load.js';
+import { cutAt } from '../../../core/text.js';
 
-/** The rows as copies in story order: [{ name, kind, count, pace, condition, where }]. */
-export function mountRows(state) {
+/**
+ * The rows as copies in story order: [{ name, kind, count, pace, condition, where, carry?, desc?, age? }], `age` as it is on the story's date ("4 years"), which
+ * `query(name, args)` answers (without it no age is given, and it is asked only when a row has one).
+ */
+export function mountRows(state, query = null) {
     const mounts = state?.domains?.scene?.mounts;
     if (!isPlainObject(mounts)) return [];
+    let clock = null;
+    const ageOf = row => (row.age && query ? ageShown(row, clock ??= ageClock(query)) : '');
     return Object.values(mounts).filter(isPlainObject).map(row => ({
         name: String(row.name ?? ''), kind: String(row.kind ?? ''), count: Number.isSafeInteger(row.count) ? row.count : 1,
         pace: Number.isSafeInteger(row.pace) ? row.pace : DEFAULT_PACE, condition: String(row.condition ?? ''), where: String(row.where ?? ''),
         ...(Number.isSafeInteger(row.carry) && row.carry > 0 ? { carry: row.carry } : {}),
+        ...(row.desc ? { desc: String(row.desc) } : {}), ...(ageOf(row) ? { age: ageOf(row) } : {}),
     }));
 }
 
@@ -45,20 +55,28 @@ function onlyRiders(where, crew) {
 
 const countOf = row => (row.count > 1 ? ` ×${row.count}` : '');
 
-const entryOf = row => {
-    const about = [row.kind, `${row.pace} km/day`, row.condition, row.where].filter(Boolean);
+// What a row looks like, for the narrator: its age and the start of its description, only where the party can see it.
+const DESC_TAIL = 60;
+function looksOf(row, seen) {
+    if (!seen) return [];
+    const desc = row.desc ?? '';
+    return [row.age, desc.length > DESC_TAIL ? `${cutAt(desc, DESC_TAIL).replace(/[\s,;]+\S*$/, '')}…` : desc];
+}
+
+const entryOf = (row, seen) => {
+    const about = [row.kind, ...looksOf(row, seen), `${row.pace} km/day`, row.condition, row.where].filter(Boolean);
     return `${row.name}${countOf(row)} (${about.join(', ')})`;
 };
 
 // Several rows said once: the shared facts, then each name (a `~ mount` line is by name) with what only it says (its condition,
 // and with the party any where that is more than its riders).
-function groupEntry(rows, crew, withParty) {
+function groupEntry(rows, crew, withParty, seen) {
     const [first] = rows;
     const total = rows.reduce((sum, row) => sum + row.count, 0);
     const riders = withParty ? [...new Set(rows.filter(row => onlyRiders(row.where, crew)).flatMap(row => ridersOf(row.where, crew)))] : [];
     const where = withParty ? `with the party${riders.length ? ` (${riders.join(', ')})` : ''}` : first.where;
     const names = rows.map(row => {
-        const own = [row.condition, withParty && !onlyRiders(row.where, crew) ? row.where : ''].filter(Boolean);
+        const own = [...looksOf(row, seen), row.condition, withParty && !onlyRiders(row.where, crew) ? row.where : ''].filter(Boolean);
         return `${row.name}${countOf(row)}${own.length ? ` (${own.join(', ')})` : ''}`;
     });
     return `${first.kind || 'mount'} ×${total} (${first.pace} km/day) ${where}: ${names.join(', ')}`;
@@ -68,19 +86,20 @@ function groupEntry(rows, crew, withParty) {
  * The narrator's line for the tail, or null with no mount: "Mounts: Grey Mare (horse, 35 km/day, ridden by Wessel);
  * Burr (mule, 25 km/day, tired, led)". Rows of one kind and pace that travel with the party (travelsWith, as the bag judges it)
  * are said as one, "horse ×3 (35 km/day) with the party (Rav, Torka): Bay Gelding, Roan (lame), Dun (led by Tam)", as are rows
- * left at one same where. `crew`: the party's names.
+ * left at one same where. A row with the party or where the scene is also says its age and the start of its description. `crew`: the party's names;
+ * `query` as mountRows has it.
  */
-export function mountsTail(state, crew = []) {
-    const rows = mountRows(state);
+export function mountsTail(state, crew = [], query = null) {
+    const rows = mountRows(state, query);
     if (!rows.length) return null;
     const place = state?.domains?.scene?.place?.name ?? '';
     const groups = new Map();
     for (const row of rows) {
         const withParty = travelsWith(row.where, place, crew);
         const key = JSON.stringify([foldKey(row.kind), row.pace, withParty ? null : row.where]);
-        if (!groups.has(key)) groups.set(key, { withParty, rows: [] });
+        if (!groups.has(key)) groups.set(key, { withParty, seen: withParty || samePlace(place, placeWords(row.where)), rows: [] });
         groups.get(key).rows.push(row);
     }
-    const text = [...groups.values()].map(group => (group.rows.length > 1 ? groupEntry(group.rows, crew, group.withParty) : entryOf(group.rows[0])));
+    const text = [...groups.values()].map(group => (group.rows.length > 1 ? groupEntry(group.rows, crew, group.withParty, group.seen) : entryOf(group.rows[0], group.seen)));
     return `Mounts: ${text.join('; ')}`;
 }

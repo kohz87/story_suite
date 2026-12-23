@@ -65,6 +65,9 @@
 .bag-table details.bag-sub>summary{--lv:1;justify-content:flex-start;min-height:44px;padding:5px 12px 5px calc(12px + (var(--lv) - 1) * 18px);background:rgba(43,35,80,calc(.22 + var(--lv) * .06));color:#d9ccff;font:800 13px var(--su-font);border-top:1px solid #202129;border-bottom:none}
 .bag-table details.bag-sub>summary::before{width:10px}
 .bag-table details.bag-sub>summary .bag-sub-count{margin-left:auto;color:#8f92ad;font-weight:700;font-size:12px}
+/* a story mount's age and description, under its name as wide as the bar, in the look of an item's */
+.bag-table details.bag-sub>summary:has(>.bag-desc){flex-wrap:wrap;row-gap:0}
+.bag-table details.bag-sub>summary>.bag-desc{flex:0 0 100%;box-sizing:border-box;padding-left:18px;font-size:13.5px;font-weight:400}
 .bag-row{--lv:0}
 .bag-row .bag-name{padding-left:calc(var(--lv) * 18px)}
 .bag-tag{border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;white-space:nowrap}

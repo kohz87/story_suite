@@ -71,6 +71,8 @@ export const PAGE_STRINGS = {
         renamed: '{old} is now called {name}',
         same: '{name} stays as it was.',
         cleared: 'no {field}',
+        notAge: 'The age of {name} was not understood: write it like 4 years, 19 months or about 6.',
+        cartAge: '{name} is no animal, so it has no age.',
         readerOnly: 'Only the reader changes a mount by hand.',
         which: 'Which mount?',
         // The Party paper-doll's Mount slot (mounts.ride): who rides what.

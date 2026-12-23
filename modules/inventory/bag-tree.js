@@ -25,7 +25,7 @@ const ownTag = own => (own > 0 ? [{ text: `weighs ${own}`, tone: 'own' }] : []);
 
 /**
  * `parsed` (parseBagText's) → `[{ key, kind, title, tags, count, fresh, rows, subs }]`, a sub `{ key, title, level, carrier, tags, count,
- * fresh, rows, subs }` (`carrier`: `{ kind, carry }` or null for a category), a row `{ name, qty, note, line, level, rarity, role, where, weight?, each? }`
+ * fresh, rows, subs }` (`carrier`: `{ kind, carry }` or null for a category; `about`: a story mount's age and description, when it has any), a row `{ name, qty, note, line, level, rarity, role, where, weight?, each? }`
  * (a place's top also has `place` and `base` when the reader has marked a base; `rarity` null when common or not written; `role` 'armour', 'shield' or null; `where` the titles above it, "Rav › Equipment"). `ctx` = `{ reader,
  * people, here (the scene's place), fresh (Set of group keys new in this text), weigh (bag-weigh.js: each row gets its `weight` and what one weighs, `each`; each carrier's tag what it holds) }`. A top group with nothing in it is kept (its count 0).
  */
@@ -70,7 +70,7 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
       const carrier = parsed.carriers.get(key);
       level += 1;
       const at = level;
-      node = subIn(node, key, () => ({ title: carrier.name, level: at, carrier: { kind: carrier.kind, carry: carrier.carry }, tags: [carrierTag(carrier, group.root.kind === 'asset', held?.get(key) ?? null), ...ownTag(weigh?.carrier(carrier) ?? 0)] }));
+      node = subIn(node, key, () => ({ title: carrier.name, level: at, carrier: { kind: carrier.kind, carry: carrier.carry }, ...(carrier.info?.desc || carrier.info?.age ? { about: [carrier.info.age, carrier.info.desc].filter(Boolean).join(' · ') } : {}), tags: [carrierTag(carrier, group.root.kind === 'asset', held?.get(key) ?? null), ...ownTag(weigh?.carrier(carrier) ?? 0)] }));
       trail.push(node);
     }
     group.path.forEach(name => {

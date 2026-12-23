@@ -6,6 +6,7 @@
 
 import { MAX_NAME, CARRY_MAX } from './state.js';
 import { rarityOfName } from './bag-text-rarity.js';
+import { mountInfoText, readMountInfo } from './bag-text-mount-info.js';
 import { readWeight, weightField, weightHelp } from './bag-text-weight.js';
 
 export const NOTE_MAX = 120;
@@ -19,23 +20,26 @@ const example = line => {
 
 // A header's inside: its levels, the number after a bar (null for none) and `base: true` when it ends with the mark "| base" ("My base": a
 // place the reader keeps their things at, [Place > Cottage | base] or [Place > Cottage | 500 | base]), or the message of what is wrong.
-function headerOf(inside) {
+// (a number and more after it is a story mount's: `info`, its description and age, bag-text-mount-info.js)
+function headerOf(inside, roomy) {
   const [path, ...after] = inside.split('|');
   const levels = path.split('>').map(tidy).filter(Boolean);
   if (!levels.length) return { kind: 'bad', message: 'a group header names where things are, like [Inventory > You > Gear].' };
   if (!after.length) return { kind: 'header', levels, number: null };
   const tokens = after.map(tidy);
   const base = tokens.length > 0 && /^base$/i.test(tokens.at(-1));
-  const said = (base ? tokens.slice(0, -1) : tokens).join('|');
+  const info = !base && tokens.length > 1 && /^\d+$/.test(tokens[0]) ? readMountInfo(tokens.slice(1), { roomy }) : null;
+  if (info?.message) return { kind: 'bad', message: info.message };
+  const said = (base ? tokens.slice(0, -1) : info ? tokens.slice(0, 1) : tokens).join('|');
   if (base && !said) return { kind: 'header', levels, number: null, base };
   const number = /^\d+$/.test(said) ? Number(said) : NaN;
   if (!(number <= CARRY_MAX)) return { kind: 'bad', message: `the number after the bar is a whole number from 0 to ${CARRY_MAX}, like [Inventory > You > ${levels.at(-1)} | 10].` };
-  return { kind: 'header', levels, number, ...(base ? { base } : {}) };
+  return { kind: 'header', levels, number, ...(base ? { base } : {}), ...(info ? { info } : {}) };
 }
 
 /**
- * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels, number }` (the levels between the brackets, blank ones dropped; the
- * number after a bar, or null), `{ kind: 'item',
+ * Reads one line → `{ kind: 'blank' }`, `{ kind: 'header', levels, number, info? }` (the levels between the brackets, blank ones dropped; the
+ * number after a bar, or null; `info` a mount's `{ desc, age }`), `{ kind: 'item',
  * name, qty, note, rarity, weight }` (rarity: the one its name ends with, or null; weight: the one written, or null), or `{ kind: 'bad', message }` (the message says what the line needs, without the line number).
  * `roomy`: a line the Bag wrote itself, read without the name and note lengths (a companion's keepsake may say up to 200 characters), and with a note that reads as a weight.
  */
@@ -44,7 +48,7 @@ export function readBagLine(raw, { roomy = false } = {}) {
   if (!line) return { kind: 'blank' };
   if (line.startsWith('[')) {
     if (!line.endsWith(']')) return { kind: 'bad', message: 'a group header ends with "]", like [Inventory > You > Gear].' };
-    return headerOf(line.slice(1, -1));
+    return headerOf(line.slice(1, -1), roomy);
   }
   const bar = line.indexOf('|');
   if (bar < 0) return { kind: 'bad', message: `an item needs a bar after its name, like ${example(line)}.` };
@@ -65,8 +69,8 @@ export function readBagLine(raw, { roomy = false } = {}) {
   return { kind: 'item', name, qty, note, rarity, weight };
 }
 
-/** A header's text: `[A > B > C]`, or `[A > B | 10]` with a number, `[A > B | base]` or `[A > B | 10 | base]` for a place that is the reader's base. */
-export const headerText = (levels, number = null, base = false) => `[${levels.join(' > ')}${number === null || number === undefined ? '' : ` | ${number}`}${base ? ' | base' : ''}]`;
+/** A header's text: `[A > B > C]`, or `[A > B | 10]` with a number, `[A > B | base]` or `[A > B | 10 | base]` for a place that is the reader's base, `[A > B | 40 | desc | age: 4 years]` for a story mount (`info`). */
+export const headerText = (levels, number = null, base = false, info = null) => `[${levels.join(' > ')}${number === null || number === undefined ? '' : ` | ${number}`}${base ? ' | base' : ''}${info ? mountInfoText(info) : ''}]`;
 
 /**
  * An item's text: `Name | Qty | Note`, or `Name | Qty |` when it has no note (the bar shows where a note goes); a rarity other than common

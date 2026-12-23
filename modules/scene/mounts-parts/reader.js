@@ -7,6 +7,7 @@ import { cleanName, trimText } from '../names.js';
 import { STRINGS, fill } from '../../../core/strings.js';
 import { MAX_NAME, MAX_KIND, MAX_CONDITION, MAX_WHERE } from './caps-text.js';
 import { MAX_COUNT, MAX_PACE } from './caps-count.js';
+import { MAX_DESC } from './caps-told.js';
 import { whole, paceNumber } from './shared-parse.js';
 import { nameKey } from './shared-keys.js';
 import { apply, remove } from './apply.js';
@@ -25,7 +26,7 @@ function text(ctx, payload, field, max) {
     return trimText(value, max);
 }
 
-/** `mounts.add({ name, kind?, count?, pace?, condition?, where? })`: the reader adds a mount; a missing pace is the kind's usual one. */
+/** `mounts.add({ name, kind?, count?, pace?, condition?, where?, desc?, age? })`: the reader adds a mount; a missing pace is the kind's usual one. */
 export function addMount(ctx, payload = {}) {
     readerOnly(ctx);
     if (payload.name !== undefined && payload.name !== null && typeof payload.name !== 'string') ctx.fail('INVALID', fill(M.notText, { what: 'name' }));
@@ -44,6 +45,7 @@ export function addMount(ctx, payload = {}) {
     const result = apply(ctx, {
         match: name, kind: kind || null, count: number('count', MAX_COUNT), pace: number('pace', MAX_PACE, paceNumber),
         condition: text(ctx, payload, 'condition', MAX_CONDITION), where: text(ctx, payload, 'where', MAX_WHERE),
+        desc: text(ctx, payload, 'desc', MAX_DESC), age: text(ctx, payload, 'age', MAX_DESC),
     }, { create: true, notes });
     return { ...result, data: { ...result.data, edit: true } };
 }

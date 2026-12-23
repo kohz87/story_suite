@@ -7,6 +7,7 @@ import { labelOf } from '../../scene/domains/common.js';
 import { cleanName, resolveDef } from '../../scene/names.js';
 import { captureMount } from '../../scene/mounts-parts/capture.js';
 import { namesMember } from '../../scene/mounts-parts/riders.js';
+import { mountOnceNamed } from '../../scene/mounts-parts/known-name.js';
 import { itemMount } from '../../scene/mounts-parts/one-mount.js';
 import { partyNames } from '../gear/carry-parts/party-names.js';
 import { featureOn } from '../state.js';
@@ -21,7 +22,8 @@ import { cartByName } from './item-here.js';
 export function asMountLine(ctx, inv, line, name) {
     if (!marked(ctx, 'oneMount') || !featureOn(ctx, CORE_FEATURE.mounts)) return null;
     const scene = ctx.read('scene');
-    const [key, row] = Object.entries(scene?.mounts ?? {}).find(([, each]) => foldKey(each?.name) === foldKey(name)) ?? [];
+    const once = marked(ctx, 'mountTold') ? mountOnceNamed(scene, name) : null;
+    const [key, row] = once ? [once, scene.mounts[once]] : Object.entries(scene?.mounts ?? {}).find(([, each]) => foldKey(each?.name) === foldKey(name)) ?? [];
     const said = mountMark(line).mount || cartByName(name);
     // (most lines: no mount is meant, so the Bag is not looked through)
     if (!row && !said) return null;

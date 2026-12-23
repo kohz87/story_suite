@@ -9,21 +9,33 @@ import { textOf, whole, paceNumber } from './shared-parse.js';
 import { apply, remove } from './apply.js';
 import { itemMount } from './one-mount.js';
 import { nameKey } from './shared-keys.js';
+import { MAX_DESC } from './caps-told.js';
+import { mountMeant } from './known-name.js';
 
 const M = STRINGS.mounts;
 
 /**
  * `+ mount Grey Mare | kind: horse | count: 1 | pace: 35 | where: ridden by Wessel` (a mount the party gets; one already
  * here is updated by what the line gives), `~ mount Burr | condition: lame | where: stabled at the Stray Oar`, `- mount Burr`.
+ * Under the `mountTold` mark also `~ mount Burr | name: Sorrel` (its load, rider and place stay), `desc:` (`note:`, `look:`) and `age:`, and a name it had
+ * before or "Burr (Sorrel)" finds it (known-name.js).
  * A missing pace takes the kind's usual one. A thirteenth row is refused (a seventh on a reply without the `mountRiders` mark).
  */
 export function captureMount(ctx, line) {
-    const name = cleanName(line?.name);
-    if (!name) ctx.fail('INVALID', M.needName);
-    if (Array.from(name).length > MAX_NAME) ctx.fail('INVALID', fill(M.longName, { max: MAX_NAME }));
-    const item = itemMount(ctx, name);
+    const written = cleanName(line?.name);
+    if (!written) ctx.fail('INVALID', M.needName);
+    const tells = ctx.carrier?.rules?.includes('mountTold') === true;
+    const scene = ctx.read('scene');
+    const here = Object.values(scene?.mounts ?? {}).some(row => nameKey(row.name) === nameKey(written));
+    const item = itemMount(ctx, written);
+    const wrote = labelOf(line, 'where', 'at', 'with');
+    // (the one your Bag holds as an item has that name now, so it comes before a mount that had it once)
+    const meant = tells && !here && !item ? mountMeant(ctx, scene, written, wrote ?? '') : null;
+    const name = meant && !(meant.once && line.op === '-') ? scene.mounts[meant.key].name : written;
+    const held = text => { if (Array.from(text).length > MAX_NAME) ctx.fail('INVALID', fill(M.longName, { max: MAX_NAME })); return text; };
+    held(name);
     if (line.op === '-') {
-        const gone = remove(ctx, name);
+        const gone = remove(ctx, name, { byOld: meant?.once === true });
         if (!item) return gone;
         ctx.call('inventory.mountJoined', { stack: item.stack, key: null });
         return { ...gone, summary: fill(M.removed, { name }), data: { name, removed: true } };
@@ -36,12 +48,19 @@ export function captureMount(ctx, line) {
         count: whole(ctx, labelOf(line, 'count', 'qty', 'quantity'), 'count', MAX_COUNT, notes),
         pace: whole(ctx, labelOf(line, 'pace', 'speed'), 'pace', MAX_PACE, notes, paceNumber),
         condition: textOf(labelOf(line, 'condition', 'state'), MAX_CONDITION),
-        where: textOf(labelOf(line, 'where', 'at', 'with'), MAX_WHERE),
+        where: textOf(wrote, MAX_WHERE),
     };
+    if (tells) {
+        const rename = cleanName(labelOf(line, 'name', 'rename') ?? '');
+        fields.rename = rename ? held(rename) : meant?.name ?? null;
+        fields.nameAsDesc = !rename && Boolean(meant?.name);
+        // (a label with nothing after it says nothing)
+        fields.desc = textOf(labelOf(line, 'desc', 'description', 'note', 'look') || null, MAX_DESC);
+        fields.age = labelOf(line, 'age') || null;
+    }
     // `~` names a mount the party has; `+` makes it when it is new and updates it when it is not.
     // (the one your Bag holds as an item is that mount: one entry, with its load)
-    const known = Object.values(ctx.read('scene')?.mounts ?? {}).some(row => nameKey(row.name) === nameKey(name));
-    const out = apply(ctx, { ...fields, match: name, ...(item && !known ? { kind: kind ?? item.kind, carry: item.carry, where: fields.where ?? (item.place ? textOf(`stabled at ${item.place}`, MAX_WHERE) : null) } : {}) }, { create: line.op === '+' || item !== null, notes });
+    const out = apply(ctx, { ...fields, match: name, ...(item && !here ? { kind: kind ?? item.kind, carry: item.carry, where: fields.where ?? (item.place ? textOf(`stabled at ${item.place}`, MAX_WHERE) : null) } : {}) }, { create: line.op === '+' || item !== null, notes });
     if (item) ctx.call('inventory.mountJoined', { stack: item.stack, key: out.data.key });
     return out;
 }

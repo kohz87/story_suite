@@ -8,6 +8,8 @@ import { cleanName } from '../../scene/names.js';
 import { atPlace } from '../reach.js';
 import { contentsOf } from '../container-holder.js';
 import { standsOf } from '../mount-load.js';
+import { mountOnceNamed } from '../../scene/mounts-parts/known-name.js';
+import { marked } from './shared-marked.js';
 import { boxNear } from './item-box-near.js';
 
 /** The mounts a story line can load: `[{ key, name, withParty }]` those with the party or stabled at the scene's place (the place the reply began at counts too). */
@@ -23,6 +25,9 @@ export function mountNamed(ctx, written, near = false) {
     const name = cleanName(written);
     const rows = loadable(ctx);
     const exact = rows.filter(row => foldKey(row.name) === foldKey(name));
+    // (mountTold: the name it had before is that mount too)
+    const once = !exact.length && marked(ctx, 'mountTold') ? mountOnceNamed(ctx.read('scene'), name) : null;
+    if (once) return rows.find(row => row.key === once) ?? null;
     if (!near) return exact[0] ?? null;
     const close = rows.filter(row => boxNear(name, row.name));
     if (close.length === 1) return close[0];

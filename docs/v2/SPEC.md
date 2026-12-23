@@ -1006,12 +1006,16 @@ a string of pack animals that is never split), `~ mount Burr | condition: lame |
 pony 30, camel 30, mule 25, donkey 20, ox 15, cart 18, wagon 18, else 30 (km a day); a count or pace out of range is held
 to it and said as a Problem; a thirteenth row (a seventh on a reply without the rule mark `mountRiders`, so a Re-read of an older reply keeps six), a `~` or `-` of a mount the party has not, and text that is not a number where
 a number belongs are refused with a plain Problem. Command `mounts.edit({ mount, name?, kind?, count?, pace?, condition?,
-where? })` (the reader's pencil, `ui` only, on the latest reply; `mount` names the row to change). The narrator's tail line,
+where?, carry?, desc?, age? })` (the reader's pencil, `ui` only, on the latest reply; `mount` names the row to change; '' clears
+`desc` or `age`). Rule mark `mountTold`: `~ mount Grey filly | name: Sleet` (or `rename:`) renames a row, which keeps its key, load and place; its last four
+names stay in `was` and a story line by one finds it (a present name wins; one that two rows had finds none). `Grey filly (Sleet)` and `Sleet (grey filly)`
+mean the known row and name it when the other part is a proper name. `desc:` (`note:`, `look:`; 160 characters, the last one stands) and `age:` (`4`, `19
+months`, `about 6`; animals only) are kept as `desc` and `age`, a birth date in the story's calendar, or the months told while the story has no date. The narrator's tail line,
 only while there is a mount: `Mounts: Grey Mare (horse, 35 km/day, ridden by Wessel); Burr (mule, 25 km/day, tired, led)`. Rows of one kind and pace that are
 with the party and say no more than who rides (an empty `where`, `with the party`, `ridden by …` or a list of members only) are said once,
 `horse ×5 (35 km/day) with the party (Wessel): Grey Mare, Guild remounts ×4`, as are rows left at one same `where`; a row with a condition keeps its own entry.
 Queries (read by Story Director's trip line; each null while the feature is off): `mounts.list` →
-`[{ name, kind, count, pace, condition, where }]`, copies in story order (`[]` with none); `mounts.pace` →
+`[{ name, kind, count, pace, condition, where, carry?, desc?, age? }]` (`age` in words, as it is on the story's date), copies in story order (`[]` with none); `mounts.pace` →
 `{ pace, mounts, riders, short, slowest }` or `null` with no mount: `pace` the slowest row's pace, `mounts` the sum of
 the counts, `riders` 1 (the reader), `short` =
 max(0, riders − mounts) and, when `short` > 0, `pace` = 20 (they walk), `slowest` that row's name (the first of equals).

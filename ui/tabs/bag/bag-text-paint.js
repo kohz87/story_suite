@@ -39,7 +39,9 @@ export function paintLine(raw, people = []) {
     const parts = levels.map((part, n) => (n % 2 ? span('bt-sep', part.replace('>', '›')) : span(classOf(n / 2), part)));
     const number = bar < 0 ? [] : (() => {
       const [space, mark, rest] = /^(\s*)(\|\s*)(.*)$/.exec(inside.slice(bar)).slice(1);
-      return [span('bt-pp', space + mark), span(carrier ? 'bt-plus' : 'bt-qt', rest)];
+      // (after a story mount's number its description grey and its age gold, as an item's note and weight are)
+      const [said, ...told] = carrier ? around(rest, '|') : [rest];
+      return [span('bt-pp', space + mark), span(carrier ? 'bt-plus' : 'bt-qt', said), ...told.map((part, n) => span(n % 2 ? (/^\s*age\s*:/i.test(part) ? 'bt-qt' : 'bt-nt') : 'bt-pp', part))];
     })();
     return [raw.slice(0, open), span('bt-br', '['), ...parts, ...number, span('bt-br', ']'), raw.slice(close + 1)].filter(Boolean);
   }

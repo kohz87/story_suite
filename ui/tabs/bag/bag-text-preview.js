@@ -48,7 +48,7 @@ export function bagTextPreview({ reader = '', people = [], here = '' } = {}) {
       if (asset && node.carrier) shut.add(node.key);
     }
     const head = h('button', { type: 'button', class: node.carrier ? 'bt-sh bt-carrier' : 'bt-sh', style: `--lv:${node.level}` },
-      h('b', { 'aria-hidden': 'true' }, '▾'), h('span', null, node.title), ...tagsOf(node), h('em', null, String(node.count)));
+      h('b', { 'aria-hidden': 'true' }, '▾'), h('span', null, node.title), ...tagsOf(node), h('em', null, String(node.count)), node.about ? h('span', { class: 'bt-d' }, node.about) : null);
     const body = h('div', { class: 'bt-sbody' }, node.rows.map(row), node.subs.map(child => sub(child, asset)));
     fold(node.key, head, body);
     return h('div', { class: 'bt-sub', dataset: { group: node.key } }, head, body);

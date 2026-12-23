@@ -25,7 +25,7 @@ function subOf(node, ctx, asset) {
   const key = `bag.fold.${node.key}`;
   const fold = savedFold(ctx.prefs, key, !(asset && node.carrier));
   const details = h('details', { class: node.carrier ? 'bag-sub bag-carrier' : 'bag-sub', open: fold.open ? true : null, dataset: { fold: node.key } },
-    h('summary', { style: `--lv:${node.level}` }, h('span', { class: 'bag-sub-title' }, node.title), ...tagsOf(node), h('small', { class: 'bag-sub-count' }, String(node.count))),
+    h('summary', { style: `--lv:${node.level}` }, h('span', { class: 'bag-sub-title' }, node.title), ...tagsOf(node), h('small', { class: 'bag-sub-count' }, String(node.count)), node.about ? h('span', { class: 'bag-desc' }, node.about) : null),
     h('div', { class: 'bag-sub-body' }, node.rows.map(row => rowOf(row, ctx)), node.subs.map(child => subOf(child, ctx, asset))));
   details.addEventListener('toggle', () => fold.onToggle(details.open === true));
   return details;

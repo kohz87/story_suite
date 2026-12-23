@@ -31,7 +31,7 @@ function declared(lines, ctx, known, isMount, fail) {
       if (!numbered) return;
       const { key, name } = chain.at(-1);
       const had = out.get(key);
-      if (!had) out.set(key, { number: line.number, line: index + 1, name });
+      if (!had) out.set(key, { number: line.number, line: index + 1, name, info: line.info ?? null });
       else if (pass === 0 && had.line !== index + 1 && had.number !== line.number) fail(index, `${name} already has ${had.number} on line ${had.line}: give it one number.`);
     });
   }
@@ -42,7 +42,7 @@ function declared(lines, ctx, known, isMount, fail) {
  * `text` → `{ groups, items, errors, carriers, limits, caps, bases, purse }`. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
  * null when none is written; a second one is an error. A group: `{ line, root, owner, chain, carrier, path, key, number, items }`
  * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, weight, root, owner,
- * carrier, path, key }` (rarity: the one its name ends with, or null; weight: the one written, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind }`. `limits`: Map owner →
+ * carrier, path, key }` (rarity: the one its name ends with, or null; weight: the one written, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind, info? }` (`info`: a story mount's `{ desc, age }`). `limits`: Map owner →
  * `{ value, line }` (a person's base); `caps`: Map place key → `{ place, value, line }`. An error: `{ line, message }`. `ctx` = `{ reader,
  * people, known, mounts }`: `known` is a Map key → `{ carry, kind, skill? }` of the carriers the Bag has (the start text's); `mounts` the story's
  * mounts as bagText answers them: a carrier that is one has `story` (its name). `roomy`: true for a text the Bag wrote, or the Set of its
@@ -110,7 +110,7 @@ export function parseBagText(text, ctx = {}) {
         const parent = depth ? levels.chain[depth - 1].key : null;
         carriers.set(link.key, {
           key: link.key, name: link.name, plain: depth ? link.name : plainName(link.name, read.root, ctx.people), owner, root: read.root, parent, line: said?.line ?? index + 1,
-          carry: said?.number ?? had?.carry ?? knownCarrier(link.name)?.carry ?? 0, explicit: Boolean(said),
+          carry: said?.number ?? had?.carry ?? knownCarrier(link.name)?.carry ?? 0, explicit: Boolean(said), ...(said?.info ? { info: said.info } : {}),
           kind: had?.kind ?? kindOfNew(link.name), ...(had?.skill ? { skill: had.skill } : {}),
         });
       });

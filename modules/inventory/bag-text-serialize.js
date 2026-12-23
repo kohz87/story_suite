@@ -73,9 +73,9 @@ export function bagText(model, { reader = '' } = {}) {
   const names = new Set(people.map(person => low(person.name)));
   const shown = carrierNames(items, isCarrier, parentOf, names);
   const nameOf = item => plain(shown.get(item.stack) ?? item.name);
-  const header = (levels, number, ref = null, base = false) => {
+  const header = (levels, number, ref = null, base = false, info = null) => {
     if (lines.length) { lines.push(''); refs.push(null); }
-    lines.push(headerText(levels.map(level), number, base));
+    lines.push(headerText(levels.map(level), number, base, info));
     refs.push(ref);
   };
   const rows = entries => entries.forEach(entry => { lines.push(itemText(entry)); refs.push(entry.ref); });
@@ -84,9 +84,9 @@ export function bagText(model, { reader = '' } = {}) {
   const row = (item, reserve = null) => ({ name: nameOf(item), qty: item.qty, note: plain(item.desc ?? ''), rarity: item.rarity ?? null, weight: item.ownWeight ?? null, ref: { stack: item.stack }, path: pathOf(item, reserve), ...(item.piece ? { pile: item.pile, piece: true } : {}) });
   // A group: its own header (when it holds loose things with no path, has a number, or must be written: `always`), each path of its loose
   // things under a header of its own; `holding` then its carriers.
-  const loose = (base, list, { number = null, always = false, ref = null, reserve = null, mark = false } = {}) => {
+  const loose = (base, list, { number = null, always = false, ref = null, reserve = null, mark = false, info = null } = {}) => {
     const parts = byPath(list.filter(item => !isCarrier(item)).map(item => row(item, reserve)));
-    if (parts[0].rows.length || number !== null || always || mark) header(base, number, ref, mark);
+    if (parts[0].rows.length || number !== null || always || mark) header(base, number, ref, mark, info);
     parts.forEach((part, n) => {
       if (n > 0) header([...base, ...part.path], null);
       rows(joinPiles(part.rows));
@@ -102,7 +102,7 @@ export function bagText(model, { reader = '' } = {}) {
   };
   const mounts = mountHeaders(model?.storyMounts, ['Equipment', ...people.map(person => person.name), ...items.map(item => item.name), ...items.map(nameOf), ...items.flatMap(item => (item.ownPath ?? []).slice(0, 1))]);
   // (a story mount's header holds what is loaded on it, `on`: its loose things and its bags with theirs)
-  const storyMounts = (base, here) => mounts.filter(here).forEach(mount => holding([...base, mount.shown], items.filter(item => item.mount === mount.key && top(item)), { number: mount.carry, always: true, ref: { mount: mount.name } }));
+  const storyMounts = (base, here) => mounts.filter(here).forEach(mount => holding([...base, mount.shown], items.filter(item => item.mount === mount.key && top(item)), { number: mount.carry, always: true, ref: { mount: mount.name }, info: { desc: mount.desc, age: mount.age } }));
   const withOwner = owner => mount => mount.place === null && mount.owner === owner;
   // (H25: the purse first, as the card shows it, when the model has one)
   if (Number.isFinite(model?.purse)) { lines.push(`Purse: ${purseWords(model.purse, model.currency)}`); refs.push(null); }

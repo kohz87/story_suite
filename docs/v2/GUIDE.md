@@ -25,7 +25,8 @@ The narrator also keeps the party's **mounts** (horses, mules, carts: up to six 
 row). While there is one, Home shows a **Transport** card with each row's kind, condition and where it is, its pace in km a day,
 and how fast the party travels: the slowest mount's pace, or 20 km a day on foot when there are fewer mounts than riders (the reader counts as the one rider). The pencil beside a mount edits its name, kind, how many,
 pace, condition and where; like other pencils it rides on the latest reply. Switch it off in **Settings → Start → Story Block → Transport**:
-the narrator is then not told about mounts and the card is hidden. With Story Director 2.5's **Trips**, the header above
+the narrator is then not told about mounts and the card is hidden. The story can name a mount, describe it and say an animal's age, which grows with the
+story's date; the Bag shows both under its name, and the Bag's Edit changes them after the mount's number: `| 40 | dapple-grey filly | age: 4 years`. With Story Director 2.5's **Trips**, the header above
 every screen of the game view also gets a **Travel** line (the mode, the pace and the mount that sets it, the leg and the
 arrival) under Wearing and Condition while a trip is on.
 

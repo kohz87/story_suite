@@ -107,6 +107,21 @@ test('moving a mount\'s header changes where through mounts.edit; a typed number
   await same(t, host, 'moved');
 });
 
+test('a mount\'s description and age stand after its number, are shown under its bar, and are changed, cleared and renamed there', async t => {
+  const host = await story(t, { lines: ['~ time March 10, 1203, 9:00 am', '+ mount Grey filly | kind: horse | where: with the party | desc: quick | age: 19 months', '+ mount Burr | kind: mule | where: stabled at Low Ford | age: 9', '+ mount Rime | kind: horse | desc: base'] });
+  const { start, plan } = planned(host);
+  assert.deepEqual(headers(start.text).filter(line => /filly|Burr|Rime/.test(line)), ['[Inventory > Marlow > Grey filly | 40 | quick | age: 19 months]', '[Inventory > Marlow > Rime | 40 | base |]', '[Place > Low Ford > Burr | 50 | | age: 9 years]']);
+  assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []], 'unchanged text changes nothing');
+  assert.deepEqual(bagTree(plan.parsed, { reader: 'Marlow' }).flatMap(top => top.subs.map(sub => sub.about)), ['19 months · quick', 'base', '9 years']);
+  const edit = await save(host, text => text.replace('Grey filly | 40 | quick | age: 19 months', 'Sleet | 40 | quick, one white sock | age: 4').replace('| 50 | | age: 9 years', '| 50'));
+  assert.deepEqual(edit.mounts, [{ mount: 'Grey filly', name: 'Sleet', desc: 'quick, one white sock', age: '4' }, { mount: 'Burr', age: '' }]);
+  assert.deepEqual(host.sdk.query('mounts.list').map(row => [row.name, row.desc, row.age]), [['Sleet', 'quick, one white sock', '4 years'], ['Burr', undefined, undefined], ['Rime', 'base', undefined]]);
+  assert.match(planned(host, text => text.replace('age: 4 years', 'age: ancient')).plan.errors[0].message, /^Line \d+: an animal's age is like/);
+  assert.match(planned(host, text => text.replace('white sock', 'x'.repeat(170))).plan.errors[0].message, /at most 160 characters/);
+  assert.match(planned(host, text => `${text}\n\n[Inventory > Marlow > Leather pack | 10 | old]`).plan.errors[0].message, /only a mount or cart of the story/);
+  await same(t, host, 'told');
+});
+
 test('a move goes with the rest of the Save', async t => {
   const host = await story(t);
   const plan = await save(host, text => moved('Piebald ox', 'Place > Low Ford')(text.replace('Rope | 2 |', 'Rope | 3 |')));

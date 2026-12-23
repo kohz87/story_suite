@@ -10,6 +10,9 @@ const ITEMS = [
 ];
 const BAGS = ['Leather pack', 'Herb pouch'];
 const MOUNTS = ['Grey Mare', 'Brown Mule', 'Handcart'];
+// (what a mount is called once the story names it, and what is told of it)
+const CALLED = ['Sleet', 'Burr', 'Rime'];
+const AGES = ['4', '19 months', 'about 6', '7 years', 'old'];
 const PEOPLE = ['Mara', 'Joost', 'Sai'];
 const SPOTS = ['Sails / Mill', 'Sails / Inn', 'Sails / Hulkrow / Cellar', 'Sails / Loft', 'Weir / Lock house'];
 const TOWNS = ['Sails', 'Weir', 'Ford'];
@@ -48,6 +51,13 @@ function itemLine(r) {
     return { op, kind: 'item', name, text: '', labels };
 }
 
+// A mount named, described or aged: by the name it had or has, or by both, "Grey Mare (Sleet)".
+function mountTold(r) {
+    const [name, called] = [r.pick([...MOUNTS, ...CALLED]), r.pick(CALLED)];
+    if (r.chance(0.25)) return { op: r.pick(['~', '+']), name: r.pick([`${name} (${called})`, `${called} (${name.toLowerCase()})`, `${name} (lame)`]), labels: [['condition', r.pick(WORDS)]] };
+    return { op: '~', name, labels: [r.pick([['name', called], ['rename', called], ['desc', `${r.pick(WORDS)} and ${r.pick(WORDS)}`], ['note', r.pick(WORDS)], ['age', r.pick(AGES)]])] };
+}
+
 const coin = r => (r.chance(0.3) ? `${r.int(1, 4)} silver ${r.int(1, 9)} copper` : r.chance(0.1) ? '1 gold' : String(r.chance(0.06) ? 900 : r.int(1, 30)));
 
 const DRAW = {
@@ -69,7 +79,7 @@ const DRAW = {
     train: r => ({ op: '~', name: r.pick(SKILLS), labels: [['sessions', r.int(1, 6)]] }),
     check: r => ({ op: '?', name: r.pick(['climbing', 'archery', 'cha', 'juggling']), text: 'a try', labels: [['dc', r.pick(['novice', 'adept', 'master'])]] }),
     choice: r => ({ op: '?', name: `Go ${r.pick(WAYS)}`, labels: [] }),
-    mount: r => r.pick([{ op: '+', name: r.pick(MOUNTS), labels: [['kind', r.pick(['horse', 'mule', 'cart'])], ['pace', 45], ['where', r.pick(['with the party', place(r)])]] }, { op: '~', name: r.pick(MOUNTS), labels: [['where', r.pick(['with the party', place(r)])]] }, { op: '-', name: r.pick(MOUNTS), labels: [] }]),
+    mount: r => r.pick([{ op: '+', name: r.pick(MOUNTS), labels: [['kind', r.pick(['horse', 'mule', 'cart'])], ['pace', 45], ['where', r.pick(['with the party', place(r)])]] }, { op: '~', name: r.pick(MOUNTS), labels: [['where', r.pick(['with the party', place(r)])]] }, { op: '-', name: r.pick(MOUNTS), labels: [] }, mountTold(r)]),
     hook: r => ({ op: r.pick(['+', '~', '-']), name: r.pick(HOOKS), text: 'word of it', labels: [['giver', r.pick(PEOPLE)]] }),
     quest: r => ({ op: r.pick(['+', '~', '-']), name: r.pick(HOOKS), text: 'a job', labels: [['step', 'ask at the docks']] }),
     world: r => ({ op: '+', name: 'Salt riots', text: 'the price goes up', labels: [['state', r.pick(['looming', 'ongoing'])]] }),

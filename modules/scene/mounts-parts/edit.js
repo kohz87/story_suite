@@ -6,6 +6,7 @@ import { STRINGS, fill } from '../../../core/strings.js';
 import { MOUNTS_FEATURE } from './feature.js';
 import { MAX_NAME, MAX_KIND, MAX_CONDITION, MAX_WHERE } from './caps-text.js';
 import { MAX_COUNT, MAX_PACE, MAX_CARRY } from './caps-count.js';
+import { MAX_DESC } from './caps-told.js';
 import { whole, paceNumber } from './shared-parse.js';
 import { apply } from './apply.js';
 import { ride } from './ride.js';
@@ -23,7 +24,7 @@ function carryArg(ctx, value) {
     return n;
 }
 
-/** `mounts.edit({ mount, name?, kind?, count?, pace?, condition?, where?, carry? })`: the reader's pencil on a row, kept on the latest reply. */
+/** `mounts.edit({ mount, name?, kind?, count?, pace?, condition?, where?, carry?, desc?, age? })`: the reader's pencil on a row, kept on the latest reply ('' clears a description or an age). */
 function editRow(ctx, payload = {}) {
     if (ctx.cause !== 'ui' || ctx.caller !== null) ctx.fail('REFUSED', M.readerOnly);
     const mount = cleanName(payload.mount);
@@ -40,7 +41,7 @@ function editRow(ctx, payload = {}) {
     if (name !== null && Array.from(name).length > MAX_NAME) ctx.fail('INVALID', fill(M.longName, { max: MAX_NAME }));
     const result = apply(ctx, {
         match: mount, rename: name, kind: text('kind', MAX_KIND), count: number('count', MAX_COUNT, parseCount), pace: number('pace', MAX_PACE, paceNumber),
-        condition: text('condition', MAX_CONDITION), where: text('where', MAX_WHERE), carry: carryArg(ctx, payload.carry),
+        condition: text('condition', MAX_CONDITION), where: text('where', MAX_WHERE), carry: carryArg(ctx, payload.carry), desc: text('desc', MAX_DESC), age: text('age', MAX_DESC),
     }, { create: false, notes });
     return { ...result, data: { ...result.data, edit: true } };
 }

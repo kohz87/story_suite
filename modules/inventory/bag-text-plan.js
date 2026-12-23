@@ -13,6 +13,7 @@ import { limitOps } from './bag-text-limits.js';
 import { readPurse } from './bag-text-purse.js';
 import { markWas } from './bag-weigh.js';
 import { mountMoves } from './bag-text-mounts.js';
+import { mountInfoEdits, strayInfo } from './bag-text-mount-info.js';
 import { mountRemoves, sameHeader } from './bag-text-mounts-gone.js';
 
 const low = text => String(text ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -67,11 +68,11 @@ function sparedOld(before, parsed, items) {
   return { ...before, items: before.items.filter(item => !safe(item.ref?.stack)), carriers: new Map([...before.carriers].filter(([, row]) => !safe(row.stack))) };
 }
 
-// The story mounts' `mounts.edit` payloads: each move, with a rename folded into its own mount's.
-const withRenames = (moves, renames) => {
-  const out = moves.map(move => ({ ...move, ...(renames.find(row => row.mount === move.mount) ? { name: renames.find(row => row.mount === move.mount).name } : {}) }));
-  for (const row of renames) if (!out.some(move => move.mount === row.mount)) out.push(row);
-  return out;
+// The story mounts' `mounts.edit` payloads: each move, with a rename and a new description or age (`told`) folded into its own mount's.
+const withRenames = (moves, renames, told) => {
+  const out = new Map();
+  for (const row of [...moves, ...renames, ...told]) out.set(row.mount, { ...out.get(row.mount), ...row });
+  return [...out.values()];
 };
 
 // The purse line's change (H25): `{ op, errors, amount }`. `op` is the payload's `purse` (`{ amount, starting? }`) when the line reads as
@@ -140,7 +141,7 @@ export function planBagText(model, start, text, ctx = {}) {
   const checks = bagTextChecks(pairs, added, stack => items.get(stack)?.defId ?? stack, stack => items.get(stack)?.name ?? null);
   const lines = lineOps({ items, pairs, removed, added, ids: carriers.ids, startIds: carriers.startIds });
   const taken = mountRemoves(before, parsed, matched.pairs);
-  const errors = [...checks, ...carriers.errors, ...taken.errors, ...lines.errors];
+  const errors = [...strayInfo(parsed), ...checks, ...carriers.errors, ...taken.errors, ...lines.errors];
   if (errors.length) return done(errors);
   // (a renamed bag keeps its own weight too, whatever a name used before had)
   const weightOf = stack => { const item = items.get(stack); return item?.ownWeight === undefined ? {} : { weight: item.ownWeight }; };
@@ -158,5 +159,5 @@ export function planBagText(model, start, text, ctx = {}) {
   if (limits.caps.length) payload.caps = limits.caps;
   if (limits.bases.length) payload.bases = limits.bases;
   if (purse.op) payload.purse = purse.op;
-  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: [...taken.removes, ...withRenames(mountMoves(before, parsed, start.mounts), renamed)] };
+  return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: [...taken.removes, ...withRenames(mountMoves(before, parsed, start.mounts), renamed, mountInfoEdits(before, parsed))] };
 }

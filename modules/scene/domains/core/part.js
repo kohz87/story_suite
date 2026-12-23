@@ -108,7 +108,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
                 // (the extra tokens the note size allows, which the section asks for in full: the bag may use them for what it tells)
                 const more = Number.isInteger(room?.extra) ? Math.max(0, room.extra) : 0;
                 const chars = (CORE_BUDGET + more) * 4;
-                const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args))) : null;
+                const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args)), (name, args) => view.query(name, args)) : null;
                 const hidden = unbornAmong((name, args) => view.query(name, args), view?.state?.domains?.scene?.present ?? []);
                 const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null, lead: leadOf(view) }), ...(mounts ? [mounts] : [])];
                 // The encumbered condition, when the carry module reports it (one short line).
