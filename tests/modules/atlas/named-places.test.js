@@ -44,9 +44,18 @@ test('an entry says how it was named, once a place, in the order named', () => {
     assert.deepEqual(read('Shackles clinked. To Tarnow and Shackles City.'), [['Shackles City', false, true], ['Tarnow Village', true, true]]);
 });
 
+test('a name seen only as a lone word that starts a sentence says so; a person\'s name names no place', () => {
+    const osk = place('Osk');
+    const read = (said, people) => namedPlaces(Object.freeze({ places: [osk, TARNOW] }), said, people).map(entry => [entry.place.name, entry.sure, entry.opens]);
+    assert.deepEqual(read('Osk frowned.'), [['Osk', true, true]]);
+    assert.deepEqual(read('Osk frowned. To Osk!'), [['Osk', true, false]]);
+    assert.deepEqual(read('To Osk and Tarnow, to Tarnow Village.', new Set(['Osk', 'Tarnow'])), [['Tarnow Village', true, false]]);
+});
+
 test('a frozen world is read again for another text', () => {
     const world = Object.freeze({ places: Object.freeze([TARNOW]) });
     assert.equal(namedPlaces(world, 'To Tarnow.').length, 1);
     assert.equal(namedPlaces(world, 'We wait.').length, 0);
     assert.equal(namedPlaces(world, 'To Tarnow.').length, 1);
+    assert.equal(namedPlaces(world, 'To Tarnow.', new Set(['Tarnow'])).length, 0, 'or with other people');
 });

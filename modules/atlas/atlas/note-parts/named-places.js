@@ -49,23 +49,24 @@ function namesOf(world) {
 const kept = new WeakMap();
 
 /**
- * The places `said` names, in the order it first names them: `[{ place, alias, sure }]`, hidden ones too. Whole words, the case kept, the longest name at each
+ * The places `said` names, in the order it first names them: `[{ place, alias, sure, opens }]`, hidden ones too. Whole words, the case kept, the longest name at each
  * spot ("Auvoth Depths" is not Auvoth); a place's own name, else one of its other names (one two places share names neither), else its short name
  * ("Bluewatch" for Bluewatch Village, when no other town begins so and no other name follows). `alias`: only by another or short name; `sure`: false for an
- * other name of one word seen only where a sentence starts ("Shackles clinked"). A short name of one word does not count there at all.
+ * other name of one word seen only where a sentence starts ("Shackles clinked"); `opens`: true for any name seen only so ("Oren frowned"). A short name of one word does not count there at all. `people`: the names that mean
+ * a person (people-names.js), which name no place; the same Set for every ask about one prompt.
  */
-export function namedPlaces(world, said) {
+export function namedPlaces(world, said, people = null) {
     const text = String(said ?? '');
     let memo = kept.get(world);
     if (!memo) {
-        memo = { names: namesOf(world), text: null, found: [] };
+        memo = { names: namesOf(world), text: null, people: null, found: [] };
         if (Object.isFrozen(world)) kept.set(world, memo);
     }
-    if (memo.text !== text) Object.assign(memo, { text, found: read(text, memo.names) });
+    if (memo.text !== text || memo.people !== people) Object.assign(memo, { text, people, found: read(text, memo.names, people) });
     return memo.found;
 }
 
-function read(text, names) {
+function read(text, names, people) {
     const tokens = [...text.matchAll(/[\p{L}\p{N}]+/gu)];
     const between = i => text.slice(tokens[i - 1].index + tokens[i - 1][0].length, tokens[i].index);
     const starts = i => i === 0 || /[.!?\n"“*:]/.test(between(i));
@@ -75,10 +76,11 @@ function read(text, names) {
     for (let i = 0; i < tokens.length; i += 1) {
         const fits = (names.get(tokens[i][0]) ?? []).filter(entry => entry.words.every((word, n) => tokens[i + n]?.[0] === word)).sort((a, b) => b.words.length - a.words.length)[0];
         if (!fits) continue;
-        const lone = fits.alias && fits.words.length === 1 && starts(i);
-        if (fits.place && !(fits.short && (lone || goesOn(i + fits.words.length)))) {
+        const opens = fits.words.length === 1 && starts(i);
+        const lone = fits.alias && opens;
+        if (fits.place && !people?.has(fits.key) && !(fits.short && (lone || goesOn(i + fits.words.length)))) {
             const before = found.get(fits.place);
-            found.set(fits.place, { place: fits.place, alias: fits.alias && before?.alias !== false, sure: !lone || before?.sure === true });
+            found.set(fits.place, { place: fits.place, alias: fits.alias && before?.alias !== false, sure: !lone || before?.sure === true, opens: opens && before?.opens !== false });
         }
         i += fits.words.length - 1;
     }

@@ -30,10 +30,10 @@ export function hereLine(place) {
     return text ? `${head}${text}${text.endsWith('…') ? '' : '.'}` : '';
 }
 
-/** "Mentioned: Coinwater — Mint town on the Ledger · Auvoth — Guild city." or '': at most three places `said` names, a town's part by its own name too; never `here` or a hidden place. */
-export function mentionedLine(world, said, here) {
+/** "Mentioned: Coinwater — Mint town on the Ledger · Auvoth — Guild city." or '': at most three places `said` names, a town's part by its own name too; never `here` or a hidden place. `people`: the names that mean a person (people-names.js). */
+export function mentionedLine(world, said, here, people = null) {
     let text = '';
-    const list = namedPlaces(world, said).filter(({ sure }) => sure).map(({ place }) => place).filter(place => !place.hidden && place.id !== here?.id && cleanAbout(place.note));
+    const list = namedPlaces(world, said, people).filter(({ sure }) => sure).map(({ place }) => place).filter(place => !place.hidden && place.id !== here?.id && cleanAbout(place.note));
     for (const place of list.slice(0, MAX_NAMED)) {
         const item = `${place.name} — ${told(place, NOTE_CHARS)}`;
         const next = text ? `${text} · ${item}` : `Mentioned: ${item}`;

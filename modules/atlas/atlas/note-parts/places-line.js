@@ -19,8 +19,8 @@ export function aboutKm(km) {
 }
 
 // The places `said` names (named-places.js). A town's part written in full ("Shackles City / Veil Market") tells of the town; by its own other name alone it is left out.
-function namedIn(world, said) {
-    const towns = namedPlaces(world, said).map(({ place, alias }) => (!place.name.includes('/') ? place : alias ? null : world.find(place.name.split('/')[0].trim())));
+function namedIn(world, said, people) {
+    const towns = namedPlaces(world, said, people).map(({ place, alias }) => (!place.name.includes('/') ? place : alias ? null : world.find(place.name.split('/')[0].trim())));
     return [...new Set(towns.filter(Boolean))];
 }
 
@@ -49,12 +49,12 @@ function spotsNear(world, at, up, { map, scale }) {
 /**
  * "Where places lie from Bluewatch Village, as the crow flies: Shackles City about 1,650 km south-west · Auvoth about 70 km west." or ''.
  * `here`: the scene's place name; `said`: the reader's message and the last reply; `pointOf(place)`: its vouched-for point or null;
- * `scale`: km per map unit, or null (no scale to vouch for: directions without km); `maxChars`: the line's room. A named place on another
+ * `scale`: km per map unit, or null (no scale to vouch for: directions without km); `maxChars`: the line's room; `people`: the names that mean a person (people-names.js). A named place on another
  * plane says so ("Deepwalker Hall (underground)"). Named places first, then the nearest city or capital in each of the eight
  * directions on the scene's plane, nearest first. A hidden place and one within a kilometre (the same town) are left out, but in a
  * town its known spots come first (`spotsNear`), in metres.
  */
-export function placesLine(world, here, { said = '', map, pointOf, scale = null, maxChars = 400 } = {}) {
+export function placesLine(world, here, { said = '', map, pointOf, scale = null, maxChars = 400, people = null } = {}) {
     const at = world.find(here);
     if (!at) return '';
     const up = (at.parent ? world.find(at.parent) : parentOf(at.name, world)?.parent) ?? null;
@@ -75,7 +75,7 @@ export function placesLine(world, here, { said = '', map, pointOf, scale = null,
         const plane = (place.layer || '') !== layer ? ` (${place.layer || 'surface'})` : '';
         return { place, km: km ?? units, way, text: `${place.name}${plane} ${km === null ? '' : `${aboutKm(km)} `}${way}` };
     };
-    const named = namedIn(world, said).filter(place => others.includes(place)).map(item).filter(Boolean);
+    const named = namedIn(world, said, people).filter(place => others.includes(place)).map(item).filter(Boolean);
     const shown = new Set(named.map(entry => entry.place.id));
     const nearestEachWay = new Map();
     for (const place of sameLayer) {

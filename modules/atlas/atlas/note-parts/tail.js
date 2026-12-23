@@ -12,6 +12,7 @@ import { THREADS_FEATURE } from '../../../time/tracker/threads.js';
 import { beastsLine } from './beasts-line.js';
 import { marketLine } from './market-line.js';
 import { NEW_PLACE_AT, askWhere } from './ask-place.js';
+import { peopleNames } from './people-names.js';
 import { PLACES_TAIL_BUDGET, placesLine } from './places-line.js';
 import { wayLine } from './way-line.js';
 import { anchorOf, packRegions } from '../anchor.js';
@@ -120,14 +121,15 @@ export function atlasTail(view) {
     // What this place is and what is cheap and dear there (in the wild: what lives there), and where places lie (as the crow flies) with what the named ones are: each its own room in the part's budget; the last optional line is the first to go when the tail is full.
     const noted = notedPlace(world, here);
     const said = [view?.chat?.lastUser, view?.chat?.lastReply].filter(text => typeof text === 'string').join('\n');
-    const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4 });
+    const people = peopleNames(queryOf(view));
+    const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4, people });
     // (a place the narrator gave no `at:` is asked for while the scene is there; the landmark line that answers is the threads feature's)
     const canTell = typeof view?.feature !== 'function' || view.feature(THREADS_FEATURE) !== false;
     const ask = canTell ? askWhere(world, here, pointOf) : '';
     // (the way to a far place just named: before the trip there is on, whose own line then tells it)
     const { now, shown } = tripNow(view);
-    const way = wayLine(world, here, said, { atlas, pack, query: queryOf(view), map, pointOf, now, trip: shown });
-    return { lines: [], optional: [ask, hereLine(noted), marketLine(world, here) || beastsLine(world, here), line, way, where && `${where} ${NEW_PLACE_AT}`, mentionedLine(world, said, noted ?? world.find(here))].filter(Boolean) };
+    const way = wayLine(world, here, said, { atlas, pack, query: queryOf(view), map, pointOf, now, trip: shown, people });
+    return { lines: [], optional: [ask, hereLine(noted), marketLine(world, here) || beastsLine(world, here), line, way, where && `${where} ${NEW_PLACE_AT}`, mentionedLine(world, said, noted ?? world.find(here), people)].filter(Boolean) };
 }
 
 // The trip that is on, `{ now, shown }`: the story minute and trip.js tripView's (null for none); both null while trips are off or the clock is not set.

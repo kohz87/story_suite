@@ -81,7 +81,7 @@ function shortestKm(world, start, goal, mode, options) {
  * pass through, in order; `to`: a place id; `rest`: count rest days as the estimate does (travel.js `travelTime`: `restDaysFor` over the trip's travelling
  * days, each leg taking the rests that fall within it, so the total is the estimate's), else the legs are travel days only (a trip from before rest days counted). `old`: rivers all go by boat (a reply before the rule mark `bankPace`). `world` is the joined world (world.js). Starting on a road the party goes on to the road's end or back to its start,
  * whichever gets there with the fewer km ("no turnings mid-leg"). Returns `{ legs, km, days }` (legs with `start` and `arrive`
- * in story minutes from `at`), or `{ error }` naming the gap (the two places no known route joins).
+ * in story minutes from `at`) with `modes`, the mode each leg goes by (a sea lane by ship whatever the trip's own), or `{ error }` naming the gap (the two places no known route joins).
  */
 export function planTrip(world, { from, via = [], to, mode, pace = null, modern = false, at, rest = false, old = false }) {
     const options = { modern, pace, old };
@@ -101,6 +101,7 @@ export function planTrip(world, { from, via = [], to, mode, pace = null, modern 
         return { hops };
     };
     const townLegs = new Set();
+    const modeOn = route => hopMode(route, mode, options)?.mode ?? mode;
     const legOf = (hop, extra = {}) => {
         const leg = {
             from: name(hop.from), to: name(hop.to), km: Math.max(1, Math.round(hop.edge.km)), kind: cleanWord(hop.route.kind, { lower: true }),
@@ -111,6 +112,7 @@ export function planTrip(world, { from, via = [], to, mode, pace = null, modern 
     };
     const stops = [...via, to];
     let first = null;
+    let firstMode = null;
     let hops = null;
     if (from.node !== undefined) {
         const planned = chain(from.node, stops);
@@ -134,6 +136,7 @@ export function planTrip(world, { from, via = [], to, mode, pace = null, modern 
         const known = world.routes.find(route => cleanWord(route.kind, { lower: true }) === kind && ((route.from === a.id && route.to === b.id) || (route.from === b.id && route.to === a.id)));
         const days = partDays(known ?? { kind }, pick.remaining, mode, options);
         if (days === null) return { error: `The road between ${a.name} and ${b.name} cannot be travelled ${modeWords(mode)}.` };
+        firstMode = modeOn(known ?? { kind });
         // The first leg runs the road in the direction of travel, `skip` km of it already behind.
         first = pick.forward
             ? { from: a.name, to: b.name, km: road.km, kind: cleanWord(road.kind, { lower: true }), days, skip: road.along }
@@ -161,5 +164,5 @@ export function planTrip(world, { from, via = [], to, mode, pace = null, modern 
         clock += Math.max(1, Math.round(leg.days * DAY));
         leg.arrive = clock;
     }
-    return { legs, km: legs.reduce((sum, leg) => sum + leg.km - (leg.skip ?? 0), 0), days: tidy((clock - at) / DAY) };
+    return { legs, modes: [...(first ? [firstMode] : []), ...hops.map(hop => modeOn(hop.route))], km: legs.reduce((sum, leg) => sum + leg.km - (leg.skip ?? 0), 0), days: tidy((clock - at) / DAY) };
 }

@@ -49,6 +49,7 @@
   "modules/atlas/atlas/note-parts/market-line.js": "Builds the narrator's line of what is cheap and what is dear where the scene is, within its room.",
   "modules/atlas/atlas/beasts.js": "Works out what lives at a place from the packs: its own list, else its region's when it is open country; none in a place with a market.",
   "modules/atlas/atlas/note-parts/named-places.js": "Reads which known places a text names, by name, other name or short name (\"Bluewatch\" for Bluewatch Village), for the narrator's lines about places just named.",
+  "modules/atlas/atlas/note-parts/people-names.js": "Gives the names that mean a person NPC State holds, so that the narrator's lines about places just named do not take them for places.",
   "modules/atlas/atlas/note-parts/way-line.js": "Builds the narrator's line of the way to a far place just named: the stops a trip there would have, in order, with their times at the party's pace.",
   "modules/atlas/atlas/trip-parts/pace.js": "Reads the party's mounts for a trip: the pace of a ride, and the mode it goes by when nobody says.",
   "tests/modules/atlas/named-places.test.js": "Tests which known places a text names: whole names first, short names of towns, and what names nobody.",

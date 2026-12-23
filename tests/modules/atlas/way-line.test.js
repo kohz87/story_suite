@@ -23,14 +23,20 @@ const PACK = {
         ...ROW.map((name, n) => road(n ? ROW[n - 1] : 'Tarnow Village', name, 50)),
     ],
 };
+// The same with a moor past Osk, a port over the sea, an isle by ferry and by air, and a hidden path that is the short way to Sable Grange.
+const MORE = {
+    places: [...PACK.places, spot('Deep Moor', 0, 9), spot('Gull Port', 24, 9), spot('Farther Isle', 24, 14), spot('Kite Rock', 24, 18), spot('Sable Grange', 3, -6), spot('Oren', 0, 12)],
+    routes: [...PACK.routes, road('Osk', 'Deep Moor', 40), road('Tarnow Village', 'Gull Port', 300, 'sea lane'), road('Gull Port', 'Farther Isle', 20, 'ferry'), road('Farther Isle', 'Kite Rock', 200, 'air route'),
+        road('Cold Post', 'Sable Grange', 20, 'hidden path'), road('Osk', 'Sable Grange', 400), road('Deep Moor', 'Oren', 30)],
+};
 const WAGON = { 'mounts.list': () => [{ kind: 'horse', pace: 28 }, { kind: 'wagon', pace: 30 }], 'mounts.pace': () => ({ pace: 28, short: 0, slowest: 'Bay' }) };
 const HORSES = { 'mounts.list': () => [{ kind: 'horse', pace: 28 }], 'mounts.pace': () => ({ pace: 28, short: 0, slowest: 'Bay' }) };
 const T0 = 1_000_000;
 
 const inPlace = (state, place, minutes = T0) => deepFreeze({ ...state, domains: { ...state.domains, scene: { place: { name: place, kind: '', region: '' }, present: [] }, director: { time: { minutes }, threads: {} } } });
-function tail(said, { reply = '', place = 'Pellwick / Hay Yard', state = makeState({ place }), minutes = T0, extra = {}, settings = {}, feature } = {}) {
+function tail(said, { reply = '', place = 'Pellwick / Hay Yard', state = makeState({ place }), minutes = T0, extra = {}, settings = {}, feature, pack = PACK } = {}) {
     const now = inPlace(state, place, minutes);
-    return part.context.tail({ state: now, query: (name, args) => queryFor(PACK, extra)(now, name, args), settings: () => settings, ...(feature ? { feature } : {}), chat: { length: 3, lastUser: said, lastReply: reply } }).optional;
+    return part.context.tail({ state: now, query: (name, args) => queryFor(pack, extra)(now, name, args), settings: () => settings, ...(feature ? { feature } : {}), chat: { length: 3, lastUser: said, lastReply: reply } }).optional;
 }
 const way = (said, options) => tail(said, options).find(text => text.startsWith('The way from')) ?? '';
 
@@ -76,12 +82,11 @@ test('none to a point the map only guessed', () => {
 });
 
 test('at most two ways, the reader\'s first, in the line\'s room; a long one keeps the first stops and the end and counts the rest', () => {
-    const two = way('To Hazel Reach, or Fen Barrow?', { reply: 'They speak of Tarnow Village.' });
-    assert.match(two, /^The way from Pellwick to Hazel Reach .* · To Fen Barrow: Cold Post 2 days, then Fen Barrow 3 days; 5 days in all\.$/);
-    assert.doesNotMatch(two, /Tarnow/);
+    const two = way('To Fen Barrow, or Deep Moor?', { reply: 'They speak of Tarnow Village.', pack: MORE });
+    assert.match(two, /^The way from Pellwick to Tarnow Village .* · To Deep Moor: Osk 2\.5 days, then Deep Moor 2 days; 4\.5 days in all\.$/);
     const long = way('To Kettleby.');
     assert.match(long, /: Cold Post 2 days, then .*, then \d+ more stops, then Kettleby \d/);
-    for (const text of [two, long, way('To Kettleby or Inglewood.')]) assert.ok(text.length <= WAY_TAIL_BUDGET * 4, `${text.length}: ${text}`);
+    for (const text of [two, long, way('To Kettleby or Deep Moor.', { pack: MORE })]) assert.ok(text.length <= WAY_TAIL_BUDGET * 4, `${text.length}: ${text}`);
 });
 
 test('while a trip is on, its own stops ahead are left to its line; another place is told from the road', () => {
@@ -91,6 +96,50 @@ test('while a trip is on, its own stops ahead are left to its line; another plac
     assert.equal(way('How far is Hazel Reach? And Fen Barrow?', on), '');
     assert.match(way('Is Tarnow Village beyond it?', on), /^The way from the road between Pellwick and Cold Post to Tarnow Village on foot, .*: Cold Post 1 day, then Fen Barrow/);
     assert.match(way('How far is Hazel Reach?', { ...on, feature: id => id !== 'story-director.trip' }), /^The way from Pellwick to Hazel Reach/, 'trips switched off: no line of theirs tells it');
+});
+
+test('a leg over water or through the air says so, also among the stops left out', () => {
+    const isle = way('To Farther Isle.', { extra: WAGON, pack: MORE });
+    assert.match(isle, /by wagon, .*then Tarnow Village 7 days, then Gull Port by ship \d.*, then Farther Isle by ferry \d/);
+    assert.doesNotMatch(isle, /Cold Post by|Tarnow Village by (?!wagon)/);
+    assert.match(way('To Kite Rock.', { place: 'Tarnow Village', pack: MORE }), /Kite Rock by air \d/);
+    const long = { ...MORE, places: [...MORE.places, ...ROW.map((name, n) => spot(`${name} Overwater Landing`, 60 + n, 30))], routes: [...MORE.routes, ...ROW.map((name, n) => road(n ? `${ROW[n - 1]} Overwater Landing` : 'Kite Rock', `${name} Overwater Landing`, 50))] };
+    const folded = way('To Kettleby Overwater Landing.', { extra: WAGON, pack: long });
+    assert.match(folded, /Gull Port by ship \d.*, then \d+ more stops \(1 by ferry, 1 by air\), then Kettleby Overwater Landing \d/);
+    assert.ok(folded.length <= WAY_TAIL_BUDGET * 4);
+});
+
+test('no way by a hidden or secret road, nor the longer one round it, which a trip would not take', () => {
+    assert.equal(way('To Sable Grange.', { pack: MORE }), '');
+    const secret = { ...MORE, routes: MORE.routes.map(route => (route.kind === 'hidden path' ? { ...route, kind: 'secret stair' } : route)) };
+    assert.equal(way('To Sable Grange.', { pack: secret }), '');
+    const open = { ...MORE, routes: MORE.routes.filter(route => route.kind !== 'hidden path') };
+    assert.match(way('To Sable Grange.', { pack: open }), /: Osk 2\.5 days, then Sable Grange/);
+});
+
+test('a person\'s name is no place, nor is a lone word that starts a sentence', () => {
+    const people = (...rows) => ({ 'people.list': () => rows.map(row => ({ aliases: [], role: '', ...row })) });
+    assert.match(way('We ride to Oren.', { pack: MORE }), /to Oren on foot/);
+    assert.equal(way('Oren frowned.', { pack: MORE }), '');
+    assert.match(way('Tarnow Village lies far off.', { pack: MORE }), /to Tarnow Village/, 'two words are sure');
+    for (const row of [{ name: 'Oren' }, { name: 'Captain Oren' }, { name: 'Oren Vask of Osk' }, { name: 'Vask', aliases: ['Oren'] }]) assert.equal(way('I turn to Oren.', { pack: MORE, extra: people(row) }), '', JSON.stringify(row));
+    for (const row of [{ name: 'Mara of Oren' }, { name: 'Oren Corporal', role: 'corporal of the watch' }]) assert.match(way('We ride to Oren.', { pack: MORE, extra: people(row) }), /to Oren/, JSON.stringify(row));
+});
+
+test('on a trip another place is told at the trip\'s own mode and pace, not the party\'s', () => {
+    const marked = command(inPlace(makeState(), 'Pellwick'), 'atlas.mark', { tripRest: true }, { pack: PACK, extra: WAGON }).state;
+    const state = line(marked, '~ trip Hazel Reach | by: foot', { pack: PACK, extra: WAGON, time: T0, carrier: { rules: ['bankPace'] } }).state;
+    assert.match(way('And Tarnow Village?', { state, place: 'Pellwick', minutes: T0 + 1440, extra: WAGON }), /to Tarnow Village on foot, /);
+    assert.match(way('To Tarnow Village.', { extra: WAGON }), /to Tarnow Village by wagon, /);
+});
+
+test('a place that is a stop of another way told is not told twice, and its turn goes to the next', () => {
+    const all = way('To Hazel Reach and Fen Barrow, then Tarnow Village, or Deep Moor?', { pack: MORE });
+    assert.match(all, /^The way from Pellwick to Tarnow Village .*Fen Barrow .*Hazel Reach .* · To Deep Moor: /);
+    assert.equal(all.match(/Hazel Reach/g).length, 1);
+    assert.match(way('To Tarnow Village by Hazel Reach, or Deep Moor?', { pack: MORE }), / · To Deep Moor: /, 'in the other order too');
+    const far = way('To Inglewood, and Kettleby.');
+    assert.ok(/more stops/.test(far) && /to Inglewood /.test(far) && /To Kettleby: /.test(far), `a stop left out of the other way is told on its own: ${far}`);
 });
 
 test('nothing is stored', () => {
