@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Changes under a reply: food and goods used up or topped up by a new count now show, such as "−4 Road provisions · now 24"; before, only things gained or lost outright did.
 - Map: the way the narrator is told says where it goes by ship, ferry or air, keeps hidden paths to itself, goes at the pace of the trip you are on, and no longer takes a person's name for a place.
 - Map: a spot you edit out of a reply stays on the map while the story still uses its own name alone, such as "Deep Cave" for the cave in Sails.
 - Bag: a horse or wagon left at another spot of a town no longer counts as with you because the names share a word, and a place you type in the Bag's Edit for one keeps the words you gave it.

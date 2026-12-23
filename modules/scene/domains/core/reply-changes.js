@@ -71,14 +71,23 @@ const nameOf = (state, def) => text(state?.domains?.inventory?.defs?.[def]?.name
 
 function itemLines(receipts, state) {
   const net = new Map();
+  const totals = new Map();
   for (const receipt of receipts.filter(item => item.type === ITEM)) {
     const data = isRec(receipt.data) ? receipt.data : {};
-    if (!whole(data.qty) || !text(data.def)) continue;
+    if (!text(data.def)) continue;
+    // A line that sets a new count ("~ item Rations | qty: 24") says by how many it changed, and how many there are now.
+    if (Number.isSafeInteger(data.changed) && Number.isSafeInteger(data.total)) {
+      net.set(data.def, (net.get(data.def) ?? 0) + data.changed);
+      totals.set(data.def, data.total);
+      continue;
+    }
+    if (!whole(data.qty)) continue;
     // A removal says how many are left (`left`); an add does not.
     const signed = Number.isFinite(data.left) ? -data.qty : data.qty;
     net.set(data.def, (net.get(data.def) ?? 0) + signed);
+    if (totals.has(data.def)) totals.set(data.def, totals.get(data.def) + signed);
   }
-  return [...net].filter(([, qty]) => qty !== 0).map(([def, qty]) => ({ glyph: 'item', line: `${qty > 0 ? '+' : '−'}${Math.abs(qty)} ${nameOf(state, def)}`, detail: null, applied: true }));
+  return [...net].filter(([, qty]) => qty !== 0).map(([def, qty]) => ({ glyph: 'item', line: `${qty > 0 ? '+' : '−'}${Math.abs(qty)} ${nameOf(state, def)}`, detail: totals.has(def) ? `now ${totals.get(def)}` : null, applied: true }));
 }
 
 function coinLines(receipts) {

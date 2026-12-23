@@ -280,6 +280,8 @@ export function captureItem(ctx, line, env) {
         const qty = labelOf(line, 'qty', 'quantity', 'count') === null ? null : lineQty(ctx, line, null);
         let problem = null;
         let heavy = false;
+        let moved = null;
+        const allOf = () => stacksOf(inv, def.id).reduce((sum, stack) => sum + stack.qty, 0);
         if (note !== null || qty !== null) {
             const carried = cart3 ? carriedNow(ctx, inv, def.id) : stacksOf(inv, def.id);
             // (owner, 3 Dec: with none carried, a thing left where the scene is now can change there: the handcart mended at the cave)
@@ -301,6 +303,7 @@ export function captureItem(ctx, line, env) {
             }
             if (qty !== null) {
                 if (qty > 1 && !def.stack) ctx.fail('REFUSED', `${def.name} does not stack.`);
+                const had = allOf();
                 const count = held.length === 1 ? { more: Math.max(0, qty - stack.qty), left: 0 } : countLots(inv, lots, held, qty, there || labelOf(line, 'from') !== null);
                 if (!count) ctx.fail('INVALID', `There are several lots of ${def.name}; the line cannot say which one changed.`);
                 let now = qty;
@@ -314,12 +317,14 @@ export function captureItem(ctx, line, env) {
                     problem = more.problem;
                 } else if (held.length === 1) takeAcross(inv, held, stack.qty - qty);
                 changes.push(`${def.name} now ${now}${count.left ? ` there (${count.left} more elsewhere)` : ''}`);
+                // (for the reply's Changes list: how many more or fewer the line made it, and how many there are)
+                if (allOf() !== had) moved = { changed: allOf() - had, total: allOf() };
             }
         }
         if (!changes.length) ctx.fail('INVALID', wornDone?.why ?? `The line changes nothing about ${def.name}.`);
         return {
             summary: `${changes.join('; ')}.${heavy ? ENCUMBERED_NOTE : ''}`,
-            data: { def: def.id, ...(heavy ? { encumbered: true } : {}) },
+            data: { def: def.id, ...(moved ?? {}), ...(heavy ? { encumbered: true } : {}) },
             narrate: false,
             ...(problem ? { problem } : {}),
         };
