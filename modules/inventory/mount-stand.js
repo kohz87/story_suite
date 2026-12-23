@@ -5,7 +5,10 @@
 import { travelsWith } from './gear/carry-parts/mount-travel.js';
 import { bareOnce, bareWhere, spotOf } from './mount-spot.js';
 import { placeWords } from './mount-load.js';
+import { isGone } from './mount-words.js';
 import { spotWords } from './known-spots.js';
+import { trimText } from '../scene/names.js';
+import { WHERE_SHOWN } from '../scene/mounts-parts/caps-told.js';
 
 // The end of a `where` that was cut: "… the eastern bank of Ninebarge…" was kept so before the whole of it was (rule mark `mountWhole`).
 const CUT = /\s*(?:…|\.{3})$/u;
@@ -34,11 +37,13 @@ function placedAt(where, spots) {
 
 /**
  * `{ withParty, place, reach? }` for a `where` (`place` null while it is with the party; `reach`: what the scene's place is held to for its load when that is
- * not `place`, its own words for a spot of the town nobody knows, as before the mark): `here` the scene's place, `crew` the party's names, `spots` the known places or null (`spots.cuts` false: a reply without the `mountWhole` mark),
+ * not `place`, its own words for a spot of the town nobody knows, as before the mark): `here` the scene's place, `crew` the party's names, `spots` the known places or null (`spots.cuts` false: a reply without the `mountWhole` mark; `spots.gone` false: one without `townLoad`),
  * `placed` whether the reader typed the `where` as a place in the Bag's Edit.
  */
 export function standing(where, { here = '', crew = [], spots = null, placed = false } = {}) {
     if (!spots) return travelsWith(where, here, crew) ? { withParty: true, place: null } : { withParty: false, place: placeWords(where) };
+    // ("ridden off by Brock", "impounded at Tarn": with nobody of the party, and nowhere its load can be had)
+    if (!placed && spots.gone !== false && isGone(where, crew)) return { withParty: false, place: trimText(String(where), WHERE_SHOWN) };
     if (travelsWith(spots.cuts === false ? bareOnce(where) : bareWhere(where, crew), here, crew)) return { withParty: true, place: null };
     if (placed) return { withParty: false, place: placedAt(where, spots) };
     const { place, somewhere } = spotOf(String(where), spots);

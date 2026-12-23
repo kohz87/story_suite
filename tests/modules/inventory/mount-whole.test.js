@@ -28,8 +28,8 @@ async function story(t, place, { old = false } = {}) {
   t.after(() => host.close());
   const { setRuleMarks } = host.store;
   host.old = old;
-  // (a reply older than `mountWhole` has not the newer `mountTown` either)
-  host.store.setRuleMarks = (index, names) => { if (host.old) for (const mark of ['mountWhole', 'mountTown']) if (names.includes(mark)) names.splice(names.indexOf(mark), 1); return setRuleMarks(index, names); };
+  // (a reply older than `mountWhole` has not the newer `mountTown` and `townLoad` either)
+  host.store.setRuleMarks = (index, names) => { if (host.old) for (const mark of ['mountWhole', 'mountTown', 'townLoad']) if (names.includes(mark)) names.splice(names.indexOf(mark), 1); return setRuleMarks(index, names); };
   await say(host, `~ place ${place}`, ...START);
   return host;
 }

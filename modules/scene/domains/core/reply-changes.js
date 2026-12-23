@@ -77,17 +77,24 @@ function itemLines(receipts, state) {
     if (!text(data.def)) continue;
     // A line that sets a new count ("~ item Rations | qty: 24") says by how many it changed, and how many there are now.
     if (Number.isSafeInteger(data.changed) && Number.isSafeInteger(data.total)) {
-      net.set(data.def, (net.get(data.def) ?? 0) + data.changed);
-      totals.set(data.def, data.total);
+      // (`at`: they lie at a place or on a mount away from you, "at Loft": a line of its own, not one with what you carry)
+      const key = text(data.at) ? `${data.def}\n${text(data.at)}` : data.def;
+      net.set(key, (net.get(key) ?? 0) + data.changed);
+      totals.set(key, data.total);
       continue;
     }
     if (!whole(data.qty)) continue;
     // A removal says how many are left (`left`); an add does not.
     const signed = Number.isFinite(data.left) ? -data.qty : data.qty;
     net.set(data.def, (net.get(data.def) ?? 0) + signed);
-    if (totals.has(data.def)) totals.set(data.def, totals.get(data.def) + signed);
+    // (what was gained at a place, taken from one or from a mount that is away (`stored`: how many), changes nothing of what you carry)
+    const stored = signed > 0 && text(data.place) ? data.qty : whole(data.stored) ? data.stored : 0;
+    if (totals.has(data.def)) totals.set(data.def, totals.get(data.def) + signed - Math.sign(signed) * stored);
   }
-  return [...net].filter(([, qty]) => qty !== 0).map(([def, qty]) => ({ glyph: 'item', line: `${qty > 0 ? '+' : '−'}${Math.abs(qty)} ${nameOf(state, def)}`, detail: totals.has(def) ? `now ${totals.get(def)}` : null, applied: true }));
+  return [...net].filter(([, qty]) => qty !== 0).map(([key, qty]) => {
+    const [def, at] = key.split('\n');
+    return { glyph: 'item', line: `${qty > 0 ? '+' : '−'}${Math.abs(qty)} ${nameOf(state, def)}`, detail: totals.has(key) ? `now ${totals.get(key)}${at ? ` ${at}` : ''}` : null, applied: true };
+  });
 }
 
 function coinLines(receipts) {

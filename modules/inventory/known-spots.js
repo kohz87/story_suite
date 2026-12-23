@@ -84,5 +84,7 @@ export function spotsFor(ctx, inventory = null) {
     const read = name => { try { return ctx.read(name); } catch { return null; } };
     const spots = knownSpots({ scene: read('scene'), inventory: inventory ?? read('inventory'), atlas: read('atlas') }, (name, args) => ctx.query(name, args));
     // (a reply without the `mountWhole` mark reads a where cut inside a name as it did: mount-stand.js)
-    return old('mountWhole') ? { ...spots, cuts: false } : spots;
+    // (nor one without `townLoad` that a wagon is stolen or ridden off)
+    const asThen = { ...(old('mountWhole') ? { cuts: false } : {}), ...(old('townLoad') ? { gone: false } : {}) };
+    return Object.keys(asThen).length ? { ...spots, ...asThen } : spots;
 }

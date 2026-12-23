@@ -328,4 +328,9 @@ export const RULE_LINES = Object.freeze({
     // the scene's town, at any spot of it or at one the map does not know (inventory/mount-town.js, story-parts/item-town.js); and `on:` with `left at:`, `from:` or `in:` takes
     // that mount's load too (item-told-load.js). Static: an older reply's line stays refused as out of reach.
     mountTown: () => false,
+    // (owner, 23 Dec, the review of `mountTown`) a mount's `where` keeps the place it was written at (`wroteAt`: scene/mounts-parts/capture.js), so a wagon left in another town, or one that
+    // is stolen, impounded or ridden off (inventory/mount-words.js), is out of reach without `on:`; a `- item` that wants more than is in reach takes the rest from the town's mounts
+    // (story-parts/item-town.js); `from:` a mount reads as `on:` it, and `+ item … | from:` a mount takes the thing off it (item-off-mount.js); an unloading told twice is no fault
+    // (item-again.js); `~ item <a mount> | note:` is that mount's own (item-mount-note.js). Static: an older reply's lines do as they did.
+    townLoad: () => false,
 });

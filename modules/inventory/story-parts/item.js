@@ -31,8 +31,12 @@ import { saysBag, makeBags } from './item-bag.js';
 import { loadOnMount } from './item-load.js';
 import { carriedNow, storedFor } from './item-stored.js';
 import { isAmmunition, asAmmunition } from '../ammunition.js';
-import { toldLoad, offMount } from './item-told-load.js';
-import { townNear, townReach } from './item-town.js';
+import { toldLoad, offMount, byMount } from './item-told-load.js';
+import { townNear, townReach, townFirst } from './item-town.js';
+import { mountHolding, takeOff } from './item-off-mount.js';
+import { putDownAgain, unloadedAlready } from './item-again.js';
+import { asMountNote } from './item-mount-note.js';
+import { countSpot, takenStored } from './item-counted.js';
 import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
 import { loseKeepsake } from './item-keepsake-loss.js';
 import { asMountLine } from './item-mount.js';
@@ -91,6 +95,8 @@ export function captureItem(ctx, line, env) {
     if (isCurrencyName(name, currency) || countedMoney(name, currency)) return itemAsCoin(ctx, line, env, currency);
     const mount = asMountLine(ctx, inv, line, name);
     if (mount) return mount;
+    const mountNote = asMountNote(ctx, inv, line, name);
+    if (mountNote) return mountNote;
     // (owner, 12 Dec: a thing a companion keeps is lost from their keepsakes; only for a reply made with the rule)
     const lotsRule = marked(ctx, 'itemLots');
     if (lotsRule && line.op === '-') {
@@ -116,8 +122,12 @@ export function captureItem(ctx, line, env) {
         // (owner, 3 Dec: a cart's or a mount's name, a handcart or a mule, makes one without "| mount"; only for a reply made with the rule)
         const mountSaid = !said.mount && v4 && marked(ctx, 'itemsHere2') && cartByName(name) ? { ...said, mount: true } : said;
         line = mountSaid.line;
-        const qty = lineQty(ctx, line, 1);
-        if (qty < 1) ctx.fail('INVALID', 'A gained item needs a quantity of at least 1.');
+        const asked = lineQty(ctx, line, 1);
+        if (asked < 1) ctx.fail('INVALID', 'A gained item needs a quantity of at least 1.');
+        // (townLoad: `from:` a mount of yours that has it takes it off there, as many as there are)
+        const load = mountHolding(ctx, inv, line, name, asked);
+        if (load?.already) return load.already;
+        const qty = load ? Math.min(asked, load.have) : asked;
         const back = takeLine(ctx, inv, line, env, name, qty, def => storyCarry(ctx, def, 1, 'party'));
         if (back) return back;
         // (owner, 3 Dec: a bare "| equipped" puts the gain on, no slot word needed)
@@ -149,12 +159,13 @@ export function captureItem(ctx, line, env) {
         const given = !away && owner === 'party' && marked(ctx, 'itemWeight') ? giftShare(ctx, inv, line, def, held.qty) : null;
         if (given) storyCarry(ctx, def, given.gone, given.person.id);
         const kept = held.qty - (given?.gone ?? 0);
-        const heavy = away || (given && kept < 1) ? false : storyCarry(ctx, def, kept, owner);
+        // (what comes off a mount that is with you is in your load already)
+        const heavy = away || load?.withParty || (given && kept < 1) ? false : storyCarry(ctx, def, kept, owner);
         // (owner, 3 Dec: a reply that packs up and moves on takes what was left where it began; a cart or mount you own there, named again, is that one)
-        const reach3 = marked(ctx, 'itemsHere3');
+        const reach3 = marked(ctx, 'itemsHere3') && !load;
         const cartAt = reach3 && mountSaid.mount && !labelOf(line, 'from') ? cartLeftAt(ctx, inv, def.id) : null;
         if (reach3 && !cartAt && !created && alreadyWithYou(ctx, inv, line, def, held.qty)) return { summary: `${def.name} is already with you.`, data: { def: def.id, qty: held.qty }, narrate: false };
-        const picked = pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4, { orStart: reach3, ...(cartAt ? { place: cartAt } : {}) });
+        const picked = load ? takeOff(ctx, inv, load, held.qty, owner === 'party' ? box?.id ?? null : null, !cart && owner === 'party') : pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4, { orStart: reach3, ...(cartAt ? { place: cartAt } : {}) });
         const fresh = held.qty - (picked?.taken ?? 0);
         // Given by a story line: the story's own whatever its def (B-a2-2), for what it sells for.
         const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null, cart?.key ?? null) : [])];
@@ -169,17 +180,18 @@ export function captureItem(ctx, line, env) {
                 data: { def: def.id, qty: held.qty, owner: 'party', created, place: leaveAt, from: labelOf(line, 'from') ?? '' },
                 narrate: false,
                 ...(held.problem ? { problem: held.problem } : {}),
+                ...(load?.short ? { notUsed: load.short } : {}),
             };
         }
         // (owner, 3 Dec: "| to: Ys" on a gain gives it to Ys (weapons and armour to Equipment, the rest to a bag or Inventory); only for a reply made with the rule)
         const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks, held.qty) : null;
         const worn = gift?.said ? null : equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn') ?? (bareWorn ? '' : null));
         return {
-            summary: `${picked && !fresh ? `The party picks up ${itemText(def.name, held.qty)} at ${picked.place}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${cart ? ` It is loaded on ${cart.name}.` : ''}${gift?.said ? ` ${gift.said}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
-            data: { def: def.id, qty: held.qty, owner: 'party', stacks, created, from: labelOf(line, 'from') ?? '', ...(heavy ? { encumbered: true } : {}) },
+            summary: `${picked && !fresh ? `The party ${load ? 'takes' : 'picks up'} ${itemText(def.name, held.qty)} ${load ? `off ${load.name}` : `at ${picked.place}`}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${cart ? ` It is loaded on ${cart.name}.` : ''}${gift?.said ? ` ${gift.said}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
+            data: { def: def.id, qty: held.qty, owner: 'party', stacks, created, from: labelOf(line, 'from') ?? '', ...(load?.withParty || (cart && !cart.withParty) ? { stored: held.qty } : {}), ...(heavy ? { encumbered: true } : {}) },
             narrate: false,
             ...(held.problem ? { problem: held.problem } : {}),
-            ...(box?.reason || gift?.notUsed ? { notUsed: [box?.reason, gift?.notUsed].filter(Boolean).join('; ') } : {}),
+            ...(box?.reason || gift?.notUsed || load?.short ? { notUsed: [box?.reason, gift?.notUsed, load?.short].filter(Boolean).join('; ') } : {}),
         };
     }
     if (line.op === '-') {
@@ -190,8 +202,8 @@ export function captureItem(ctx, line, env) {
         if (gift?.result) return gift.result;
         const place = linePlace(ctx, inv, line);
         // (mountWhole: the load of the mount its `on:` names, wherever that stands; mountTown: also to put it down at a place)
-        const byMount = marked(ctx, 'mountTown') && cleanName(labelOf(line, 'on') ?? '') !== '';
-        const loaded = place === null || byMount ? toldLoad(ctx, inv, line, def.id) : [];
+        const named = byMount(ctx, inv, line);
+        const loaded = place === null || named ? toldLoad(ctx, inv, line, def.id) : [];
         if (place === null && !loaded.length && def.kind === 'consumable' && usedByLine(line, ctx.chat?.reply)) {
             const used = useInStory(ctx, line, def, qty);
             if (used) return used;
@@ -204,22 +216,28 @@ export function captureItem(ctx, line, env) {
         }
         const within = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
         // (owner, 12 Dec: the lots the line names first, what is stored at its `from:` place, a mount's load where the scene is)
-        const near = lotsRule && (place === null || byMount) ? lotsFor(ctx, inv, line, def.id, within) : within;
-        const held = loaded.length ? [...loaded, ...near.filter(stack => !loaded.includes(stack))] : near;
+        const near = lotsRule && (place === null || named) ? lotsFor(ctx, inv, line, def.id, within) : within;
+        // (townLoad: with the town's mounts in reach too, theirs first when it is put down somewhere, else last)
+        const held = loaded.length ? [...loaded, ...near.filter(stack => !loaded.includes(stack))] : townFirst(ctx, inv, near, place !== null);
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
+        const again = place === null ? null : putDownAgain(ctx, inv, line, def, { place, qty, have, onMount: loaded.length > 0 });
+        if (again) return again;
         if (!have) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
         if (have < qty) ctx.fail('NOT_ENOUGH', shortOf(def.name, have));
+        const stored = takenStored(ctx, inv, held, qty);
         if (place === null) takeAcross(inv, held, qty);
         else putDown(ctx, inv, held, qty, place, v4);
         return {
             summary: place === null ? `Lost ${itemText(def.name, qty)} (${have - qty} left).` : `${itemText(def.name, qty)} left at ${place} (${have - qty} still carried).`,
-            data: { def: def.id, qty, left: have - qty, ...(place === null ? {} : { place }) },
+            data: { def: def.id, qty, left: have - qty, ...(stored > 0 ? { stored } : {}), ...(place === null ? {} : { place }) },
             narrate: false,
             ...(gift?.notUsed ? { notUsed: gift.notUsed } : {}),
         };
     }
     if (line.op === '~') {
         const def = knownDef(ctx, inv, name);
+        const settled = unloadedAlready(ctx, inv, line, def);
+        if (settled) return settled;
         const changes = [];
         // (owner, 3 Dec: "| mount" makes a thing you have a mount or cart, for a reply made with the rule; the word is not a note)
         const mountWord = marked(ctx, 'itemsHere2') ? mountMark(line) : { mount: false, line };
@@ -289,7 +307,7 @@ export function captureItem(ctx, line, env) {
         let problem = null;
         let heavy = false;
         let moved = null;
-        const allOf = () => stacksOf(inv, def.id).reduce((sum, stack) => sum + stack.qty, 0);
+        const allOf = () => Object.values(inv.stacks).reduce((sum, stack) => sum + (stack.def === def.id ? stack.qty : 0), 0);
         if (note !== null || qty !== null) {
             const carried = cart3 ? carriedNow(ctx, inv, def.id) : stacksOf(inv, def.id);
             // (owner, 3 Dec: with none carried, a thing left where the scene is now can change there: the handcart mended at the cave)
@@ -327,8 +345,9 @@ export function captureItem(ctx, line, env) {
                     problem = more.problem;
                 } else if (held.length === 1) takeAcross(inv, held, stack.qty - qty);
                 changes.push(`${def.name} now ${now}${count.left ? ` there (${count.left} more elsewhere)` : ''}`);
-                // (for the reply's Changes list: how many more or fewer the line made it, and how many there are)
-                if (allOf() !== had) moved = { changed: allOf() - had, total: allOf() };
+                // (for the reply's Changes list: how many more or fewer the line made it, and how many there are, `at` the place or mount they lie at when you do not carry them)
+                const at = countSpot(ctx, inv, stack);
+                if (allOf() !== had) moved = { changed: allOf() - had, total: at ? now : now + count.left, ...(at ? { at } : {}) };
             }
         }
         if (!changes.length) ctx.fail('INVALID', wornDone?.why ?? `The line changes nothing about ${def.name}.`);

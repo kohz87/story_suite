@@ -5,6 +5,7 @@ import { trimText } from '../names.js';
 import { nameKey } from './shared-keys.js';
 import { MAX_DESC, MAX_WAS } from './caps-told.js';
 import { MAX_ROWS, MAX_COUNT, MAX_PACE, MAX_CARRY } from './caps-count.js';
+import { MAX_NAME as MAX_PLACE } from '../constants.js';
 import { MAX_NAME, MAX_KIND, MAX_CONDITION, MAX_WHERE } from './caps-text.js';
 
 // `age: [{ year, month, day, about? }]` or `[{ months, about? }]` (age.js).
@@ -45,6 +46,7 @@ export function validateMounts(slice) {
         if (!Number.isSafeInteger(row.pace) || row.pace < 1 || row.pace > MAX_PACE) errors.push(`${label}'s pace is not a whole number from 1 to ${MAX_PACE} km a day.`);
         if (row.carry !== undefined && (!Number.isSafeInteger(row.carry) || row.carry < 1 || row.carry > MAX_CARRY)) errors.push(`${label}'s carry is not a whole number from 1 to ${MAX_CARRY}.`);
         if (row.placed !== undefined && row.placed !== true) errors.push(`${label}'s mark for a place typed by hand is not true.`);
+        if (row.wroteAt !== undefined && (typeof row.wroteAt !== 'string' || !row.wroteAt.trim() || Array.from(row.wroteAt).length > MAX_PLACE)) errors.push(`${label}'s place where its where was told is not a place's name.`);
         if (row.desc !== undefined && (typeof row.desc !== 'string' || !row.desc || Array.from(row.desc).length > MAX_DESC)) errors.push(`${label}'s description is not 1 to ${MAX_DESC} characters.`);
         if (row.was !== undefined && !(Array.isArray(row.was) && row.was.length <= MAX_WAS && row.was.every(name => typeof name === 'string' && name.trim() && Array.from(name).length <= MAX_NAME))) errors.push(`${label}'s earlier names are not a list of at most ${MAX_WAS} names.`);
         if (row.age !== undefined && !ageOk(row.age)) errors.push(`${label}'s age is not a date or a number of months.`);

@@ -25,19 +25,35 @@ function fromOther(ctx, inv, line, defId) {
     return from !== '' && (personNamed(ctx, from) !== null || Object.values(inv.stacks).some(stack => stack.def === defId && typeof stack.place === 'string' && at(stack.place)));
 }
 
-/** The stacks of the def that lie on the mount the line's `on:` names as written (its name, or one it had), when that mount is not with the party; loose ones first. [] for any other line. */
+// The key of the party's mount called `name` as written (its name, or one it had), or null; a carrier of that name in the Bag could be meant as well.
+function mountKey(ctx, inv, name) {
+    let scene = null;
+    try { scene = ctx.read('scene'); } catch { return null; }
+    const key = name ? mountMeant(ctx, scene, name)?.key ?? null : null;
+    if (key === null || notYours(ctx, scene.mounts[key])) return null;
+    const known = resolveDef(inv, name);
+    const alike = stack => stack.def === known.id || foldKey(inv.defs[stack.def]?.name) === foldKey(name);
+    return Object.values(inv.stacks).some(stack => alike(stack) && carrierOf(inv, stack)) ? null : key;
+}
+
+/** (townLoad) `{ key, name }` of the party's mount that `label` (`from`, `on`) names, or null; someone of that name is meant first. */
+export function mountSaid(ctx, inv, line, label) {
+    const said = marked(ctx, 'townLoad') ? cleanName(labelOf(line, label) ?? '') : '';
+    const key = said && personNamed(ctx, said) === null ? mountKey(ctx, inv, said) : null;
+    return key === null ? null : { key, name: ctx.read('scene').mounts[key].name };
+}
+
+/** Whether a line names the mount it takes from: its `on:` (mountTown), or its `from:` when that is a mount (townLoad). */
+export const byMount = (ctx, inv, line) => marked(ctx, 'mountTown') && (cleanName(labelOf(line, 'on') ?? '') !== '' || mountSaid(ctx, inv, line, 'from') !== null);
+
+/** The stacks of the def that lie on the mount the line's `on:` (or `from:`, townLoad) names as written, when that mount is not with the party; loose ones first. [] for any other line. */
 export function toldLoad(ctx, inv, line, defId) {
     if (!marked(ctx, 'mountWhole')) return [];
     const name = cleanName(labelOf(line, 'on') ?? '');
-    if (!name || (marked(ctx, 'mountTown') ? fromOther(ctx, inv, line, defId) : ['in', 'from', 'left at'].some(label => cleanName(labelOf(line, label) ?? '')))) return [];
-    let scene = null;
-    try { scene = ctx.read('scene'); } catch { return []; }
-    const key = mountMeant(ctx, scene, name)?.key ?? null;
-    if (key === null || notYours(ctx, scene.mounts[key])) return [];
-    // (a carrier of that name in the Bag could be meant as well)
-    const known = resolveDef(inv, name);
-    const alike = stack => stack.def === known.id || foldKey(inv.defs[stack.def]?.name) === foldKey(name);
-    if (Object.values(inv.stacks).some(stack => alike(stack) && carrierOf(inv, stack))) return [];
+    if (name && (marked(ctx, 'mountTown') ? fromOther(ctx, inv, line, defId) : ['in', 'from', 'left at'].some(label => cleanName(labelOf(line, label) ?? '')))) return [];
+    // (`on: Wren | from: Wagon`: used on Wren, taken off the wagon)
+    const key = (name ? mountKey(ctx, inv, name) : null) ?? mountSaid(ctx, inv, line, 'from')?.key ?? null;
+    if (key === null) return [];
     const stand = standFinder(ctx, inv);
     const there = Object.values(inv.stacks).filter(stack => stack.def === defId && (stack.owner ?? 'party') === 'party').filter(stack => { const at = stand(stack); return at?.key === key && at.withParty === false; });
     // (what is in the bag its `in:` names first, then loose ones)

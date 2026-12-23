@@ -42,6 +42,7 @@
 // And for the rule mark `mountPlace` of 23 Dec (two lines of the mark list) and the mount line's words for `where:` and `condition:`, by script in place, checked in the diff.
 // And for the rule mark `mountWhole` of 23 Dec only (two lines of the mark list), by script, checked in the diff.
 // And for the rule mark `mountTown` of 23 Dec (two lines of the mark list) and the tidy teaching's `left at: Town / Loft`, by script in place, checked in the diff.
+// And for the rule mark `townLoad` of 23 Dec (two lines of the mark list), by script in place.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

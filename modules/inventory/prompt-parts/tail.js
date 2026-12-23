@@ -27,6 +27,7 @@ import { supplyPhrases } from './supply-line.js';
 import { carriedPhrases, keepsakePhrases } from './tail-groups.js';
 import { placeParts, baseLines } from './place-lines.js';
 import { totalLine } from './bag-total.js';
+import { townLoads } from './town-loads.js';
 import { pileKey } from '../pile-key.js';
 
 // Same-named things kept as several stacks (each story line brings its own note) read as one, the count summed: "Wolf-Meat ×4 (two lean haunches; two more)".
@@ -111,8 +112,11 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const supplyRows = [...items.filter(item => !worn(item) && isSupply(item) && inParty(item.owner)), ...hereLeft.filter(isSupply)];
     const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames(supplyRows, inventory, before, owner => ownerName(state, owner))) : null;
     let spare = optionalChars;
+    // What a wagon parked elsewhere in the scene's town carries: a line of its own, in the room the bag's own lines leave.
+    const parked = townLoads(state, query, left, asOne);
+    const parkedRows = new Set(parked.flatMap(row => row.rows));
     // What is at each place (optional, first): "At North-Mire stable (here): Grey mule, carrying Fishing net"; names only in the same town; nothing elsewhere.
-    for (const { label, phrases } of placeParts(inventory, left.filter(item => !supplyRows.includes(item)), here, asOneEach)) {
+    for (const { label, phrases } of placeParts(inventory, left.filter(item => !supplyRows.includes(item) && !parkedRows.has(item)), here, asOneEach)) {
         const at = pack(label, phrases, Math.max(0, spare));
         optional.push(...at.lines);
         spare -= at.used;
@@ -169,15 +173,23 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
         if (total) run = bag(chars - size([...others, ...equippedLines, total]));
     }
     optional.push(...run.optional);
-    // (the reader's bases away from here: after the here-lines, last, so they are cut first; in what the Also lines left of the inventory's own room)
+    const lines = [...run.lines];
+    // (the chat's first reply, with nothing in the bag: the opening's things are asked for once, not "nothing")
+    if (!carried.length && !supplyRows.length) lines.push(`Carried${of(loadOf('party'))}: ${first && !items.length ? FIRST_BAG : 'nothing'}`);
+    let free = chars - size([...others, ...equippedLines, ...(total ? [total] : []), ...lines]);
     let room = spare - size(run.optional);
-    for (const line of baseLines(left.filter(item => !supplyRows.includes(item)), here, inventory?.bases, asOneEach)) {
+    for (const load of parked) {
+        const main = load.line(free);
+        const line = main ?? load.line(room);
+        if (line === null) continue;
+        (main === null ? optional : lines).push(line);
+        if (main === null) room -= line.length + 1; else free -= line.length + 1;
+    }
+    // (the reader's bases away from here: after the here-lines, last, so they are cut first; in what the Also lines left of the inventory's own room)
+    for (const line of baseLines(left.filter(item => !supplyRows.includes(item) && !parkedRows.has(item)), here, inventory?.bases, asOneEach)) {
         if (line.length + 1 > room) break;
         optional.push(line);
         room -= line.length + 1;
     }
-    const lines = [...run.lines];
-    // (the chat's first reply, with nothing in the bag: the opening's things are asked for once, not "nothing")
-    if (!carried.length && !supplyRows.length) lines.push(`Carried${of(loadOf('party'))}: ${first && !items.length ? FIRST_BAG : 'nothing'}`);
     return { lines: [...lines, ...(total ? [total] : []), ...(cue ? [cue] : []), ...equippedLines, ...companions, wallet, ...tail], optional, optionalBefore: wallet };
 }

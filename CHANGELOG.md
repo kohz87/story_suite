@@ -4,6 +4,10 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: a wagon you left in another town, or one stolen, impounded or ridden off, no longer gives its goods when the story uses some up; if the story uses more than you carry, the rest comes off your wagon in town.
+- Bag: when the story takes something off your wagon, it now leaves the wagon; before, new ones appeared and the wagon kept its own.
+- The narrator is now told what your wagon carries while it is parked elsewhere in the same town.
+- Changes under a reply: the "now" number matches what you carry, and a new count at a place shows too, such as "−3 Rations · now 3 at Loft".
 - Bag: when the story unloads your wagon, it now works wherever in town the wagon stands, such as "in the slot east of the stores"; before, the goods stayed on the wagon and the line was refused.
 - Changes under a reply: food and goods used up or topped up by a new count now show, such as "−4 Road provisions · now 24"; before, only things gained or lost outright did.
 - Map: the way the narrator is told says where it goes by ship, ferry or air, keeps hidden paths to itself, goes at the pace of the trip you are on, and no longer takes a person's name for a place.

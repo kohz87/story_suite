@@ -5,9 +5,16 @@
 
 import { foldKey, oneLine } from '../../../core/text.js';
 import { samePlace, namesPlace } from '../reach.js';
+import { isGone } from '../mount-words.js';
 import { placePhrases } from './tail-groups.js';
 
 const townOf = text => foldKey(String(text ?? '').split(' / ')[0]).replace(/^the\s+/, '');
+
+/**
+ * Whether a row left somewhere (`place`; a stabled mount's load also `mount`) is where the scene is. A mount's free words, "halted beside the gate of Oxbow Court",
+ * may name the scene (not "impounded at Oxbow Court"); "Harrow / Stable" is a place of its own.
+ */
+export const atScene = (row, here) => samePlace(here, row.place) || (Boolean(row.mount) && !String(row.place).includes(' / ') && !isGone(row.place) && namesPlace(row.place, here));
 
 /**
  * The parts to tell for the rows `left` (each with its `place`; a stabled mount's load also with `mount`, its name), as `[{ label, phrases }]`, the
@@ -15,13 +22,11 @@ const townOf = text => foldKey(String(text ?? '').split(' / ')[0]).replace(/^the
  */
 export function placeParts(inventory, left, here, asOneEach) {
     const town = townOf(here);
-    // (a mount's free words, "halted beside the gate of Oxbow Court", may name the scene; "Harrow / Stable" is a place of its own)
-    const atScene = row => samePlace(here, row.place) || (Boolean(row.mount) && !String(row.place).includes(' / ') && namesPlace(row.place, here));
     const out = [];
     for (const place of [...new Set(left.map(item => item.place))].sort()) {
         const rows = left.filter(item => item.place === place);
-        const full = rows.filter(atScene);
-        const near = rows.filter(row => !atScene(row) && town && townOf(place) === town);
+        const full = rows.filter(row => atScene(row, here));
+        const near = rows.filter(row => !atScene(row, here) && town && townOf(place) === town);
         if (full.length) {
             // (a stabled mount's load is told as the mount carrying it: "Peat handcart, carrying Dried plums ×3")
             const onMounts = [...new Set(full.filter(item => item.mount && !item.in).map(item => item.mount))]

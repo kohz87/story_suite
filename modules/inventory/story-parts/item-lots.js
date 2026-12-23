@@ -11,8 +11,10 @@ import { samePlace, namesPlace, atPlace } from '../reach.js';
 import { condOf } from '../state.js';
 import { boundId, takeAcross } from '../stacks.js';
 import { standFinder } from '../mount-away.js';
+import { isGone } from '../mount-words.js';
 import { lotNaming } from './lot-naming.js';
 import { storedStacks } from './item-stored.js';
+import { marked } from './shared-marked.js';
 
 const said = (line, label) => cleanName(labelOf(line, label) ?? '');
 
@@ -51,7 +53,7 @@ export function lotsFor(ctx, inv, line, defId, within) {
     const free = storedStacks(ctx, inv, defId).filter(row => !boundId(ctx, row.stack));
     const from = said(line, 'from');
     const named = lotNaming(ctx, inv, line);
-    const halted = free.filter(row => row.stack.place === undefined && standsHere(ctx, row.place)).map(row => row.stack);
+    const halted = free.filter(row => row.stack.place === undefined && standsHere(ctx, row.place) && !(marked(ctx, 'townLoad') && isGone(row.place))).map(row => row.stack);
     const there = from ? free.filter(row => bare(row.place) === bare(from) || (bare(lastPart(row.place)) === bare(from) && atPlace(ctx, row.place, true))).map(row => row.stack) : [];
     const first = new Set([...there, ...inOrder(ctx, inv, halted.filter(stack => named(stack) < 2), line)]);
     if (first.size) return [...first, ...inOrder(ctx, inv, within.filter(stack => !first.has(stack)), line)];

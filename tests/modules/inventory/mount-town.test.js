@@ -20,7 +20,7 @@ async function story(t, { old = false, scene = 'Tarn / Eel Quay' } = {}) {
   const host = await createHost({ modules: [createModule()] });
   t.after(() => host.close());
   const { setRuleMarks } = host.store;
-  if (old) host.store.setRuleMarks = (index, names) => { if (names.includes('mountTown')) names.splice(names.indexOf('mountTown'), 1); return setRuleMarks(index, names); };
+  if (old) host.store.setRuleMarks = (index, names) => { for (const mark of ['mountTown', 'townLoad']) if (names.includes(mark)) names.splice(names.indexOf(mark), 1); return setRuleMarks(index, names); };
   // (the map knows a place once the story has been there)
   await say(host, '~ place Farrowgate | kind: town', '+ mount Ash wagon | kind: wagon | where: with the party', '+ mount Dun cart | kind: cart | where: with the party');
   await say(host, '~ place Tarn / Kiln Row | kind: street');

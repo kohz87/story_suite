@@ -30,12 +30,12 @@ function carryOfGift(inv, stack) {
     return ['bag', 'quiver'].includes(headNoun(def.name)) || bagCarry(def.name) !== null ? BAG_DEFAULT : null;
 }
 
-// What of `stack` goes to `owner` as `n` units: the whole stack (what is in it with it), or `n` of it as a stack of its own, in `holder` (null: loose).
-function handOver(ctx, inv, stack, n, owner, holder) {
+/** What of `stack` goes to `owner` as `n` units: the whole stack (what is in it with it), or `n` of it as a stack of its own, in `holder` (null: loose); the ID that holds it. `join` false: the part stays apart from one like it there. */
+export function handOver(ctx, inv, stack, n, owner, holder, join = true) {
     const cond = condOf(stack, inv);
     const def = inv.defs[stack.def];
     if (n < stack.qty) {
-        const found = def.stack !== false && stack.key !== true ? looseMatch(inv, stack.def, owner, stack.note, null, cond, holder) : null;
+        const found = join && def.stack !== false && stack.key !== true ? looseMatch(inv, stack.def, owner, stack.note, null, cond, holder) : null;
         take(inv, stack, n);
         if (found) { found.qty += n; return found.id; }
         const id = addStack(ctx, inv, stack.def, n, owner, stack.note, stack.key === true, stack.story === true);

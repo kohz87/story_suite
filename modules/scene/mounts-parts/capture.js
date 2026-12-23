@@ -12,6 +12,7 @@ import { nameKey } from './shared-keys.js';
 import { MAX_DESC, WHERE_SHOWN } from './caps-told.js';
 import { mountMeant } from './known-name.js';
 import { namedIn } from './named-in.js';
+import { toldAt } from './told-at.js';
 
 const M = STRINGS.mounts;
 
@@ -21,6 +22,7 @@ const M = STRINGS.mounts;
  * Under the `mountTold` mark also `~ mount Burr | name: Sorrel` (its load, rider and place stay), `desc:` (`note:`, `look:`) and `age:`, and a name it had
  * before or "Burr (Sorrel)" finds it (known-name.js).
  * Under the `mountPlace` mark "(named Sorrel)" in its `where` is the rename too (named-in.js).
+ * Under the `townLoad` mark the place it was told at is kept with the `where` (`wroteAt`: told-at.js).
  * Under the `mountWhole` mark the whole `where` is kept, not its first 80 characters.
  * A missing pace takes the kind's usual one. A thirteenth row is refused (a seventh on a reply without the `mountRiders` mark).
  */
@@ -55,6 +57,7 @@ export function captureMount(ctx, line) {
         pace: whole(ctx, labelOf(line, 'pace', 'speed'), 'pace', MAX_PACE, notes, paceNumber),
         condition: textOf(labelOf(line, 'condition', 'state'), MAX_CONDITION),
         where: textOf(wrote, maxWhere),
+        wroteAt: toldAt(ctx, line, wrote, scene),
     };
     if (tells) {
         const rename = cleanName(labelOf(line, 'name', 'rename') ?? '');
