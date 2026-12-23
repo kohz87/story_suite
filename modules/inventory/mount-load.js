@@ -20,7 +20,7 @@ export function mountStands(scene, crew = [], spots = null) {
     const rows = scene?.mounts && typeof scene.mounts === 'object' ? Object.entries(scene.mounts) : [];
     for (const [key, row] of rows) {
         if (!row || typeof row.name !== 'string' || !row.name.trim()) continue;
-        out.set(key, { name: row.name, ...standing(row.where, { here: scene.place?.name ?? '', crew, spots }) });
+        out.set(key, { name: row.name, ...standing(row.where, { here: scene.place?.name ?? '', crew, spots, placed: row.placed === true }) });
     }
     return out;
 }

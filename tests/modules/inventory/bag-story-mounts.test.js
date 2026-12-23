@@ -155,7 +155,7 @@ test('a Bag-made carrier or item with a story mount\'s name: the mount is writte
   assert.match(start.text, /\[Inventory > Marlow > Piebald ox \(2\) \| \d+\]/);
   assert.deepEqual([plan.errors, plan.payload, plan.mounts], [[], null, []]);
   const away = planned(host, moved('Piebald ox (2)', 'Place > Low Ford')).plan;
-  assert.deepEqual([away.errors, away.payload, away.mounts], [[], null, [{ mount: 'Piebald ox', where: 'Low Ford' }]]);
+  assert.deepEqual([away.errors, away.payload, away.mounts], [[], null, [{ mount: 'Piebald ox', where: 'Low Ford', placed: true }]]);
 });
 
 test('Mounts off shows none', async t => {

@@ -60,8 +60,8 @@ const spot = root => (root.kind === 'asset' ? `asset:${low(root.place)}` : root.
 const ledBy = (where, name) => (ridersOf(where).length ? whereWith(where, [name]) : `led by ${name}`);
 
 /**
- * `before` and `parsed` (parseBagText's answers for the start and the edited text), `mounts` (mountHeaders') → `[{ mount, where }]`, the
- * `mounts.edit` payloads of the story mounts whose header moved to another person or place.
+ * `before` and `parsed` (parseBagText's answers for the start and the edited text), `mounts` (mountHeaders') → `[{ mount, where, placed? }]`, the
+ * `mounts.edit` payloads of the story mounts whose header moved to another person or place (`placed`: a place, whose name stays as it was typed).
  */
 export function mountMoves(before, parsed, mounts) {
   const find = new Map((mounts ?? []).map(mount => [mount.name, mount]));
@@ -72,7 +72,7 @@ export function mountMoves(before, parsed, mounts) {
     if (!edited || spot(edited.root) === spot(start.root)) continue;
     const { root } = edited;
     const where = root.kind === 'asset' ? stabledAt(root.place) : root.kind === 'keep' ? ledBy(find.get(start.story)?.where ?? '', root.person.name) : '';
-    out.push({ mount: start.story, where });
+    out.push({ mount: start.story, where, ...(root.kind === 'asset' ? { placed: true } : {}) });
   }
   return out;
 }

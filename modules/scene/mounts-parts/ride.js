@@ -43,7 +43,7 @@ export function ride(ctx, payload = {}) {
     if (target) {
         const riders = ridersOf(target.where, crew);
         if (riders.some(same)) ctx.fail('REFUSED', fill(M.rideAlready, { who, name: target.name }));
-        if (!standing(target.where, { here: scene.place?.name ?? '', crew, spots: spotsFor(ctx) }).withParty) ctx.fail('REFUSED', fill(M.rideAway, { name: target.name, where: trimText(target.where, WHERE_SHOWN) }));
+        if (!standing(target.where, { here: scene.place?.name ?? '', crew, spots: spotsFor(ctx), placed: target.placed === true }).withParty) ctx.fail('REFUSED', fill(M.rideAway, { name: target.name, where: trimText(target.where, WHERE_SHOWN) }));
         if (riders.length >= target.count) ctx.fail('REFUSED', fill(M.rideFull, { name: target.name, riders: nameList(riders) }));
         where = whereWith(target.where, [...riders, who]);
         if (Array.from(where).length > WHERE_SHOWN) ctx.fail('REFUSED', fill(M.rideLong, { name: target.name }));

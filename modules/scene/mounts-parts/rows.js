@@ -13,7 +13,7 @@ import { samePlace } from '../../inventory/reach.js';
 import { cutAt } from '../../../core/text.js';
 
 /**
- * The rows as copies in story order: [{ name, kind, count, pace, condition, where, carry?, desc?, age? }], `age` as it is on the story's date ("4 years"), which
+ * The rows as copies in story order: [{ name, kind, count, pace, condition, where, placed?, carry?, desc?, age? }], `age` as it is on the story's date ("4 years"), which
  * `query(name, args)` answers (without it no age is given, and it is asked only when a row has one).
  */
 export function mountRows(state, query = null) {
@@ -23,7 +23,7 @@ export function mountRows(state, query = null) {
     const ageOf = row => (row.age && query ? ageShown(row, clock ??= ageClock(query)) : '');
     return Object.values(mounts).filter(isPlainObject).map(row => ({
         name: String(row.name ?? ''), kind: String(row.kind ?? ''), count: Number.isSafeInteger(row.count) ? row.count : 1,
-        pace: Number.isSafeInteger(row.pace) ? row.pace : DEFAULT_PACE, condition: String(row.condition ?? ''), where: String(row.where ?? ''),
+        pace: Number.isSafeInteger(row.pace) ? row.pace : DEFAULT_PACE, condition: String(row.condition ?? ''), where: String(row.where ?? ''), ...(row.placed === true ? { placed: true } : {}),
         ...(Number.isSafeInteger(row.carry) && row.carry > 0 ? { carry: row.carry } : {}),
         ...(row.desc ? { desc: String(row.desc) } : {}), ...(ageOf(row) ? { age: ageOf(row) } : {}),
     }));
@@ -98,7 +98,7 @@ export function mountsTail(state, crew = [], query = null) {
     const spots = knownSpots(state.domains, query);
     const groups = new Map();
     for (const whole of rows) {
-        const { withParty, place: at } = standing(whole.where, { here: place, crew, spots });
+        const { withParty, place: at } = standing(whole.where, { here: place, crew, spots, placed: whole.placed === true });
         // (where it stands is read from the whole of it; the line tells its start)
         const row = { ...whole, where: trimText(whole.where, WHERE_SHOWN) };
         const key = JSON.stringify([foldKey(row.kind), row.pace, withParty ? null : row.where]);

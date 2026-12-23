@@ -19,7 +19,7 @@ export function animalsOf(rows, { place = '', crew = [], spots = null } = {}) {
             name: row.name,
             kind: String(row.kind ?? ''),
             carry: whole(row.carry, kindCarry(row.kind)) * whole(row.count, 1),
-            ...standing(row.where, { here: place, crew, spots }),
+            ...standing(row.where, { here: place, crew, spots, placed: row.placed === true }),
             where: String(row.where ?? ''),
         }));
 }
