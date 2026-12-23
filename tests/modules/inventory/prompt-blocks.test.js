@@ -51,7 +51,7 @@ test('the coin line with coins worth more than one fills from the worth sentence
 test('the tidy teaching is a block of its own (a reader who edited the older item blocks still gets it), with each line form it names', () => {
     const { text, id } = byId('inventory.teach.tidy');
     assert.equal(id, 'inventory.teach.tidy');
-    for (const form of ['- item Name | qty: how many', '- item Name | qty: how many | from: the place', '"~ item Frieze cloak | equipped: none"', '"equipped: cloak" puts it on', '"| left at: that place"']) assert.ok(text.includes(form), form);
+    for (const form of ['- item Name | qty: how many', '- item Name | qty: how many | from: the place', '"~ item Frieze cloak | equipped: none"', '"equipped: cloak" puts it on', '"| left at: Town / Loft"']) assert.ok(text.includes(form), form);
     assert.match(text, /^Add to an item already listed rather than naming it anew; keep one entry per kind of food or fodder, and restock a listed one with ~, not \+ \(new qty or note\)\. /);
     assert.match(text, /take the old ones off or write them gone in the same reply; a companion's, write gone\.$/);
     assert.equal(INVENTORY_PROMPT_BLOCKS.findIndex(block => block.id === 'inventory.teach.tidy'), 6, 'new, after the six older ones, not folded into an older block');

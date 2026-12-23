@@ -12,5 +12,7 @@ export function standFinder(ctx, held = null) {
     if (!inv || !Object.values(inv.stacks ?? {}).some(each => typeof each.on === 'string')) return () => null;
     try { scene = ctx.read('scene'); } catch { return () => null; }
     const stands = standsOf({ domains: { scene } }, (name, args) => ctx.query(name, args), true, spotsFor(ctx, inv));
+    // (`townReach`: the mounts a line is read with as if they were with the party, mount-town.js; `place` stays where they stand)
+    if (ctx.townReach) return stack => { const at = standOf(inv, stands, stack); return at && ctx.townReach.has(at.key) ? { ...at, withParty: true } : at; };
     return stack => standOf(inv, stands, stack);
 }

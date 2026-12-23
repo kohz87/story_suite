@@ -6,39 +6,20 @@
 import { foldKey } from '../../../core/text.js';
 import { labelOf } from '../../scene/domains/common.js';
 import { cleanName } from '../../scene/names.js';
-import { personNamed } from '../keepsake-people.js';
 import { holderOf, contentsOf } from '../container-holder.js';
 import { samePlace, namesPlace, atPlace } from '../reach.js';
 import { condOf } from '../state.js';
 import { boundId, takeAcross } from '../stacks.js';
 import { standFinder } from '../mount-away.js';
-import { nearNames } from './near-names.js';
+import { lotNaming } from './lot-naming.js';
 import { storedStacks } from './item-stored.js';
 
 const said = (line, label) => cleanName(labelOf(line, label) ?? '');
 
-// `stack => 0 | 1 | 2`: the line names where the stack lies by its exact name, by a near one, or not at all.
-function naming(ctx, inv, line, labels = ['from', 'in', 'on']) {
-    const names = labels.map(label => said(line, label)).filter(Boolean);
-    if (!names.length) return () => 2;
-    // (`on: Wren` is who it was used on, not whose it is)
-    const person = labels.includes('from') && said(line, 'from') ? personNamed(ctx, said(line, 'from'))?.id ?? null : null;
-    const stand = standFinder(ctx, inv);
-    return stack => {
-        if (person !== null && stack.owner === person) return 0;
-        const holder = holderOf(inv, stack);
-        const boxes = [holder === null ? null : inv.defs[inv.stacks[holder].def]?.name, stand(stack)?.name].filter(Boolean);
-        if (names.some(name => boxes.some(box => foldKey(box) === foldKey(name)))) return 0;
-        // ("Brock's mule" is not your "Mule")
-        const whose = text => /['’]s(?![\p{L}])/u.test(text);
-        return names.some(name => boxes.some(box => nearNames(name, box) && (!whose(name) || whose(box)))) ? 1 : 2;
-    };
-}
-
 // `stacks` in the order a line takes them.
 function inOrder(ctx, inv, stacks, line) {
     if (stacks.length < 2) return stacks;
-    const named = naming(ctx, inv, line);
+    const named = lotNaming(ctx, inv, line);
     const rank = new Map(stacks.map(stack => [stack, [
         named(stack), (stack.owner ?? 'party') === 'party' ? 0 : 1, stack.equipped === null ? 0 : 1, holderOf(inv, stack) === null && stack.on === undefined ? 0 : 1,
     ]]));
@@ -69,7 +50,7 @@ const lastPart = place => String(place).split(' / ').at(-1);
 export function lotsFor(ctx, inv, line, defId, within) {
     const free = storedStacks(ctx, inv, defId).filter(row => !boundId(ctx, row.stack));
     const from = said(line, 'from');
-    const named = naming(ctx, inv, line);
+    const named = lotNaming(ctx, inv, line);
     const halted = free.filter(row => row.stack.place === undefined && standsHere(ctx, row.place)).map(row => row.stack);
     const there = from ? free.filter(row => bare(row.place) === bare(from) || (bare(lastPart(row.place)) === bare(from) && atPlace(ctx, row.place, true))).map(row => row.stack) : [];
     const first = new Set([...there, ...inOrder(ctx, inv, halted.filter(stack => named(stack) < 2), line)]);
@@ -84,7 +65,7 @@ export function lotsFor(ctx, inv, line, defId, within) {
 
 /** Whether the `in:` or `on:` of a `~ item` line with a new note or count names, as written, where one of `lots` (those in reach) lies already: nothing moves then. */
 export function liesThere(ctx, inv, lots, line) {
-    const named = naming(ctx, inv, line, ['in', 'on']);
+    const named = lotNaming(ctx, inv, line, ['in', 'on']);
     // (a companion's bag is not one your things go in: only yours count)
     return lots.some(stack => (stack.owner ?? 'party') === 'party' && named(stack) === 0);
 }
@@ -130,9 +111,9 @@ export function lotsMeant(ctx, inv, def, held, line) {
     // (a `from:` that is none of these lots' names something else)
     const from = said(line, 'from');
     const at = first.place ?? standFinder(ctx, inv)(first)?.place ?? '';
-    if (from && naming(ctx, inv, line, ['from'])(first) === 2 && !samePlace(at, from) && bare(lastPart(at)) !== bare(from)) return null;
+    if (from && lotNaming(ctx, inv, line, ['from'])(first) === 2 && !samePlace(at, from) && bare(lastPart(at)) !== bare(from)) return null;
     const key = stack => JSON.stringify([stack.owner ?? 'party', stack.equipped, holderOf(inv, stack), stack.on ?? null, stack.place ?? null, stack.key === true, stack.bound ?? null, condOf(stack, inv)]);
     const group = [first, ...others.filter(stack => key(stack) === key(first))];
     if (def.stack && !group.some(stack => stack.mount === true || contentsOf(inv, stack.id).length > 0)) return group;
-    return group.length === 1 && naming(ctx, inv, line)(first) === 0 ? group : null;
+    return group.length === 1 && lotNaming(ctx, inv, line)(first) === 0 ? group : null;
 }

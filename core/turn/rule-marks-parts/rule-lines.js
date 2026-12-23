@@ -324,4 +324,8 @@ export const RULE_LINES = Object.freeze({
     // changes that load wherever the mount is (inventory story-parts/item-told-load.js).
     // One shared word is no spot of a town, "(You riding)" says who has it, and "at the inn (named The Brass Eel)" names the inn (mount-spot.js, scene/mounts-parts/named-in.js). Static: an older reply keeps 80, reads the cut words as they are and finds no load that is away.
     mountWhole: () => false,
+    // (owner, 23 Dec: "now it doesn't create base and move things?") a `- item` or `~ item` line that finds nothing in reach takes the load of the party's own mount that stands in
+    // the scene's town, at any spot of it or at one the map does not know (inventory/mount-town.js, story-parts/item-town.js); and `on:` with `left at:`, `from:` or `in:` takes
+    // that mount's load too (item-told-load.js). Static: an older reply's line stays refused as out of reach.
+    mountTown: () => false,
 });

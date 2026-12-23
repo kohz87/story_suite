@@ -52,6 +52,25 @@ function mentions(text, known) {
     return out.filter((each, n) => each.town === null || !ELSEWHERE.test(text.slice(each.end)) || ofTown(out[n + 1]?.name, each.town, known) || goesOn(each));
 }
 
+/** The known places written as names anywhere in `text`, also only as a direction ("east of Watch Stores", "the Tarn road"): `[{ names, start }]`, every spot so called. */
+export function loosePlaces(text, known) {
+    const words = [...text.matchAll(/[\p{L}\p{M}\p{N}]+/gu)].filter(match => match[0].toLowerCase() !== 'the');
+    const out = [];
+    for (let from = 0; from < words.length; from += 1) {
+        if (!known.starts(words[from][0].toLowerCase()) || !/^\p{Lu}/u.test(words[from][0])) continue;
+        for (let to = Math.min(words.length, from + 10); to > from; to -= 1) {
+            const key = words.slice(from, to).map(match => match[0].toLowerCase()).join(' ');
+            const full = known.named(key);
+            const names = full === null ? known.spots(key) : [full];
+            if (!names.length) continue;
+            out.push({ names, start: words[from].index });
+            from = to - 1;
+            break;
+        }
+    }
+    return out;
+}
+
 // The words that say which spot of the town at `at` it is: what follows "Shorn's", else what stands before it ("the west-wall pen in Shorn") and right after it.
 function spotTexts(text, at) {
     const after = text.slice(at.end);

@@ -31,7 +31,8 @@ import { saysBag, makeBags } from './item-bag.js';
 import { loadOnMount } from './item-load.js';
 import { carriedNow, storedFor } from './item-stored.js';
 import { isAmmunition, asAmmunition } from '../ammunition.js';
-import { toldLoad } from './item-told-load.js';
+import { toldLoad, offMount } from './item-told-load.js';
+import { townNear, townReach } from './item-town.js';
 import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
 import { loseKeepsake } from './item-keepsake-loss.js';
 import { asMountLine } from './item-mount.js';
@@ -98,8 +99,11 @@ export function captureItem(ctx, line, env) {
         const lost = loseKeepsake(ctx, line, name, lineQty(ctx, line, 1), !mine);
         if (lost) return lost;
     }
+    // (mountTown: nothing in reach, but your own mount in this town holds it: read with that mount in reach)
+    const town = townReach(ctx, inv, line, name);
+    if (town) return captureItem(town, line, env);
     // (owner, 3 Dec: a `-`/`~` line whose name is no item's is the one near item in its reach; only for a reply made with the rule)
-    const near = nearItem(ctx, inv, line.op, name, line);
+    const near = nearItem(ctx, inv, line.op, name, line) ?? townNear(ctx, inv, line, name);
     if (near) {
         const out = captureItem(ctx, { ...line, name: near.name }, env);
         return { ...out, summary: `${near.from} → ${near.name}: ${out.summary}`, data: { ...out.data, near: near.from } };
@@ -185,8 +189,9 @@ export function captureItem(ctx, line, env) {
         const gift = giveLine(ctx, inv, line, name, qty);
         if (gift?.result) return gift.result;
         const place = linePlace(ctx, inv, line);
-        // (mountWhole: the load of the mount its `on:` names, wherever that stands)
-        const loaded = place === null ? toldLoad(ctx, inv, line, def.id) : [];
+        // (mountWhole: the load of the mount its `on:` names, wherever that stands; mountTown: also to put it down at a place)
+        const byMount = marked(ctx, 'mountTown') && cleanName(labelOf(line, 'on') ?? '') !== '';
+        const loaded = place === null || byMount ? toldLoad(ctx, inv, line, def.id) : [];
         if (place === null && !loaded.length && def.kind === 'consumable' && usedByLine(line, ctx.chat?.reply)) {
             const used = useInStory(ctx, line, def, qty);
             if (used) return used;
@@ -194,12 +199,12 @@ export function captureItem(ctx, line, env) {
         const carried = unbound(ctx, inv, v4 ? reachable(ctx, stacksOf(inv, def.id)) : stacksOf(inv, def.id));
         // (owner, 3 Dec: with none carried, what is left where the scene is now is within reach: eaten or used up there)
         // (and a thing already left at the place the line names stays there: nothing to do, for a reply made with the second rule)
-        if (!carried.length && place !== null && marked(ctx, 'itemsHere2') && Object.values(inv.stacks).some(stack => stack.def === def.id && stack.place === place)) {
+        if (!carried.length && loaded.reduce((sum, stack) => sum + stack.qty, 0) < qty && place !== null && marked(ctx, 'itemsHere2') && Object.values(inv.stacks).some(stack => stack.def === def.id && stack.place === place)) {
             return { summary: `${def.name} is already at ${place}.`, data: { def: def.id, place }, narrate: false };
         }
         const within = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
         // (owner, 12 Dec: the lots the line names first, what is stored at its `from:` place, a mount's load where the scene is)
-        const near = lotsRule && place === null ? lotsFor(ctx, inv, line, def.id, within) : within;
+        const near = lotsRule && (place === null || byMount) ? lotsFor(ctx, inv, line, def.id, within) : within;
         const held = loaded.length ? [...loaded, ...near.filter(stack => !loaded.includes(stack))] : near;
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
         if (!have) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
@@ -254,20 +259,23 @@ export function captureItem(ctx, line, env) {
         const noted = labelOf(line, 'note') !== null;
         const counted = labelOf(line, 'qty', 'quantity', 'count') !== null;
         const lies = lotsRule && (noted || counted) && liesThere(ctx, inv, lotsFor(ctx, inv, line, def.id, reachable(ctx, carriedNow(ctx, inv, def.id))), line);
+        const box = containerNameOf(line);
         // (mountWhole: or the load of a mount that stands elsewhere, which changes there)
-        const loaded = !lies && (noted || counted) ? toldLoad(ctx, inv, line, def.id) : [];
+        const told = lies ? [] : toldLoad(ctx, inv, line, def.id);
+        // (mountTown: with `left at:`, or `in:` a bag it is not in, that load leaves the mount)
+        const off = offMount(ctx, inv, told, linePlace(ctx, inv, line), box);
+        const loaded = !off && (noted || counted) ? told : [];
         const there = lies || loaded.length > 0;
         const lotsBefore = stacksOf(inv, def.id).length;
-        const box = containerNameOf(line);
-        if (box !== null && !there) changes.push(moveIntoContainer(ctx, inv, def, box));
+        if (box !== null && !there) changes.push(moveIntoContainer(off ?? ctx, inv, def, box, off ? told : null));
         const onto = v4 ? labelOf(line, 'on') : null;
-        if (onto !== null && cleanName(onto) && !there) changes.push(loadOnto(ctx, inv, def, onto));
+        if (onto !== null && cleanName(onto) && !there && !off) changes.push(loadOnto(ctx, inv, def, onto));
         const down = linePlace(ctx, inv, line);
         // (cartLoad: with none carried, what is stored at a place or on a stabled mount is the one the line means, and stays where it is)
         const cart3 = marked(ctx, 'cartLoad');
         const stored = () => (cart3 ? storedFor(ctx, inv, def, down) : []);
         if (down !== null) {
-            const held = unbound(ctx, inv, cart3 ? carriedNow(ctx, inv, def.id) : stacksOf(inv, def.id));
+            const held = off ? told : unbound(ctx, inv, cart3 ? carriedNow(ctx, inv, def.id) : stacksOf(inv, def.id));
             const away = held.length ? [] : stored();
             if (!held.length && !away.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
             if (held.length) {
@@ -289,7 +297,9 @@ export function captureItem(ctx, line, env) {
             // (itemLots: not the lot of a companion who is away, when there is another)
             const near = lotsRule ? reachable(ctx, here) : here;
             const reach = lotsRule ? lotsFor(ctx, inv, line, def.id, near.length ? near : here) : here;
-            const held = loaded.length ? loaded : !reach.length && cart3 ? stored() : reach;
+            // (what just left its mount: where it is now)
+            const landed = off ? Object.values(inv.stacks).filter(stack => stack.def === def.id && (down === null ? told.includes(stack) : stack.place === down)) : [];
+            const held = landed.length ? landed : loaded.length ? loaded : !reach.length && cart3 ? stored() : reach;
             if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
             // (itemLots: several lots just put together by `in:` or `on:` cannot take a count too: how many went in is not said)
             const unsure = qty !== null && lotsBefore > 1 && !there && (box !== null || (onto !== null && cleanName(onto)) || down !== null);

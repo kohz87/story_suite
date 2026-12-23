@@ -9,6 +9,9 @@ const AFAR = /(?<![\p{L}])(?:hours?|days?|miles?|leagues?|ride|walk|march|far)(?
 // … and what after it makes it another name or the way there: "Oxbow Mill", "the Far Ford road".
 const OTHER_NAME = /^(?:[\p{L}\p{N}]|[\s-]+(?:\p{Lu}|(?:road|way|trail|track|path|turn|fork|crossroads)(?![\p{L}])))/u;
 
+/** Whether the words before a place's name tell a distance from it: "a day north of", "two miles from". */
+export const saidAfar = before => AFAR.test(before);
+
 /** Whether the name at `text.slice(start, end)` is said as the place a thing is at; with `outside`, "outside" it counts too. */
 export function saidAt(text, start, end, { outside = false } = {}) {
   const before = text.slice(0, start);

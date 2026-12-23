@@ -5,8 +5,8 @@
 import { standFinder } from './mount-away.js';
 import { atPlace } from './reach.js';
 
-/** Whether `stack` is on (or in a bag on) a stabled mount: its load is not the reader's. */
-export const onStabled = (ctx, inv, stack) => standFinder(ctx, inv)(stack)?.withParty === false;
+/** Whether `stack` is on (or in a bag on) a stabled mount: its load is not the reader's, also when a line reaches it (`townReach`). */
+export const onStabled = (ctx, inv, stack) => standFinder(ctx.townReach ? { ...ctx, townReach: null } : ctx, inv)(stack)?.withParty === false;
 
 /** `stacks` less those out of reach at a stabled mount's place (the scene being at that place reaches them). */
 export function notAway(ctx, inv, stacks) {

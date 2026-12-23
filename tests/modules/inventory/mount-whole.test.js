@@ -28,7 +28,8 @@ async function story(t, place, { old = false } = {}) {
   t.after(() => host.close());
   const { setRuleMarks } = host.store;
   host.old = old;
-  host.store.setRuleMarks = (index, names) => { if (host.old && names.includes('mountWhole')) names.splice(names.indexOf('mountWhole'), 1); return setRuleMarks(index, names); };
+  // (a reply older than `mountWhole` has not the newer `mountTown` either)
+  host.store.setRuleMarks = (index, names) => { if (host.old) for (const mark of ['mountWhole', 'mountTown']) if (names.includes(mark)) names.splice(names.indexOf(mark), 1); return setRuleMarks(index, names); };
   await say(host, `~ place ${place}`, ...START);
   return host;
 }
@@ -92,7 +93,8 @@ test('an older reply keeps 80 characters and finds no load that is away, live an
 });
 
 test('a stabled wagon far away: only a line that names it reaches its load, which changes there', async t => {
-  const host = await story(t, 'Farrowgate');
+  const host = await story(t, 'Quillmoor');
+  await say(host, '~ place Farrowgate');
   await say(host, '~ mount Ash wagon | where: stabled at the Tin Sledge in Quillmoor', '~ place Otterbridge Crossing', '+ item Rations | qty: 2');
   const on = () => stacksNamed(host, 'Rations').map(stack => [stack.qty, typeof stack.on]).sort();
   await say(host, '- item Oat sack | qty: 1');

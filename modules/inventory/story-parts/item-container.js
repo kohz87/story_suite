@@ -47,12 +47,12 @@ export function containerForGain(inv, line, defId, ctx = null) {
     return { id: box.id };
 }
 
-/** `~ item X | in: Pack`: moves every loose lot of `def` into the container; returns the change in words. */
-export function moveIntoContainer(ctx, inv, def, written) {
+/** `~ item X | in: Pack`: moves every loose lot of `def`, or only the stacks `only`, into the container; returns the change in words. */
+export function moveIntoContainer(ctx, inv, def, written, only = null) {
     const by = stackNamed(inv, written, def.id, marked(ctx, 'cartLoad'), ctx);
     if (by?.many) ctx.fail('NOT_FOUND', `You carry no ${written} to put it in; it could be ${by.many.join(' or ')}.`);
     const box = by?.box ?? ctx.fail('NOT_FOUND', `You carry no ${written} to put it in.`);
-    const lots = (marked(ctx, 'cartLoad') ? notAway(ctx, inv, stacksOf(inv, def.id, 'party')) : stacksOf(inv, def.id, 'party')).filter(stack => stack.equipped === null);
+    const lots = (only ?? (marked(ctx, 'cartLoad') ? notAway(ctx, inv, stacksOf(inv, def.id, 'party')) : stacksOf(inv, def.id, 'party'))).filter(stack => stack.equipped === null);
     if (!lots.length) ctx.fail('NOT_FOUND', `There is no loose ${def.name} to put away.`);
     for (const stack of lots) {
         const check = nestCheck(inv, stack.id, box.id);

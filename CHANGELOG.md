@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: when the story unloads your wagon, it now works wherever in town the wagon stands, such as "in the slot east of the stores"; before, the goods stayed on the wagon and the line was refused.
 - Changes under a reply: food and goods used up or topped up by a new count now show, such as "−4 Road provisions · now 24"; before, only things gained or lost outright did.
 - Map: the way the narrator is told says where it goes by ship, ferry or air, keeps hidden paths to itself, goes at the pace of the trip you are on, and no longer takes a person's name for a place.
 - Map: a spot you edit out of a reply stays on the map while the story still uses its own name alone, such as "Deep Cave" for the cave in Sails.
