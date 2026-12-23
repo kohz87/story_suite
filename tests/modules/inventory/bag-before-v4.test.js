@@ -66,7 +66,7 @@ test('a Re-read of every old reply gives the state and the receipts it had: no n
 
 test('the old chat goes on under the new rules: a new reply is held to reach, and makes mounts and loads', async t => {
   const host = await opened(t);
-  await host.send('Drop.', reply('Dropped.', ['- item Bread | left at: Stray Oar']));
+  await host.send('Drop.', reply('Dropped.', ['- item Bread | qty: 1 | left at: Stray Oar']));
   await host.send('Again.', reply('Not there.', ['+ item Bread | from: Stray Oar']));
   assert.match(host.turn.problems().map(p => p.message).join(' '), /Bread is at Stray Oar, out of reach/);
   await host.send('Mare.', reply('Bought.', ['+ item Dun mare | mount', '+ item Saddlebags | on: Dun mare']));

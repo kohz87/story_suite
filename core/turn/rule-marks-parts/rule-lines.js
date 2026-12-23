@@ -333,4 +333,7 @@ export const RULE_LINES = Object.freeze({
     // (story-parts/item-town.js); `from:` a mount reads as `on:` it, and `+ item … | from:` a mount takes the thing off it (item-off-mount.js); an unloading told twice is no fault
     // (item-again.js); `~ item <a mount> | note:` is that mount's own (item-mount-note.js). Static: an older reply's lines do as they did.
     townLoad: () => false,
+    // (owner, 23 Dec: "it's not moving items to base properly") an item line that puts a stack down (`left at:`), picks it up from a place (`from:`) or gives one with a name of
+    // several (`to:`) and says no number moves all of it (inventory story-parts/item-whole.js). Static: an older reply's still moves one.
+    itemWhole: () => false,
 });

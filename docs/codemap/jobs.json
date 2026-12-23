@@ -2102,6 +2102,8 @@
   "modules/inventory/known-spots.js": "Keeps the places a mount's where can mean (left things, bases, the scene, the map, the packs) ready to look up by their words, and gives them to a story line under the mountPlace mark.",
   "modules/inventory/mount-town.js": "Says which of the party's mounts away from the scene's place stand in its town, by the map's own rule, or at no place the map knows, and gives a line's ctx those mounts in reach.",
   "modules/inventory/mount-words.js": "Says whether a mount's where words tell that it is gone from the party (stolen, impounded, ridden off) or on the move with it.",
+  "modules/inventory/story-parts/item-whole.js": "Reads an item line that puts down, picks up or gives a stack with no number as all of it, under the itemWhole mark.",
+  "tests/modules/inventory/item-whole.test.js": "Tests that a stack put down, picked up or given with no number is moved whole, and that an older reply still moves one.",
   "modules/inventory/story-parts/item-off-mount.js": "Takes a thing off the party's mount for a + item line whose from: names it, no more than lies there, under the townLoad mark.",
   "modules/inventory/story-parts/item-again.js": "Tells an unloading a reply says a second time, which changes nothing and is no fault, under the townLoad mark.",
   "modules/inventory/story-parts/item-counted.js": "Says for an item line's receipt which of the things it counts or takes are not carried and where they lie, for the Changes list.",

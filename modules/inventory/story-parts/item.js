@@ -42,6 +42,7 @@ import { loseKeepsake } from './item-keepsake-loss.js';
 import { asMountLine } from './item-mount.js';
 import { wornChange } from './item-worn.js';
 import { weighNew, unweighMount } from './item-weight.js';
+import { wholeLine } from './item-whole.js';
 
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
@@ -114,6 +115,8 @@ export function captureItem(ctx, line, env) {
         const out = captureItem(ctx, { ...line, name: near.name }, env);
         return { ...out, summary: `${near.from} → ${near.name}: ${out.summary}`, data: { ...out.data, near: near.from } };
     }
+    // (itemWhole: a thing put down, picked up or given with no number is all of it)
+    line = wholeLine(ctx, inv, line, name);
     // Bag v4's item rules (mounts, `on:`, reach) only for a reply made with them: an older reply reads its lines as it did (`bagCarriers`).
     const v4 = marked(ctx, 'bagCarriers');
     if (line.op === '+') {
@@ -208,7 +211,7 @@ export function captureItem(ctx, line, env) {
             const used = useInStory(ctx, line, def, qty);
             if (used) return used;
         }
-        const carried = unbound(ctx, inv, v4 ? reachable(ctx, stacksOf(inv, def.id)) : stacksOf(inv, def.id));
+        const carried = unbound(ctx, inv, v4 ? reachable(ctx, stacksOf(inv, def.id)) : stacksOf(inv, def.id)).filter(stack => !line.whole || line.whole.includes(stack.id));
         // (owner, 3 Dec: with none carried, what is left where the scene is now is within reach: eaten or used up there)
         // (and a thing already left at the place the line names stays there: nothing to do, for a reply made with the second rule)
         if (!carried.length && loaded.reduce((sum, stack) => sum + stack.qty, 0) < qty && place !== null && marked(ctx, 'itemsHere2') && Object.values(inv.stacks).some(stack => stack.def === def.id && stack.place === place)) {
