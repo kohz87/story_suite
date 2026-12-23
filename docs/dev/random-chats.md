@@ -51,5 +51,5 @@ that was wrong, not as a seed.
 - An edited reply keeps the visit its old text led to (`atlas.visit`, a step between replies) while another line or the state still names the place, so a
   later line about it no longer files it in the town: where the two maps differ so, `told` compares places without their town.
 - Steps the code settles between two replies are written on the earlier one, so `earlier` compares only while its receipts are the same.
-- `- item X | left at:` with nothing after it is read as a plain loss; the ledger allows it. A pile given to someone who does
-  not travel with you leaves the Bag; only a single thing is kept by them.
+- `- item X | left at:` with nothing after it is read as a plain loss; the ledger allows it. A pile given to someone the reply meets who does
+  not travel with you leaves the Bag, and only a single thing is kept by them; a pile for someone who is not there is refused and stays.

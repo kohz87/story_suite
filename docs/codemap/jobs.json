@@ -2108,6 +2108,7 @@
   "modules/inventory/story-parts/item-bag.js": "Makes the new stacks of a + item line with kind: bag carriers, adding the number of the name's last word or 5, under the cartLoad mark.",
   "modules/inventory/story-parts/item-box-near.js": "Finds the one reachable container or carrier whose name is near the name an in: or on: label wrote, or names the several that are, under the cartLoad mark.",
   "modules/inventory/story-parts/item-gift.js": "Routes a gift to a companion under the cartLoad mark: a bag becomes theirs, anything else they do not use goes in a bag of theirs with room, and taking back finds it there.",
+  "modules/inventory/story-parts/item-absent.js": "Says whether the person a gift goes to is there to take it: with the party, in the scene, or told of by any line of the reply.",
   "modules/inventory/story-parts/item-load.js": "Finds the story mount an on: label names (exact, then near, with the party or at the scene's place) and loads stacks on it, under the cartLoad mark.",
   "modules/inventory/story-parts/item-stored.js": "Finds the stack of a ~ item line that is stored at a place or on a stabled mount when none is carried, preferring the left at: place, under the cartLoad mark.",
   "modules/inventory/story-parts/near-names.js": "Says whether two item names are near (every word of one is in the other, without case, hyphens, punctuation or a plural s) or end on the same word, and whether an item's texts say a name as a phrase.",
@@ -2226,5 +2227,6 @@
   "tests/modules/atlas/told-from.test.js": "Tests a spot told from a ward: it follows the ward and a chain does too, a ward gone or renamed, a loop, the narrator's line, and the kept answer.",
   "tests/modules/atlas/told-from-story.test.js": "Tests a spot told from a ward on the real host: the ward moved by Edit and by a pack, rebuild, swipe, Re-read, reload, middle delete, and the ward gone.",
   "tests/modules/atlas/place-edited-out.test.js": "Tests on the real host that a place edited out of a reply leaves the map on the Re-read, and every way something else keeps it there.",
+  "tests/modules/inventory/gift-absent.test.js": "Tests on the real host that several things given to someone who is not there stay in the Bag, and every receiver for whom the loss goes on.",
   "tests/ui/tabs/world/map-hang.test.js": "Tests spots told from a ward on the map at phone and desktop width: by their ward the told way, dots apart, every name shown, lines to the ward, chains and loops."
 }

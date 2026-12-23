@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: several things the story gives to someone you know who is not there now stay in your Bag, and the Problems list says so; before, they were gone and nobody had them.
 - Map: a place you edit out of a reply now leaves the map when the reply is read again, unless something else in the story names or uses it, or you changed the place yourself.
 - Map: when you say where a whole town lies from one of your wards, the spots in town keep the distances the story gave them.
 - Re-read: a building you entered in town stays in that town when its reply is read again, also when the reply ends with a long time skip.

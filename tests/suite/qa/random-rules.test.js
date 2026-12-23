@@ -32,3 +32,12 @@ test('the ledger takes what the lines explain and names what they do not', () =>
     assert.match(told(state(1, 0), state(0, 0), []), /Rope went from 1 to 0/, 'gone without a line');
     assert.equal(told(state(1, 0), state(1, 0, { place: 'Weir' }), [line('-', 'item', 'Rope', ['left at', 'Weir'])]), '', 'put down, not lost');
 });
+
+test('the ledger: several given to someone nowhere in the reply may not leave; to someone it tells of, they may', () => {
+    const with_ = (rope, present = []) => { const out = state(rope, 0); out.domains.people = { npcs: { j: { name: 'Joost', withYou: false } } }; out.domains.scene = { present }; return out; };
+    const give = line('-', 'item', 'Rope', ['qty', 2], ['to', 'Joost']);
+    assert.match(told(with_(5), with_(3), [give]), /Rope went from 5 to 3; its lines say 0/);
+    assert.equal(told(with_(5), with_(5), [give], [written(give)]), '');
+    assert.equal(told(with_(5, ['Joost']), with_(3), [give]), '');
+    assert.equal(told(with_(5), with_(3), [give, line('+', 'present', 'Joost')]), '');
+});

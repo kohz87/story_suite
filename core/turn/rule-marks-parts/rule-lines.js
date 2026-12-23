@@ -309,4 +309,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 22 Dec) a `~ trip` on foot, riding or by wagon goes along a river or canal at its own pace, not the boat's, unless the pack says boats only or a ferry
     // (atlas bank-road.js, trip-parts/plan.js). Static: an older reply's trip keeps its dates. (A pulse step has no mark: its stored `reach: 4` says the same.)
     bankPace: () => false,
+    // (owner, 23 Dec) `- item X | qty: 3 | to: Person` for someone NPC State holds who is neither with the party nor in the scene, and whom no line of the reply tells of,
+    // is refused and the things stay in the Bag (inventory story-parts/item-absent.js); before it they were gone and nobody had them. Static: an older reply's are lost as they were (giveMany).
+    absentGift: () => false,
 });

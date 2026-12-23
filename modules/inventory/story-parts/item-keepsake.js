@@ -12,6 +12,7 @@ import { notAway } from '../mount-reach.js';
 import { marked } from './shared-marked.js';
 import { giftTo, giftWhole, takeFromBag } from './item-gift.js';
 import { withYou } from './gift-kind.js';
+import { isThere } from './item-absent.js';
 
 const locked = (ctx, person) => {
     if (person.locked) ctx.fail('REFUSED', `${person.name}'s keepsakes are locked by you.`);
@@ -36,6 +37,10 @@ export function giveLine(ctx, inv, line, name, qty) {
         if (routed) return { result: { summary: routed.said, data: { def: def.id, qty, to: person.name }, narrate: false } };
     }
     if (qty !== 1) {
+        // (absentGift: several to someone who is nowhere in the reply stay yours; a line for more than you have is refused for that, as any loss)
+        if (marked(ctx, 'absentGift') && !isThere(ctx, person) && stacksOf(inv, def.id, 'party').reduce((sum, stack) => sum + stack.qty, 0) >= qty) {
+            ctx.fail('REFUSED', `${person.name} is not here, so the ${qty} ${def.name} stay with you`);
+        }
         // (giveMany: more than one to someone not travelling with you leaves your Bag as the ordinary loss, as a gift to someone NPC State does not
         // hold does; a companion with you, whose gift would be theirs, is still refused, so nothing is lost on the way)
         if (marked(ctx, 'giveMany') && !withYou(ctx, person)) return { notUsed: `a keepsake is one item, so the ${qty} ${def.name} left your Bag and ${person.name} keeps none of them as a keepsake` };

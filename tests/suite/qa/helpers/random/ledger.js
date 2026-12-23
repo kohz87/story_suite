@@ -26,7 +26,8 @@ function coinsIn(name) {
 }
 
 // What one line may do to its item: [least, most]. (`left at:` with no place after it is read as a plain loss today;
-// a pile given to someone not travelling with you leaves the Bag, and only a single thing is kept by them as a keepsake.)
+// a pile given to someone the reply meets who does not travel with you leaves the Bag, and only a single thing is kept by them as a keepsake; one
+// given to someone who is not there is refused and stays, so its line is on the Problems list.)
 function itemRange(line, lying) {
     const label = name => line.labels.find(([key]) => key === name)?.[1];
     const qty = label('qty') === undefined ? 1 : Number(label('qty'));
@@ -34,6 +35,14 @@ function itemRange(line, lying) {
     if (line.op === '+') return label('from') !== undefined || lying ? [0, qty] : [Math.min(qty, MOST_LOOSE), qty];
     if (line.op === '-') return label('left at') !== undefined || label('to') !== undefined ? [label('left at') === '' || label('to') !== undefined ? -qty : 0, 0] : [-qty, -qty];
     return label('qty') === undefined ? [0, 0] : [-Infinity, Infinity];
+}
+
+// Whether a line gives several to someone NPC State holds whom neither the story before the reply nor any line of it has here: nothing may leave.
+function toNobodyHere(line, lines, before) {
+    const to = line.op === '-' && Number(line.labels.find(([key]) => key === 'qty')?.[1] ?? 1) > 1 ? line.labels.find(([key]) => key === 'to')?.[1] : undefined;
+    const known = Object.values(before?.domains?.people?.npcs ?? {}).find(person => person.name === to);
+    const told = lines.some(each => each.name === to || each.labels.some(([key, value]) => key === 'with' && value === to));
+    return Boolean(known) && known.withYou !== true && !told && !(before.domains.scene?.present ?? []).includes(to);
 }
 
 /**
@@ -52,7 +61,7 @@ export function unexplained(before, after, lines, refused, written, partly = [])
         const at = left.indexOf(written(line));
         if (at >= 0) { left.splice(at, 1); continue; }
         if (line.kind === 'coin') coin += (line.op === '-' ? -1 : 1) * coinsIn(line.name);
-        if (line.kind !== 'item') continue;
+        if (line.kind !== 'item' || toNobodyHere(line, lines, before)) continue;
         const name = itemOf(line.name), [least, most] = partly.includes(written(line)) ? itemRange(line, true).map((side, end) => (end ? Math.max(side, 0) : Math.min(side, 0))) : itemRange(line, lying.has(name));
         const held = ranges[name] ?? [0, 0];
         ranges[name] = [held[0] + least, held[1] + most];
