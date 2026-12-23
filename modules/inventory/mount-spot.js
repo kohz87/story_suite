@@ -113,14 +113,18 @@ function phraseOf(text, old) {
 // Who has the animal, in a bracket: a verb for it ("(You riding)", "(led by Az)"), "with Az" or "Az's mount" for one of the party.
 const HAS_VERB = /(?<!\p{L})(?:ridden|rid(?:es?|ing)|led|lead(?:s|ing)?|driven|driv(?:es?|ing)|pull(?:ed|s|ing)?|held|hold(?:s|ing)?)(?!\p{L})/iu;
 const HAS_WITH = /(?<!\p{L})with\s+([^(),;]+)(?=[),;]|$)/giu;
+const BRACKET = /\s*\([^()]*(?:\)|$)/gu;
 const HAS_MOUNT = /([^(),;]+)['’]s?\s+mount(?!\p{L})/giu;
-const ownerSaid = (bracket, crew) => HAS_VERB.test(bracket) || [...bracket.matchAll(HAS_WITH), ...bracket.matchAll(HAS_MOUNT)].some(([, who]) => !/['’]s?\s/u.test(who) && namesMember(who, crew));
+// ("Hay Croft (Az's mount)" says whose it is, not that Az has it there: beside a name, the place wins)
+const NAME = /(?<![\p{L}'’-])\p{Lu}/u;
+const ownerSaid = (bracket, crew, bare) => HAS_VERB.test(bracket) || [...bracket.matchAll(HAS_WITH), ...(NAME.test(bare) ? [] : bracket.matchAll(HAS_MOUNT))].some(([, who]) => !/['’]s?\s/u.test(who) && namesMember(who, crew));
 
 /** `where` without what it says of the animal in brackets: "at Hay Croft (named Asta, bonded to Rav)" → "at Hay Croft"; with `crew` (the party's names) a bracket that says who of them has it stays, as "(led by Rav)". */
 export function bareWhere(where, crew = null) {
     const text = String(where ?? '');
     if (!text.includes('(')) return text;
-    const bare = text.replace(/\s*\([^()]*(?:\)|$)/gu, bracket => (crew && ownerSaid(bracket, crew) ? bracket : '')).trim();
+    const none = text.replace(BRACKET, '');
+    const bare = text.replace(BRACKET, bracket => (crew && ownerSaid(bracket, crew, none) ? bracket : '')).trim();
     return LETTER.test(bare) ? bare : text;
 }
 

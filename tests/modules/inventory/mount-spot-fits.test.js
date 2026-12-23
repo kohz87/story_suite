@@ -32,8 +32,10 @@ test('"outside" a longer name of the town: the spot is where it stands, whether 
 });
 
 test('a bracket that says who of the party has it counts; one about the animal or a stranger does not', () => {
-  for (const said of ['You riding', 'You leading', 'You driving', 'You pulling', 'You holding the reins', 'with You', 'lame, with Wren', 'Wren\'s mount']) assert.equal(at('Hallow', `at Low Barley Croft (${said})`), 'with', said);
-  for (const said of ['Brock riding', 'with Brock', 'Brock\'s mount', 'with Wren\'s saddle', 'named Asta, bonded to Wren', 'Wren\'s mare, Clover']) assert.equal(at('Hallow', `at Low Barley Croft (${said})`), 'Low Barley Croft', said);
+  for (const said of ['You riding', 'You leading', 'You driving', 'You pulling', 'You holding the reins', 'with You', 'lame, with Wren']) assert.equal(at('Hallow', `at Low Barley Croft (${said})`), 'with', said);
+  assert.equal(at('Hallow', 'resting close by (Wren\'s mount)'), 'with', 'no place named');
+  // (whose it is does not bring it here from a named place)
+  for (const said of ['Wren\'s mount', 'Brock riding', 'with Brock', 'Brock\'s mount', 'with Wren\'s saddle', 'named Asta, bonded to Wren', 'Wren\'s mare, Clover']) assert.equal(at('Hallow', `at Low Barley Croft (${said})`), 'Low Barley Croft', said);
   assert.equal(at('Hallow', 'at Low Barley Croft (You riding)', { old: true }), 'Low Barley Croft');
 });
 
