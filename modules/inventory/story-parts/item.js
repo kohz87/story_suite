@@ -31,6 +31,7 @@ import { saysBag, makeBags } from './item-bag.js';
 import { loadOnMount } from './item-load.js';
 import { carriedNow, storedFor } from './item-stored.js';
 import { isAmmunition, asAmmunition } from '../ammunition.js';
+import { toldLoad } from './item-told-load.js';
 import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
 import { loseKeepsake } from './item-keepsake-loss.js';
 import { asMountLine } from './item-mount.js';
@@ -93,7 +94,7 @@ export function captureItem(ctx, line, env) {
     const lotsRule = marked(ctx, 'itemLots');
     if (lotsRule && line.op === '-') {
         const known = resolveDef(inv, name);
-        const mine = known.status === 'found' && (reachable(ctx, stacksOf(inv, known.id)).length > 0 || hereStacks(ctx, inv, known.id).length > 0 || lotsFor(ctx, inv, line, known.id, []).length > 0);
+        const mine = known.status === 'found' && (reachable(ctx, stacksOf(inv, known.id)).length > 0 || hereStacks(ctx, inv, known.id).length > 0 || lotsFor(ctx, inv, line, known.id, []).length > 0 || toldLoad(ctx, inv, line, known.id).length > 0);
         const lost = loseKeepsake(ctx, line, name, lineQty(ctx, line, 1), !mine);
         if (lost) return lost;
     }
@@ -184,7 +185,9 @@ export function captureItem(ctx, line, env) {
         const gift = giveLine(ctx, inv, line, name, qty);
         if (gift?.result) return gift.result;
         const place = linePlace(ctx, inv, line);
-        if (place === null && def.kind === 'consumable' && usedByLine(line, ctx.chat?.reply)) {
+        // (mountWhole: the load of the mount its `on:` names, wherever that stands)
+        const loaded = place === null ? toldLoad(ctx, inv, line, def.id) : [];
+        if (place === null && !loaded.length && def.kind === 'consumable' && usedByLine(line, ctx.chat?.reply)) {
             const used = useInStory(ctx, line, def, qty);
             if (used) return used;
         }
@@ -196,7 +199,8 @@ export function captureItem(ctx, line, env) {
         }
         const within = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
         // (owner, 12 Dec: the lots the line names first, what is stored at its `from:` place, a mount's load where the scene is)
-        const held = lotsRule && place === null ? lotsFor(ctx, inv, line, def.id, within) : within;
+        const near = lotsRule && place === null ? lotsFor(ctx, inv, line, def.id, within) : within;
+        const held = loaded.length ? [...loaded, ...near.filter(stack => !loaded.includes(stack))] : near;
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
         if (!have) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
         if (have < qty) ctx.fail('NOT_ENOUGH', shortOf(def.name, have));
@@ -249,7 +253,10 @@ export function captureItem(ctx, line, env) {
         // (itemLots: with a note or a count, `in:` and `on:` name the lot that lies there already, and nothing moves)
         const noted = labelOf(line, 'note') !== null;
         const counted = labelOf(line, 'qty', 'quantity', 'count') !== null;
-        const there = lotsRule && (noted || counted) && liesThere(ctx, inv, lotsFor(ctx, inv, line, def.id, reachable(ctx, carriedNow(ctx, inv, def.id))), line);
+        const lies = lotsRule && (noted || counted) && liesThere(ctx, inv, lotsFor(ctx, inv, line, def.id, reachable(ctx, carriedNow(ctx, inv, def.id))), line);
+        // (mountWhole: or the load of a mount that stands elsewhere, which changes there)
+        const loaded = !lies && (noted || counted) ? toldLoad(ctx, inv, line, def.id) : [];
+        const there = lies || loaded.length > 0;
         const lotsBefore = stacksOf(inv, def.id).length;
         const box = containerNameOf(line);
         if (box !== null && !there) changes.push(moveIntoContainer(ctx, inv, def, box));
@@ -280,7 +287,7 @@ export function captureItem(ctx, line, env) {
             // (itemLots: not the lot of a companion who is away, when there is another)
             const near = lotsRule ? reachable(ctx, here) : here;
             const reach = lotsRule ? lotsFor(ctx, inv, line, def.id, near.length ? near : here) : here;
-            const held = !reach.length && cart3 ? stored() : reach;
+            const held = loaded.length ? loaded : !reach.length && cart3 ? stored() : reach;
             if (!held.length) ctx.fail('NOT_FOUND', `There is no ${def.name} in the inventory.`);
             // (itemLots: several lots just put together by `in:` or `on:` cannot take a count too: how many went in is not said)
             const unsure = qty !== null && lotsBefore > 1 && !there && (box !== null || (onto !== null && cleanName(onto)) || down !== null);

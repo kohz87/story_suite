@@ -9,7 +9,7 @@ import { textOf, whole, paceNumber } from './shared-parse.js';
 import { apply, remove } from './apply.js';
 import { itemMount } from './one-mount.js';
 import { nameKey } from './shared-keys.js';
-import { MAX_DESC } from './caps-told.js';
+import { MAX_DESC, WHERE_SHOWN } from './caps-told.js';
 import { mountMeant } from './known-name.js';
 import { namedIn } from './named-in.js';
 
@@ -21,12 +21,14 @@ const M = STRINGS.mounts;
  * Under the `mountTold` mark also `~ mount Burr | name: Sorrel` (its load, rider and place stay), `desc:` (`note:`, `look:`) and `age:`, and a name it had
  * before or "Burr (Sorrel)" finds it (known-name.js).
  * Under the `mountPlace` mark "(named Sorrel)" in its `where` is the rename too (named-in.js).
+ * Under the `mountWhole` mark the whole `where` is kept, not its first 80 characters.
  * A missing pace takes the kind's usual one. A thirteenth row is refused (a seventh on a reply without the `mountRiders` mark).
  */
 export function captureMount(ctx, line) {
     const written = cleanName(line?.name);
     if (!written) ctx.fail('INVALID', M.needName);
     const tells = ctx.carrier?.rules?.includes('mountTold') === true;
+    const maxWhere = ctx.carrier?.rules?.includes('mountWhole') ? MAX_WHERE : WHERE_SHOWN;
     const scene = ctx.read('scene');
     const here = Object.values(scene?.mounts ?? {}).some(row => nameKey(row.name) === nameKey(written));
     const item = itemMount(ctx, written);
@@ -52,7 +54,7 @@ export function captureMount(ctx, line) {
         count: whole(ctx, labelOf(line, 'count', 'qty', 'quantity'), 'count', MAX_COUNT, notes),
         pace: whole(ctx, labelOf(line, 'pace', 'speed'), 'pace', MAX_PACE, notes, paceNumber),
         condition: textOf(labelOf(line, 'condition', 'state'), MAX_CONDITION),
-        where: textOf(wrote, MAX_WHERE),
+        where: textOf(wrote, maxWhere),
     };
     if (tells) {
         const rename = cleanName(labelOf(line, 'name', 'rename') ?? '');
@@ -64,7 +66,7 @@ export function captureMount(ctx, line) {
     }
     // `~` names a mount the party has; `+` makes it when it is new and updates it when it is not.
     // (the one your Bag holds as an item is that mount: one entry, with its load)
-    const out = apply(ctx, { ...fields, match: name, ...(item && !here ? { kind: kind ?? item.kind, carry: item.carry, where: fields.where ?? (item.place ? textOf(`stabled at ${item.place}`, MAX_WHERE) : null) } : {}) }, { create: line.op === '+' || item !== null, notes });
+    const out = apply(ctx, { ...fields, match: name, ...(item && !here ? { kind: kind ?? item.kind, carry: item.carry, where: fields.where ?? (item.place ? textOf(`stabled at ${item.place}`, maxWhere) : null) } : {}) }, { create: line.op === '+' || item !== null, notes });
     if (item) ctx.call('inventory.mountJoined', { stack: item.stack, key: out.data.key });
     return out;
 }

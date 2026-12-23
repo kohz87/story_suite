@@ -46,7 +46,7 @@ function itemLine(r) {
         if (item.worn && r.chance(0.5)) labels.push(['equipped', item.worn]);
         else if (r.chance(0.55)) labels.push(r.pick([['in', r.pick(BAGS)], ['on', r.pick(MOUNTS)], ['left at', place(r)], ['from', place(r)], ['from', r.pick(PEOPLE)], ['to', r.pick(PEOPLE)]]));
     } else if (op === '-') {
-        if (r.chance(0.5)) labels.push(r.pick([['left at', place(r)], ['left at', place(r)], ['from', place(r)], ['used', 'yes'], ['to', r.pick(PEOPLE)], ['in', r.pick(BAGS)]]));
+        if (r.chance(0.5)) labels.push(r.pick([['left at', place(r)], ['left at', place(r)], ['from', place(r)], ['used', 'yes'], ['to', r.pick(PEOPLE)], ['in', r.pick(BAGS)], ['on', r.pick(MOUNTS)]]));
     } else labels.push(...r.pick([[['note', r.pick(WORDS)]], [['in', r.pick(BAGS)]], [['on', r.pick(MOUNTS)]], [['left at', place(r)]], [['equipped', r.pick(['none', item.worn ?? 'cloak'])]], [['wear', 'scuff']], [['repair', 'mend']]]));
     return { op, kind: 'item', name, text: '', labels };
 }

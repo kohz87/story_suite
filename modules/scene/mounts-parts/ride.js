@@ -5,11 +5,11 @@
 
 import { STRINGS, fill } from '../../../core/strings.js';
 import { foldKey } from '../../../core/text.js';
-import { cleanName } from '../names.js';
+import { cleanName, trimText } from '../names.js';
 import { standing } from '../../inventory/mount-stand.js';
 import { spotsFor } from '../../inventory/known-spots.js';
 import { partyNames } from '../../inventory/gear/carry-parts/party-names.js';
-import { MAX_WHERE } from './caps-text.js';
+import { WHERE_SHOWN } from './caps-told.js';
 import { listWithout, ridersOf } from './riders.js';
 import { nameKey } from './shared-keys.js';
 import { apply } from './apply.js';
@@ -43,10 +43,10 @@ export function ride(ctx, payload = {}) {
     if (target) {
         const riders = ridersOf(target.where, crew);
         if (riders.some(same)) ctx.fail('REFUSED', fill(M.rideAlready, { who, name: target.name }));
-        if (!standing(target.where, { here: scene.place?.name ?? '', crew, spots: spotsFor(ctx) }).withParty) ctx.fail('REFUSED', fill(M.rideAway, { name: target.name, where: target.where }));
+        if (!standing(target.where, { here: scene.place?.name ?? '', crew, spots: spotsFor(ctx) }).withParty) ctx.fail('REFUSED', fill(M.rideAway, { name: target.name, where: trimText(target.where, WHERE_SHOWN) }));
         if (riders.length >= target.count) ctx.fail('REFUSED', fill(M.rideFull, { name: target.name, riders: nameList(riders) }));
         where = whereWith(target.where, [...riders, who]);
-        if (Array.from(where).length > MAX_WHERE) ctx.fail('REFUSED', fill(M.rideLong, { name: target.name }));
+        if (Array.from(where).length > WHERE_SHOWN) ctx.fail('REFUSED', fill(M.rideLong, { name: target.name }));
     }
     const off = rows.filter(row => row !== target && ridersOf(row.where, crew).some(same));
     if (!target && !off.length) ctx.fail('REFUSED', fill(M.rideNone, { who }));

@@ -33,7 +33,7 @@ test('the validator: no mounts is fine; at most twelve rows with a name, short t
     assert.match(validateMounts(scene({ x: row('N'.repeat(41)) })).join(' '), /name longer than 40/);
     assert.match(validateMounts(scene({ x: row('A', { kind: 'k'.repeat(21) }) })).join(' '), /kind is longer than 20/);
     assert.match(validateMounts(scene({ x: row('A', { condition: 'c'.repeat(61) }) })).join(' '), /condition is longer than 60/);
-    assert.match(validateMounts(scene({ x: row('A', { where: 'w'.repeat(81) }) })).join(' '), /where is longer than 80/);
+    assert.match(validateMounts(scene({ x: row('A', { where: 'w'.repeat(201) }) })).join(' '), /where is longer than 200/);
     assert.match(validateMounts(scene({ x: row('A', { count: 0 }) })).join(' '), /count is not a whole number from 1 to 8/);
     assert.match(validateMounts(scene({ x: row('A', { count: 9 }) })).join(' '), /count is not a whole number from 1 to 8/);
     assert.match(validateMounts(scene({ x: row('A', { pace: 201 }) })).join(' '), /pace is not a whole number from 1 to 200/);

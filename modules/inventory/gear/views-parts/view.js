@@ -3,6 +3,8 @@
 import { isPlainObject } from '../../../scene/domains/common.js';
 import { STRINGS } from '../../../../core/strings.js';
 import { ridersOf } from '../../../scene/mounts-parts/riders.js';
+import { WHERE_SHOWN } from '../../../scene/mounts-parts/caps-told.js';
+import { trimText } from '../../../scene/names.js';
 import { GEAR } from '../stats.js';
 import { soakFor, soakCap, weightFor, handDef, slotWordOf, placeOf } from '../stats.js';
 import { condWord } from '../conditions.js';
@@ -89,7 +91,7 @@ export function gearView(state, args, { condOf, carryOf, penalty, picture, mount
     const mountRows = (Array.isArray(mounts) ? mounts : []).filter(row => row);
     const animals = (Array.isArray(picture.animals) ? picture.animals : []).map(animal => {
         const where = String(mountRows.find(row => row.name === animal.name)?.where ?? '').trim();
-        return { name: animal.name, carry: animal.carry, withParty: animal.withParty, yours: (animal.owner ?? 'party') === 'party', riders: ridersOf(where, crew), where };
+        return { name: animal.name, carry: animal.carry, withParty: animal.withParty, yours: (animal.owner ?? 'party') === 'party', riders: ridersOf(where, crew), where: trimText(where, WHERE_SHOWN) };
     });
     const counted = [{ label: 'You', value: picture.fixed, text: `Carries ${picture.fixed}`, dim: false },
         ...carriers.map(row => ({ label: row.name, value: row.carry, text: `${row.name} +${row.carry}`, dim: false })),

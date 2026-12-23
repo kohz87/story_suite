@@ -319,4 +319,8 @@ export const RULE_LINES = Object.freeze({
     // "Shorn / West-Wall Paddocks"; inventory/mount-spot.js), for its load, what is in reach and the carry limit; and "(named Asta, …)" in it names the mount
     // (scene/mounts-parts/named-in.js). Static: an older reply's lines read the words as they did.
     mountPlace: () => false,
+    // (owner, 23 Dec) a mount line keeps the whole of its `where` (200 characters, 80 shown), so the place's name at its end still says where it stands; one kept cut before
+    // inside the scene's place's name names it (inventory/mount-stand.js); and a `- item`, or a `~ item` with a count or note, whose `on:` names the mount the item lies on
+    // changes that load wherever the mount is (inventory story-parts/item-told-load.js). Static: an older reply keeps 80, reads the cut words as they are and finds no load that is away.
+    mountWhole: () => false,
 });

@@ -40,6 +40,7 @@
 // And for the rule mark `mountTold` of 23 Dec (two lines of the mark list) and the mount line's name:, desc: and age: words, by script in place, checked in the diff.
 // And for the rule mark `absentGift` of 23 Dec only (two lines of the mark list), by script, checked in the diff.
 // And for the rule mark `mountPlace` of 23 Dec (two lines of the mark list) and the mount line's words for `where:` and `condition:`, by script in place, checked in the diff.
+// And for the rule mark `mountWhole` of 23 Dec only (two lines of the mark list), by script, checked in the diff.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

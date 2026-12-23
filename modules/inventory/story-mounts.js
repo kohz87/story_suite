@@ -39,8 +39,8 @@ export function storyMountsOf(state, tools, env, { people = [], known = [] } = {
     });
 }
 
-/** The `where` that stables a mount at `place`: the place's name, with "stabled at" when the name alone would read as travelling ("Travellers' Rest"). */
-export function stabledAt(place) {
+/** The `where` that stables a mount at `place`: the place's name, with "stabled at" when the name alone would read as travelling ("Travellers' Rest"); `max`: the most characters of it. */
+export function stabledAt(place, max = MAX_WHERE) {
     const where = travelsWith(place, '', []) ? `stabled at ${place}` : String(place);
-    return Array.from(where).slice(0, MAX_WHERE).join('');
+    return Array.from(where).slice(0, max).join('');
 }

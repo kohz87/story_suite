@@ -176,14 +176,14 @@ test('deleting a note-only reply leaves a later loss as it was', async t => {
   await same(t, host, 'deleted');
 });
 
-test('a far mount named by on: is refused as before and never changes your own; a higher count in a bag moves loose ones, none are made', async t => {
+test('a far mount named by on: has its own load changed there and never yours (mountWhole); a higher count in a bag moves loose ones, none are made', async t => {
   const host = await fresh(t);
   await host.send('Load.', reply('You load.', ['+ mount Dun ponies | kind: pony | where: with the party', '+ item Beast pelt | qty: 5 | on: Dun ponies', '+ item Beast pelt | qty: 2', '+ item Quiver | kind: bag', '+ item Reed arrows | qty: 2 | in: Quiver', '+ item Reed arrows | qty: 5']));
   await host.send('Go.', reply('You go.', ['~ place Far Ford | kind: village | region: Downs', '~ mount Dun ponies | where: stabled at Highmark']));
-  const before = lots(host, 'Beast pelt');
+  const [loose] = lots(host, 'Beast pelt').filter(([at]) => at === 'loose');
   await host.send('Count.', reply('You count.', ['~ item Beast pelt | qty: 1 | on: Dun ponies', '~ item Beast pelt | note: damp | on: Dun ponies', '~ item Reed arrows | qty: 6 | in: Quiver']));
-  assert.equal(notUsed(host).length, 2);
-  assert.deepEqual(lots(host, 'Beast pelt'), before);
+  assert.deepEqual(notUsed(host), []);
+  assert.deepEqual(lots(host, 'Beast pelt'), [loose, ['m:dun ponies', 1, 'damp']]);
   assert.deepEqual(lots(host, 'Reed arrows'), [['Quiver', 6, ''], ['loose', 1, '']]);
   await same(t, host, 'far mount');
 });
