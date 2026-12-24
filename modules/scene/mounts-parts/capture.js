@@ -9,7 +9,7 @@ import { textOf, whole, paceNumber } from './shared-parse.js';
 import { apply, remove } from './apply.js';
 import { itemMount } from './one-mount.js';
 import { nameKey } from './shared-keys.js';
-import { MAX_DESC, WHERE_SHOWN } from './caps-told.js';
+import { MAX_DESC, OLD_DESC, WHERE_SHOWN } from './caps-told.js';
 import { mountMeant } from './known-name.js';
 import { namedIn } from './named-in.js';
 import { toldAt } from './told-at.js';
@@ -64,7 +64,7 @@ export function captureMount(ctx, line) {
         fields.rename = rename ? held(rename) : meant?.name ?? namedIn(ctx, scene, Object.values(scene?.mounts ?? {}).find(row => nameKey(row.name) === nameKey(name)) ?? null, name, wrote);
         fields.nameAsDesc = !rename && Boolean(meant?.name);
         // (a label with nothing after it says nothing)
-        fields.desc = textOf(labelOf(line, 'desc', 'description', 'note', 'look') || null, MAX_DESC);
+        fields.desc = textOf(labelOf(line, 'desc', 'description', 'note', 'look') || null, ctx.carrier?.rules?.includes('mountRoom') ? MAX_DESC : OLD_DESC);
         fields.age = labelOf(line, 'age') || null;
     }
     // `~` names a mount the party has; `+` makes it when it is new and updates it when it is not.

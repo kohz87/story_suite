@@ -102,14 +102,15 @@ test('"Known name (Sleet)" and "Sleet (known name)" name the mount; a bracket th
     assert.deepEqual([names(host), row(host, 'Sleet').desc], [['Dapple-grey filly', 'Sleet'], 'quick'], 'what it looks like is no name');
 });
 
-test('desc:, note: and look: describe it, the last one told stands, cut to 160; a label with nothing after it changes nothing', async t => {
+test('desc:, note: and look: describe it, the last one told stands, cut to 300; a label with nothing after it changes nothing', async t => {
     const host = await fresh(t);
     await say(host, `${FILLY} | note: warhorse-built, frost-cool breath`);
     assert.equal(row(host, 'Dapple-grey filly').desc, 'warhorse-built, frost-cool breath');
     await say(host, '~ mount Dapple-grey filly | desc:');
     assert.equal(row(host, 'Dapple-grey filly').desc, 'warhorse-built, frost-cool breath');
-    await say(host, `~ mount Dapple-grey filly | look: ${'tall '.repeat(60)}`);
-    assert.ok(row(host, 'Dapple-grey filly').desc.length <= 160);
+    await say(host, `~ mount Dapple-grey filly | look: ${'tall '.repeat(90)}`);
+    const kept = row(host, 'Dapple-grey filly').desc.length;
+    assert.ok(kept > 280 && kept <= 300);
 });
 
 test('a deleted or swiped reply takes back what it told, and a later one still applies', async t => {

@@ -12,6 +12,14 @@ const OLD = /\b(?:old|elderly|aged|aging|ageing|middle-aged|grey-haired)\b/i;
 const YEARS_OLD = /\byears?[- ]old\b/gi;
 const YOUNG = /\b(?:young|youth|girl|boy|lad|lass|maiden|child)\b/i;
 const NAMED = { hair: /\b(?:[a-z]+-)+haired\s+/gi, eyes: /\b(?:[a-z]+-)+eyed\s+/gi, skin: /\b(?:[a-z]+-)+skinned\s+/gi };
+// (rule mark `bodyKept`; owner, 25 Dec: "twenty-year-old" over a pack person's look that states no age wiped it, though they are twenty) the age a line says is no other age when it is about
+// the one the look or the dossier (`ages`) gives, or none is given; never for a child, who changes with the years.
+const CHILD = /\b(?:girl|boy|child|kid|infant|baby|toddler|teen(?:ager)?|newborn|hatchling)\b/i;
+function sameAge(held, said, ages) {
+    const known = [...agesIn(held), ...ages.map(age => Number(/\d+/.exec(String(age ?? ''))?.[0] ?? NaN)).filter(Number.isFinite)];
+    if (CHILD.test(held) || said.some(age => age < 18)) return false;
+    return !known.length || said.some(age => known.some(one => one >= 18 && Math.abs(one - age) <= 2));
+}
 const upper = text => text.replace(/^[a-z]/, letter => letter.toUpperCase());
 // (a sentence stays a sentence; ";" parts a form's body from its clothes, so it is written in a Look only)
 const joined = (pieces, own = false) => pieces.map((piece, at) => `${at ? (piece.sep === '; ' && !own ? ', ' : piece.sep) : ''}${piece.text}`).join('');
@@ -38,17 +46,17 @@ export function splitBody(look) {
 /**
  * The look line `said` over the body in `held` (a Look when `own`, or a form's whole look), as { body, rest, changed } (`rest`: clothes and passing states;
  * `changed`: the line says something new of the body), or null when the line is the whole look: nothing is held, it says they grew or another age, or
- * `aged` (the line also gives another age they look). The last parts of the held body give way when body and rest are longer than `max`.
+ * `aged` (the line also gives another age they look). `ages`: the dossier's own ages under the rule mark `bodyKept`, else null. The last parts of the held body give way when body and rest are longer than `max`.
  */
-export function keepBody(held, said, { aged = false, own = false, max = 800, yearsOld = false } = {}) {
+export function keepBody(held, said, { aged = false, own = false, max = 800, yearsOld = false, ages = null } = {}) {
     const line = appearanceText(said);
     const old = heldBody(held, own);
     if (!line || !old.length || aged) return null;
-    const all = lookPieces(line);
+    const all = lookPieces(line, { gear: ages !== null });
     if (all.some(piece => piece.type !== 'clothes' && GREW.test(piece.text))) return null;
     const was = agesIn(held);
     const now = [...agesIn(line)];
-    if (now.length && !now.some(age => was.has(age))) return null;
+    if (now.length && !now.some(age => was.has(age)) && !(ages && sameAge(held, now, ages))) return null;
     const kind = old.find(piece => piece.type === 'kind');
     const person = kind && PERSON.test(kind.text) ? kind.text : '';
     const told0 = all.find(piece => piece.type === 'kind' && PERSON.test(piece.text))?.text ?? '';
@@ -60,7 +68,10 @@ export function keepBody(held, said, { aged = false, own = false, max = 800, yea
     const whole = fresh.some(piece => piece.type === 'kind');
     // (it says what they are and every part held: a whole new look, in its own words)
     const saidParts = new Set(fresh.flatMap(piece => piece.parts));
-    if (whole && parts.every(piece => piece.parts.length && piece.parts.every(part => saidParts.has(part)))) return null;
+    if (whole && parts.every(piece => piece.parts.length && piece.parts.every(part => saidParts.has(part)))) {
+        // (under `bodyKept` in its own words still, with the clothes apart: a pack person's Look was left blank)
+        return ages && told0 && !all.every(isBody) ? { body: upper(joined(all.filter(isBody), own)), rest: joined(all.filter(piece => !isBody(piece))), changed: true } : null;
+    }
     // (words of no part this reader knows, "frost on her cuffs", are only for now, unless the line also says what they are)
     const told = fresh.map(piece => (piece.type === 'body' ? { ...piece, how: piece.parts.length || whole ? meets(piece, parts) : 'style' } : piece));
     const retold = told.filter(piece => piece.how === 'retold');

@@ -1011,7 +1011,7 @@ a number belongs are refused with a plain Problem. Command `mounts.edit({ mount,
 where?, carry?, desc?, age? })` (the reader's pencil, `ui` only, on the latest reply; `mount` names the row to change; '' clears
 `desc` or `age`). Rule mark `mountTold`: `~ mount Grey filly | name: Sleet` (or `rename:`) renames a row, which keeps its key, load and place; its last four
 names stay in `was` and a story line by one finds it (a present name wins; one that two rows had finds none). `Grey filly (Sleet)` and `Sleet (grey filly)`
-mean the known row and name it when the other part is a proper name. `desc:` (`note:`, `look:`; 160 characters, the last one stands) and `age:` (`4`, `19
+mean the known row and name it when the other part is a proper name. `desc:` (`note:`, `look:`; 300 characters, 160 without the rule mark `mountRoom`, the last one stands) and `age:` (`4`, `19
 months`, `about 6`; animals only) are kept as `desc` and `age`, a birth date in the story's calendar, or the months told while the story has no date.
 Where a mount with nobody stands is worked out from its `where`, which stays as written (200 characters are kept, 80 are shown and told; one kept cut inside the
 scene's place's name, `… the bank of Otterbri…`, names it): a place the story knows (left things, caps, bases, the scene, the map, the
@@ -1039,6 +1039,7 @@ Home draws a Mounts card beside Save points while there is a mount.
 Rule mark `itemWhole`: with no `qty:`, `- item X | left at:` puts all of a stack down, `+ item X | from:` a place takes all that lies there, and `- item X | to:` someone gives all of a thing whose name is of several (story-parts/item-whole.js); used up or lost is still one.
 Rule mark `placeFell`: a `world` line whose words plainly say a town of the map fell sets the pack's place-status condition `fallen` there, and one that says it was rebuilt lifts it (world/chronicle/capture/world-parts/fallen.js).
 Rule mark `yearsOld`: a `look:` line over a look that says "eighteen-year-old" keeps the body it does not restate; the number of years is not read as old age (people/appearance/keep-body.js).
+Rule mark `bodyKept`: a `look:` line that says about the age the person is, names gear by a part of the body, or tells a pose or a blush keeps the body it does not restate (people/appearance/keep-body.js).
 
 ### inventory
 ```js

@@ -2089,6 +2089,7 @@
   "tests/people/npc-learns-rank.test.js": "Tests a rank in brackets on a learns: label under the skillsPass mark, and the old reading without it.",
   "tests/people/npc-condition.test.js": "Tests the npcCondition mark: a condition: label is stored, shown as blue tags and cleared; unused without the mark; a scan keeps, replaces or clears it.",
   "tests/people/npc-condition-editor.test.js": "Tests the dossier edit window's Doing and Condition fields: labels, an untouched value and a Save of new words.",
+  "tests/people/keep-body-age.test.js": "Tests that a look line saying the age a person is, gear named by a body part, a pose or a blush keeps the body it does not restate.",
   "tests/people/keep-body.test.js": "Tests the keepsBody mark: a clothes-only look line keeps the body in a form and in the Look; growth or another age replaces it; replay equals live.",
   "tests/people/npc-form-keeps-look.test.js": "Tests the keepsBody mark: a blank Look takes the own body before another body's form, and going back never leaves the form's look as Wears.",
   "tests/people/npc-form-keeps-wear.test.js": "Tests the formKeepsWear mark: a different body's form look leaves Wears; without it Wears takes the line as before.",

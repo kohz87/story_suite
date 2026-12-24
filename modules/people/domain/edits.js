@@ -95,7 +95,7 @@ export function peopleEdits(domain) {
                 const formed = names.includes('form');
                 // (rule mark keepsBody: a look line keeps the body it does not restate, unless the line gives another age they look)
                 const aged = names.includes('apparentAge') && Boolean(before.apparentAge) && fields.apparentAge !== before.apparentAge;
-                const keep = keeps ? (held, said) => keptFormLook(held, said, { aged, yearsOld: ctx.carrier.rules.includes('yearsOld') }) : (held, said) => said;
+                const keep = keeps ? (held, said) => keptFormLook(held, said, { aged, yearsOld: ctx.carrier.rules.includes('yearsOld'), ages: ctx.carrier.rules.includes('bodyKept') ? [before.age, before.apparentAge] : null }) : (held, said) => said;
                 // `name` renames (npc-lines-parts/rename.js has refused a bad one); last, so an `aka` of the same write is among the other names it keeps.
                 for (const name of [...names].sort((a, b) => (a === 'name') - (b === 'name'))) {
                     if (name === 'name') {

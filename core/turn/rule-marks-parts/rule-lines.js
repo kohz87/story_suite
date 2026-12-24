@@ -344,4 +344,8 @@ export const RULE_LINES = Object.freeze({
     yearsOld: () => false,
     // (owner, 24 Dec) an item's description may be 300 characters (inventory story-parts/shared-marked.js descRoom). Static: an older reply cuts it at 120.
     descLong: () => false,
+    // (owner, 25 Dec) a look line that says the age they are keeps the body, gear named for a part of the body is worn, a pose or a blush is for now (NPC State
+    // appearance/keep-body.js); a mount's `desc:` may be 300 characters (scene/mounts-parts/caps-told.js). Static: an older reply reads both as before.
+    bodyKept: () => false,
+    mountRoom: () => false,
 });

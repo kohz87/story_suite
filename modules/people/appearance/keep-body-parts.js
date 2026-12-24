@@ -14,6 +14,10 @@ const HEALED = /\b(?:healed|mended|regrown|restored|(?:whole|sound) again)\b/i;
 const BROKEN_LIMB = /\b(?:arms?|wrists?|elbows?|legs?|ankles?|knees?|ribs?|hands?|fingers?|foot|feet|toes?)\b.*\bbroken\b|\bbroken\b.*\b(?:arms?|wrists?|elbows?|legs?|ankles?|knees?|ribs?|hands?|fingers?|foot|feet|toes?)\b/i;
 // (a part of the body, then what it is doing now: "wings folded", "tail over its nose"; "folded leathery wings" is how they are made)
 const POSE = /\b(?:hair|eyes?|wings?|tail|scales?|ears?|horns?|claws?|talons?|fangs?|hands?|arms?|legs?|paws?|feet|fur|feathers|plumes|crest|head|neck|jaws?|lips?|shoulders?)\s+(?:(?:still|now|half|tightly|loosely|tied|pulled)\s+)?(?:torn|folded|spread|flared|furled|tucked|curled|coiled|raised|lowered|clenched|crossed|bared|parted|pinned|flattened|dulled|closed|open|wide|narrowed|downcast|glowing|loose|unbound|tied|braided|bound|back|up|down|over|around|across|against|hidden|buried|pressed|resting|hanging)\b/i;
+// (rule mark `bodyKept`; owner, 25 Dec: "crooked chest-badge" and "a steel pry-hook at her hip" took the place of a chest and hips) gear that names a part of the body, and a
+// pose or a blush, which are only for now.
+const GEAR = /\b(?:(?:knee|elbow|shoulder|shin)[- ]?pads?|(?:fore)?arm[- ]guards?|(?:wrist|shin|neck|hand|finger|chest)[- ]guards?|bracers?|vambraces?|badges?|visors?|bandoliers?|straps?|tool-?belts?|[a-z]+-hooks?|holsters?|quivers?|lanterns?|coil of rope|plates? strapped)\b(?![- ]scars?)/i;
+const FOR_NOW = /^(?:(?:now|still)\s+)?(?:sitting|seated|standing|kneeling|lying|leaning|crouch(?:ed|ing)|perched|slumped|sprawled|curled up|huddled|wrapped)\b|\b(?:red|reddened|pink|scarlet|crimson|burning|flaming)\s+(?:ears|cheeks|face)\b/i;
 export const PERSON = /\b(?:woman|girl|man|boy|lad|lass|maiden|youth|child|person|lady|gentleman)\b/i;
 const KIND = /\b(?:dragon(?:et)?|drakeling|drake|wyrm|serpent|snake|cobra|viper|beast|hatchling|fledgling|juvenile|wolf|fox|cat|hound|dog|horse|bear|bird|hawk|eagle|owl|creature|elf|dwarf|orc|goblin|halfling|fairy|spirit)\b|-(?:sized|foot|feet|high)\b/i;
 const CUT_HAIR = /\b(?:cropped|shaved|shaven|bald|buzzed|shorn|cut|trimmed|dyed|bleached|singed|burned|burnt|grown|regrown)\b/i;
@@ -47,18 +51,18 @@ const UNDER_EYES = /\b(?:circles|shadows|bags|rings|smudges)\b.*\beyes\b/i;
 const strip = text => text.replace(LIKENESS, '').replace(STUFF_HUE, '');
 
 // `held`: 'look' (a stored Look: all of it is the body), 'mixed' (a form's look before its first ";", body and clothes), or '' (a line of the story).
-const typeOf = (said, first, held) => {
+const typeOf = (said, first, held, gear) => {
     const text = strip(said);
     const kind = PERSON.test(text) || (first && KIND.test(text) && !ALONE.some(([, words]) => words.test(text)));
     if (held === 'look') return NAKED.test(`${text} x`) ? 'passing' : kind || first ? 'kind' : 'body';
-    if (GARMENT.test(text)) return 'clothes';
+    if (GARMENT.test(text) || (gear && GEAR.test(text))) return 'clothes';
     const parts = partsOf(text);
     if (!held && BROKEN_LIMB.test(text)) return 'passing';
     if (LASTING.test(text) && parts.length) return 'body';
     // (hair or eyes with their colour or cut are the body's, however they are worn now: "long brown hair braided tight", "tired grey eyes")
     if (UNDER_EYES.test(text)) return 'passing';
     if ((parts[0] === 'hair' && (HAIR_DESCRIPTOR.test(text) || CUT_HAIR.test(text))) || (parts[0] === 'eyes' && (HAIR_DESCRIPTOR.test(text) || EYE_LOOK.test(text)))) return 'body';
-    if ((held ? STRICT : PASSING).test(text)) return 'passing';
+    if ((held ? STRICT : PASSING).test(text) || (gear && !held && FOR_NOW.test(text))) return 'passing';
     if (kind) return 'kind';
     if (!parts.length) return '';
     return !held && POSE.test(text) ? 'passing' : 'body';
@@ -101,9 +105,9 @@ function rawPieces(clause) {
 
 /**
  * The pieces of a look in order: [{ text, type: 'kind' | 'body' | 'clothes' | 'passing', parts, sep, late }] (`sep`: what stood before it; `late`: after a form's first ";"). `held`: '' for a line
- * of the story, 'look' for a stored Look (all body), 'mixed' for a form's look (body first, then after a ";" what an earlier line left).
+ * of the story (`gear`: under the rule mark `bodyKept`), 'look' for a stored Look (all body), 'mixed' for a form's look (body first, then after a ";" what an earlier line left).
  */
-export function lookPieces(look, { held = '' } = {}) {
+export function lookPieces(look, { held = '', gear = false } = {}) {
     const out = [];
     let begun = false;
     let mode = held;
@@ -127,7 +131,7 @@ export function lookPieces(look, { held = '' } = {}) {
                     if (before === 'kind') return 'body';
                     return before === 'body' && article && !mode ? 'clothes' : before;
                 };
-                const type = typeOf(text, first, mode) || unknown();
+                const type = typeOf(text, first, mode, gear) || unknown();
                 // ("Naked young woman": what they are comes after the bare word)
                 if (!(first && NAKED.test(`${text} x`))) begun = true;
                 out.push({ text, type, late: held === 'mixed' && !mode, parts: type === 'body' ? partsOf(text) : [], sep: index === 0 && at === 0 && out.length ? sep : ', ' });

@@ -117,7 +117,7 @@ test('a mount\'s description and age stand after its number, are shown under its
   assert.deepEqual(edit.mounts, [{ mount: 'Grey filly', name: 'Sleet', desc: 'quick, one white sock', age: '4' }, { mount: 'Burr', age: '' }]);
   assert.deepEqual(host.sdk.query('mounts.list').map(row => [row.name, row.desc, row.age]), [['Sleet', 'quick, one white sock', '4 years'], ['Burr', undefined, undefined], ['Rime', 'base', undefined]]);
   assert.match(planned(host, text => text.replace('age: 4 years', 'age: ancient')).plan.errors[0].message, /^Line \d+: an animal's age is like/);
-  assert.match(planned(host, text => text.replace('white sock', 'x'.repeat(170))).plan.errors[0].message, /at most 160 characters/);
+  assert.match(planned(host, text => text.replace('white sock', 'x'.repeat(310))).plan.errors[0].message, /at most 300 characters/);
   assert.match(planned(host, text => `${text}\n\n[Inventory > Marlow > Leather pack | 10 | old]`).plan.errors[0].message, /only a mount or cart of the story/);
   await same(t, host, 'told');
 });
