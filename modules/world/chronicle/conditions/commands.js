@@ -55,7 +55,7 @@ const plainName = name => name.replace(/[-_]+/g, ' ');
 const said = (ctx, name, ref) => fadedWords(name, ref, wordsGeo(ctx));
 
 /**
- * `chronicle.condition.set { name, scope?, ref, fades?, why, by }`: the condition is active on `ref`. `fades` is how long it lasts
+ * `chronicle.condition.set { name, scope?, ref, fades?, why, by, told? }` (`told`: refusal.js): the condition is active on `ref`. `fades` is how long it lasts
  * ("10 days", "1 season", "until cleared", null = until cleared; whole days, at least one); left out, the pack's own. `ref` is read as
  * the condition's declared scope (an id, a name or an alias; spec §2 Clearing scope: a place ref on a region condition is refused).
  * Refused with a note when the name is not declared by the pack, the scope is not the declared one, the ref is not a place, route,
@@ -80,7 +80,7 @@ function condition(ctx, payload) {
     const now = clockOf(ctx);
     if (now === null) return ctx.fail('NOT_YET', 'The story has no date yet; a condition waits for one.');
     const chronicle = ctx.draft('chronicle');
-    const refusal = setRefusal({ query, chronicle, geo, declared, ref, now, by });
+    const refusal = setRefusal({ query, chronicle, geo, declared, ref, now, by, told: payload.told === true });
     if (refusal) return ctx.fail('REFUSED', `${refusal[0].toUpperCase()}${refusal.slice(1)}.`);
     const table = chronicle.conditions ?? {};
     const key = conditionKey(name, ref);

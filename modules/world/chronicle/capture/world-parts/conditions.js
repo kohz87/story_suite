@@ -57,15 +57,15 @@ export function applyConditions(ctx, items, { place, region, realm = '', why }) 
     const notes = [];
     let declared;
     try { declared = ctx.query('chronicle.conditionNames', {}); } catch { declared = null; }
-    for (const { name, clear, ref: explicit = '' } of items) {
+    for (const { name, clear, ref: explicit = '', told = false } of items) {
         const known = Array.isArray(declared) ? declared.find(entry => keyOf(entry?.name) === keyOf(name)) : null;
         if (!known) { notes.push(`"${name}" is not a condition the world lists`); continue; }
         // Asked first (condition-check.js): a refused sub-command would fail the whole line on the host.
-        const { ref, refusal } = conditionTarget(ctx, known, { place, region, realm, explicit, written: name }, clear);
+        const { ref, refusal } = conditionTarget(ctx, known, { place, region, realm, explicit, written: name, told }, clear);
         if (refusal) { notes.push(refusal); continue; }
         const failed = clear
             ? attempt(ctx, 'chronicle.condition.clear', { name: known.name, ref, why, by: 'narrator' })
-            : attempt(ctx, 'chronicle.condition.set', { name: known.name, scope: known.scope, ref, why, by: 'narrator' });
+            : attempt(ctx, 'chronicle.condition.set', { name: known.name, scope: known.scope, ref, why, by: 'narrator', ...(told ? { told: true } : {}) });
         if (failed) notes.push(said(name, known.name, failed));
         else done.push(`${clear ? '-' : '+'}${known.name} (${ref})`);
     }

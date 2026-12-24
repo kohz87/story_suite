@@ -336,4 +336,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 23 Dec: "it's not moving items to base properly") an item line that puts a stack down (`left at:`), picks it up from a place (`from:`) or gives one with a name of
     // several (`to:`) and says no number moves all of it (inventory story-parts/item-whole.js). Static: an older reply's still moves one.
     itemWhole: () => false,
+    // (owner, 24 Dec) a world line whose words plainly say a town of the map fell sets the pack's `fallen` there with no `conditions:` label, and one that says it was rebuilt lifts it
+    // (world/chronicle/capture/world-parts/fallen.js). Static: an older reply's line sets nothing.
+    placeFell: () => false,
 });

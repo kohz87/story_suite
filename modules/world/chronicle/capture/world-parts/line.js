@@ -5,6 +5,7 @@ import { cleanName, findIn } from '../../domain.js';
 import { CLEAR, asText, labelOf } from '../text.js';
 import { applyPlainWorldLine } from './apply-line.js';
 import { applyConditions, claimReply, readConditions } from './conditions.js';
+import { applyFallen } from './fallen.js';
 import { worldEventsOn } from './switch.js';
 import { markForJudge } from './judge-mark.js';
 import { buildGeo } from '../../../daily/geo.js';
@@ -44,12 +45,15 @@ export function applyWorldLine(ctx, line) {
     if (known) rekeyPending(ctx.draft('chronicle'), known.id);
     // A new entry from the story's line waits for the Director's verdict while the chronicle's `judge` setting is on (judge-mark.js).
     const fresh = result?.data?.created === true && typeof result.data.event === 'string' ? result.data.event : null;
-    if (!items.length) return fresh && markForJudge(ctx, ctx.draft('chronicle'), fresh) ? waiting(result) : result;
+    const why = asText(line?.text).trim().slice(0, 160) || name;
+    // (a town the words say fell, or stands again: fallen.js)
+    const { done: fallen, rest } = applyFallen(ctx, line, items, why);
+    if (!items.length && !fallen.length) return fresh && markForJudge(ctx, ctx.draft('chronicle'), fresh) ? waiting(result) : result;
     const found = findIn(ctx.draft('chronicle').events, name);
     const event = found ? ctx.draft('chronicle').events[found.id] : null;
     const place = placeOf(labels, ['place', 'where', 'at', 'near']) || event?.place || '';
-    const why = asText(line?.text).trim().slice(0, 160) || name;
-    const { done, notes } = applyConditions(ctx, items, { place, region: placeOf(labels, ['region']), realm: placeOf(labels, ['realm']), why });
+    const { done: own, notes } = applyConditions(ctx, rest, { place, region: placeOf(labels, ['region']), realm: placeOf(labels, ['realm']), why });
+    const done = [...own, ...fallen];
     const marked = fresh ? markForJudge(ctx, ctx.draft('chronicle'), fresh, done) : false;
     const text = [done.length ? `Conditions: ${done.join(', ')}.` : '', notes.length ? `Not used: ${notes.join('; ')}.` : ''].filter(Boolean).join(' ');
     // The summary keeps the stored form (the day digest reads it); `data.shown` is for screens that list the receipt.

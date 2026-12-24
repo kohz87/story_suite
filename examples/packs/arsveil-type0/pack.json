@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.28",
+	"version": "0.1.29",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -17124,7 +17124,37 @@
 					"fired:bw-northern-families + 30 days",
 					"fired:bw-thinning-opens + 30 days"
 				],
-				"chance": "80% over the window"
+				"chance": "80% over the window",
+				"less_if": {
+					"fallen@bluewatch-village": "×0"
+				}
+			},
+			{
+				"id": "bw-fall-told",
+				"kind": "one-off",
+				"ends_when": "instant",
+				"certainty": "set-in-motion",
+				"reach": "regional",
+				"severity": "minor",
+				"where": [
+					"bluewatch-village"
+				],
+				"requires": [
+					"start",
+					"fallen@bluewatch-village"
+				],
+				"effects": {
+					"set": [
+						"refugees@bluewatch-reach: 1 season"
+					],
+					"facts": [
+						{
+							"id": "bluewatch-fallen",
+							"text": "Bluewatch has fallen and its surviving people are scattered downriver."
+						}
+					]
+				},
+				"summary": "Word runs along the roads that Bluewatch has fallen and that its people are looking for shelter."
 			},
 			{
 				"id": "bw-survivors-scatter",
@@ -17139,10 +17169,10 @@
 					"auvoth"
 				],
 				"requires": [
-					"stage:bw-bluewatch-falls"
+					"stage:bw-fall-told"
 				],
 				"window": {
-					"after": "fired:bw-bluewatch-falls + 14 days",
+					"after": "fired:bw-fall-told + 14 days",
 					"within": "14 days"
 				},
 				"effects": {
@@ -17311,12 +17341,10 @@
 					"bluewatch-village"
 				],
 				"requires": [
-					"stage:bw-survivors-scatter"
+					"stage:bw-survivors-scatter",
+					"fallen@bluewatch-village",
+					"fired:bw-survivors-scatter + 321 days"
 				],
-				"window": {
-					"after": "fired:bw-survivors-scatter + 321 days",
-					"within": "90 days"
-				},
 				"effects": {},
 				"summary": "The survivors try to rebuild Bluewatch: {outcome}.",
 				"outcomes": [
@@ -17708,10 +17736,10 @@
 					"auvoth"
 				],
 				"requires": [
-					"stage:bw-bluewatch-falls"
+					"stage:bw-fall-told"
 				],
 				"window": {
-					"after": "fired:bw-bluewatch-falls",
+					"after": "fired:bw-fall-told",
 					"within": "15 days"
 				},
 				"waits_for": {

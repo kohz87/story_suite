@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- World events: when the story plainly says a town has fallen, the world now knows it, so the same fall does not come a second time; once the story says it was rebuilt, it can fall again.
+- Arsveil-Type0 0.1.29: if Bluewatch falls in your own story, its survivors now turn up as they do after the planned fall; import the pack again.
 - Bag: when the story puts things down at your base, or hands someone your bandages, without saying how many, all of them go; before, only one did and the rest stayed with you.
 - Map: a new place inside a town goes where the story says again, such as "in town 120 m east of the Watchhouse"; before, words that began with "in town" were passed over and the spot was a guess.
 - Bag: a wagon you left in another town, or one stolen, impounded or ridden off, no longer gives its goods when the story uses some up; if the story uses more than you carry, the rest comes off your wagon in town.

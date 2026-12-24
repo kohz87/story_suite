@@ -1037,6 +1037,7 @@ the counts, `riders` 1 (the reader), `short` =
 max(0, riders − mounts) and, when `short` > 0, `pace` = 20 (they walk), `slowest` that row's name (the first of equals).
 Home draws a Mounts card beside Save points while there is a mount.
 Rule mark `itemWhole`: with no `qty:`, `- item X | left at:` puts all of a stack down, `+ item X | from:` a place takes all that lies there, and `- item X | to:` someone gives all of a thing whose name is of several (story-parts/item-whole.js); used up or lost is still one.
+Rule mark `placeFell`: a `world` line whose words plainly say a town of the map fell sets the pack's place-status condition `fallen` there, and one that says it was rebuilt lifts it (world/chronicle/capture/world-parts/fallen.js).
 
 ### inventory
 ```js

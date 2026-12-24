@@ -53,7 +53,7 @@ export function said(written, slug, reason) {
  * For one `{ name, scope, placeStatus? }` the pack declares and the line's `place` / `region` / `realm` / `explicit` ref: `{ ref }` (the
  * name the store keeps it under) when the command will take it, or `{ refusal }` (the words for the card) when it would refuse.
  */
-export function conditionTarget(ctx, known, { place, region = '', realm = '', explicit = '', written = known.name }, clear) {
+export function conditionTarget(ctx, known, { place, region = '', realm = '', explicit = '', written = known.name, told = false }, clear) {
     const about = reason => ({ refusal: said(written, known.name, reason) });
     if (ctx.cause === 'ui') return about('conditions are set by the story, not by a click');
     const geo = hostGeo(ask(ctx), ctx.carrier);
@@ -67,6 +67,6 @@ export function conditionTarget(ctx, known, { place, region = '', realm = '', ex
     if (!ref) return about(`"${asked}" is not a ${known.scope} of this world`);
     if (clear) return { ref };
     // The draft: it holds what this same line set a moment ago (the commands run on the reply's drafts).
-    const refusal = setRefusal({ query: ask(ctx), chronicle: ctx.draft('chronicle') ?? {}, geo, declared: known, ref, now: clockOf(ctx), by: 'narrator' });
+    const refusal = setRefusal({ query: ask(ctx), chronicle: ctx.draft('chronicle') ?? {}, geo, declared: known, ref, now: clockOf(ctx), by: 'narrator', told });
     return refusal ? about(refusal) : { ref };
 }

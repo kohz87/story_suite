@@ -37,9 +37,9 @@ function protectedResident(query, chronicle, geo, places) {
  * The sentence `chronicle.condition.set { name, ref }` would refuse with, or '' when it takes it. `declared` is the pack's entry
  * (`{ name, placeStatus }`), `ref` the stored name of the ref, `now` the story minute (null: no date), `by` the setter, `chronicle`
  * the draft (what this reply set a moment ago counts), `geo` the packs' map (a protected person's homes are looked up on it only
- * where it reads their pack's file ids), `query` the host's.
+ * where it reads their pack's file ids), `query` the host's; `told`: a line plainly tells it has happened (capture/world-parts/fallen.js), so the protected are no reason.
  */
-export function setRefusal({ query, chronicle, geo, declared, ref, now, by }) {
+export function setRefusal({ query, chronicle, geo, declared, ref, now, by, told = false }) {
     if (now === null) return 'the story has no date yet; a condition waits for one';
     const key = `${declared.name}@${ref}`;
     // The sentence is shown to the reader: the condition in words, a region by its name.
@@ -52,7 +52,7 @@ export function setRefusal({ query, chronicle, geo, declared, ref, now, by }) {
         if (Object.keys(table).length >= MAX_CONDITIONS) return `the world already carries ${MAX_CONDITIONS} conditions; one must end first`;
         if (Object.values(table).filter(entry => entry?.ref === ref).length >= MAX_PER_REF) return `${there} already carries ${MAX_PER_REF} conditions`;
     }
-    if (declared.placeStatus === true && !String(by).startsWith('event:')) {
+    if (declared.placeStatus === true && !told && !String(by).startsWith('event:')) {
         const who = protectedResident(query, chronicle, geo, groupOf(geo, ref).length ? groupOf(geo, ref) : [ref]);
         if (who) return `${who} lives at ${there} and is protected; only an authored event may set ${name} there`;
     }
