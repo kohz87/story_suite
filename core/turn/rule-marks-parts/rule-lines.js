@@ -339,4 +339,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 24 Dec) a world line whose words plainly say a town of the map fell sets the pack's `fallen` there with no `conditions:` label, and one that says it was rebuilt lifts it
     // (world/chronicle/capture/world-parts/fallen.js). Static: an older reply's line sets nothing.
     placeFell: () => false,
+    // (owner, 24 Dec) a look line over "eighteen-year-old young woman" keeps the body it does not restate: "-year-old" is no old age (NPC State
+    // appearance/keep-body.js). Static: an older reply reads it as before.
+    yearsOld: () => false,
 });

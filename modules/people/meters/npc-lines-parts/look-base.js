@@ -34,7 +34,7 @@ export function baseLookFields(text, dossier, rules = [], { aged = false } = {})
     // (rule mark `keepsBody`, ../../appearance/keep-body.js: the Look keeps the body this line does not restate; someone met by `+ npc` has it in the
     // one look field, the Look blank. A Look that stays as it is is not written again: a pack person's own words keep their full length)
     const held = model.overallAppearance || (form ? '' : splitBody(model.appearance).body);
-    const kept = rules.includes('keepsBody') ? keepBody(held, look, { aged, own: Boolean(model.overallAppearance) }) : null;
+    const kept = rules.includes('keepsBody') ? keepBody(held, look, { aged, own: Boolean(model.overallAppearance), yearsOld: rules.includes('yearsOld') }) : null;
     if (kept) return withCleared({ ...(kept.body === model.overallAppearance || !kept.changed && model.overallAppearance ? {} : { overallAppearance: kept.body }), appearance: kept.rest || kept.body }, model, dossier);
     const fields = bodyless ? { overallAppearance: look, appearance: look } : { overallAppearance: split.overallAppearance || '', appearance: split.appearance };
     return withCleared(fields, model, dossier);

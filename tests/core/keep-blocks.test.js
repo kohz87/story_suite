@@ -72,6 +72,7 @@
 // And for the new rule mark `townLoad` of 23 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule mark `itemWhole` of 23 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule mark `placeFell` of 24 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
+// And for the new rule mark `yearsOld` of 24 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

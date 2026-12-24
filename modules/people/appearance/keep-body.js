@@ -8,6 +8,8 @@ import { PERSON, lookPieces, meets, partsOf } from './keep-body-parts.js';
 const GREW = /\b(?:grown|grew)\s+(?:up|older|taller|into|to\s+(?:an?\s+)?(?:wom[ae]n|m[ae]n|adult))\b|(?<!\bno )\b(?:taller|older|younger|aged|matured|longer-limbed)\b/i;
 const PLAIN_PERSON = /^(?:(?:an?|the|same)\s+)?(?:young\s+)?(?:woman|girl|man|boy|lad|lass|maiden|youth)$/i;
 const OLD = /\b(?:old|elderly|aged|aging|ageing|middle-aged|grey-haired)\b/i;
+// (rule mark `yearsOld`: the "old" of "eighteen-year-old" is a number of years, not old age)
+const YEARS_OLD = /\byears?[- ]old\b/gi;
 const YOUNG = /\b(?:young|youth|girl|boy|lad|lass|maiden|child)\b/i;
 const NAMED = { hair: /\b(?:[a-z]+-)+haired\s+/gi, eyes: /\b(?:[a-z]+-)+eyed\s+/gi, skin: /\b(?:[a-z]+-)+skinned\s+/gi };
 const upper = text => text.replace(/^[a-z]/, letter => letter.toUpperCase());
@@ -38,7 +40,7 @@ export function splitBody(look) {
  * `changed`: the line says something new of the body), or null when the line is the whole look: nothing is held, it says they grew or another age, or
  * `aged` (the line also gives another age they look). The last parts of the held body give way when body and rest are longer than `max`.
  */
-export function keepBody(held, said, { aged = false, own = false, max = 800 } = {}) {
+export function keepBody(held, said, { aged = false, own = false, max = 800, yearsOld = false } = {}) {
     const line = appearanceText(said);
     const old = heldBody(held, own);
     if (!line || !old.length || aged) return null;
@@ -51,7 +53,8 @@ export function keepBody(held, said, { aged = false, own = false, max = 800 } = 
     const person = kind && PERSON.test(kind.text) ? kind.text : '';
     const told0 = all.find(piece => piece.type === 'kind' && PERSON.test(piece.text))?.text ?? '';
     // ("Old man" over "Young man" is another age)
-    if (person && told0 && ((OLD.test(told0) && YOUNG.test(person)) || (YOUNG.test(told0) && OLD.test(person)))) return null;
+    const old0 = text => OLD.test(yearsOld ? text.replace(YEARS_OLD, '') : text);
+    if (person && told0 && ((old0(told0) && YOUNG.test(person)) || (YOUNG.test(told0) && old0(person)))) return null;
     const fresh = all.filter(piece => !(piece.type === 'kind' && person && PLAIN_PERSON.test(piece.text)));
     const parts = old.filter(piece => piece.type === 'body');
     const whole = fresh.some(piece => piece.type === 'kind');

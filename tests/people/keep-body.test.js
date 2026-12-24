@@ -162,3 +162,21 @@ test('a Look longer than a line, someone met by "+ npc" and a pack person keep t
     assert.match(her(cast).overallAppearance, /lean build.*Cropped black hair/i);
     same(cast);
 });
+
+test('"twenty-year-old" is a number of years, not old age: a new outfit keeps the body (rule mark yearsOld)', async () => {
+    const LOOK = 'Slender twenty-year-old woman, young face, grey eyes, waist-length copper hair in a braid';
+    const YOUNG = LOOK.replace('woman, young face', 'young woman');
+    const line = 'Tall slender young woman with copper hair in a braid, wearing a red gown';
+    for (const held of [LOOK, YOUNG]) assert.match(keepBody(held, line, { own: true, yearsOld: true }).body, /grey eyes, waist-length copper hair/);
+    assert.equal(keepBody('Old man, grey eyes', 'Tall young man in a red coat', { own: true, yearsOld: true }), null, 'old to young is still a whole new look');
+    assert.equal(keepBody('Eighty-year-old man, grey eyes', 'Woman of about thirty in a red coat', { own: true, yearsOld: true }), null);
+    for (const [marked, eyes] of [[true, true], [false, false]]) {
+        const s = await begin({ ...PLAIN, apparentAge: '~20', overallAppearance: YOUNG });
+        const restore = marked ? () => {} : unmarked(s.host, 'yearsOld');
+        await s.say([`~ npc Pim | look: ${line}`]);
+        restore();
+        assert.equal(/grey eyes/.test(her(s).overallAppearance), eyes);
+        assert.match(her(s).appearance, /red gown/);
+        same(s);
+    }
+});

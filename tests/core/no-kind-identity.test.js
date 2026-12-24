@@ -45,6 +45,7 @@
 // And for the rule mark `townLoad` of 23 Dec (two lines of the mark list), by script in place.
 // And for the rule mark `itemWhole` of 23 Dec (two lines of the mark list), by script in place.
 // And for the rule mark `placeFell` of 24 Dec (two lines of the mark list), by script in place.
+// And for the rule mark `yearsOld` of 24 Dec (two lines of the mark list), by script in place.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
