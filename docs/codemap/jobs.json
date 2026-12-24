@@ -1635,6 +1635,7 @@
   "tests/modules/skills/condition-time.test.js": "Healing by the story clock on the real host: short spans add up, a long stretch heals reader and companion, a deleted reply takes it back, Skills off heals nothing.",
   "modules/inventory/desc.js": "Cleans an item description to 120 characters, reads a story line’s | desc: label, and picks the description an item keeps (pack first, then the first mention or the reader’s Edit).",
   "modules/inventory/lenient-item.js": "Reads a slightly wrong item line leniently (a count after or before the name, a loose quantity label) or refuses it with a plain reason.",
+  "tests/modules/inventory/desc-long.test.js": "Tests that an item description keeps 300 characters from a story line and the Bag's Edit, and 120 on an older reply.",
   "tests/modules/inventory/desc.test.js": "Tests item descriptions: cleaning to 120 characters, the line’s desc label, the pack-first and first-mention rules, and the Bag row text.",
   "tests/modules/inventory/lenient-item.test.js": "Tests lenient item lines: counts after or before the name, labelled quantities, and the plain refusals.",
   "core/turn/not-used.js": "Builds, reads and retires the not-used receipt: a Problems row of kind notUsed with the plain reason a change line was not used, found by its reply.",

@@ -14,7 +14,7 @@ import { storyWear, storyRepair } from '../wear.js';
 import { carryFits, lineQty, storyItems } from '../lines.js';
 import { usedByLine, useInStory } from './used.js';
 import { itemAsCoin } from './coin.js';
-import { marked } from './shared-marked.js';
+import { descRoom, marked } from './shared-marked.js';
 import { lenientItemLine } from '../lenient-item.js';
 import { descFor } from '../desc.js';
 import { containerNameOf } from '../container-label.js';
@@ -57,9 +57,9 @@ function storyCarry(ctx, def, qty, owner) {
 }
 
 // Gives `def` the description it keeps (desc.js descFor: its own, else the line's `| desc:`); true when that is new.
-function describe(def, line) {
+function describe(ctx, def, line) {
     const had = def.desc ?? null;
-    const desc = descFor(def, { line });
+    const desc = descFor(def, { line, max: descRoom(ctx) });
     if (desc !== null) def.desc = desc;
     return desc !== had;
 }
@@ -137,7 +137,7 @@ export function captureItem(ctx, line, env) {
         const bareWorn = marked(ctx, 'giftOnGain') && /^(?:equipped|worn|wearing)$/iu.test(String(line.text ?? '').trim());
         const note = bareWorn ? '' : trimText(labelOf(line, 'note') ?? String(line.text ?? '').trim(), MAX_NOTE);
         const { def, created } = defineByName(ctx, inv, name, env, { note, owner: 'party', supplyKind: marked(ctx, 'supplyKind'), ammo: marked(ctx, 'cartLoad'), words: { kind: labelOf(line, 'kind'), slot: labelOf(line, 'slot') ?? labelOf(line, 'equipped', 'equip', 'worn'), rarity: labelOf(line, 'rarity', 'quality'), soak: labelOf(line, 'soak') } });
-        describe(def, line);
+        describe(ctx, def, line);
         // (itemWeight: `| weight: 30` on the line that makes a new story item, before the carry check below and a gift's choice of bag; never a mount or cart, which carries, not is carried)
         weighNew(ctx, def, created && !mountSaid.mount, line);
         if (mountSaid.mount && created) def.stack = false;
@@ -251,7 +251,7 @@ export function captureItem(ctx, line, env) {
             changes.push(mountHere(ctx, inv, def));
         }
         // (the first description stands: a later line never writes over it)
-        if (describe(def, line)) changes.push(`${def.name} is described`);
+        if (describe(ctx, def, line)) changes.push(`${def.name} is described`);
         const worn = labelOf(line, 'wear');
         if (worn !== null) changes.push(storyWear(ctx, inv, def, worn, trimText(text, MAX_NOTE)).replace(/\.$/, ''));
         // The story's repair word mends a piece (one condition word up) or restores it (back to Good).

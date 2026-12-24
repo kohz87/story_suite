@@ -6,6 +6,7 @@ import { DEF_ID } from '../../../core/registry/check.js';
 import { packSoak, packWeight } from '../gear.js';
 import { packCarry, defaultDef } from '../state.js';
 import { descFor } from '../desc.js';
+import { descRoom } from '../story-parts/shared-marked.js';
 import { registerNew } from './def-build.js';
 
 // The `item.resolve(name)` hooks (packs, MODULES §E): a pack's def for a name the inventory does
@@ -38,7 +39,7 @@ export function packDef(ctx, inv, name, env, route = true) {
             if (found.box === true) def.box = true;
             const weight = packWeight(def.id, found.weight);
             if (weight !== null) def.weight = weight;
-            const desc = descFor(null, { pack: found.desc });
+            const desc = descFor(null, { pack: found.desc, max: descRoom(ctx) });
             if (desc !== null) def.desc = desc;
             if (def.kind === 'equipment') def.stack = false;   // MODULES.md F6
             registerNew(ctx, inv, def, env, {}, { route, hooks: false, template: def.id });

@@ -30,13 +30,13 @@ test('the first description stands: a later line fills an empty one and never wr
     assert.match(tail(host), /first line may end "\| desc:/);
 });
 
-test('the reader\'s Edit sets and clears the description, and a long one is cut to 120 characters', async t => {
+test('the reader\'s Edit sets and clears the description, and a long one is cut to 300 characters', async t => {
     const host = await fresh(t);
     await host.send('Look.', reply('+ item Lamp | desc: brass'));
     const stack = named(host, 'Lamp').stack;
-    const set = await host.sdk.command('inventory.edit', { stack, desc: 'x'.repeat(200) });
+    const set = await host.sdk.command('inventory.edit', { stack, desc: 'x'.repeat(400) });
     assert.equal(set.ok, true, set.message);
-    assert.equal(named(host, 'Lamp').desc.length, 120);
+    assert.equal(named(host, 'Lamp').desc.length, 300);
     await host.sdk.command('inventory.edit', { stack, desc: '' });
     assert.equal(named(host, 'Lamp').desc, '');
 });

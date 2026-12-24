@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: an item's description can now be 300 characters long instead of 120, in the Edit window and when the story writes it.
 - NPC State: a new outfit no longer wipes the eyes, hair length or figure of someone described as "eighteen-year-old"; whatever the story does not mention again stays in their Look.
 - World events: when the story plainly says a town has fallen, the world now knows it, so the same fall does not come a second time; once the story says it was rebuilt, it can fall again.
 - Arsveil-Type0 0.1.29: if Bluewatch falls in your own story, its survivors now turn up as they do after the planned fall; import the pack again.

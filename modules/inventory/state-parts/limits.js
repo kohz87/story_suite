@@ -3,5 +3,5 @@
 export const MAX_NAME = 120;
 export const MAX_NOTE = 300;
 export const MAX_UNSTACKED = 50;
-// An item's short description, shown in the Bag.
-export const DESC_MAX = 120;
+// An item's short description, shown in the Bag (as long as a note; owner, 24 Dec: 120 was too short).
+export const DESC_MAX = 300;

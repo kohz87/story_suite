@@ -342,4 +342,6 @@ export const RULE_LINES = Object.freeze({
     // (owner, 24 Dec) a look line over "eighteen-year-old young woman" keeps the body it does not restate: "-year-old" is no old age (NPC State
     // appearance/keep-body.js). Static: an older reply reads it as before.
     yearsOld: () => false,
+    // (owner, 24 Dec) an item's description may be 300 characters (inventory story-parts/shared-marked.js descRoom). Static: an older reply cuts it at 120.
+    descLong: () => false,
 });

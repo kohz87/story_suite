@@ -129,7 +129,7 @@ test('a keepsake with a note longer than the Bag lets you write is read whole: k
   assert.match(run(text => text.replace(`Hornbeam tonfa | 1 | ${long}`, 'Hornbeam tonfa | 1 | short')).errors[0].message, /Ys keeps this as it is/, 'changed in place it is the same keepsake, never a new one');
   const moved = run(text => without(text, `Hornbeam tonfa | 1 | ${long}`).replace('Fresh boar meat | 1 | wrapped in dock leaves', `Fresh boar meat | 1 | wrapped in dock leaves\nHornbeam tonfa | 1 | ${long}`));
   assert.deepEqual([moved.errors, moved.payload.takeBack], [[], [{ ref: 't1', person: 'npc_ys', name: 'Hornbeam tonfa' }]]);
-  assert.match(run(text => `${text}\nRope | 1 | ${'x'.repeat(130)}`).errors[0].message, /a note is at most 120 characters/, 'a line the reader writes keeps the limit');
+  assert.match(run(text => `${text}\nRope | 1 | ${'x'.repeat(310)}`).errors[0].message, /a note is at most 300 characters/, 'a line the reader writes keeps the limit');
   const tree = parseBagText(start.text, { ...ctxOf(model), roomy: true });
   assert.ok(tree.items.some(item => item.name === 'Hornbeam tonfa'), 'the Bag tab shows it');
 });

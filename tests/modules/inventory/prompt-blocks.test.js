@@ -19,7 +19,7 @@ test('every inventory block registers, and no id is repeated', () => {
 });
 
 test('the item teaching is the text the item grammar teaches now', () => {
-    assert.match(byId('inventory.teach.desc').text, /^Only an item's first line may end "\| desc: what it is" \(at most 120 characters\)\.$/);
+    assert.match(byId('inventory.teach.desc').text, /^Only an item's first line may end "\| desc: what it is" \(at most 300 characters\)\.$/);
     assert.match(byId('inventory.teach.containers').text, /^An item put in a carried pack, quiver or pouch takes "\| in: Pack", and one loaded on a mount or cart takes "\| on: Brown mare"\. .*takes it back\. Clothes and other things bought or found for someone are items too: "\+ item Hooded grey shawl \| to: Ys" gives it to Ys: weapons and armour into Ys's Equipment, clothes and the rest into Ys's bag or Inventory; .*"\+ item Calfskin boots \| equipped"\. Arrows, bolts and the like are their own item in the quiver: \+ item Iron arrows \| qty: 16 \| in: Quiver\.$/);
 });
 

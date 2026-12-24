@@ -18,8 +18,8 @@ test('keepsakeOf leaves out a common rarity and a good condition', () => {
 test('keepsakeOf puts the item description first, and cuts the name and the whole text to their limits', () => {
     const long = keepsakeOf({ name: 'n'.repeat(90), rarity: 'epic', desc: 'd'.repeat(250) }, 40);
     assert.equal(long.name.length, 60);
-    assert.ok(keepsakeOf({ name: 'Ring', desc: 'x '.repeat(200) }, 100).description.length <= 120);
-    assert.equal(long.description, `${'d'.repeat(120)}, epic, worn`);
+    assert.ok(keepsakeOf({ name: 'Ring', desc: 'x '.repeat(200) }, 100).description.length <= 200);
+    assert.equal(long.description, `${'d'.repeat(188)}, epic, worn`, 'a long text gives way, never the rarity or the condition word');
     assert.equal(keepsakeOf({ name: 'Bow', rarity: 'epic', desc: 'a longbow' }, 40).description, 'a longbow, epic, worn');
 });
 

@@ -9,6 +9,7 @@ import { keepsakeOf, keepsakeCond, keepsakeRoom } from '../keepsake-give.js';
 import { keepsakeProse } from '../keepsake-prose.js';
 import { keepsakeNamed } from '../keepsake-people.js';
 import { cleanDesc } from '../desc.js';
+import { descRoom } from '../story-parts/shared-marked.js';
 import { condOf, condWrite, COND_MAX } from '../state.js';
 
 /** Why `person` cannot take one more keepsake called `name`, or null. */
@@ -40,7 +41,8 @@ export function giveAway(ctx, inv, stack, person) {
  */
 export function takeBack(ctx, inv, person, kept, env, { story = false, before = null, alone = false } = {}) {
     const { def, created } = defineByName(ctx, inv, kept.name, env, { note: '', owner: 'party' });
-    if (created && !def.desc && cleanDesc(keepsakeProse(kept)) !== null) def.desc = cleanDesc(keepsakeProse(kept));
+    const words = cleanDesc(keepsakeProse(kept), descRoom(ctx));
+    if (created && !def.desc && words !== null) def.desc = words;
     before?.(def);
     // (with the reply that gave it deleted the whole take-back is left off, the item is never yours twice; their other keepsakes may change: only this one is taken out)
     ctx.whileListed?.('people', `/npcs/${person.id}/keepsakes`, kept);

@@ -15,8 +15,10 @@ const cut = (text, max) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(
 
 /** The keepsake an item becomes when given: `{ name, description }`, its condition `cond` (0…100, as condOf reads it). */
 export function keepsakeOf(def, cond = COND_MAX) {
-    const words = [cleanDesc(def?.desc), def?.rarity && def.rarity !== 'common' ? def.rarity : null, condWord(cond) !== 'good' ? condWord(cond) : null];
-    return { name: cut(def?.name, NAME_MAX), description: cut(words.filter(Boolean).join(', '), DESC_MAX) };
+    const after = [def?.rarity && def.rarity !== 'common' ? def.rarity : null, condWord(cond) !== 'good' ? condWord(cond) : null].filter(Boolean).join(', ');
+    // (a long description gives way, never the rarity or the condition word: taking it back reads those)
+    const own = cut(cleanDesc(def?.desc), DESC_MAX - (after ? after.length + 2 : 0));
+    return { name: cut(def?.name, NAME_MAX), description: [own, after].filter(Boolean).join(', ') };
 }
 
 const partsOf = keepsake => String(keepsake?.description ?? '').split(',').map(part => part.trim().toLowerCase());

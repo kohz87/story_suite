@@ -1045,7 +1045,7 @@ Rule mark `yearsOld`: a `look:` line over a look that says "eighteen-year-old" k
 {
   defs:   { [defId]: { id, name, kind: 'goods'|'material'|'consumable'|'equipment'|'quest'|'money'|'supply',
                        rarity: 'common'|'uncommon'|'rare'|'epic'|'legendary', value: 0 /* smallest unit */,
-                       stack: true, slot: null, stats: {}, effect: {}, tags: [], note: '', desc?: '' /* short description, 1 to 120 */ } },
+                       stack: true, slot: null, stats: {}, effect: {}, tags: [], note: '', desc?: '' /* short description, 1 to 300 */ } },
   stacks: { [stackId]: { id, def, qty, owner: 'ac_…' /* actor */ | 'party', equipped: null | slot,
                          note: '', from: '' /* receipt id */, cond?: 0–100 /* older chats only: where the condition starts */ } },
   wallets:{ [owner]: { coin: 0 } },                // one currency, smallest unit (MODULES §F1)
@@ -1122,7 +1122,7 @@ writes are never scaled. Modules read it with `tryQuery('inventory.economy')`, f
   there Story Block writes nothing for the line itself: the module owns it (and write through
   `inventory.wear` / `inventory.repair`).
 * **Equipment.** `inventory.equip` and `inventory.unequip` manage the party's equipment. Optional modules may provide item use and carry queries; the screen only offers actions they support.
-* **Descriptions.** An item definition may have a short description (`desc`, at most 120 characters). A pack item's `desc`
+* **Descriptions.** An item definition may have a short description (`desc`, at most 300 characters; a reply without the rule mark `descLong` keeps 120). A pack item's `desc`
   wins; else the first one stands, from a `| desc:` label on a `+ item` or `~ item` line or from the reader's
   `inventory.edit { stack, desc }` (blank clears it). A later line never writes over a stored one. `inventory.items` rows
   carry `desc` ('' when none).

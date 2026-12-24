@@ -5,7 +5,7 @@ const block = (id, title, kind, text) => Object.freeze({ id, module: 'inventory'
 
 export const INVENTORY_PROMPT_BLOCKS = Object.freeze([
     block('inventory.teach.desc', 'Items: description label', 'wording',
-        'Only an item\'s first line may end "| desc: what it is" (at most 120 characters).'),
+        'Only an item\'s first line may end "| desc: what it is" (at most 300 characters).'),
     block('inventory.teach.containers', 'Items: carriers, places and keepsakes', 'wording',
         'An item put in a carried pack, quiver or pouch takes "| in: Pack", and one loaded on a mount or cart takes "| on: Brown mare". "- item Wool blanket | left at: Bluewatch cottage" puts it down at a place, and "+ item Wool blanket | from: Bluewatch cottage" takes it again, only when you are there. "- item Yew bow | to: Sai" gives one thing to a person, and "+ item Yew bow | from: Sai" takes it back. Clothes and other things bought or found for someone are items too: "+ item Hooded grey shawl | to: Ys" gives it to Ys: weapons and armour into Ys\'s Equipment, clothes and the rest into Ys\'s bag or Inventory; for {{user}}, "+ item Calfskin boots | equipped". Arrows, bolts and the like are their own item in the quiver: + item Iron arrows | qty: 16 | in: Quiver.'),
     // (owner, 14 Dec: told of both lines, the narrator wrote both and a mule was in the Bag twice; the second block is for a story with Transport off)

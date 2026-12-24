@@ -5,11 +5,12 @@
 // part of the name. A last field "weight: 6" is what one weighs (bag-text-weight.js). Pure.
 
 import { MAX_NAME, CARRY_MAX } from './state.js';
+import { DESC_MAX } from './state-parts/limits.js';
 import { rarityOfName } from './bag-text-rarity.js';
 import { mountInfoText, readMountInfo } from './bag-text-mount-info.js';
 import { readWeight, weightField, weightHelp } from './bag-text-weight.js';
 
-export const NOTE_MAX = 120;
+export const NOTE_MAX = DESC_MAX;
 const QTY_MAX = 99999;
 const tidy = text => String(text ?? '').replace(/\s+/g, ' ').trim();
 // (a line with no bar, written as an item: "Fresh boar meat, wrapped" → "Fresh boar meat | 1 | wrapped")
