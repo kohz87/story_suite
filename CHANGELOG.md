@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.32: the great storylines of Arsveil are back without set dates; each starts when the world gives it a cause, and local trouble waits until you are near.
 - Arsveil-Type0 0.1.31: a new first opening, waking in a marsh by an abandoned fowlers' hut in June 611, takes the place of the Bluewatch gate; make the card again to use it.
 - NPC State: mentioning someone's age, their knee-pads or a blush in a look line no longer wipes or replaces their physical description.
 - Bag: a horse's or cart's description can now be 300 characters long instead of 160.

@@ -28,7 +28,7 @@ test('the world step reads every event and template', () => {
 
 // (the great one-offs have a window of years from the start: arsveil-type0-early-years.test.js)
 test('no dated plot: only the opening, the first frost and the southern war come on near-set days from the start, and no template waits for a date', () => {
-    const dated = written.content.worldEvents.filter(event => event.on || (/^(start|date:)/.test(event.window?.after ?? '') && !/^\d years$/.test(event.window.within))).map(event => event.id);
+    const dated = written.content.worldEvents.filter(event => event.on || (/^(start|date:)/.test(event.window?.after ?? '') && !/^\d years?$/.test(event.window.within))).map(event => event.id);
     assert.deepEqual(dated.sort(), ['ard-ashkaran-front', 'bg-first-frost', 'bw-first-week-tallies', 'bw-thinning-opens']);
     // Four events require a date: the Open Muster rumour and the two notes of late summer 611 (the early flood and the sealed Crown Keep), which only a chat that starts
     // earlier can hear (arsveil-type0-muster.test.js, arsveil-type0-news-only.test.js), and the Depths seals straining (the Depths shortage), which the owner allows only
@@ -81,9 +81,9 @@ function writtenFacts(node, found = new Set()) {
     return found;
 }
 
-// Wording of the dated plot that Type0 cannot make true: a second empty throne, an Ardelian vote, a delay after an event, a push or trouble that may not exist.
-const GONE_WORDING = [/empty thrones/i, /regency@ardelian-empire/, /Electoral Diet/i, /Lesser Estates/i, /\ban elector\b/i,
-    /(before|changes) the vote/i, /Diet's favorite/i, /Ardelian (gold|minutes)/i, /weeks ago/i, /push on the Reach breaks/i, /against the Teeming/i];
+// Wording of the dated plot that Type0 cannot make true: a second empty throne, a delay after an event, a push or trouble that may not exist, a name its lore does not use.
+const GONE_WORDING = [/empty thrones/i, /Teeming/, /Deep Strike/,
+    /(before|changes) the vote/i, /Diet's favorite/i, /Ardelian minutes/i, /weeks ago/i, /push on the Reach breaks/i, /against the Teeming/i];
 
 test('no event or template names a removed event or fact, or keeps wording that only the removed plot made true', () => {
     const source = JSON.parse(read('arsveil')).content;
