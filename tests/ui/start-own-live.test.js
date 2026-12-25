@@ -24,7 +24,8 @@ async function open(t, { game = true } = {}) {
   const host = await newHost(true, {}, {}, WORLD);
   t.after(() => host.done());
   if (game) assert.equal((await host.packs.packs.install(read('ersveil-game'), { origin: 'game.json' })).ok, true);
-  await host.st.loadChat([greetingOf(CARD.first_mes, ...CARD.alternate_greetings)]);
+  // (a first greeting that gives no purse or clothes, then the 593 opening, then the pack's own first)
+  await host.st.loadChat([greetingOf('<!-- ~ start CY 611-10-01 15:00 | place: Bluewatch Village -->\nThe gate.', ...CARD.alternate_greetings, CARD.first_mes)]);
   const pick = buildSelectors(() => host.ctx, host.sdk);
   const ask = makeReader(host.sdk);
   // (the card's purse, the Edit's, the worn clothes in the Bag's Equipment)
@@ -38,7 +39,9 @@ async function open(t, { game = true } = {}) {
 test('each opening shows its own purse and clothes at once, and the first reply changes neither', async t => {
   const { host, seen, bag, say } = await open(t);
   const first = seen();
-  assert.deepEqual(first.slice(1), [40, null], 'Bluewatch: the game\'s money');
+  assert.deepEqual(first.slice(1), [40, null], 'no purse given: the game\'s money');
+  await host.st.swipeTo(0, 2);
+  assert.deepEqual(seen().slice(1), [0, 'Rotted rags'], '611 waking');
   await host.st.swipeTo(0, 1);
   const prologue = seen();
   assert.deepEqual(prologue.slice(1), [0, 'Filthy rags']);
