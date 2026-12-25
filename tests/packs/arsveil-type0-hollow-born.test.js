@@ -1,5 +1,5 @@
 // The shipped Arsveil-Type0 world with the Ersveil game on a real host, a chat opened with the built card's second greeting (the 593 prologue, Hollow-born): the first prompt already has
-// the reader's age, lasting note and rags with an empty purse, and fifteen years later the note still stands. The first greeting (611 waking) starts eighteen years on, a month before the Thinning.
+// the reader's age, lasting note and rags with an empty purse, and fifteen years later the note still stands. The first greeting (611 waking) starts eighteen years on, in June, four months before the Thinning.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,24 +65,24 @@ test('Hollow-born: 35, the note, rags and an empty purse from the first prompt t
     } finally { h.done(); }
 });
 
-test('611 waking: the first greeting starts a month before the Thinning, 53 and looking 35, with nothing; the Thinning opens on its day', async () => {
+test('611 waking: the first greeting starts in June in the marsh, 52 and looking 35, with nothing; the Thinning opens on its day', async () => {
     const h = await open(0);
     try {
         await say(h);
         const at = () => h.sdk.query('director.time').parts;
-        assert.deepEqual([at().year, at().month, at().day], [611, 9, 1]);
-        assert.match(youLine(h), new RegExp(`^You: age 53; body starved thin, .*still Hollow-born; ${NOTE}; wears rotted rags`));
+        assert.deepEqual([at().year, at().month, at().day], [611, 6, 1]);
+        assert.match(youLine(h), new RegExp(`^You: age 52; body starved thin, .*still Hollow-born; ${NOTE}; wears rotted rags`));
         assert.equal(purse(h), 0);
-        assert.deepEqual(h.sdk.query('scene.age').born, { year: 558, month: 9, day: 1 });
+        assert.deepEqual(h.sdk.query('scene.age').born, { year: 559, month: 6, day: 1 });
         assert.deepEqual(h.turn.problems().filter(item => item.code.startsWith('START_')), []);
         const opened = () => JSON.stringify(h.head().domains.chronicle).includes('thinning-open');
         assert.equal(opened(), false, 'not yet');
         await sound(h, 'awake');
-        await say(h, ['! time +31d']);
+        await say(h, ['! time +123d']);
         await say(h);
         assert.equal(at().month, 10);
         assert.equal(opened(), true, 'the world stands as on 1 October');
-        await sound(h, 'a month later');
+        await sound(h, 'four months later');
     } finally { h.done(); }
 });
 
