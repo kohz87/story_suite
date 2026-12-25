@@ -14,7 +14,7 @@ const read = folder => readFileSync(new URL(`../../examples/packs/${folder}/pack
 const GAME = validatePack(read('ersveil-game')).pack;
 
 const OFFICE = { greeting: { year: 611, month: 10, day: 1, hour: 7, minute: 0 }, place: 'Bluewatch Village / Guild Office' };
-const GATE = { greeting: { year: 611, month: 6, day: 1, hour: 5, minute: 0 }, place: 'Marshledger' };
+const GATE = { greeting: { year: 611, month: 6, day: 1, hour: 5, minute: 0 }, place: "Fowlers' Camp" };
 const HOLLOW = { greeting: { year: 593, month: 9, day: 1, hour: 2, minute: 0 }, place: 'Thousand Sails / Hulkrow' };
 const SHIPPED = { 'arsveil-type0': [GATE, HOLLOW], arsveil: [OFFICE], ersveil: [OFFICE] };
 

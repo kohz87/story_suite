@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { aiMessage } from '../../testkit/index.js';
+import { buildCard } from '../../packs/card-build.js';
 import { castPlans } from '../../modules/cast/cast/index.js';
 import { partyRegionOf } from '../../modules/world/chronicle/world-daily/party-region.js';
 import { agrees, chronicle, dailyOf, newHost, reply } from '../modules/world/daily/daily-host.helpers.js';
@@ -53,5 +54,21 @@ test('a CY 599 Hulkrow greeting on the shipped pack, from the first reply to the
         assert.deepEqual([now.year, now.month, now.day], [611, 10, 1]);
         assert.deepEqual(host.sdk.query('director.cast.unborn', { names: ['Merisande', 'Nasai'] }), []);
         await agrees(host, 'the 599 Hulkrow chat');
+    } finally { host.done(); }
+});
+
+test('the card\'s first opening puts the reader at the fowlers\' camp itself, a short walk from Marshledger', async () => {
+    const host = await newHost(true, {}, {}, WORLD);
+    try {
+        const game = await host.packs.packs.install(read('ersveil-game'), { origin: 'game.json' });
+        assert.equal(game.ok, true, JSON.stringify(game.errors));
+        await host.st.loadChat([aiMessage(JSON.parse(buildCard(JSON.parse(WORLD)).json).data.first_mes)]);
+        await say(host);
+        assert.equal(host.sdk.query('scene.place').name, "Fowlers' Camp");
+        assert.deepEqual(host.turn.problems().filter(item => item.code.startsWith('START_')), []);
+        const visited = host.sdk.query('atlas.places', { discovered: true }).map(place => place.name);
+        assert.ok(visited.includes("Fowlers' Camp") && !visited.includes('Marshledger'), visited.join());
+        assert.equal(partyRegionOf((name, args) => host.sdk.query(name, args), host.head()), 'ledger-locks');
+        await agrees(host, 'the camp opening');
     } finally { host.done(); }
 });

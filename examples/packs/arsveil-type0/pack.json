@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.33",
+	"version": "0.1.34",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -796,6 +796,19 @@
 					"coastal"
 				],
 				"note": "Estuary accounting town: salt and fish accounts, pilot contracts."
+			},
+			{
+				"id": "fowlers-camp",
+				"name": "Fowlers' Camp",
+				"region": "ledger-locks",
+				"kind": "wild",
+				"x": 72.625,
+				"y": 42,
+				"tags": [
+					"river",
+					"coastal"
+				],
+				"note": "Abandoned fowlers' hut on stilts above an old fish-weir, deep in the reeds east of Marshledger; nobody has used it for years."
 			},
 			{
 				"id": "shorn",
@@ -4968,6 +4981,13 @@
 				"km": 75,
 				"corridor": "Marshledger Channel",
 				"note": "code W; levee road; barge 30-45 km/day, 20-30 up, 50-60 down"
+			},
+			{
+				"from": "Marshledger",
+				"to": "Fowlers' Camp",
+				"kind": "trail",
+				"km": 7,
+				"note": "code T; no wagons; an overgrown reed path, wet at high water"
 			},
 			{
 				"from": "Wheatwake",
@@ -33635,7 +33655,7 @@
 						"hour": 5,
 						"minute": 0
 					},
-					"place": "marshledger",
+					"place": "fowlers-camp",
 					"you": {
 						"age": 52,
 						"body": "starved thin, an old bite scar, two crescent scars on the throat; bone and sinew remade tougher than any man's, still Hollow-born",
