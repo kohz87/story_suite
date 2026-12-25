@@ -27,7 +27,7 @@ async function story(t, n, answer, world = WORLD) {
     const installed = await host.packs.packs.install(world, { origin: 'pack.json' });
     assert.equal(installed.ok, true, JSON.stringify(installed.errors));
     castPlans.clear();
-    await host.st.loadChat([greetingOf(CARD.first_mes, ...CARD.alternate_greetings)]);
+    await host.st.loadChat([greetingOf('<!-- ~ start CY 611-10-01 15:00 | place: Bluewatch Village -->\nThe gate.', ...CARD.alternate_greetings)]);
     if (n) await host.st.swipeTo(0, n);
     const say = async (lines, text = 'The day goes on.') => { await host.send('Go on.', reply(text, lines)); await settle(); };
     const person = id => host.head().domains.cast.people[`arsveil-type0:${id}`];

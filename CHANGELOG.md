@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.30: a new first opening, waking under the fish-steps of Hulkrow in September 611, takes the place of the Bluewatch gate; make the card again to use it.
 - NPC State: mentioning someone's age, their knee-pads or a blush in a look line no longer wipes or replaces their physical description.
 - Bag: a horse's or cart's description can now be 300 characters long instead of 160.
 - Bag: an item's description can now be 300 characters long instead of 120, in the Edit window and when the story writes it.

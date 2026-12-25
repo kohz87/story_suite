@@ -1,6 +1,6 @@
 # Arsveil-Type0
 
-The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.29). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
+The sandbox version of [Arsveil](../../examples/packs/arsveil/pack.json) ([`examples/packs/arsveil-type0/pack.json`](../../examples/packs/arsveil-type0/pack.json), world pack format 4, version 0.1.30). It is made for long play that follows its people and skips time. It uses the same game pack as Arsveil, [`ersveil-game`](../../examples/packs/ersveil-game/pack.json) ("Frontier rules"). Arsveil itself is unchanged.
 
 To get the cast's portraits, import the zip, [`examples/packs/arsveil-type0.zip`](../../examples/packs/arsveil-type0.zip): it holds the world pack, the eleven cast portraits, one of Moonlily in her moon form, the 52 portraits of the named lore figures and the game pack. Importing `pack.json` alone brings no pictures.
 
@@ -44,10 +44,10 @@ A new story begins as in Arsveil: the Adventurer Guild office in Bluewatch Villa
 
 The pack carries two greetings for a character card. To make the card, open the pack in the Pack Studio and choose **Export card**. The card holds the greetings, not the pack, so install the pack too.
 
-- **Bluewatch** (the first message; pack 0.1.22): the gate of Bluewatch Village, 1 October CY 611 at 15:00, the first day of the Thinning. You come in with the wagons from Hollin's Reach: a blind young archer with a bond to hide and the Grey Ledger at the gate.
+- **611 waking** (the first message; pack 0.1.30): Hulkrow, 1 September CY 611 at 06:00. The night of the two eggs in 593 went the other way: the drakelings bit, you were starving, and you ate them. You slept eighteen years under the fish-steps and wake at 53, looking 35, still Hollow-born, in a body remade tougher than any man's, with rotted rags and an empty purse. The Thinning opens a month later, and none of the cast can be met before then.
 - **593 prologue**, the Hollow-born opening (pack 0.1.20, in CY 593 since 0.1.25): Hulkrow, 1 September CY 593 at 02:00. You are 35, dying of a fever, and find two smuggled eggs. They hatch, and from that night you do not age. You start with nothing but filthy rags and an empty purse. The opening sets all of this by itself, from the first reply on: your age (35, counted on from there by the story's clock), an old bite scar, the rags, the empty purse, and a lasting note that you have looked 35 since September 593 and do not age. The narrator is told it on every reply and can never change the note, so nothing needs to go into your persona. A card made before this does not have it: make the card again (**Export card**, or **Make a card from this pack** in Settings › Packs) and start a new chat with it. The lore "People Who Do Not Age" says how the world takes it as the years pass.
 
-To pick it, swipe the greeting before you send your first message. After that, the start is fixed. Up to pack 0.1.21 there were two other openings, the Guild office at 07:00 and Hulkrow in CY 599; a card or chat made with them works as before.
+To pick it, swipe the greeting before you send your first message. After that, the start is fixed. Earlier packs had other openings: the Guild office at 07:00 and Hulkrow in CY 599 (up to 0.1.21), and the gate of Bluewatch on 1 October CY 611 (0.1.22 to 0.1.29); a card or chat made with them works as before.
 
 Each greeting begins with a start line that gives its date and place. The line is hidden: neither you nor the narrator sees it as story text. It takes effect when you send your first message; until then the greeting's card shows it, and its **Set start ›** button changes it (the Bag shows the purse and clothes it gives too; the other screens show the pack's own start).
 

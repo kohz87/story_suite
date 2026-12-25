@@ -1,5 +1,5 @@
 // The shipped Arsveil-Type0 world with the Ersveil game on a real host, a chat opened with the built card's second greeting (the 593 prologue, Hollow-born): the first prompt already has
-// the reader's age, lasting note and rags with an empty purse, and fifteen years later the note still stands. The first greeting starts as the game says.
+// the reader's age, lasting note and rags with an empty purse, and fifteen years later the note still stands. The first greeting (611 waking) starts eighteen years on, a month before the Thinning.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,17 +65,26 @@ test('Hollow-born: 35, the note, rags and an empty purse from the first prompt t
     } finally { h.done(); }
 });
 
-for (const n of [0]) {
-    test(`the card's greeting ${n + 1} starts with the game's 40 and no note`, async () => {
-        const h = await open(n);
-        try {
-            await say(h);
-            assert.equal(purse(h), 40);
-            assert.equal(h.head().domains.scene.you, undefined);
-            assert.doesNotMatch(prompt(h), /^You: |does not age|filthy rags/m);
-        } finally { h.done(); }
-    });
-}
+test('611 waking: the first greeting starts a month before the Thinning, 53 and looking 35, with nothing; the Thinning opens on its day', async () => {
+    const h = await open(0);
+    try {
+        await say(h);
+        const at = () => h.sdk.query('director.time').parts;
+        assert.deepEqual([at().year, at().month, at().day], [611, 9, 1]);
+        assert.match(youLine(h), new RegExp(`^You: age 53; body starved thin, .*still Hollow-born; ${NOTE}; wears rotted rags`));
+        assert.equal(purse(h), 0);
+        assert.deepEqual(h.sdk.query('scene.age').born, { year: 558, month: 9, day: 1 });
+        assert.deepEqual(h.turn.problems().filter(item => item.code.startsWith('START_')), []);
+        const opened = () => JSON.stringify(h.head().domains.chronicle).includes('thinning-open');
+        assert.equal(opened(), false, 'not yet');
+        await sound(h, 'awake');
+        await say(h, ['! time +31d']);
+        await say(h);
+        assert.equal(at().month, 10);
+        assert.equal(opened(), true, 'the world stands as on 1 October');
+        await sound(h, 'a month later');
+    } finally { h.done(); }
+});
 
 test('Hollow-born: a purse the reader set before the first message stays', async () => {
     const h = await open(1);

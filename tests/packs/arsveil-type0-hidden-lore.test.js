@@ -109,7 +109,7 @@ test('a real host, a chat from 1 October 611: with the Northern Tap and the Shar
         host.features.set('story-director.world-events', true);
         assert.equal((await host.packs.packs.install(WORLD, { origin: 'pack.json' })).ok, true);
         assert.equal((await host.packs.packs.install(read('ersveil-game'), { origin: 'game.json' })).ok, true);
-        await host.st.loadChat([greetingOf(card.first_mes)]);
+        await host.st.loadChat([greetingOf('<!-- ~ start CY 611-10-01 15:00 | place: Bluewatch Village -->\nThe gate.')]);
         const say = async (lines, text) => { castPlans.clear(); await host.send(text, reply('Time passes.', lines)); };
         await say(['~ place Holy City of Aurelion / Silent Cloisters'], 'Go on.');
         const from = host.st.promptLog.length;
