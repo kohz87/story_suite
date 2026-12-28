@@ -64,7 +64,7 @@ for (const [kind, who] of [['a pack person', PACK], ['a generated person', MADE]
         const record = people(s).npcs[who.id];
         assert.equal(record?.name, who.name);
         assert.equal(record.goal, 'bring the convoy home');
-        assert.equal(record.mood, 'tired');
+        assert.equal(record.mood, 'a little hopeless', 'a mood word pulls each axis one step toward it (rule mark moodMoves)');
         assert.deepEqual(record.memories, ['you carried her pelts', 'She saw the fire']);
         assert.deepEqual(people(s).order, [who.id]);
         assert.equal(people(s).bonds.npcs[who.id].name, who.name);

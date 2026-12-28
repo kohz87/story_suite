@@ -3,11 +3,12 @@
 import { normalizeApproachKind } from '../npc-meters-gate.js';
 import { DISPOSITION_MAX, REASON_LABELS, clean, isObject, parseMeterValue, slug, tierOf } from '../npc-meters-config.js';
 import { directionOf } from './direction.js';
+import { MOOD_AXES, moodDirection } from './mood-line.js';
 
 const FIELD_LABELS = Object.freeze(['goal', 'status', 'where', 'look', 'gender', 'age', 'birthday', 'mood', 'learns', 'keepsake']);
 
 /** → { changes, words, tier, via, reason, disposition, fields, memory?, problems }; `words` are { def, dir } to price once the tier is known. */
-export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, linesOn = false, towardOn = false, renameOn = false, looksOn = false, formOn = false, conditionOn = false, roleOn = false }) {
+export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, linesOn = false, towardOn = false, renameOn = false, looksOn = false, formOn = false, conditionOn = false, roleOn = false, moodOn = false }) {
     const out = { changes: [], words: [], tier: 'ordinary', via: null, reason: '', disposition: undefined, fields: {}, problems: [] };
     for (const [label, raw] of Object.entries(isObject(labels) ? labels : {})) {
         const key = slug(label);
@@ -36,6 +37,13 @@ export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, lin
         if (!def && key === 'condition' && conditionOn) { out.fields.condition = clean(raw, 300); continue; }
         // role (their place in the story now, two or three words, ./live-fields.js; lines mode, a reply with the npcRole mark): without it, an unknown label as before.
         if (!def && key === 'role' && roleOn) { out.fields.role = clean(raw, 120); continue; }
+        // feeling, energy, control (which way their mood moved, ./mood-line.js; lines mode, a reply with the moodMoves mark): without it, an unknown label as before.
+        if (!def && moodOn && Object.hasOwn(MOOD_AXES, key)) {
+            const dir = moodDirection(raw);
+            if (dir) out.moodSaid = { ...out.moodSaid, [MOOD_AXES[key]]: dir };
+            else out.problems.push(`${key}: "${clean(raw, 40)}" is not up or down.`);
+            continue;
+        }
         // with you (whether they travel with the reader, ../../travel/travel-field.js).
         if (!def && key === 'with-you') { out.fields.withYou = clean(raw, 40); continue; }
         if (!def && FIELD_LABELS.includes(key)) { out.fields[key] = clean(raw, key === 'learns' || key === 'keepsake' ? 400 : 300); continue; }
@@ -46,5 +54,8 @@ export function readLabels(labels, { byLabel, defs, gateOn, levelOn = false, lin
         if (!parsed) { out.problems.push(`${def.label}: "${clean(raw, 40)}" is not up, down, +N, -N or =N.`); continue; }
         out.changes.push({ meter: def.id, ...parsed });
     }
+    // (the axes said win over a mood word on the same line; one field, so the receipt and the problems call it mood)
+    if (out.moodSaid) { out.fields.mood = { said: out.moodSaid, tier: out.tier, reason: out.reason }; delete out.moodSaid; }
+    else if (moodOn && out.fields.mood !== undefined) out.fields.mood = { word: out.fields.mood, tier: out.tier, reason: out.reason };
     return out;
 }

@@ -99,10 +99,10 @@ describe('selectDossier', () => {
     assert.deepEqual(checkShape(custom, DOSSIER_SHAPE), []);
   });
 
-  it('takes the mood from the dossier, else the cast row', () => {
+  it('takes the mood of the bars as they are now, else the dossier\'s', () => {
     const vm = selectDossier(ALL);
-    assert.equal(vm.mood, 'wary hope');
-    assert.equal(selectDossier({ dossier: { ...DOSSIER, mood: '' }, cast: CAST }).mood, 'hopeful');
+    assert.equal(vm.mood, 'hopeful');
+    assert.equal(selectDossier({ dossier: DOSSIER }).mood, 'wary hope');
   });
 
   it('maps NPC State mood numbers to moodBars (tile rows first, else the cast row), absent without them', () => {

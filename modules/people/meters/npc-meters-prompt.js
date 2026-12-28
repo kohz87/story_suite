@@ -6,7 +6,7 @@ import { ownersOf } from './npc-meters-parts/owners.js';
 import { shownEntries, unsaidWhich } from './npc-meters-prompt-parts/shown-names.js';
 import { gateCue } from './npc-meters-gate.js';
 import { readEvent } from './npc-meters-pacing.js';
-import { moodWord, normalizeMood, storedMoodWord } from './npc-mood.js';
+import { moodLine } from './npc-meters-prompt-parts/mood-line.js';
 import { feelingLine, feelingPart, feelingWord } from './npc-meters-prompt-parts/feeling-words.js';
 import { linesMeterText } from './npc-meters-prompt-parts/lines-text.js';
 import { notesTail } from '../notes/npc-notes-kinds.js';
@@ -69,41 +69,33 @@ export function createNpcPrompt({
     // Sent as a kept line ({ text, keep: true }): the host's tail budget (the run used 550 tokens) drops this module's optional lines first,
     // and its section is last, so as an optional line the cue never reached a prompt. The host counts kept lines in tail order against one
     // shared cap (120 tokens): Story Director's pulse and Initiative lines (counted first) and its pinned hook cues ([Earlier days], [Names]) and
-    // Story Block's own cues are never displaced, this section comes after them. The cue comes first, what the cap leaves goes to Pull and Mood; a kept
+    // Story Block's own cues are never displaced, this section comes after them. The cue comes first, what the cap leaves goes to Pull; a kept
     // line that no longer fits is an ordinary line (the first of this section's lines dropped). Needs Story Block 2.31.1+ (older hosts drop object lines).
     const CHANGES_CUE = 'Whenever anything changed, write it in the <Changes> block at the very end of the reply; a lie, secret, taste, tie or turning point gets its own line.';
     const HIDDEN_LINE = new RegExp(`^(.+?)(?:, ${HIDDEN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}| \\(hidden\\)| \\(may come out(?:, .+?)?\\)| \\(not yet told, .+?\\)): .*$`, 'gm');
 
-    // Mood and pull for present people (feature mood-pull): "Mood: Mira alarmed, cornered; Tomas wary." and
-    // "Pull: Mira wants closure (the stolen letter, 3 days)". At most PULL_PEOPLE people each; sent as kept lines (see tail()). A mood of all zeros says nothing.
+    // Pull for present people (feature mood-pull): "Pull: Mira: closure (the stolen letter, 3 days)". At most PULL_PEOPLE people; sent as a kept line (see tail()).
+    // Their moods are a required line of their own (./npc-meters-prompt-parts/mood-line.js).
     const PULL_PEOPLE = 3;
-    // What Pull and Mood may take of the shared kept cap (120) after the pulse (about 24), Initiative (about 19) and the cue (about 30 since the 18 Nov wording; 49 before): about 28 tokens.
+    // What Pull may take of the shared kept cap (120) after the pulse (about 24), Initiative (about 19) and the cue (about 30 since the 18 Nov wording; 49 before): about 28 tokens.
     const FELT_KEPT_TOKENS = 28;
     const PULL_WORDS = { belonging: 'belonging', closure: 'closure', awe: 'awe' };
-    function moodPullLines(npcs, here) {
-        const moods = [];
+    function pullLines(npcs, here) {
         const pulls = [];
         for (const key of Object.keys(npcs).sort()) {
             if (!here.has(key)) continue;
             const record = npcs[key];
-            const mood = normalizeMood(readLeaf(record.mood));
-            if (mood && (mood.v || mood.a || mood.d) && moods.length < PULL_PEOPLE) {
-                const control = mood.d <= -2 ? ', cornered' : mood.d >= 2 ? ', in control' : '';
-                // The person's current word as the scan stored it (the numbers are often +-1 and sit in one table band); the table word only when none is stored.
-                // The numbers add only the strong hint (control at the band edge).
-                moods.push(`${record.name} ${storedMoodWord(mood) || moodWord(mood).toLowerCase()}${control}`);
-            }
             const pull = readLeaf(record.pull);
             if (pull && PULL_WORDS[pull.kind] && pulls.length < PULL_PEOPLE) {
                 const days = isInt(record.day) && isInt(pull.since) ? Math.max(0, record.day - pull.since) : 0;
                 pulls.push(`${record.name}: ${PULL_WORDS[pull.kind]} (${clean(pull.cause, 60)}${days > 0 ? `, ${days} ${days === 1 ? 'day' : 'days'}` : ''})`);
             }
         }
-        // Kept: the first person's Pull, then Mood, while they fit FELT_KEPT_TOKENS together; every other person, and any line over it, is optional.
+        // Kept: the first person's Pull, while it fits FELT_KEPT_TOKENS; every other person, and any line over it, is optional.
         const keptLines = [];
         const rest = [];
         let used = 0;
-        for (const [label, list] of [['Pull', pulls], ['Mood', moods]]) {
+        for (const [label, list] of [['Pull', pulls]]) {
             if (!list.length) continue;
             const first = `${label}: ${list[0]}.`;
             const size = Math.ceil(first.length / 4);
@@ -242,6 +234,9 @@ export function createNpcPrompt({
         }
         const lines = [];
         if (moved.length) lines.push(feelingLine(moved));
+        // Moods go as a required line, right after the meters: an optional one was the first cut in a busy scene.
+        const moods = featureOn(FEATURE_MOOD_PULL) ? moodLine(Object.keys(shown).sort().filter(key => here.has(key)).map(key => shown[key])) : '';
+        if (moods) lines.push(moods);
         hidden.sort((a, b) => a.distance - b.distance || a.order - b.order);
         // The wording rides on the nearest note (the host drops the farthest first, so it stays while any note does).
         const said = (list, once) => list.map((line, i) => (i ? line : `${once}\n${line}`));
@@ -263,14 +258,14 @@ export function createNpcPrompt({
             if (first >= 0) noted[first] = `${HIDDEN_ONCE}\n${noted[first]}`;
             optional.push(...noted);
         }
-        // The last required lines (the host writes this section's optional lines after them), in this order: the cue, then Pull, then Mood.
+        // The last required lines (the host writes this section's optional lines after them), in this order: the cue, then Pull.
         // The cue goes first so it keeps the shared kept cap exactly as before (it is a reminder of the reply's form: the model drifts into ending
-        // on an empty <Blocks> and dropping <Changes>, which loses state). Pull and Mood take what the cap leaves, the first person's only (about 28
+        // on an empty <Blocks> and dropping <Changes>, which loses state). Pull takes what the cap leaves, the first person's only (about 28
         // tokens); the other people's, and a line that does not fit that, are optional lines (after the notes), never required ones.
         // As optional lines of this last-sorted section the host's tail budget cut Pull and Mood from every prompt of run 3. Kept lines share the
         // host's one cap after Story Director's and Story Block's own, which come earlier in tail order and keep theirs; over the cap a line is
         // an ordinary one, so these lines never displace another module's kept or pinned line.
-        const felt = featureOn(FEATURE_MOOD_PULL) ? moodPullLines(shown, here) : { kept: [], rest: [] };
+        const felt = featureOn(FEATURE_MOOD_PULL) ? pullLines(shown, here) : { kept: [], rest: [] };
         const cue = featureOn(FEATURE_NOTES) && !trackerOn() ? [{ text: CHANGES_CUE, keep: true }] : [];
         optional.push(...felt.rest);
         // The required not-yet-told line comes before the opened notes: the host drops unpinned required lines from the end, so older opened notes go first (review 26 Nov).

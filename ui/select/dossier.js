@@ -264,7 +264,8 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
     changes: changesOf(meters),
     // (who the reader is to them, in NPC State's words: the narrator's "toward the player"; owner, 20 Nov: the dossier no longer showed it)
     toward: text(dossier.relationshipSummary),
-    mood: text(dossier.mood) ?? text(cast?.mood?.word),
+    // (the word of the bars as they are now; the dossier's own is the last one written)
+    mood: text(cast?.mood?.word) ?? text(dossier.mood),
     ...(moodBarsOf(moodTile, cast) ? { moodBars: moodBarsOf(moodTile, cast) } : {}),
     now: isHere
       ? { where: text(dossier.location), doing: text(dossier.status), wearing: null, thought: null, ...conditionPart(condition) }

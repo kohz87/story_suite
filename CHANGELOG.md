@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Moods now build up and fade instead of starting over with every change, and the story is told each person's mood, why, and to let it show in how they speak and act.
 - NPC State: the story model now reads feelings as words, such as "a little trust" or "deep affection", instead of bare numbers, so people stop acting close too early.
 - NPC State: feelings get harder to deepen after each gate (25, 50, 75), and a big moment against a deep feeling now hits harder; the dossier shows part-points, such as 36.75.
 - NPC State: on a long day, relationship moments past the daily allowance still count for a fifth and add up, instead of being lost; feelings that run deep are as hard to move as before.

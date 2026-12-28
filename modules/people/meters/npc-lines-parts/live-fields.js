@@ -1,10 +1,11 @@
 // Applies the dossier labels of a `~ npc` line to the person: goal, status, condition, where and role (rule mark npcRole) (and look, gender, age, birthday through ./look.js and ./facts.js, level through ./level.js, learns and keepsake through ./abilities.js, aka through ./aka.js, toward through ./toward.js, name through ./rename.js, with you through ../../travel/travel-write.js)
-// as one `people.fields` write on the people domain, and mood (one word → the fixed list's V/A/D numbers) on the meter record. Each refusal is a problem;
+// as one `people.fields` write on the people domain, and mood (rule mark moodMoves: its axes moved, ./mood-line.js; without it one word → the fixed list's V/A/D numbers) on the meter record. Each refusal is a problem;
 // the line's other labels still apply. On a reply marked `npcRename`, a person is here when the scene lists any of their names, and a rename takes the scene's entry along.
-import { NPC_DOMAIN, clean, isInt, isReplyId, readLeaf } from '../npc-meters-config.js';
+import { NPC_DOMAIN, clean, isInt, isObject, isReplyId, readLeaf } from '../npc-meters-config.js';
 import { labelKey } from '../../dossier/cast-dossier-parts/shared-text.js';
 import { applyWord, moodFromWord, restMood, restingMood } from '../npc-mood.js';
 import { sentence, writeMood } from '../npc-meters-slice.js';
+import { moveLine } from './mood-line.js';
 import { factFields, unknownWord } from './facts.js';
 import { lookField } from './look.js';
 import { levelField } from './level.js';
@@ -50,7 +51,7 @@ function liveOf(name, raw, { clearable, here }) {
 
 // The receipt's words for a Level, an ability or a keepsake a line stored, with its value (SFF4 #9): "keepsake Guild licence added", "learns Snare craft", "Level 12".
 // Any other field is only named (F2, ./noted.js: "place, goal stored").
-const VALUED = new Set(['level', 'learns', 'learnsRank', 'keepsake', 'name', 'withYou', 'apparentAge', 'form', 'ownForm', 'role']);
+const VALUED = new Set(['level', 'learns', 'learnsRank', 'keepsake', 'name', 'withYou', 'apparentAge', 'form', 'ownForm', 'role', 'moodNow']);
 // (a `form:` line's look and current form are told by its form words: "form Azure Dragon stored")
 const FORM_PARTS = new Set(['formLook', 'currentForm']);
 const pronounOf = dossier => ({ female: 'her', male: 'his' })[normalizeGender(dossier?.gender)] ?? 'their';
@@ -63,6 +64,7 @@ function valuedWords(set) {
         else if (field === 'name') words.push(`now called ${value}`);
         else if (field === 'apparentAge') words.push(`now looks ${value}`);
         else if (field === 'role') words.push(`role now ${value}`);
+        else if (field === 'moodNow') words.push(`mood now ${value}`);
         else if (field === 'form') words.push(set.formLook ? `form ${value} stored` : `in form ${value}`);
         else if (field === 'ownForm') words.push(`back in ${value} own form`);
         else if (field === 'withYou') words.push(`${value ? '' : 'no longer '}travelling with you`);
@@ -79,7 +81,7 @@ function toldOf(out, done) {
     const valued = valuedWords(done.set);
     if (!valued.length) return noted(out, fieldWords(done.stored));
     const formed = 'form' in done.set || 'ownForm' in done.set;
-    const rest = done.stored.filter(field => !VALUED.has(field) && !(formed && FORM_PARTS.has(field)));
+    const rest = done.stored.filter(field => !VALUED.has(field) && !(formed && FORM_PARTS.has(field)) && !(field === 'mood' && 'moodNow' in done.set));
     const name = out.data.name;
     const words = sentence([`${name}: ${[...valued, ...(rest.length ? [fieldWords(rest)] : [])].join(', ')}`]);
     const idle = `${name}: nothing moved.`;
@@ -139,8 +141,14 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     const kept = ctx.carrier?.rules?.includes('keepsBody') ? formKeepFields(set, dossier) : {};
     Object.assign(set, kept);
     let wrote = false;
+    let moodNow = '';
     const stored = [];
-    if (fields.mood !== undefined) {
+    if (isObject(fields.mood)) {
+        const moved = moveLine(ctx, { key, record, dossier, asked: fields.mood, world });
+        if (moved.problem) problems.push(moved.problem);
+        else if (!dossier) { wrote = true; stored.push('mood'); }
+        else { const kept = guardFields({ mood: moved.word }, dossier, name); if ('mood' in kept.set) { set.mood = kept.set.mood; moodNow = moved.word; } else problems.push(...kept.problems); }
+    } else if (fields.mood !== undefined) {
         const word = clean(fields.mood, 60);
         const target = world.moodOn && isInt(world.minutes) ? moodFromWord(word) : null;
         if (!world.moodOn) problems.push('mood is off; not used.');
@@ -164,6 +172,7 @@ function applyLive(ctx, { key, name, record, fields, dossier, world, lines }) {
     const told = dossier ? Object.fromEntries(Object.entries(set).filter(([field]) => !(field in kept))) : {};
     // (the role they have already is written again, as a restated goal is, so it outlasts a delete of the reply that first gave it; the receipt does not call it new)
     if (told.role !== undefined && sameRole(told.role, dossier?.role)) delete told.role;
+    if (moodNow) told.moodNow = moodNow;
     if (told.form === '') { delete told.form; if (dossier?.currentForm) told.ownForm = pronounOf(dossier); }
     if (fields.withYou !== undefined) {
         const travel = writeWithYou(ctx, { key, name, dossier, raw: fields.withYou });

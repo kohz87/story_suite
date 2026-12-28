@@ -36,4 +36,6 @@ export { moodBars } from './npc-mood-parts/bars.js';
 export { MOOD_LEXICON } from './npc-mood-parts/lexicon.js';
 export { plainMoodWords, moodFromWord, moodNumbers } from './npc-mood-parts/word-read.js';
 export { applyWord, UNRATED } from './npc-mood-parts/word-apply.js';
+export { MOOD_STATES, moodState, moodReason, moodShown } from './npc-mood-parts/mood-state.js';
+export { moveMood } from './npc-mood-parts/mood-move.js';
 export { MOOD_LOG_MAX, readMoodLog, nextMoodLog } from './npc-mood-parts/log.js';

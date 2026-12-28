@@ -20,11 +20,11 @@ test('mood: a trust drop and a betrayal move the axes by the rules and keep the 
     assert.deepEqual(plain(recordOf(s).mood), { v: -3, a: 3, d: -2, day: 2, cause: 'betrayed: the vault' });
     assert.deepEqual(validateNpcSlice(s.host.head().domains.people?.bonds ?? { npcs: {}, problems: [] }), []);
     const row = (await s.host.sdk.query('npc.cast', {})).find(item => item.key === 'npc_oren');
-    assert.equal(row.mood.word, 'Alarmed');
+    assert.equal(row.mood.word, 'very frightened');
     assert.deepEqual(row.mood.bars, { energy: 6, control: 1, max: 6 });
     assert.equal(row.mood.cause, 'betrayed: the vault');
     const shown = s.adapter.dossierMeters([{ id: 'npc_oren', name: 'Oren' }]);
-    assert.equal(shown.npc_oren.mood.word, 'Alarmed', 'the dossier view model carries the mood');
+    assert.equal(shown.npc_oren.mood.word, 'very frightened', 'the dossier view model carries the mood');
 });
 
 test('mood eases toward rest over story time: per-axis speed, proportional, same minute = no extra easing, always all three fields', async () => {
@@ -181,12 +181,11 @@ test('pull trace (run 3): Pull and Mood reach the prompt as kept lines (after th
     const kept = tail.lines.filter(line => typeof line === 'object' && line.keep === true).map(line => line.text);
     assert.match(kept[0], /^Whenever anything changed/, 'the cue is first of the kept lines (as on main); Pull and Mood take what the cap leaves');
     assert.match(kept[1], /^Pull: Oren: awe \(first time at Harbor\)\.$/);
-    assert.match(kept[2], /^Mood: Oren /);
+    assert.ok(tail.lines.some(line => typeof line === 'string' && /^Moods now: Oren: .*\(a broken oath\)\. Let it show /.test(line)), 'the mood is a required line, with its reason');
     assert.ok(!tail.optional.some(line => /^(Pull|Mood): /.test(line)), 'not optional lines: the host drops those first');
     const view = { state: s.host.head(), query: () => null, settings: {}, chat: { length: s.host.ctx.chat.length } };
     const built = assemble({ registry: s.host.registry, view, settings: { tailBudget: 60 } });
     assert.match(built.tailText, /^Pull: Oren: awe/m, built.tailText);
-    assert.match(built.tailText, /^Mood: Oren /m);
 });
 
 test('pull + mood + cue + another module\'s kept line, tailBudget 550: all reach the prompt, the other module\'s kept line stays, the tail is under budget; a spent cap keeps the cue and gives up Pull and Mood first', async () => {
@@ -205,10 +204,9 @@ test('pull + mood + cue + another module\'s kept line, tailBudget 550: all reach
     const roomy = await run(32);
     assert.ok(roomy.built.tailText.includes(roomy.initiative), 'the other module\'s kept line stays');
     assert.match(roomy.built.tailText, /^Pull: Oren: awe/m);
-    assert.match(roomy.built.tailText, /^Mood: Oren /m);
     assert.match(roomy.built.tailText, /Whenever anything changed/);
     const at = text => roomy.built.tailText.indexOf(text);
-    assert.ok(at('Whenever anything changed') < at('Pull: Oren') && at('Pull: Oren') < at('Mood: Oren'), 'the cue, then Pull, then Mood');
+    assert.ok(at('Whenever anything changed') < at('Pull: Oren'), 'the cue, then Pull');
     assert.ok(estimateTokens(roomy.built.tailText) <= 550, `tail ${estimateTokens(roomy.built.tailText)} tokens`);
     const tight = await run(100);
     assert.ok(tight.built.tailText.includes(tight.initiative), 'a spent cap never costs the other module\'s kept line');

@@ -88,6 +88,9 @@ function wordsOf(line) {
     return line.kind === 'milestone' && line.op === '+' && line.text ? [{ text: line.text }] : [];
 }
 
+// A line whose labels name a mood axis and none of the feelings.
+const moodOnly = line => { const keys = Object.keys(line.labels ?? {}).map(label => slug(label)); return line.kind === 'npc' && keys.some(key => ['feeling', 'energy', 'control', 'mood'].includes(key)) && !keys.some(key => ['trust', 'affection', 'desire', 'tension'].includes(key)); };
+
 // What the applied line moved ([{ meter, amount }], as applied: after pacing, caps and limits).
 const movesOf = changes => (Array.isArray(changes) ? changes : []).map(item => ({ meter: item.meter, amount: item.after - item.before })).filter(item => Number.isInteger(item.amount) && item.amount !== 0);
 
@@ -101,6 +104,8 @@ export function withMemories(handler, { linesMode, date, note = null }) {
         // The person the line went to: the one it was settled on (./which.js), a `+ npc` line's own new record, else the one its name is.
         const id = line.personId ?? (line.op === '+' && line.kind === 'npc' ? out.data?.key : null);
         const held = id ? ctx.read('people')?.npcs?.[id] : null;
+        // (rule mark moodMoves) the why: of a line that only moved a mood is the mood's reason, not something they will remember.
+        if (ctx.carrier?.rules?.includes('moodMoves') && moodOnly(line)) words.splice(0, words.length, ...words.filter(item => !item.why));
         const found = !words.length ? null : held ? { key: id, record: held } : knownPerson(ctx, line.name);
         if (!found) return out;
         const day = date(isInt(ctx.carrier?.index) ? ctx.carrier.index : null);

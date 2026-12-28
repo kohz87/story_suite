@@ -81,7 +81,7 @@ test('the required not-yet-told line survives a full prompt: a partner with thre
     const h = await host({ delta: d, features: ON, answers: { 'chronicle.world.anchors': [] } });
     h.reply('Nice.', '~ npc Mira | trust: +2');
     const out = h.def.context.tail(h.view());
-    const reg = { contexts: () => [{ moduleId: 'npc', name: 'NPC State', kinds: [], domains: ['people'], budget: h.def.context.budget, tail: () => out }], statics: () => [], staticParts: () => [], modules: () => [] };
+    const reg = { contexts: () => [{ moduleId: 'npc', name: 'NPC State', kinds: [], domains: ['people'], budget: 380, tail: () => out }], statics: () => [], staticParts: () => [], modules: () => [] };
     const text = assemble({ registry: reg, view: {} }).tailText;
     assert.ok(text.includes('Mira (not yet told, Mira-next)'), 'the next secret is told');
     assert.ok(text.includes(NOT_TOLD) && text.includes(FORM), 'with both once-said sentences');

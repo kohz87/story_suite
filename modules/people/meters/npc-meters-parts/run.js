@@ -11,7 +11,7 @@ import { askedOf, cutToTier, dayRuleFor, movesOf, nextEvent, pacingNote, withEvi
 /** The change runner of one npc part, built on its readers and record helpers. */
 export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFor, timeMinutes, tierAllowance, clockDay, clockMinutes, dateOf, featureOn, tiered, tierCaps, limitsFor, rulesFor, openCloseNotes, settleRecord, note }) {
     // `milestone`: { add: [{ key, name }], remove: [key] } (the reader's or a story line's).
-    function run(ctx, { label, changes, problems, limit, reply, at = null, seed, disposition, allowEmpty = false, milestone = null, notes = null, impact = null, story = false, yieldToStory = false, scanTier = null, scanWhy = '', via = null, reason = '', leaf = null, evidence = null, key = null }) {
+    function run(ctx, { label, changes, problems, limit, reply, at = null, seed, disposition, allowEmpty = false, milestone = null, notes = null, impact = null, story = false, yieldToStory = false, scanTier = null, scanWhy = '', via = null, reason = '', leaf = null, evidence = null, key = null, moodSaid = false }) {
         const settings = normalized(ctx.settings(), ctx);
         const defs = defsFrom(settings);
         if (!changes.length && disposition === undefined && !allowEmpty) {
@@ -59,7 +59,8 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
         else if (spent?.used && spent.used !== asked) stepped = cutToTier(mine, spent.used, normalizeRelationshipCaps(tierCaps() ?? {}), id => meterValue(record, defs.find(def => def.id === id)));
         const moved = moveMeters(record, stepped, { defs, cap: settings.changeCap, reply, at, limit, limits: limitsFor(settings, setup), story });
         // Mood (npc-mood.js; feature mood-pull): the trust this line moved, as code reads it, is a trust drop or a betrayal.
-        if (limit && moved.length && featureOn(FEATURE_MOOD_PULL, ctx) && moodStands(ctx, who.key)) {
+        // (a line that says itself which way the mood moved, rule mark moodMoves, is not counted twice)
+        if (limit && !moodSaid && moved.length && featureOn(FEATURE_MOOD_PULL, ctx) && moodStands(ctx, who.key)) {
             const day = clockMinutes(at, now) ?? timeMinutes(ctx);
             const events = day === null ? [] : eventsFromMoves(moved.map(item => ({ meter: item.meter, change: item.after - item.before })), { reason, impact: spent?.used ?? asked });
             if (events.length) writeMood(ctx, who.key, record, { prev: readLeaf(record.mood), mood: applyEvents(readLeaf(record.mood), day, events), day, n: isInt(at) ? at : null, s: isReplyId(reply) ? reply : null, date: dateOf(at, now) });

@@ -12,7 +12,7 @@ export const NPC_LINES_PROMPT_BLOCKS = Object.freeze([
     block('npc-state.lines.goal-status', 'NPC State: goal and status',
         'goal is what someone is after over the coming days and outlasts the scene; status is what they are doing now, the task at hand too; condition is how they are, in a few words (a nosebleed, soaked, tipsy). Write them only when they changed in this reply, or for a person who is away from the scene. Never restate an unchanged one. When one has ended, write it as "clear" (goal: clear). Never write "Unknown".'),
     block('npc-state.lines.mood', 'NPC State: mood (when on)',
-        'mood is one plain word for how someone feels now (~ npc Pella Breck | mood: alarmed). Write it when it changed in this reply, for someone who appears in it. Never restate an unchanged mood and never write numbers.'),
+        "When something changes someone's mood, write which way it moved and why: ~ npc Pella Breck | feeling: down | energy: up | control: down | impact: meaningful | why: you hid the letter. Name only what moved. Never write it for a passing expression."),
     block('npc-state.lines.memory-field', 'NPC State: the memory line',
         'memory is one short line for something this person will remember from this reply that moved no meter (~ npc Dora Vint | memory: Astra brought back Colvin\'s body). Write it only for a real event they took part in or saw.'),
     block('npc-state.lines.where', 'NPC State: where someone is',

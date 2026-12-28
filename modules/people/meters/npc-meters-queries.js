@@ -7,7 +7,7 @@ import { bondsOf } from './npc-meters-parts/fold.js';
 import { isTerminalNpcDeath } from '../core/terminal-lifecycle.js';
 import { eventLog, readEvent } from './npc-meters-pacing.js';
 import { INSTINCT_KEYS } from './npc-instincts.js';
-import { moodBars, moodWord, normalizeMood, readMoodLog } from './npc-mood.js';
+import { moodBars, moodShown, normalizeMood, readMoodLog } from './npc-mood.js';
 import { dossierNotes, NOTE_FIELDS } from '../notes/npc-notes-kinds.js';
 import { openSecrets } from './npc-meters-secrets-parts/open-list.js';
 import { normalizeSecrets } from './npc-meters-secrets-parts/notes.js';
@@ -217,7 +217,7 @@ export function createNpcQueries({
         const pull = isObject(pullRaw) ? pullRaw : null;
         const inst = isObject(instRaw) ? instRaw : null;
         return {
-            ...(mood ? { mood: { word: moodWord(mood), valence: mood.v, energy: mood.a, control: mood.d, bars: moodBars(mood), cause: mood.cause, day: mood.day, rest: mood.rest ?? { v: 0, a: 0, d: 0 }, log: readMoodLog(readLeaf(record.moodLog)) } } : {}),
+            ...(mood ? { mood: { word: moodShown(mood), valence: mood.v, energy: mood.a, control: mood.d, bars: moodBars(mood), cause: mood.cause, day: mood.day, rest: mood.rest ?? { v: 0, a: 0, d: 0 }, log: readMoodLog(readLeaf(record.moodLog)) } } : {}),
             ...(pull ? { pull: { kind: pull.kind, cause: pull.cause, since: pull.since, days: isInt(record.day) ? Math.max(0, record.day - pull.since) : 0, level: inst && isInt(inst[INSTINCT_KEYS[pull.kind]]) ? inst[INSTINCT_KEYS[pull.kind]] : 0, inst: { ...(inst ?? {}) } } } : {}),
         };
     }

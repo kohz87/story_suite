@@ -356,4 +356,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 28 Dec) the resistance of a feeling follows its milestone gates, and a bigger moment back toward 0 counts for more (core-relationship-apply.js).
     // Static: an older reply keeps the old steps.
     gateBands: () => false,
+    // (owner, 28 Dec) `~ npc Name | feeling: down | energy: up | control: down | why: …` moves the mood's axes from where they are; a mood word only pulls toward it
+    // (NPC State npc-lines-parts/mood-line.js). Static: an older reply's word sets all three.
+    moodMoves: () => false,
 });

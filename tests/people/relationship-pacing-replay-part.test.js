@@ -26,17 +26,20 @@ test('the tail tells mood and pull for present people only; feature off: the tai
     const on = make(true);
     assert.equal(on.context.static(), off.context.static(), 'the static prompt never changes');
     const told = on.context.tail(view);
-    // The cue stays where it was among the lines; Pull and Mood come after it (they take what the kept cap leaves).
+    // The moods are a required line of their own, after the meters; the cue stays, and Pull comes after it (it takes what the kept cap leaves).
+    const moods = told.lines.filter(line => typeof line === 'string' && line.startsWith('Moods now: '));
+    assert.equal(moods.length, 1);
+    assert.match(moods[0], /^Moods now: Mira: frightened \(Astra lied\); Oren: happy\. Let it show in how they speak/, 'present people only: Tomas is not here');
+    const others = told.lines.filter(line => line !== moods[0]);
     const cueAt = base.lines.length - 1;
-    assert.deepEqual(told.lines.slice(0, cueAt + 1), base.lines.slice(0, cueAt + 1), 'the meter lines and the cue are untouched');
-    // Kept lines (run 3: as optional lines the host's tail budget cut them): the first person's Pull, then Mood; the others are optional.
-    const feltLines = told.lines.slice(cueAt + 1);
+    assert.deepEqual(others.slice(0, cueAt + 1), base.lines.slice(0, cueAt + 1), 'the meter lines and the cue are untouched');
+    const feltLines = others.slice(cueAt + 1);
     const felt = feltLines.map(line => line.text);
     assert.ok(feltLines.every(line => line.keep === true));
-    assert.deepEqual(felt, ['Pull: Mira: closure (the stolen letter, 3 days).', 'Mood: Mira alarmed, cornered.'], 'present people only: Tomas is not here');
-    assert.deepEqual(noCue(told.optional), ['Mood: Oren content.'], 'the second person is an optional line, never a required one');
+    assert.deepEqual(felt, ['Pull: Mira: closure (the stolen letter, 3 days).']);
+    assert.deepEqual(noCue(told.optional), []);
     const tokens = text => Math.ceil(text.length / 4);
-    assert.ok(tokens(felt.join('\n')) <= 28, `the two lines stay small (${tokens(felt.join('\n'))} tokens, budget ${CONTEXT_BUDGET})`);
+    assert.ok(tokens(felt.join('\n')) <= 28, `the kept line stays small (${tokens(felt.join('\n'))} tokens, budget ${CONTEXT_BUDGET})`);
     assert.ok(felt.every(line => !/[<>]/.test(line)));
 });
 
@@ -212,23 +215,21 @@ test('a fifth event keeps the gate event: the next prompt\'s gate cue reads it',
     assert.ok(kept.events.some(item => item.gate), 'the gate event is not the one dropped');
 });
 
-test('mood line: the person\'s stored word is printed as is (small numbers never turn it into a generic band word); the table word only when none is stored', () => {
+test('mood line: the mood is the three axes together, with its strength and reason; a mood nothing moved says nothing', () => {
     const record = (name, mood) => ({ name, meters: { trust: 5, affection: 0, desire: 0, tension: 0 }, stages: {}, unlocked: [], turn: { reply: 2, from: {} }, day: 5, mood });
-    const make = names => createNpcPart({ settings: () => ({}), present: () => names, feature: id => (id === FEATURE_MOOD_PULL ? true : undefined) });
     const lineFor = mood => {
+        const part = createNpcPart({ settings: () => ({}), present: () => ['Hanne'], feature: id => (id === FEATURE_MOOD_PULL ? true : undefined) });
         const state = { domains: { people: { v: 1, order: [], npcs: {}, bonds: { problems: [], npcs: { npc_hanne: record('Hanne', mood) } } } } };
-        return make(['Hanne']).context.tail({ state, chat: { length: 3 } }).lines.map(line => line.text).find(text => /^Mood: /.test(text));
+        const line = part.context.tail({ state, chat: { length: 3 } }).lines.find(text => typeof text === 'string' && text.startsWith('Moods now: '));
+        return line?.slice('Moods now: '.length, line.indexOf('. Let it show'));
     };
-    // The same small numbers (+-1, table word "steady"/"calm") with six different stored words: the line follows the word.
-    for (const word of ['pragmatic/amused', 'dry/watchful', 'blunt/exasperated', 'curt', 'brusque', 'grumpy']) {
-        assert.equal(lineFor({ v: 0, a: 0, d: 1, day: 5, cause: `now ${word} — she counts coins` }), `Mood: Hanne ${word}.`);
-    }
-    // Strong control (the numbers' only say) keeps the hint after the word.
-    assert.equal(lineFor({ v: -1, a: 1, d: -2, day: 5, cause: 'now Wary' }), 'Mood: Hanne wary, cornered.');
-    // No stored word (an event cause, or none): the table word as before.
-    assert.equal(lineFor({ v: 0, a: 0, d: 1, day: 5, cause: 'betrayed: Astra lied' }), 'Mood: Hanne steady.');
-    assert.equal(lineFor({ v: 0, a: 0, d: 1, day: 5, cause: 'now mood word not rated' }), 'Mood: Hanne steady.');
-    assert.equal(lineFor({ v: 0, a: 0, d: 0, day: 5, cause: 'now curt' }), undefined, 'all zeros still says nothing');
+    assert.equal(lineFor({ v: -2, a: 2, d: 2, day: 5, cause: 'you hid the letter' }), 'Hanne: angry (you hid the letter)');
+    assert.equal(lineFor({ v: -3, a: 1, d: -1, day: 5, cause: 'betrayed: Astra lied' }), 'Hanne: very frightened (Astra lied)');
+    // A mood word written before the axes moved: its reason only, never the old word.
+    assert.equal(lineFor({ v: 0, a: 0, d: 1, day: 5, cause: 'now curt — she counts coins' }), 'Hanne: a little confident (she counts coins)');
+    assert.equal(lineFor({ v: 0, a: 0, d: 1, day: 5, cause: 'now shaken — mood word not rated' }), 'Hanne: a little confident');
+    assert.equal(lineFor({ v: 0, a: 0, d: 0, day: 5, cause: 'now curt' }), undefined, 'all zeros says nothing');
+    assert.equal(lineFor({ v: 1, a: 0, d: 0, day: 5, cause: '', rest: { v: 1, a: 0, d: 0 } }), undefined, 'their usual mood is no news');
     assert.equal(storedMoodWord({ cause: 'now ' + 'x'.repeat(80) }).length, 30);
     assert.equal(storedMoodWord(null), '');
 });
