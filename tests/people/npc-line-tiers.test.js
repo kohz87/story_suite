@@ -4,6 +4,7 @@ import { createHost } from '../../testkit/index.js';
 import { MODULE_ID, createPeopleAdapter } from '../../modules/people/storysuite-v2.js';
 import { validateNpcSlice } from '../../modules/people/meters/npc-meters.js';
 import { applyRelationshipDelta } from '../../modules/people/core/core-mechanics.js';
+import { unmarked } from '../modules/skills/skills-pass-helpers.js';
 
 // RT2: the narrator's `~ npc` line goes through Delta's impact tiers (ordinary 1 / meaningful 2 / major 5 /
 // extreme 10, the reader's relationshipCaps), against Story Block's whole host from its testkit.
@@ -208,8 +209,10 @@ test('day rule: a held line names the story day it used ("used on <date>"); a re
 // registry-wide, so the reply's time line now runs (and is listed) first; the same receipts, rev numbers swapped.
 test('day rule: a Re-read of an old reply written npc-before-time keeps its numbers, last event and card; only the receipt order follows the new kind order', async () => {
     const s = await suite({ modules: [dayClock()], allowance: { ordinary: 0, meaningful: 0, major: 1, extreme: 0 } });
+    const restore = unmarked(s.host, 'dayRest');   // (an old reply has no `dayRest` mark either)
     await s.say(['~ npc Oren | trust: +1 | impact: major']);
     const index = await s.say(['~ npc Oren | trust: +1 | impact: major', '~ time Day | at: 1905']);
+    restore();
     const strip = node => { if (node && typeof node === 'object') for (const key of Object.keys(node)) { if (key === 'dayRule') delete node[key]; else strip(node[key]); } };
     strip(s.host.ctx.chat);   // as a reply stored before the rule: no mark on its receipts
     s.host.store.rebuild();

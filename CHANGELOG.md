@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: on a long day, relationship moments past the daily allowance still count for a fifth and add up, instead of being lost; feelings that run deep are as hard to move as before.
+- NPC State: someone first seen only by name now gets their role, look and skills when the story gives them, instead of keeping an empty profile.
 - Models: a new Tracking connection can write the people notes, inner chatter and choices after each reply, so the story model only writes the story; off until you switch it on.
 - Arsveil-Type0 0.1.34: the marsh opening starts you at the Fowlers' Camp, now on the map a short walk east of Marshledger, not in the town; make the card again to use it.
 - Arsveil-Type0 0.1.33: the marsh opening is less than half as long, so play starts sooner; make the card again to use it.

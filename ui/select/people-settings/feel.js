@@ -28,7 +28,7 @@ export function feelRows() {
     multiRow('Feelings', 'startingValues', 'Starting values', 'relationshipBaseline', FEEL, { hint: 'Trust, Affection, Desire, Tension for new people', cut: clamp(-100, 100, 0), clean: normalizeRelationshipBaseline, dflt: DEFAULT_RELATIONSHIP }),
     stagesRow(),
     multiRow('Pacing', 'tierCaps', 'How far one moment moves a feeling', 'relationshipCaps', TIERS, { hint: 'Each change line is rated by how much the moment matters; a deep value resists more', cut: caps, clean: normalizeRelationshipCaps, dflt: DEFAULT_RELATIONSHIP_CAPS }),
-    multiRow('Pacing', 'daily', 'Moments per story day, per person', 'relationshipAllowance', TIERS, { hint: 'Over the allowance a moment counts as the tier below; blank is no limit', cut: v => Number(v), clean: normalizeAllowance, blank: null, dflt: DEFAULT_ALLOWANCE }),
+    multiRow('Pacing', 'daily', 'Moments per story day, per person', 'relationshipAllowance', TIERS, { hint: 'Over the allowance a moment counts as the tier below, and with none left for a fifth; blank is no limit, 0 is none', cut: v => Number(v), clean: normalizeAllowance, blank: null, dflt: DEFAULT_ALLOWANCE }),
     schemaRow('Pacing', 'ceiling', 'Safety ceiling per reply', 'changeCap', 15, { hint: 'The most one feeling moves in one reply, all lines together; rarely reached' }),
     ladderRow(),
     schemaRow('Stages', 'repliesBeforeAStageIsLos', 'Replies before a stage is lost', 'demoteAfter', 3, { hint: 'After a sustained low', unit: 'replies' }),

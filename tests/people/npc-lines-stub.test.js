@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { suite } from './helpers/pacing-suite.js';
+import { suite, dossiers } from './helpers/pacing-suite.js';
 import { mergeScanResult, normalizeNpcRecord } from '../../modules/people/core/core.js';
 import { stubRecord } from '../../modules/people/meters/npc-lines-parts/derived.js';
 import { newStubs } from '../../modules/people/adapter/stub-fills.js';
@@ -63,7 +63,9 @@ test('a look is stored exactly as written up to 100 characters (never the 30-cha
 });
 
 test('+ npc for a listed person, the player or the played character is refused and makes nobody', async () => {
-    const s = await suite({ lines: true, players: ['Ari', 'Nell'] });
+    const records = dossiers();
+    for (const record of Object.values(records)) Object.assign(record, { role: 'sailor', appearance: 'tall' });   // (one with neither is filled in: npc-lines-stub-details.test.js)
+    const s = await suite({ lines: true, players: ['Ari', 'Nell'], records });
     const before = JSON.stringify(people(s));
     const names = ['Oren', 'Sister Temiwa', 'sister   TEMIWA', 'Ari', 'nell', '{{user}}', '{{char}}'];
     const said = await warned(async () => { for (const name of names) await s.say([`+ npc ${name} | someone | tall`]); });

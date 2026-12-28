@@ -121,8 +121,9 @@ export function createNpcRecords({ resolve, setupFor, rulesFor, rungsFor }) {
     // time, so a line that names two meters moves each; a move too small to show a whole point is kept on the record
     // as `progress` and adds up on the next line. A custom meter's step is held to the tier's cap. `=N` is a move
     // toward N. The per-reply cap and the meter's range still apply after (moveMeters).
+    // `share` below 1: that part of the move only (the day's allowance is used up).
     // → the changes as { meter, mode: 'add', value, ask } (`ask`: the value the line asked for).
-    function tiered(record, changes, defs, { tier, caps }) {
+    function tiered(record, changes, defs, { tier, caps, share = 1 }) {
         const byId = new Map(defs.map(def => [def.id, def]));
         const limits = normalizeRelationshipCaps(caps);
         const live = Object.fromEntries(RELATIONSHIP_KEYS.map(id => [id, meterValue(record, byId.get(id))]));
@@ -136,13 +137,13 @@ export function createNpcRecords({ resolve, setupFor, rulesFor, rungsFor }) {
             const delta = asked - before;
             let step;
             if (RELATIONSHIP_KEYS.includes(def.id)) {
-                const update = applyRelationshipDelta(live, { [def.id]: delta }, tier, limits, { [def.id]: Number(part[def.id]) || 0 });
+                const update = applyRelationshipDelta(live, { [def.id]: delta }, tier, limits, { [def.id]: Number(part[def.id]) || 0 }, [], share);
                 step = update.appliedDelta[def.id];
                 live[def.id] = update.relationship[def.id];
                 part[def.id] = update.relationshipProgress[def.id];
             } else {
                 const cap = limits[tier];
-                step = Math.max(-cap, Math.min(cap, delta));
+                step = share === 1 ? Math.max(-cap, Math.min(cap, delta)) : 0;   // (a custom meter keeps no part-points)
             }
             out.push({ meter: def.id, mode: 'add', value: step, ask: asked });
         }

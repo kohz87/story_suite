@@ -348,4 +348,9 @@ export const RULE_LINES = Object.freeze({
     // appearance/keep-body.js); a mount's `desc:` may be 300 characters (scene/mounts-parts/caps-told.js). Static: an older reply reads both as before.
     bodyKept: () => false,
     mountRoom: () => false,
+    // (owner, 28 Dec) a story line's relationship moment on a day whose allowance is used up still counts a fifth, kept as part-points (NPC State npc-meters-parts/run.js).
+    // Static: an older reply's moves nothing.
+    dayRest: () => false,
+    // (owner, 28 Dec) `+ npc Veldin | role | look` for someone listed with no role or no look yet gives them what is missing (npc-lines-parts/stub.js). Static: an older reply's is refused.
+    stubFills: () => false,
 });

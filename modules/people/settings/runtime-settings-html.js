@@ -110,7 +110,7 @@ export function createSettingsHtmlPart(rt, deps) {
               <label>Extreme <input id="people_allow_extreme" type="number" min="0" max="99" step="1" class="text_pole ppl-number" placeholder="no limit"></label>
             </div>
           </div>
-          <p class="ppl-muted">An event over its allowance counts as the next tier down; with no tier left, it moves nothing. Blank means no limit, 0 means none. This needs the story clock (Story Director): without it there is no daily limit.</p>
+          <p class="ppl-muted">An event over its allowance counts as the next tier down; with no tier left, a story line still counts for a fifth, kept until it adds up to a point. Blank means no limit, 0 means none. This needs the story clock (Story Director): without it there is no daily limit.</p>
           <p class="ppl-muted">The wording the scanner reads (how feelings are judged, how big a moment is) is on Story Suite's Settings &rsaquo; Prompts and card page.</p>
           <div class="ppl-actions ppl-tuning-actions"><div id="people_reset_relationship_rules" class="menu_button"><i class="fa-solid fa-rotate-left"></i> Reset relationship rules</div></div>
         </section>`;

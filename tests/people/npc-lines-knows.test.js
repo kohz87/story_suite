@@ -65,12 +65,11 @@ test('a first + npc gives the new person the abilities; one with no knows: has n
     assert.deepEqual(filled.abilities, known('Tracking', 'Snares'));
 });
 
-test('an existing person never takes abilities from + npc', async () => {
+test('a person with a role and a look never takes abilities from + npc (one missing either: npc-lines-stub-details.test.js)', async () => {
     const s = await suite({ lines: true });
-    await s.say(['+ npc Marta | clerk']);
-    await quiet(() => s.say([LINE, '+ npc Oren | trapper | knows: Tracking']));
+    await s.say(['+ npc Marta | clerk | grey braid']);
+    await quiet(() => s.say([LINE]));
     assert.equal(Object.hasOwn(marta(s), 'abilities'), false);
-    assert.equal(Object.hasOwn(people(s).npcs.npc_oren, 'abilities'), false);
     same(s, 'rebuild equals live');
 });
 

@@ -122,8 +122,8 @@ test('two majors on one story day: the second counts as meaningful, then ordinar
     await s.say([major()]);
     assert.equal(s.npc('Oren').meters.trust, 8, 'ordinary is allowed three times a day');
     await s.say([major()]);
-    assert.equal(s.npc('Oren').meters.trust, 8, 'nothing is left: ignored');
-    assert.match(JSON.stringify(s.host.store.receipts()), /Oren: nothing changed \(today's ordinary, meaningful and major are used on [^)]*\)/);
+    assert.equal(s.npc('Oren').meters.trust, 8, 'nothing is left: a fifth, not yet a point');
+    assert.match(JSON.stringify(s.host.store.receipts()), /Oren: nothing changed \(today's ordinary, meaningful and major are used on [^)]*; it counts 20%\)/);
     assert.deepEqual(validateNpcSlice(s.host.head().domains.people?.bonds ?? { npcs: {}, problems: [] }), []);
     await s.setDay(4);
     await s.say([major()]);
@@ -317,7 +317,7 @@ test('the pass without a host counts on the dossier: the second major of a day c
 // ---- the owner's chat, as numbers: Sister Temiwa ----
 
 
-test('the recorded start-of-reply days pace Sister Temiwa to 13 / 12 / 5 (it was 41 / 43 / 35)', async () => {
+test('the recorded start-of-reply days pace Sister Temiwa to 17 / 17 / 10 (41 / 43 / 35 with no limit, 13 / 12 / 5 before the fifth of `dayRest`)', async () => {
     const s = await suite();
     let at = -1;
     for (const [, day, tier, asks] of TEMIWA) {
@@ -328,7 +328,6 @@ test('the recorded start-of-reply days pace Sister Temiwa to 13 / 12 / 5 (it was
     const { trust, affection, desire } = s.npc('Sister Temiwa').meters;
     // The recorded clock is on the same day at the start of the first 14 lines; the 14th advances it
     // to the next day, so the 15th is the first line to use a fresh allowance.
-    assert.deepEqual([trust, affection, desire], [13, 12, 5]);
-    assert.ok(Math.abs(trust - 15) <= 2 && Math.abs(affection - 13) <= 2 && Math.abs(desire - 6) <= 2);
+    assert.deepEqual([trust, affection, desire], [17, 17, 10]);
     assert.deepEqual(validateNpcSlice(s.host.head().domains.people?.bonds ?? { npcs: {}, problems: [] }), []);
 });

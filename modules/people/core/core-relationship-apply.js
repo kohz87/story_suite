@@ -110,7 +110,9 @@ function selectRelationshipAxes(delta, axisLimit) {
     return new Set([...above, ...acceptedTied].map(item => item.key));
 }
 
-export function applyRelationshipDelta(current, proposedDelta, impact, caps = DEFAULT_RELATIONSHIP_CAPS, progress = DEFAULT_RELATIONSHIP_PROGRESS, milestones = []) {
+export function applyRelationshipDelta(current, proposedDelta, impact, caps = DEFAULT_RELATIONSHIP_CAPS, progress = DEFAULT_RELATIONSHIP_PROGRESS, milestones = [], share = 1) {
+    // `share` below 1: only that part of the move counts, after the resistance of a deep value, and it never opens a milestone gate.
+    const qualifies = (...args) => share === 1 && relationshipMilestoneEventQualifies(...args);
     const baseline = normalizeRelationshipBaseline(current || DEFAULT_RELATIONSHIP);
     const priorProgress = normalizeRelationshipProgress(progress);
     const establishedMilestones = normalizeRelationshipMilestones(milestones, baseline);
@@ -131,7 +133,7 @@ export function applyRelationshipDelta(current, proposedDelta, impact, caps = DE
     for (const key of RELATIONSHIP_KEYS) {
         const capped = allowedAxes.has(key) ? Math.max(-cap, Math.min(cap, delta[key])) : 0;
         const factor = relationshipInertiaFactor(baseline[key], capped, level);
-        const weighted = capped * factor;
+        const weighted = capped * factor * share;
         let accumulated = priorProgress[key] + weighted;
         const baselineValue = baseline[key];
         const proposedPolarity = Math.sign(capped);
@@ -148,7 +150,7 @@ export function applyRelationshipDelta(current, proposedDelta, impact, caps = DE
                 Math.abs(baselineValue) === threshold
                 && !relationshipMilestoneUnlocked(establishedMilestones, key, proposedPolarity, threshold));
             if (lockedBoundary) {
-                if (!relationshipMilestoneEventQualifies(level, lockedBoundary, capped, cap)) {
+                if (!qualifies(level, lockedBoundary, capped, cap)) {
                     accumulated = 0;
                     milestoneBlocks.push({
                         axis: key,
@@ -176,7 +178,7 @@ export function applyRelationshipDelta(current, proposedDelta, impact, caps = DE
             for (const threshold of RELATIONSHIP_MILESTONE_THRESHOLDS) {
                 if (!(baselineMagnitude < threshold && reachedMagnitude === threshold)) continue;
                 if (relationshipMilestoneUnlocked(establishedMilestones, key, movementPolarity, threshold)) continue;
-                if (!relationshipMilestoneEventQualifies(level, threshold, capped, cap)) continue;
+                if (!qualifies(level, threshold, capped, cap)) continue;
                 if (!milestoneCrossings.some(entry => entry.axis === key && entry.polarity === movementPolarity && entry.threshold === threshold)) {
                     milestoneCrossings.push({ axis: key, polarity: movementPolarity, threshold, requiredImpact: relationshipMilestoneRequirement(threshold) });
                 }
@@ -190,7 +192,7 @@ export function applyRelationshipDelta(current, proposedDelta, impact, caps = DE
             for (const threshold of RELATIONSHIP_MILESTONE_THRESHOLDS) {
                 if (!(lowMagnitude <= threshold && highMagnitude > threshold)) continue;
                 if (relationshipMilestoneUnlocked(establishedMilestones, key, movementPolarity, threshold)) continue;
-                if (relationshipMilestoneEventQualifies(level, threshold, capped, cap)) {
+                if (qualifies(level, threshold, capped, cap)) {
                     milestoneCrossings.push({ axis: key, polarity: movementPolarity, threshold, requiredImpact: relationshipMilestoneRequirement(threshold) });
                     continue;
                 }

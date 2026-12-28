@@ -3,6 +3,8 @@ import { PACING_TIERS } from './shared-tiers.js';
 
 export const DEFAULT_ALLOWANCE = Object.freeze({ ordinary: 3, meaningful: 1, major: 1, extreme: 1 });
 export const ALLOWANCE_MAX = 99;
+// (owner, 28 Dec: "in a long day, not everything is lost") what a story line's moment still counts once the day has no room for it at any tier (rule mark `dayRest`).
+export const DAY_REST_SHARE = 0.2;
 
 /**
  * The reader's allowance as { tier: whole number 0..99 | null }. null (a blank field) is no limit and is kept apart

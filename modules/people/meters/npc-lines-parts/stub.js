@@ -9,6 +9,7 @@ import { makeNpcId } from '../../core/core-identity.js';
 import { isNoteKind } from '../../notes/npc-notes-kinds.js';
 import { stubRecord } from './derived.js';
 import { takeKnows } from './knows.js';
+import { fillDetails, missingDetails } from './stub-details.js';
 import { personNamed } from './names.js';
 import { ownersOf } from '../npc-meters-parts/owners.js';
 import { namesakes, whichRefusal } from '../npc-meters-parts/namesakes.js';
@@ -88,13 +89,18 @@ function tieWith(ctx, line, castFirst) {
 
 const manualOnly = ctx => { try { return ctx.settings?.()?.admissionMode === 'manual_only'; } catch { return false; } };
 
+// The player or the character you play: nobody a line makes or fills in.
+function isPlayerName(name, hooks) {
+    let players = [];
+    try { players = (hooks.playerNames?.() ?? []).map(labelKey).filter(Boolean); } catch { /* no names known */ }
+    return isToken(name, 'user') || isToken(name, 'char') || players.includes(labelKey(name));
+}
+
 /** The sentence refusing a stub for this name, or ''. */
 function refusalOf(ctx, name, hooks) {
     if (!name) return 'The + npc line names no one: + npc Name | role | look.';
     const asked = labelKey(name);
-    let players = [];
-    try { players = (hooks.playerNames?.() ?? []).map(labelKey).filter(Boolean); } catch { /* no names known */ }
-    if (isToken(name, 'user') || isToken(name, 'char') || players.includes(asked)) return `${name} is the player or the character you play; + npc is only for someone new.`;
+    if (isPlayerName(name, hooks)) return `${name} is the player or the character you play; + npc is only for someone new.`;
     // A shown form (Name "Nickname") is settled first: nobody is ever made under it.
     const form = /["“]/.test(name) ? namesakes(ctx.read('people')).asForm(name) : null;
     const known = form?.found.length ? { record: (form.one ?? { record: form.found[0] }).record } : knownPerson(ctx, name);
@@ -117,6 +123,10 @@ export function withStubs(handler, { hooks, linesMode, baseline, note, castFirst
         if (line.kind === 'npc' && line.op === '+') {
             const stub = readStub(line, { marked: ctx.carrier?.rules?.includes('stubKnows') === true });
             const refused = refusalOf(ctx, stub.name, hooks);
+            // (rule mark `stubFills`) someone listed with no role or no look yet takes them from this line: ./stub-details.js.
+            const listed = refused && ctx.carrier?.rules?.includes('stubFills') && !isPlayerName(stub.name, hooks) ? knownPerson(ctx, stub.name) : null;
+            const details = missingDetails(listed?.record, stub);
+            if (details) return fillDetails(ctx, { id: listed.key, record: listed.record, details, run: more => handler(ctx, { ...on, ...more }) });
             if (refused) ctx.fail('REFUSED', refused);
             // F41: "Who gets a dossier: Manual only" (admissionMode manual_only): every dossier needs the reader's + Add, so the story's line makes nobody.
             if (manualOnly(ctx)) ctx.fail('REFUSED', `Who gets a dossier is Manual only; ${stub.name} gets a dossier only when you add them.`);

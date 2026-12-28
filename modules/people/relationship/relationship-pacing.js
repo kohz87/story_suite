@@ -12,7 +12,7 @@
 // words and cut of a held event are in src/npc-meters-pacing.js.
 // Public face: re-exports its parts.
 export { PACING_TIERS, pacedTier } from './relationship-pacing-parts/shared-tiers.js';
-export { DEFAULT_ALLOWANCE, ALLOWANCE_MAX, normalizeAllowance } from './relationship-pacing-parts/allowance.js';
+export { DEFAULT_ALLOWANCE, ALLOWANCE_MAX, DAY_REST_SHARE, normalizeAllowance } from './relationship-pacing-parts/allowance.js';
 export { impactDayProblems, toFlatDay, fromFlatDay, flatDayProblems } from './relationship-pacing-parts/flat-day.js';
 export { spendEvent, spendFlatEvent } from './relationship-pacing-parts/spend.js';
 export { pacingDefaults } from './relationship-pacing-parts/defaults.js';

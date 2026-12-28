@@ -1040,6 +1040,8 @@ Rule mark `itemWhole`: with no `qty:`, `- item X | left at:` puts all of a stack
 Rule mark `placeFell`: a `world` line whose words plainly say a town of the map fell sets the pack's place-status condition `fallen` there, and one that says it was rebuilt lifts it (world/chronicle/capture/world-parts/fallen.js).
 Rule mark `yearsOld`: a `look:` line over a look that says "eighteen-year-old" keeps the body it does not restate; the number of years is not read as old age (people/appearance/keep-body.js).
 Rule mark `bodyKept`: a `look:` line that says about the age the person is, names gear by a part of the body, or tells a pose or a blush keeps the body it does not restate (people/appearance/keep-body.js).
+Rule mark `dayRest`: a story line's relationship moment on a day with no allowance left at any tier counts a fifth of its points, after the resistance of a deep value, kept as part-points; it opens no milestone gate, and an allowance of 0 for its tier still gives nothing (people/meters/npc-meters-parts/run.js).
+Rule mark `stubFills`: `+ npc` for someone listed with no role or no look yet fills the missing role, look and `knows:` instead of being refused (people/meters/npc-lines-parts/stub-details.js).
 
 ### inventory
 ```js

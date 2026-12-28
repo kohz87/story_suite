@@ -1,11 +1,11 @@
 // Applies one change to the npc slice: pacing, the anti-lever gate, tiers, meters, mood, milestones, notes and settling.
 import { normalizeRelationshipCaps } from '../../core/core-mechanics.js';
-import { RELATIONSHIP_MILESTONE_THRESHOLDS } from '../../core/core-relationship-model.js';
+import { RELATIONSHIP_KEYS, RELATIONSHIP_MILESTONE_THRESHOLDS } from '../../core/core-relationship-model.js';
 import { applyEvents, eventsFromMoves } from '../npc-mood.js';
 import { gateStoryLine } from '../npc-meters-gate.js';
 import { FEATURE_GATE, FEATURE_MOOD_PULL, MAX_MILESTONES, NPC_DOMAIN, isInt, isObject, isReplyId, readLeaf, replyKey, sameReply } from '../npc-meters-config.js';
 import { logKept, meterValue, moodStands, moveMeters, reasonKept, result, writeMood } from '../npc-meters-slice.js';
-import { pacedTier, spendFlatEvent } from '../../relationship/relationship-pacing.js';
+import { DAY_REST_SHARE, pacedTier, spendFlatEvent } from '../../relationship/relationship-pacing.js';
 import { askedOf, cutToTier, dayRuleFor, movesOf, nextEvent, pacingNote, withEvidence } from '../npc-meters-pacing.js';
 
 /** The change runner of one npc part, built on its readers and record helpers. */
@@ -41,18 +41,21 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
         const rule = dayRuleFor(ctx, who.key), now = rule ? timeMinutes(ctx) : null;
         const spent = asked && mine.length && limit ? spendFlatEvent(record.impactDay, { tier: asked, reply: replyKey(reply, reply), clockDay: clockDay(at, now), allowance: tierAllowance() }) : null;
         if (spent?.next) record.impactDay = spent.next;
-        const pace = spent ? pacingNote(asked, spent.used, spent.skipped, rule ? dateOf(at, now) : '', rule ? clockDay(at, now) : null) : '';
+        // (rule mark `dayRest`) a story line's moment the day has no room for at any tier still counts a part, unless the reader's allowance for it is 0.
+        const rest = Boolean(spent && !spent.used && impact && ctx.carrier?.rules?.includes('dayRest') && tierAllowance()?.[asked] !== 0 && mine.some(change => RELATIONSHIP_KEYS.includes(change.meter)));
+        const full = spent ? pacingNote(asked, spent.used, spent.skipped, rule ? dateOf(at, now) : '', rule ? clockDay(at, now) : null) : '';
+        const pace = rest ? `${full}; it counts ${DAY_REST_SHARE * 100}%` : full;
         const askedNow = spent ? askedOf(mine, id => meterValue(record, defs.find(def => def.id === id))) : null;
         // The anti-lever gate (npc-meters-gate.js): a story line's named approach, repeated to this person within the window, gives
         // less, then nothing (an older reply: backfires); the ring is written with the move. Not a scan's, not a line the day's allowance held, not without a story day.
-        const gated = via && story && limit && featureOn(FEATURE_GATE, ctx) && !(spent && !spent.used) ? gateStoryLine({
+        const gated = via && story && limit && featureOn(FEATURE_GATE, ctx) && !(spent && !spent.used && !rest) ? gateStoryLine({
             changes: mine, read: id => meterValue(record, defs.find(def => def.id === id)), via, day: clockDay(at, now), reply: replyKey(reply, reply), name: record.name, settings: ctx.settings(), stored: record.via, cap: impact ? normalizeRelationshipCaps(impact.caps)[spent?.used ?? impact.tier] : null,
             steady: ctx.carrier?.rules?.includes('helpSteady') === true, checkpoints: RELATIONSHIP_MILESTONE_THRESHOLDS, calm: ctx.carrier?.rules?.includes('noBackfire') === true,
         }) : null;
         if (gated) { mine = gated.changes; if (gated.ring) record.via = gated.ring; }
         let stepped = mine;
-        if (spent && !spent.used) stepped = [];
-        else if (impact) stepped = tiered(record, mine, defs, { ...impact, tier: spent?.used ?? impact.tier });
+        if (spent && !spent.used && !rest) stepped = [];
+        else if (impact) stepped = tiered(record, mine, defs, { ...impact, tier: spent?.used ?? impact.tier, ...(rest ? { share: DAY_REST_SHARE } : {}) });
         else if (spent?.used && spent.used !== asked) stepped = cutToTier(mine, spent.used, normalizeRelationshipCaps(tierCaps() ?? {}), id => meterValue(record, defs.find(def => def.id === id)));
         const moved = moveMeters(record, stepped, { defs, cap: settings.changeCap, reply, at, limit, limits: limitsFor(settings, setup), story });
         // Mood (npc-mood.js; feature mood-pull): the trust this line moved, as code reads it, is a trust drop or a betrayal.
@@ -63,7 +66,7 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
         }
         // This event's outcome, written whole on the record (display only; the card's tier, held and asked).
         if (spent && replyKey(reply, reply) !== null) {
-            const text = nextEvent(record.lastEvent, { reply: replyKey(reply, reply), date: dateOf(at, now), src: impact ? 'story' : 'scan', ask: askedNow, tier: spent.used ?? asked, held: !spent.used, note: pace, via: gated?.via, gate: gated?.event, why: reasonKept(ctx, who.key, reason || scanWhy), mv: movesOf(moved), n: isInt(at) ? at : null, log: logKept(ctx, who.key, replyKey(reply, reply)) });
+            const text = nextEvent(record.lastEvent, { reply: replyKey(reply, reply), date: dateOf(at, now), src: impact ? 'story' : 'scan', ask: askedNow, tier: spent.used ?? asked, held: !spent.used && !(rest && Object.keys(movesOf(moved)).length), note: pace, via: gated?.via, gate: gated?.event, why: reasonKept(ctx, who.key, reason || scanWhy), mv: movesOf(moved), n: isInt(at) ? at : null, log: logKept(ctx, who.key, replyKey(reply, reply)) });
             if (text) record.lastEvent = text;
         }
         if (!limit) {
@@ -103,7 +106,7 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
             ctx.fail('REFUSED', 'Nothing to update.');
         }
         note(slice, ctx.rev, problems);
-        return result({ name: record.name, key: who.key, moved, settled, problems, created, disposition, milestone: marked, pace, dayRule: rule });
+        return result({ name: record.name, key: who.key, moved: rest ? moved.filter(item => item.after !== item.before) : moved, settled, problems, created, disposition, milestone: marked, pace, dayRule: rule });
     }
 
     return { run };
