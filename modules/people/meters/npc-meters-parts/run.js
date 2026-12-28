@@ -55,7 +55,7 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
         if (gated) { mine = gated.changes; if (gated.ring) record.via = gated.ring; }
         let stepped = mine;
         if (spent && !spent.used && !rest) stepped = [];
-        else if (impact) stepped = tiered(record, mine, defs, { ...impact, tier: spent?.used ?? impact.tier, ...(rest ? { share: DAY_REST_SHARE } : {}) });
+        else if (impact) stepped = tiered(record, mine, defs, { ...impact, tier: spent?.used ?? impact.tier, gateBands: ctx.carrier?.rules?.includes('gateBands') === true, ...(rest ? { share: DAY_REST_SHARE } : {}) });
         else if (spent?.used && spent.used !== asked) stepped = cutToTier(mine, spent.used, normalizeRelationshipCaps(tierCaps() ?? {}), id => meterValue(record, defs.find(def => def.id === id)));
         const moved = moveMeters(record, stepped, { defs, cap: settings.changeCap, reply, at, limit, limits: limitsFor(settings, setup), story });
         // Mood (npc-mood.js; feature mood-pull): the trust this line moved, as code reads it, is a trust drop or a betrayal.

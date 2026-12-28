@@ -353,4 +353,7 @@ export const RULE_LINES = Object.freeze({
     dayRest: () => false,
     // (owner, 28 Dec) `+ npc Veldin | role | look` for someone listed with no role or no look yet gives them what is missing (npc-lines-parts/stub.js). Static: an older reply's is refused.
     stubFills: () => false,
+    // (owner, 28 Dec) the resistance of a feeling follows its milestone gates, and a bigger moment back toward 0 counts for more (core-relationship-apply.js).
+    // Static: an older reply keeps the old steps.
+    gateBands: () => false,
 });

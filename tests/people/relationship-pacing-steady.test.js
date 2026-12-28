@@ -52,7 +52,7 @@ test('a reply written before `noBackfire`: praise, a gift, flirting and a threat
 });
 
 test('on a checkpoint a repeat large enough to open it is not cut, so it gives what the first time would; praise there is cut as before', async () => {
-    for (const [at, by, impact, after] of [[50, 3, 'major', 51], [75, 6, 'extreme', 77], [90, 6, 'extreme', 91]]) {
+    for (const [at, by, impact, after] of [[50, 3, 'major', 52], [75, 6, 'extreme', 78], [90, 6, 'extreme', 91]]) {
         for (const via of ['help', 'shared-danger']) {
             const records = dossiers();
             records.npc_oren.relationship.trust = at;

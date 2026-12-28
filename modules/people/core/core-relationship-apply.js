@@ -43,6 +43,16 @@ function relationshipMilestoneEventQualifies(impact, threshold, rawWeight, tierC
         && Math.abs(Number(rawWeight) || 0) >= relationshipMilestoneRawRequirement(threshold, tierCap);
 }
 
+// The bands of rule mark `gateBands` (owner, 28 Dec), one per milestone gate: 0-25, 26-50, 51-75, 76-100. Each takes a further quarter off a move that
+// deepens the feeling, and adds a quarter to a meaningful or bigger move back toward 0; a small one back toward 0 counts whole.
+function gateBandFactor(currentValue, proposedDelta, impact) {
+    const current = Number(currentValue) || 0;
+    const magnitude = Math.abs(current);
+    const band = magnitude <= 25 ? 0 : magnitude <= 50 ? 1 : magnitude <= 75 ? 2 : 3;
+    if (current === 0 || Math.sign(current) === Math.sign(Number(proposedDelta) || 0)) return 1 - 0.25 * band;
+    return impact === 'ordinary' ? 1 : 1 + 0.25 * band;
+}
+
 function relationshipInertiaFactor(currentValue, proposedDelta, impact = 'ordinary') {
     const current = Number(currentValue) || 0;
     const delta = Number(proposedDelta) || 0;
@@ -110,7 +120,7 @@ function selectRelationshipAxes(delta, axisLimit) {
     return new Set([...above, ...acceptedTied].map(item => item.key));
 }
 
-export function applyRelationshipDelta(current, proposedDelta, impact, caps = DEFAULT_RELATIONSHIP_CAPS, progress = DEFAULT_RELATIONSHIP_PROGRESS, milestones = [], share = 1) {
+export function applyRelationshipDelta(current, proposedDelta, impact, caps = DEFAULT_RELATIONSHIP_CAPS, progress = DEFAULT_RELATIONSHIP_PROGRESS, milestones = [], share = 1, gateBands = false) {
     // `share` below 1: only that part of the move counts, after the resistance of a deep value, and it never opens a milestone gate.
     const qualifies = (...args) => share === 1 && relationshipMilestoneEventQualifies(...args);
     const baseline = normalizeRelationshipBaseline(current || DEFAULT_RELATIONSHIP);
@@ -132,7 +142,7 @@ export function applyRelationshipDelta(current, proposedDelta, impact, caps = DE
 
     for (const key of RELATIONSHIP_KEYS) {
         const capped = allowedAxes.has(key) ? Math.max(-cap, Math.min(cap, delta[key])) : 0;
-        const factor = relationshipInertiaFactor(baseline[key], capped, level);
+        const factor = (gateBands ? gateBandFactor : relationshipInertiaFactor)(baseline[key], capped, level);
         const weighted = capped * factor * share;
         let accumulated = priorProgress[key] + weighted;
         const baselineValue = baseline[key];

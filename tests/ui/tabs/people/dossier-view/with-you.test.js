@@ -63,3 +63,15 @@ test('the four built-in meters share one track with zero in the middle, so the d
   assert.deepEqual(keys.map(key => style(key, 'u', 'left')), ['10%', '50%', '91%', '48%']);
   assert.deepEqual(keys.map(key => [style(key, 's', 'left'), style(key, 's', 'width')]), [['10%', '40%'], ['50%', '0%'], ['50%', '41%'], ['48%', '2%']]);
 });
+
+test('a tile adds the part of a point gathered so far to its value, below 0 too', async () => {
+  installFakeDom();
+  const shown = d => withYouSection({ changes: [], ...d }).querySelector('.dmt b').textContent;
+  assert.equal(shown({ meters: { trust: 36 }, meterParts: { trust: 0.75 } }), '36.75');
+  assert.equal(shown({ meters: { trust: -36 }, meterParts: { trust: -0.2 } }), '-36.2');
+  assert.equal(shown({ meters: { trust: 36 } }), '36');
+  const { selectDossier } = await import('../../../../../ui/select/dossier.js');
+  const dossier = { id: 'npc_a', name: 'A', relationship: { trust: 36 } };
+  assert.deepEqual(selectDossier({ dossier, meters: { progress: { trust: 0.75 } } }).meterParts, { trust: 0.75 });
+  assert.equal(Object.hasOwn(selectDossier({ dossier, meters: {} }), 'meterParts'), false);
+});

@@ -32,6 +32,9 @@ function track(value) {
   return h('i', { class: 'two' }, h('s', { style: { left: `${Math.min(50, pct)}%`, width: `${Math.abs(pct - 50)}%` } }), h('u', { style: { left: `${pct}%` } }));
 }
 
+// A value with the part-point gathered on it: 36 and 0.75 read 36.75.
+const withPart = (value, part) => (Number.isFinite(part) ? Math.round((value + part) * 100) / 100 : value);
+
 function tile(key, i, value, delta, bar, label = cap(key), word = null) {
   return h('div', { class: ['dmt', `f${i % 4}`], dataset: { meter: key } }, h('span', null, label),
     h('b', null, String(value), delta === null ? null : h('em', null, signed(delta))),
@@ -60,7 +63,7 @@ export function withYouSection(d) {
   const meters = d.meters ?? {};
   const built = FEELING_KEYS.map((key, i) => {
     const value = Number(meters[key]) || 0;
-    return tile(key, i, value, lastChange(d.changes, key), track(value), cap(key), d.axisStages?.[key] ?? null);
+    return tile(key, i, withPart(value, d.meterParts?.[key]), lastChange(d.changes, key), track(value), cap(key), d.axisStages?.[key] ?? null);
   });
   const extra = (Array.isArray(d.extraMeters) ? d.extraMeters : []).map((m, j) => {
     const low = Number(m.min) || 0;

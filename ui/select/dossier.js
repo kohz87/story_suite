@@ -19,6 +19,12 @@ function metersOf(dossier) {
   return Object.fromEntries(AXES.map(axis => [axis, Number.isFinite(Number(found?.[axis])) ? Number(found[axis]) : 0]));
 }
 
+// The part-points gathered toward the next whole one (npc.meters `progress`), null when there are none.
+function partsOf(meters) {
+  const parts = Object.entries(isRecord(meters?.progress) ? meters.progress : {}).filter(([axis, part]) => AXES.includes(axis) && Number.isFinite(part) && part !== 0);
+  return parts.length ? Object.fromEntries(parts) : null;
+}
+
 // Mood meters on the -3..+3 scale: NPC State's moodTile rows ({ key: v|a|d, value }) first, else the cast row's mood numbers (valence / energy / control).
 // Absent (undefined) unless all three are whole numbers within -3..+3, so a person without mood numbers shows no bars.
 function moodBarsOf(tile, cast) {
@@ -251,6 +257,7 @@ export function selectDossier({ dossier, meters, next, cast, departed, portrait,
     dormant: listed?.dormant === true && !dead && !isHere && !inParty,
     ...(Number.isInteger(dossier.lastSeenTurn) ? { seenTurn: dossier.lastSeenTurn } : {}),
     meters: metersOf(dossier),
+    ...(partsOf(meters) ? { meterParts: partsOf(meters) } : {}),
     stage: stageOf(next, cast?.rank),
     ...(extraMeters ? { extraMeters } : {}),
     ...(axisStagesOf(dossier, cast) ? { axisStages: axisStagesOf(dossier, cast) } : {}),

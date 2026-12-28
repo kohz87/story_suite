@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- NPC State: feelings get harder to deepen after each gate (25, 50, 75), and a big moment against a deep feeling now hits harder; the dossier shows part-points, such as 36.75.
 - NPC State: on a long day, relationship moments past the daily allowance still count for a fifth and add up, instead of being lost; feelings that run deep are as hard to move as before.
 - NPC State: someone first seen only by name now gets their role, look and skills when the story gives them, instead of keeping an empty profile.
 - Models: a new Tracking connection can write the people notes, inner chatter and choices after each reply, so the story model only writes the story; off until you switch it on.

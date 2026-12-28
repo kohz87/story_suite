@@ -19,6 +19,8 @@ export const DOSSIER_SHAPE = {
   dormant: { $optional: T.BOOLEAN },
   seenTurn: { $optional: T.NUMBER },
   meters: { trust: T.NUMBER, affection: T.NUMBER, desire: T.NUMBER, tension: T.NUMBER },
+  // The part of a point gathered on a meter so far (0.75), shown with its value.
+  meterParts: { $optional: { trust: { $optional: T.NUMBER }, affection: { $optional: T.NUMBER }, desire: { $optional: T.NUMBER }, tension: { $optional: T.NUMBER } } },
   // at / of: the stage's place on the ladder ("Bonded 3/5"), left out when unknown.
   stage: { $nullable: { now: T.STRING, next: NULL_STR, needs: NULL_STR, at: { $optional: T.NUMBER }, of: { $optional: T.NUMBER } } },
   // The reader's own feelings beyond the four (each with its own range and, once reached, its stage word), and the stage word of each built-in feeling that has one; both left out when there are none.

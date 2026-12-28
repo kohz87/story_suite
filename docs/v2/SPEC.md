@@ -1042,6 +1042,7 @@ Rule mark `yearsOld`: a `look:` line over a look that says "eighteen-year-old" k
 Rule mark `bodyKept`: a `look:` line that says about the age the person is, names gear by a part of the body, or tells a pose or a blush keeps the body it does not restate (people/appearance/keep-body.js).
 Rule mark `dayRest`: a story line's relationship moment on a day with no allowance left at any tier counts a fifth of its points, after the resistance of a deep value, kept as part-points; it opens no milestone gate, and an allowance of 0 for its tier still gives nothing (people/meters/npc-meters-parts/run.js).
 Rule mark `stubFills`: `+ npc` for someone listed with no role or no look yet fills the missing role, look and `knows:` instead of being refused (people/meters/npc-lines-parts/stub-details.js).
+Rule mark `gateBands`: a story line's move that deepens a built-in meter counts 1, 0.75, 0.5 or 0.25 at 0-25, 26-50, 51-75 and 76-100 (either side of 0); a meaningful or bigger one back toward 0 counts 1, 1.25, 1.5 or 1.75, an ordinary one 1 (people/core/core-relationship-apply.js).
 
 ### inventory
 ```js
