@@ -1,6 +1,6 @@
 // Choices and Inner chatter: one display line's verdict and what a reply's display lines show.
 
-import { capsOf, extractBlock, lineBody, parseChanges } from '../../../core/capture.js';
+import { assistSections, capsOf, extractBlock, lineBody, parseChanges } from '../../../core/capture.js';
 import { ungluedLine } from '../../../core/capture/lines-parts/glued-kind.js';
 import { flatten } from './text.js';
 import { CHATTER_MAX } from './limits.js';
@@ -44,8 +44,11 @@ export function displayLines(mes, { entryOf, max = Infinity, caret = false, glue
     const out = {};
     // (A line its hidden comment marks as read while its feature was off is left out, B-a1-5.)
     const block = extractBlock(String(mes ?? ''), 'Changes', null, { display: true });
-    if (block === null || typeof entryOf !== 'function') return out;
-    const lines = parseChanges(block, { max, caret }).lines.slice(0, Number.isFinite(max) ? max : undefined);
+    // The separate tracking model's lines are kept in the reply's <Changes-assist> section: shown after the reply's own.
+    const added = assistSections(String(mes ?? '')).now;
+    if ((block === null && !added.length) || typeof entryOf !== 'function') return out;
+    const own = block === null ? [] : parseChanges(block, { max, caret }).lines.slice(0, Number.isFinite(max) ? max : undefined);
+    const lines = added.length ? [...own, ...parseChanges(added.join('\n')).lines] : own;
     const counts = new Map();
     // The cap the reply was read with: the mark in its comment, else what every reply had before the setting (3).
     const caps = { chatter: CHATTER_MAX, ...capsOf(mes) };

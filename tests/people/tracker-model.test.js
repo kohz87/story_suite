@@ -49,8 +49,12 @@ test('on: the narrator is not taught them, the model is, and its lines land on t
         const torka = s.person('Torka');
         assert.ok(s.bonds()[torka.id].meters.trust > 0);
         assert.ok(torka.memories.includes('The mill bell rang at noon.'));
+        const shown = () => [s.host.sdk.query('chatter.head'), s.host.sdk.query('choices.replies')];
+        const seen = [[{ name: 'Torka', text: 'Not bad, this one.' }], [{ index: at, choices: ['Ask about the road'] }]];
+        assert.deepEqual(shown(), seen, 'the reader sees the thought and the choice');
         const live = snap(s);
         s.host.store.rebuild();
+        assert.deepEqual(shown(), seen, 'and after a reload');
         assert.equal(snap(s), live, 'rebuild');
         assert.equal((await s.host.sdk.reread(at)).ok, true);
         assert.equal(calls.length, 1, 'a Re-read uses the stored lines');
