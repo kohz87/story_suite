@@ -89,7 +89,7 @@ test('a quick send waits for the notes, so they are on their own reply', async t
 
 test('a failed call leaves the reply, says so, and Re-read asks again', async t => {
     quiet(t);
-    const { s, calls, close } = await rig(n => { if (n === 1) throw new Error('no route'); return '<Changes>\n~ npc Torka | trust: up | why: he waited\n</Changes>'; });
+    const { s, calls, close } = await rig(n => { if (n === 1) throw new Error('no route'); return '<Changes>\n~ npc Torka | trust: up | why: he waited\n? choice Wait\n</Changes>'; });
     try {
         const at = await s.say(...START);
         await until(() => s.host.turn.problems().some(item => /Re-read this reply/.test(item.message)), 'a Problem tells it');
@@ -97,5 +97,21 @@ test('a failed call leaves the reply, says so, and Re-read asks again', async t 
         await s.host.sdk.reread(at);
         await until(() => stored(s, at).now.length, 'asked again');
         assert.equal(calls.length, 2);
+    } finally { close(); }
+});
+
+test('choices left out are asked for once more, on their own; the notes stay as they were saved', async t => {
+    quiet(t);
+    const { s, calls, close } = await rig(n => (n === 1 ? '<Changes>\n~ npc Torka | goal: reach the mill\n~ chatter Torka: Hm.\n</Changes>' : '<Changes>\n~ npc Torka | goal: burn the mill\n? choice Ask about the road\n? choice Wait\n</Changes>'));
+    try {
+        const at = await s.say(...START);
+        await until(() => stored(s, at).now.length === 4, 'the choices follow the notes');
+        assert.deepEqual(stored(s, at).now, ['~ npc Torka | goal: reach the mill', '~ chatter Torka: Hm.', '? choice Ask about the road', '? choice Wait']);
+        assert.equal(calls.length, 2);
+        assert.doesNotMatch(JSON.stringify(calls[1]), /DOSSIERS|RULES for/);
+        assert.deepEqual(s.host.sdk.query('choices.replies'), [{ index: at, choices: ['Ask about the road', 'Wait'] }]);
+        const live = snap(s);
+        s.host.store.rebuild();
+        assert.equal(snap(s), live, 'rebuild');
     } finally { close(); }
 });

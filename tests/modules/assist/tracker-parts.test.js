@@ -26,3 +26,10 @@ test('the fixed part comes first and the reply last, with the reader named', () 
     assert.ok(one.trimEnd().endsWith('"""\nFirst.\n"""'));
     assert.ok(one.includes('I wave to Astra.') && one.includes('Already recorded:\n~ npc Sai | goal: eat'));
 });
+
+test('the choices are asked for after the reply, only while they are on and not written yet', () => {
+    const input = { grammar: ['~ chatter Name: x', '? choice Climb the wall (2 to 4)'], persona: 'Astra', story: 'First.' };
+    assert.match(trackerPrompt(input), /"""\nFirst\.\n"""\n\nLast, always write 2 to 4 \? choice lines: .* what Astra could do next/);
+    assert.doesNotMatch(trackerPrompt({ ...input, grammar: ['~ chatter Name: x'] }), /Last, always/);
+    assert.doesNotMatch(trackerPrompt({ ...input, written: ['? choice Leave'] }), /Last, always/);
+});

@@ -692,7 +692,7 @@ These settle questions agents raised; the host changes they need are made at int
     (modules/assist/tracker-parts) is given the same wording, the dossiers, the reader's message and the reply; its lines are captured on that reply
     as Assist lines and stored in `<Changes-assist>`, so replay, swipes and Re-read never call again. A send waits up to 30 s for it. A later answer goes to
     `<Changes-assist-next>` without `chatter` and `choice`; `+ npc` and `+ milestone` pass the late wall. A failed or unreadable call is a Problem on the
-    reply; Re-read asks again while the reply holds no such line. NPC State's fallback scan (a reply with no block) does not run beside it.
+    reply; Re-read asks again while the reply holds no such line. NPC State's fallback scan (a reply with no block) does not run beside it. When choices are on and the answer holds none, they are asked for once more on their own (`choicesPrompt`).
 
 ## G. Model calls for modules (`sdk.callModel`, the `profile` settings field)
 

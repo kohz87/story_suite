@@ -5,12 +5,13 @@ import { isTrackedKind, isTrackedLine } from '../../../core/tracker/kinds.js';
 import { trackerOn, trackerPeople } from '../../../core/tracker/switch.js';
 import { BACKGROUND, estimateTokens, normalizeType, withTimeout } from '../common.js';
 import { refusedWhy } from '../safety.js';
-import { trackerPrompt } from './prompt.js';
+import { choicesMissing, choicesPrompt, trackerPrompt } from './prompt.js';
 
 export const TRACKER_TIMEOUT_MS = 90000;
 // (a thinking model spends most of this before it writes a line)
 const TRACKER_TOKENS = 8000;
 const TRACKER_LINES = 60;
+const CHOICES_TIMEOUT_MS = 30000;
 const WHAT = 'People notes, chatter and choices';
 
 /** The answer's lines of a tracked kind the value wall lets through; null when it holds no block and no line (not an answer). */
@@ -33,6 +34,19 @@ export function createTracker({ callModel, grammar, meters = () => '', chat = ()
         let id = '';
         try { id = String(chatId?.() ?? ''); } catch { id = ''; }
         log.add({ helper: 'tracker', outcome, chat: id, ...entry });
+    }
+
+    /** The choices the first answer left out, asked for once on their own; a failure is only noted (the notes are already saved). */
+    async function askChoices(reply, at, input) {
+        try {
+            const answer = await withTimeout(() => callModel(choicesPrompt(input), { maxTokens: TRACKER_TOKENS, role: 'tracker', helper: 'tracker' }), Math.min(timeoutMs, CHOICES_TIMEOUT_MS), timer);
+            const lines = (readAnswer(answer) ?? []).filter(line => !choicesMissing(input.grammar, [line]));
+            note(lines.length ? 'choices' : 'no choices', { ...at, lines: lines.length });
+            return lines.length ? await reply.capture(lines.join('\n'), at, { assist: true, tracker: true }) ?? null : null;
+        } catch (error) {
+            note('no choices', { ...at, message: error?.message ?? String(error) });
+            return null;
+        }
     }
 
     async function afterReply(reply = {}) {
@@ -60,10 +74,11 @@ export function createTracker({ callModel, grammar, meters = () => '', chat = ()
         try {
             const people = trackerPeople() ?? {};
             const before = (chat() ?? []).slice(0, index).findLast(message => message && !message.is_system);
-            const prompt = trackerPrompt({
+            const input = {
                 story, written, message: before?.is_user ? before.mes : '', persona: persona(),
                 rules: people.rules, context: people.context, dossiers: people.dossiers, meters: people.rules ? meters() : '', grammar: grammar(),
-            });
+            };
+            const prompt = trackerPrompt(input);
             let answer;
             try {
                 answer = await withTimeout(() => callModel(prompt, { maxTokens: TRACKER_TOKENS, role: 'tracker', helper: 'tracker' }), timeoutMs, timer);
@@ -73,7 +88,9 @@ export function createTracker({ callModel, grammar, meters = () => '', chat = ()
             const lines = readAnswer(answer);
             if (lines === null) return await failed('unreadable', 'its answer held no change lines');
             note(lines.length ? 'lines' : 'nothing', { ...at, lines: lines.length, tokens: estimateTokens(prompt) });
-            return lines.length ? await reply.capture(lines.join('\n'), at, { assist: true, tracker: true }) ?? null : null;
+            const saved = lines.length ? await reply.capture(lines.join('\n'), at, { assist: true, tracker: true }) ?? null : null;
+            if (saved?.dropped || !choicesMissing(input.grammar, [...written, ...lines])) return saved;
+            return await askChoices(reply, at, input) ?? saved;
         } catch (error) {
             done.delete(key);
             note('failed', { ...at, message: error?.message ?? String(error) });
