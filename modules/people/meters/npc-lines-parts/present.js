@@ -13,6 +13,7 @@ import { makeNpcId, inferNpcIdentityKind, isInterimNpcLabel, isRoleDescriptionLa
 import { stubRecord } from './derived.js';
 import { knownPerson } from './stub.js';
 import { personNamed } from './names.js';
+import { MOUNT_MARK, mountNamed } from './mount-name.js';
 
 export const ARRIVE_COMMAND = 'npc.arrive';
 const NEW_PER_REPLY = 4;   // the `+ npc` stubs' four a reply (./stub.js STUBS_PER_REPLY), shared with them
@@ -73,7 +74,9 @@ export function createArrivals({ hooks = {}, linesMode, baseline, castFirst }) {
         const npcs = view?.state?.domains?.people?.npcs;
         let players = [];
         try { players = (hooks.playerNames?.() ?? []).map(labelKey).filter(Boolean); } catch { /* no names known */ }
-        const open = name => looksNamed(name) && !ofFaction(view, name) && !isToken(name) && !players.includes(labelKey(name)) && personNamed(isObject(npcs) ? npcs : {}, name) === null;
+        // (rule mark mountNoNpc) a mount brought into the scene by its name is no person.
+        const mounts = info.rules?.includes(MOUNT_MARK) ? view?.state?.domains?.scene?.mounts : null;
+        const open = name => looksNamed(name) && !mountNamed(mounts, name) && !ofFaction(view, name) && !isToken(name) && !players.includes(labelKey(name)) && personNamed(isObject(npcs) ? npcs : {}, name) === null;
         const { present, givers } = arrivals(view, info.receipts);
         const payload = { present: present.filter(open), givers: givers.filter(open), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}), ...(info.rules?.includes('packForms') ? { packForms: true } : {}), ...(info.rules?.includes('npcRoom') ? { npcRoom: true } : {}) };
         return payload.present.length || payload.givers.length ? { commands: [{ type: ARRIVE_COMMAND, payload }] } : undefined;

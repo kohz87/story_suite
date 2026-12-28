@@ -359,4 +359,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 28 Dec) `~ npc Name | feeling: down | energy: up | control: down | why: …` moves the mood's axes from where they are; a mood word only pulls toward it
     // (NPC State npc-lines-parts/mood-line.js). Static: an older reply's word sets all three.
     moodMoves: () => false,
+    // (owner, 28 Dec) a line about someone with no record, whose name one of the party's mounts has, makes nobody and is no Problem
+    // (NPC State npc-lines-parts/mount-name.js). Static: an older reply's `+ npc` still makes a person.
+    mountNoNpc: () => false,
 });

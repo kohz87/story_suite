@@ -174,6 +174,7 @@
   "tests/modules/time/tracker/time-join-equal.test.js": "Tests that a stretch and a clock time on one line equal the two lines, live and after every kind of replay.",
   "tests/modules/time/tracker/time-join.test.js": "Tests a stretch and a clock time on one time line: the forms, the timeJoin rule mark, the longest jump and replay.",
   "modules/people/meters/npc-meters-prompt-parts/mood-line.js": "Builds the line that tells the story model the moods of the people in the scene and how to play them.",
+  "modules/people/meters/npc-lines-parts/mount-name.js": "Passes over the lines about a person whose name is one of the party's mounts, so a horse gets no dossier.",
   "modules/people/meters/npc-lines-parts/mood-line.js": "Applies the mood part of a ~ npc line: moves the axes it names on top of the mood they have.",
   "modules/people/meters/npc-mood-parts/mood-state.js": "Turns a mood's three axes into one mood with a strength, and its cause into a plain reason.",
   "modules/people/meters/npc-mood-parts/mood-move.js": "Moves a mood's axes by the size of a moment, on top of what is left of the mood.",

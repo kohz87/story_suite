@@ -18,6 +18,7 @@ import { TWINS_COMMAND, withTwinSteps } from '../npc-lines-parts/twins.js';
 import { seedCastBond } from './cast-bond.js';
 import { REFILL_COMMAND, createCastRefill } from '../npc-lines-parts/cast-refill.js';
 import { withMemories, memoryLine } from '../npc-lines-parts/memory.js';
+import { pastMounts } from '../npc-lines-parts/mount-name.js';
 import { secretLine } from '../npc-lines-parts/secret.js';
 import { isDiedLine, diedLine } from '../npc-lines-parts/death.js';
 import { toNamesake } from '../npc-lines-parts/which.js';
@@ -91,10 +92,10 @@ export function createNpcPart(hooks = {}) {
         const out = twins.afterCapture(view, info);
         return fills.length ? { ...out, commands: [...fills, ...(out?.commands ?? [])] } : out;
     };
-    const captureLine = folded(withMemories(withStubs(built.captureLine, { hooks, linesMode, baseline, note, castFirst }), { linesMode, date, note }));
+    const captureLine = folded(pastMounts(withMemories(withStubs(built.captureLine, { hooks, linesMode, baseline, note, castFirst }), { linesMode, date, note }), linesMode));
     // `~ memory` and `~ reveal` (NSD8, NSD12): only in lines mode; untaught until N7 (grammar '', heads only). Off, a line of either is refused and changes nothing.
     const onlyLines = (name, apply) => folded((ctx, line = {}) => (linesMode(ctx) ? apply(ctx, line) : ctx.fail('REFUSED', `${name} lines are not on.`)));
-    const memoryApply = onlyLines('~ memory', (ctx, line) => memoryLine(ctx, line, { date, castFirst }));
+    const memoryApply = onlyLines('~ memory', pastMounts((ctx, line) => memoryLine(ctx, line, { date, castFirst }), linesMode));
     const secretApply = onlyLines('~ reveal', (ctx, line) => secretLine(ctx, line, { identifyIn, rulesFor, run, call, hooks, defs: () => defsFrom(storedSettings()), castFirst }));
     // The host sends every line of the module to the one apply of the `npc` kind: `~ memory` and `~ reveal` go to their own, the rest to the change line.
     // A death line (NSD13, `~ npc Name | died | how: …`) is its own op, in lines mode only; off, it is an ordinary `~ npc` line, byte for byte.

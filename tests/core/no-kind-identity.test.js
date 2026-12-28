@@ -48,7 +48,7 @@
 // And for the rule mark `yearsOld` of 24 Dec (two lines of the mark list), by script in place.
 // And for the rule mark `descLong` of 24 Dec (two lines of the mark list), by script in place.
 // And for the rule marks `bodyKept` and `mountRoom` of 25 Dec (four lines of the mark list), by script in place.
-// And for the rule marks `dayRest`, `stubFills`, `gateBands` and `moodMoves` of 28 Dec (eight lines of the mark list), by script in place.
+// And for the rule marks `dayRest`, `stubFills`, `gateBands`, `moodMoves` and `mountNoNpc` of 28 Dec (ten lines of the mark list), by script in place.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
