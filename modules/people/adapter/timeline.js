@@ -224,7 +224,7 @@ export function createTimelinePart(session, deps) {
         context: {
             // Nothing about meters while Delta is off; otherwise the same line until the settings change.
             static: () => (enabled() ? part.context.static() : ''),
-            tail: view => (enabled() ? part.context.tail(view) : { lines: [], optional: [] }),
+            tail: (view, room) => (enabled() ? part.context.tail(view, room) : { lines: [], optional: [] }),
             budget: part.context.budget,
         },
         settings: {

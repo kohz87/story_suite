@@ -82,3 +82,13 @@ test('trust and mood on one line: the axes it names are the mood, the trust drop
     assert.deepEqual(axes(recordOf(s).mood), [-2, 0, 0]);
     assert.ok(recordOf(s).meters.trust < dossiers().npc_oren.relationship.trust);
 });
+
+test('the moods line asks for its own room only, so it neither lets one more secret in nor pushes one out', async () => {
+    const s = await start();
+    const tail = room => s.host.registry.module('npc-state-delta').context.tail({ state: s.host.head(), chat: { length: s.host.ctx.chat.length } }, room);
+    assert.equal(tail({ extra: 1000 }).extra, undefined, 'no mood, no room asked');
+    await s.say(['~ npc Oren | feeling: down | impact: meaningful | why: you hid the letter']);
+    const line = tail({ extra: 1000 }).lines.find(text => String(text).startsWith('Moods now: '));
+    assert.equal(tail({ extra: 1000 }).extra, Math.ceil(line.length / 4) + 1);
+    assert.equal(tail({ extra: 0 }).extra, undefined, 'none left: none asked');
+});

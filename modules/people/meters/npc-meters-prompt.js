@@ -7,6 +7,7 @@ import { shownEntries, unsaidWhich } from './npc-meters-prompt-parts/shown-names
 import { gateCue } from './npc-meters-gate.js';
 import { readEvent } from './npc-meters-pacing.js';
 import { moodLine } from './npc-meters-prompt-parts/mood-line.js';
+import { estimateTokens } from '../../atlas/relevance.js';
 import { feelingLine, feelingPart, feelingWord } from './npc-meters-prompt-parts/feeling-words.js';
 import { linesMeterText } from './npc-meters-prompt-parts/lines-text.js';
 import { notesTail } from '../notes/npc-notes-kinds.js';
@@ -111,7 +112,7 @@ export function createNpcPrompt({
      * first, so the host's budget drops the farthest first).
      * A pack's gated secrets: the next closed one as not yet told, an open one as may come out; while the Director asks for secrets (and its notebook's lines), see directed-secrets.js.
      */
-    function tail(view) {
+    function tail(view, room = {}) {
         const state = view?.state;
         const { npcs } = sliceOf(state);
         const settings = storedSettings();
@@ -272,7 +273,7 @@ export function createNpcPrompt({
         // Companions who did not move lately come after them, so the host's trim drops that line before the not-yet-told line and the notes.
         const company = along.length ? [feelingLine(along, moved.length > 0)] : [];
         const which = unsaidWhich([...lines, ...told.slice(0, 1), ...notes, ...company, ...felt.kept, ...optional], state?.domains?.people, () => call(hooks.sentText, ''));
-        return { lines: [...which, ...lines, ...told.slice(0, 1), ...notes, ...company, ...cue, ...felt.kept.map(text => ({ text, keep: true }))], optional };
+        return { lines: [...which, ...lines, ...told.slice(0, 1), ...notes, ...company, ...cue, ...felt.kept.map(text => ({ text, keep: true }))], optional, ...(moods && room?.extra > 0 ? { extra: Math.min(room.extra, estimateTokens(moods) + 1) } : {}) };
     }
 
     /**
