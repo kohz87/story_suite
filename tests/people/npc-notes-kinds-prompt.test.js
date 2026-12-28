@@ -94,7 +94,7 @@ test('notes tail: under a tight tail budget (the run\'s 550 tokens, here 60 with
     assert.ok(CUE.test(built.tailText.split('\n').find(line => CUE.test(line)) ?? ''), built.tailText);
     const ours = built.parts.find(part => part.module === MODULE_ID && part.place === 'tail');
     assert.match(ours.text, /Whenever anything changed/);
-    assert.ok(!/NPC meters now/.test(ours.text), 'the ordinary line was dropped, the kept cue stayed');
+    assert.ok(!/How they feel about/.test(ours.text), 'the ordinary line was dropped, the kept cue stayed');
 });
 
 test('notes tail: tailBudget 550, nobody present, a crowded section: the other module\'s kept line wins, the cue is kept when it fits after it, the tail is under budget', async () => {

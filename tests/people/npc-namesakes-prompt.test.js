@@ -70,8 +70,8 @@ test('the meter lines of the tail name each namesake by nickname', async () => {
     h.reply('Later.', '~ npc Old Tom | trust: +5');
     h.reply('Later.', '~ npc the gate guard | trust: +2');
     const sent = plain(h.def.context.tail(h.view()).lines).join('\n');
-    assert.match(sent, /Guard "Old Tom" trust/);
-    assert.match(sent, /Guard "the gate guard" trust/);
+    assert.match(sent, /Guard "Old Tom": /);
+    assert.match(sent, /Guard "the gate guard": /);
 });
 
 test('the tail says the line itself, once, only when neither the dossier text nor the one-pass context is sent with it', async () => {

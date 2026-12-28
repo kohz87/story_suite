@@ -7,6 +7,7 @@ import { shownEntries, unsaidWhich } from './npc-meters-prompt-parts/shown-names
 import { gateCue } from './npc-meters-gate.js';
 import { readEvent } from './npc-meters-pacing.js';
 import { moodWord, normalizeMood, storedMoodWord } from './npc-mood.js';
+import { feelingLine, feelingPart, feelingWord } from './npc-meters-prompt-parts/feeling-words.js';
 import { linesMeterText } from './npc-meters-prompt-parts/lines-text.js';
 import { notesTail } from '../notes/npc-notes-kinds.js';
 import { gateOpen, nextSecret } from './npc-meters-secrets-parts/revealable.js';
@@ -167,10 +168,11 @@ export function createNpcPrompt({
                 const parts = defs.map(def => {
                     const stage = record.stages?.[def.id];
                     const value = meterValue(record, def);
-                    return `${def.id} ${bandWord(def.bands, value) || value}${stage ? ` (${stage})` : ''}`;
+                    const word = feelingWord(def.id, value) ?? `${def.id} ${bandWord(def.bands, value) || value}`;
+                    return stage ? `${word || `${def.id} neutral`} (${stage})` : word;
                 });
                 const rank = record.rank !== undefined ? rungsFor(settings, setupFor(asked.name, asked.labels)).find(step => step.key === record.rank)?.name : null;
-                (recent ? moved : along).push(`${record.name}${rank ? ` (${rank})` : ''} ${parts.join(', ')}`);
+                (recent ? moved : along).push(feelingPart(`${record.name}${rank ? ` (${rank})` : ''}`, parts));
             }
             const person = book ? owners.ownerOf(npcs, key)?.id : null;
             if (person) keyOf.set(person, key);
@@ -239,7 +241,7 @@ export function createNpcPrompt({
             if (dossier && typeof dossier.name === 'string' && !metered.has(person) && hereUnmetered(person, dossier)) madeKnown(dossier, person, 0);
         }
         const lines = [];
-        if (moved.length) lines.push(`NPC meters now: ${moved.join('; ')}.`);
+        if (moved.length) lines.push(feelingLine(moved));
         hidden.sort((a, b) => a.distance - b.distance || a.order - b.order);
         // The wording rides on the nearest note (the host drops the farthest first, so it stays while any note does).
         const said = (list, once) => list.map((line, i) => (i ? line : `${once}\n${line}`));
@@ -273,7 +275,7 @@ export function createNpcPrompt({
         optional.push(...felt.rest);
         // The required not-yet-told line comes before the opened notes: the host drops unpinned required lines from the end, so older opened notes go first (review 26 Nov).
         // Companions who did not move lately come after them, so the host's trim drops that line before the not-yet-told line and the notes.
-        const company = along.length ? [`NPC meters now: ${along.join('; ')}.`] : [];
+        const company = along.length ? [feelingLine(along, moved.length > 0)] : [];
         const which = unsaidWhich([...lines, ...told.slice(0, 1), ...notes, ...company, ...felt.kept, ...optional], state?.domains?.people, () => call(hooks.sentText, ''));
         return { lines: [...which, ...lines, ...told.slice(0, 1), ...notes, ...company, ...cue, ...felt.kept.map(text => ({ text, keep: true }))], optional };
     }

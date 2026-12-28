@@ -261,7 +261,7 @@ test('secrets: "What\'s sent" shows a locked note as "1 hidden note" (redactSent
     const shown = h.def.hooks.redactSent(text);
     assert.equal(shown.includes(SECRET) || shown.includes(SECRET_TWO), false);
     assert.equal(shown.split('\n').filter(line => line === 'Mira: 1 hidden note').length, 2);
-    assert.match(shown, /^NPC meters now: Mira /m, 'the meter line is untouched');
+    assert.match(shown, /^How they feel about \{\{user\}\} now: Mira: /m, 'the meter line is untouched');
     h.reply('Trusted.', '~ npc Mira | trust: +10');
     const after = h.def.hooks.redactSent(assemble({ registry: h.registry, view: h.view(), settings: { tailBudget: 1500 } }).parts.find(item => item.module === MODULE_ID && item.place === 'tail').text);
     assert.ok(after.includes(KNOWN(SECRET)), 'an opened note is shown as sent');
@@ -277,6 +277,6 @@ test('secrets: NPCs with no notes get exactly the tail they had before (no hidde
     h.delta.records.npc_mira.present = false;
     const tail = h.def.context.tail(h.view());
     assert.deepEqual(noCue(tail.optional), []);
-    assert.match(plain(tail.lines)[0], /^NPC meters now: Oren /);
+    assert.match(plain(tail.lines)[0], /^How they feel about \{\{user\}\} now: Oren: /);
     assert.equal(plain(tail.lines).length, 1);
 });

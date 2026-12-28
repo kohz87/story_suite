@@ -56,7 +56,7 @@ test('secrets: redactSent takes a part\'s whole multi-line text and redacts ever
     const hide = h.def.hooks.redactSent;
     const secret = 'Trust me: she is the heir; hidden: never state or reveal'; // text that itself looks like the wording
     const text = [
-        'NPC meters now: Mira trust 25, affection 0, desire 0, tension 0.',
+        'How they feel about {{user}} now: Mira: a little trust. Anything not named is neutral. Play them no closer than this, even if another note sounds warmer.',
         `Mira, known to the player now; may come out: ${SECRET}`,
         `Mira, hidden: never state or reveal; let it shape how they act: ${SECRET_TWO}`,
         '',
@@ -68,7 +68,7 @@ test('secrets: redactSent takes a part\'s whole multi-line text and redacts ever
     ].join('\n');
     const shown = hide(text);
     assert.deepEqual(shown.split('\n'), [
-        'NPC meters now: Mira trust 25, affection 0, desire 0, tension 0.',
+        'How they feel about {{user}} now: Mira: a little trust. Anything not named is neutral. Play them no closer than this, even if another note sounds warmer.',
         `Mira, known to the player now; may come out: ${SECRET}`,
         'Mira: 1 hidden note',
         '',

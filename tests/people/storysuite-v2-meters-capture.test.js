@@ -179,7 +179,7 @@ test('the tail: present NPCs\' meters when they moved lately or travel with the 
     const h = await host({ settings: { stages: STAGES } });
     assert.deepEqual(plain(h.def.context.tail(h.view()).lines), []);
     h.reply('Warm.', '~ npc Mira | trust: +12\n~ npc Oren | tension: +3');
-    assert.deepEqual(plain(h.def.context.tail(h.view()).lines), ['NPC meters now: Mira trust 22 (Friend), affection 0, desire 0, tension 0.'], 'Oren is not present');
+    assert.deepEqual(plain(h.def.context.tail(h.view()).lines), ['How they feel about {{user}} now: Mira: a little trust (Friend). Anything not named is neutral. Play them no closer than this, even if another note sounds warmer.'], 'Oren is not present');
     h.reply('Quiet.');
     h.reply('Quiet.');
     assert.deepEqual(plain(h.def.context.tail(h.view()).lines), [], 'not once the change is a few replies old');
@@ -188,7 +188,7 @@ test('the tail: present NPCs\' meters when they moved lately or travel with the 
     const state = structuredClone(view.state);
     const mira = Object.keys(state.domains.people.npcs).find(id => state.domains.people.npcs[id].name === 'Mira');
     state.domains.people.npcs[mira].withYou = true;
-    assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), ['NPC meters now: Mira trust 22 (Friend), affection 0, desire 0, tension 0.'], 'a companion is always shown');
+    assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), ['How they feel about {{user}} now: Mira: a little trust (Friend). Anything not named is neutral. Play them no closer than this, even if another note sounds warmer.'], 'a companion is always shown');
     delete state.domains.people.npcs[mira].withYou;
     assert.deepEqual(plain(h.def.context.tail({ ...view, state }).lines), [], 'one who has left the party is not');
 });
@@ -203,7 +203,7 @@ test('the tail: a companion is shown with mood and pull off too, after the lines
     const mira = Object.keys(state.domains.people.npcs).find(id => state.domains.people.npcs[id].name === 'Mira');
     state.domains.people.npcs[mira].withYou = true;
     const lines = plain(h.def.context.tail({ ...view, state }).lines);
-    assert.deepEqual(lines, ['NPC meters now: Mira trust 22 (Friend), affection 0, desire 0, tension 0.'], 'the dossier mark needs no feature');
+    assert.deepEqual(lines, ['How they feel about {{user}} now: Mira: a little trust (Friend). Anything not named is neutral. Play them no closer than this, even if another note sounds warmer.'], 'the dossier mark needs no feature');
 });
 
 // ---- stages ----

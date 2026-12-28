@@ -217,7 +217,7 @@ test('standalone: with Story Block alone, a pack\'s meter preset gives a dating 
     await s.say(['~ npc Mira | regard: +15 | trust: +15']);
     await s.say(['~ npc Mira | regard: +10']);
     assert.equal(s.npc('Mira').rank, 'Crush');
-    assert.ok(s.def.context.tail(s.view()).lines[0].includes('Mira (Crush) trust 25, affection 0, desire 0, tension 0, regard fond, nerves 50'), JSON.stringify(s.def.context.tail(s.view())));
+    assert.ok(s.def.context.tail(s.view()).lines[0].includes('Mira (Crush): a little trust, regard fond, nerves 50'), JSON.stringify(s.def.context.tail(s.view())));
     for (let i = 0; i < 3; i += 1) await s.say(['~ npc Mira | regard: +15']);
     assert.equal(s.npc('Mira').rank, 'Sweetheart', 'a pack stage needs no milestone: its needs alone');
     assert.match(lastReceipt(s, 'capture.npc').summary, /Mira: now Sweetheart \(They hold your hand on the way home\)/, 'the pack stage\'s line is told');

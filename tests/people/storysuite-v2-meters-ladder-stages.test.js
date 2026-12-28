@@ -169,7 +169,7 @@ test('custom meters: the rule line goes in the static part only while presets an
     // (SOAKPEOPLE F20) a meter the rule line names is also in the paragraph's list of meters to name; otherwise the paragraph is the same.
     assert.equal(on.startsWith(off.slice(0, -1).replace('(trust, affection, desire, tension)', '(trust, affection, desire, tension, loyalty)')), true, 'the rule line is added at the end');
     const state = { domains: { people: { v: 1, order: [], npcs: {}, bonds: { problems: [], npcs: { npc_mira: { name: 'Mira', meters: { trust: 5, affection: 0, desire: 0, tension: 0, loyalty: 61 }, stages: {}, unlocked: [], turn: { reply: 2, from: {} } } } } } } };
-    assert.deepEqual(make(true).context.tail({ state, chat: { length: 3 } }).lines.filter(line => typeof line === 'string'), ['NPC meters now: Mira trust 5, affection 0, desire 0, tension 0, loyalty devoted.']);
+    assert.deepEqual(make(true).context.tail({ state, chat: { length: 3 } }).lines.filter(line => typeof line === 'string'), ['How they feel about {{user}} now: Mira: loyalty devoted. Anything not named is neutral. Play them no closer than this, even if another note sounds warmer.']);
     assert.deepEqual(parseBands('doubtful 25, steady <= 60, devoted, 2bad, steady 99').map(band => [band.upTo, band.word]), [[25, 'doubtful'], [60, 'steady'], [99, 'steady'], [null, 'devoted']]);
     assert.equal(bandWord(parseBands('low 10, high'), 10), 'low');
     assert.equal(bandWord(parseBands('low 10, high'), 11), 'high');
