@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Models: a new Tracking connection can write the people notes, inner chatter and choices after each reply, so the story model only writes the story; off until you switch it on.
 - Arsveil-Type0 0.1.34: the marsh opening starts you at the Fowlers' Camp, now on the map a short walk east of Marshledger, not in the town; make the card again to use it.
 - Arsveil-Type0 0.1.33: the marsh opening is less than half as long, so play starts sooner; make the card again to use it.
 - Arsveil-Type0 0.1.32: the great storylines of Arsveil are back without set dates; each starts when the world gives it a cause, and local trouble waits until you are near.

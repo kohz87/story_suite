@@ -5,6 +5,8 @@
 import { extractBlock } from '../capture.js';
 import { CUT_MARK, hiddenPairs } from '../capture/blocks.js';
 import { mapContent } from './text.js';
+import { isTrackedLine } from '../tracker/kinds.js';
+import { trackerOn } from '../tracker/switch.js';
 
 /** How many of the newest replies keep their block. */
 export const KEEP_REPLIES = 2;
@@ -20,7 +22,9 @@ export function keptLines(text) {
 
 // The narrator's own lines in one text, written back as a bare block after its stripped story; '' when it has none.
 function keptBlock(text) {
-    const lines = keptLines(text).join('\n');
+    // (a separate model keeps the people notes: the narrator is not shown such lines, or it goes on writing them)
+    const own = trackerOn();
+    const lines = keptLines(text).filter(line => !own || !isTrackedLine(line)).join('\n');
     return lines ? `\n\n<Changes>\n${lines}\n</Changes>` : '';
 }
 

@@ -3,6 +3,7 @@
    asks whether a reply names someone. Split unchanged from runtime-scan.js behind the same rt/deps helpers. */
 
 import { chatContext as getContext } from './runtime-scan-helpers.js';
+import { trackerOn } from '../../../core/tracker/switch.js';
 import { autoScanDue as autoScanDueAfterReply, replyMayChangeDossiers, replyScanned } from './scan-context.js';
 import { currentExchangeBodies } from '../transcript/transcript.js';
 import { markLiveReply, memoryFactsOn } from '../memory/memory-fact-marks.js';
@@ -81,7 +82,7 @@ export function createAssistantHandlerPart(rt, deps, helpers) {
         // A complete capture block is a scan already paid for, so it merges whatever Scan every says.
         // ONEPASSMISS-1: a hosted missing-capture marker and a paid-for block both own this reply, irrespective of cadence.
         const captureDue = replay ? Boolean((e => e?.parsed || e?.fallbackParsed)(captureJournalEntry(replay, getContext().chat || [], messageId)))
-            : narrationCaptureEnabled(settings) && narrationCaptures.has(narrationCaptureKey(eventChatKey, messageId));
+            : !trackerOn() && narrationCaptureEnabled(settings) && narrationCaptures.has(narrationCaptureKey(eventChatKey, messageId));
         const scanExpected = autoScanDue || captureDue;
         // Receipt state belongs to this assistant even if scanning fails, skips or is busy.
         // A successful scan coalesces its changes into this same owned boundary.

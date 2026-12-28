@@ -93,7 +93,7 @@ export const SETTINGS_SHAPE = {
   },
   connections: [
     {
-      id: { $enum: ['story', 'quick', 'background'] },
+      id: { $enum: ['story', 'quick', 'background', 'tracker'] },
       name: T.STRING,
       desc: T.STRING,
       choice: T.STRING,

@@ -54,9 +54,9 @@ describe('buildSettings', () => {
     assert.equal(buildSettings().sections.some(s => s.id === 'rpg'), false);
   });
 
-  it('three connections: Story read-only, Quick helpers and Background pick one', () => {
+  it('four connections: Story read-only, Quick helpers, Background and Tracking pick one', () => {
     const { connections } = buildSettings();
-    assert.deepEqual(connections.map(c => [c.id, c.readOnly]), [['story', true], ['quick', false], ['background', false]]);
+    assert.deepEqual(connections.map(c => [c.id, c.readOnly]), [['story', true], ['quick', false], ['background', false], ['tracker', false]]);
     assert.equal(connections[1].usedFor.length, 4);
     assert.equal(connections[2].usedFor.length, 5);
   });

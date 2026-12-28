@@ -8,6 +8,8 @@ const ADDS = new Set(['item', 'coin', 'coins', 'money', 'gold', 'xp', 'exp', 'le
 const NEVER = new Set(['coin', 'coins', 'money', 'gold', 'xp', 'exp', 'level', 'reward', 'buy', 'sell', 'craft', 'grant']);
 // Labels that add value whatever the kind (a heal restores HP; a reward or price names coin).
 const VALUE_LABELS = ['heal', 'reward', 'price', 'pay', 'paid', 'xp', 'gold', 'coin', 'coins'];
+// What a late line may still add: someone here, a new person, a turning point between people.
+const LATE_ADDS = new Set(['present', 'npc', 'milestone']);
 // An item name that is money ("30 gold", "a pouch of coins"): never an extractor's hand-over after send.
 const MONEY_WORD = /\b(?:coins?|gold|silver|copper|pennies|penny|crowns?|marks?|bits?|money|wallet|purse)\b/i;
 
@@ -27,7 +29,7 @@ export function refusedWhy(line, allow, { late = false, repair = false } = {}) {
     if (op === '?' && !(repair && !late && kind === 'choice')) return 'the safety net never asks for rolls';
     if (labels.some(label => VALUE_LABELS.includes(label) && !(own && kind === 'coin' && !['reward', 'heal', 'xp'].includes(label)))) return 'the safety net never heals or pays';
     if (late) {
-        if (op === '+' && kind !== 'present') return 'a line read after you sent never adds anything';
+        if (op === '+' && !LATE_ADDS.has(kind)) return 'a line read after you sent never adds anything';
         if (kind === 'quest' && op === '-') return 'a turn-in read after you sent is left to the next reply';
         if (kind === 'item' && MONEY_WORD.test(String(line?.name ?? ''))) return 'a line read after you sent never moves coin';
     }

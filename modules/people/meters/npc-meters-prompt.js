@@ -13,6 +13,7 @@ import { gateOpen, nextSecret } from './npc-meters-secrets-parts/revealable.js';
 import { directedBy, KEEP_BACK, listedSecret, openRows } from './npc-meters-prompt-parts/directed-secrets.js';
 import { presentIn } from './npc-meters-secrets-parts/open-list.js';
 import { isTerminalNpcDeath } from '../core/terminal-lifecycle.js';
+import { trackerOn } from '../../../core/tracker/switch.js';
 
 // Companions shown with their meters though nothing moved lately (each about 20 tokens), at most.
 const COMPANIONS_SHOWN = 4;
@@ -268,7 +269,7 @@ export function createNpcPrompt({
         // host's one cap after Story Director's and Story Block's own, which come earlier in tail order and keep theirs; over the cap a line is
         // an ordinary one, so these lines never displace another module's kept or pinned line.
         const felt = featureOn(FEATURE_MOOD_PULL) ? moodPullLines(shown, here) : { kept: [], rest: [] };
-        const cue = featureOn(FEATURE_NOTES) ? [{ text: CHANGES_CUE, keep: true }] : [];
+        const cue = featureOn(FEATURE_NOTES) && !trackerOn() ? [{ text: CHANGES_CUE, keep: true }] : [];
         optional.push(...felt.rest);
         // The required not-yet-told line comes before the opened notes: the host drops unpinned required lines from the end, so older opened notes go first (review 26 Nov).
         // Companions who did not move lately come after them, so the host's trim drops that line before the not-yet-told line and the notes.

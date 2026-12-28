@@ -52,7 +52,7 @@
 .sfoot{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--su-line2);font:700 12.5px var(--su-font);color:var(--su-soft);background:none;border-left:0;border-right:0;border-bottom:0;cursor:pointer;width:100%;text-align:left}
 .sfoot .mb2{flex:1;max-width:240px;height:6px;border-radius:3px;background:var(--su-tint);overflow:hidden}.sfoot .mb2 b{display:block;height:100%;border-radius:3px}
 .sfoot b.v{color:var(--su-text)}
-.conn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.conn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cn{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:var(--su-tint)}
 .cn b{font:800 14px var(--su-font)}.cn small{font-size:12px;color:var(--su-soft);line-height:1.35}
 .cn .sel2{min-width:0;width:100%}

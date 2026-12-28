@@ -2,7 +2,7 @@
 
 import { MAX_CHANGE_LINES } from './limits.js';
 
-export const HOST_SETTINGS_DEFAULTS = Object.freeze({ tailBudget: 1500, contextShare: 40, maxChangeLines: MAX_CHANGE_LINES, callQueue: true, keepRecentBlocks: true, font: 'nunito', textSize: '100', sendPending: true, quickConnection: '', backgroundConnection: '', sealHistory: true });
+export const HOST_SETTINGS_DEFAULTS = Object.freeze({ tailBudget: 1500, contextShare: 40, maxChangeLines: MAX_CHANGE_LINES, callQueue: true, keepRecentBlocks: true, font: 'nunito', textSize: '100', sendPending: true, quickConnection: '', backgroundConnection: '', trackerOn: false, trackerConnection: '', sealHistory: true });
 export const HOST_SETTINGS_SCHEMA = Object.freeze({
     tailBudget: Object.freeze({
         type: 'int', min: 100, max: 20000, label: 'Notes per reply (tokens)',
@@ -38,6 +38,15 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
     backgroundConnection: Object.freeze({
         type: 'profile', label: 'Background connection',
         help: 'The connection for work no reply waits on: arc plans and the NPC State scan. Same as chat: the chat\'s connection.',
+    }),
+    // A separate model keeps the people notes (core/tracker/, modules/assist/tracker.js).
+    trackerOn: Object.freeze({
+        type: 'bool', label: 'A separate model keeps the people notes',
+        help: 'After each reply the Tracking connection writes the NPC State notes, inner chatter and choices, and the story model is no longer asked for them. One extra model call per reply. Off by default.',
+    }),
+    trackerConnection: Object.freeze({
+        type: 'profile', label: 'Tracking connection',
+        help: 'The connection that keeps the people notes when that switch is on. Same as chat: the chat\'s connection.',
     }),
     // Story Suite's look: the font and the text size, for every Story Suite screen.
     font: Object.freeze({

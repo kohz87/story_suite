@@ -3,6 +3,8 @@
 // the generation interceptor, and the history stripped of hidden blocks. `createPromptBuild(s, deps)` is given the turn's state
 // holder `s` and the turn parts it uses; it never imports turn.js.
 
+import { trackerOn } from '../tracker/switch.js';
+import { TRACKER_WAIT_MS } from '../turn-parts/waits.js';
 import { extractBlock, hasHidden, stripBlock } from '../capture.js';
 import { HOST_MODULE } from '../registry.js';
 import { assemble, contextNotice, estimateTokens } from '../prompt.js';
@@ -291,7 +293,7 @@ export function createPromptBuild(s, deps) {
         // The feature switched on a moment ago: its code is waited for (no pass over the chat; onChatChanged did that).
         if (typeof prepare === 'function') { try { const waiting = prepare({ scan: false }); if (waiting) await within(waiting, PREPARE_WAIT_MS); } catch { /* the loader reports its own failure */ } }
         // The safety net still reading the last reply: waited for briefly, so its lines are in this prompt.
-        if (s.assistPending) await within(s.assistPending, ASSIST_WAIT_MS);
+        if (s.assistPending) await within(s.assistPending, trackerOn() ? TRACKER_WAIT_MS : ASSIST_WAIT_MS);
         markBusy();
         if (Number.isFinite(Number(contextSize)) && Number(contextSize) > 0) s.lastSize = Number(contextSize);
         // B-b2-timeline-r2-1: never a dry run (SillyTavern runs interceptors only for real generations).

@@ -3,11 +3,13 @@
 // state holder `s` and the turn parts it calls (the capture flow's functions, the session's problem / trySave / planAgain); it never
 // imports turn.js.
 
-import { blankOpen, extractBlock, hideBlock, markOff } from '../capture.js';
+import { assistSections, blankOpen, extractBlock, hideBlock, markOff } from '../capture.js';
 import { replacedProofs, reusePlan } from '../evidence.js';
 import { readRecord } from '../persist.js';
 import { heldForMessage as heldInteraction } from '../interaction/held.js';
 import { logSceneReread, sceneBeforeReread } from './reread-scene.js';
+import { isTrackedLine } from '../tracker/kinds.js';
+import { trackerOn } from '../tracker/switch.js';
 
 export function createReread(s, deps) {
     const { ctx, metadata = () => ctx?.chatMetadata, store, events, timeline, refusal, changeHeads, readBlock, strayProblems, capped, lateLines, assistRoom, nowLines, heldInReply, storySeeds, afterCapture, captureEach, stepSeeds, withCaps, isPrelude, LATE, NOW, planAgain, outdatedOn, problem, openReceipts, trySave } = deps;
@@ -149,7 +151,10 @@ export function createReread(s, deps) {
         events?.emit('head', { index: store.headIndex(), reason: 'reread' });
         events?.emit('turn', { index, type: 'reread', receipts, steps: steps.map(step => step.receipt), problems, told: [] });
         // The head reply, when it still has no block, asks for its repair (once: the hook skips a reply that already holds a stored repair), or is told as a Problem. An older reply never calls: its answer could not be used.
-        if ((block === null || blankOpen(mes)) && index === store.headIndex()) { try { s.afterReply?.(index, 'reread', message, [], true); } catch { /* each hook is already guarded */ } }
+        // With a separate model keeping the people notes, a head reply that holds none of its lines (its call failed) asks again too.
+        const missing = block === null || blankOpen(mes);
+        const untracked = trackerOn() && ![...String(block ?? '').split('\n'), ...assistSections(String(message.mes ?? '')).now].some(isTrackedLine);
+        if ((missing || untracked) && index === store.headIndex()) { try { s.afterReply?.(index, 'reread', message, [], missing); } catch { /* each hook is already guarded */ } }
         return { ok: true, receipts, steps: steps.map(step => step.receipt), problems };
     }
 

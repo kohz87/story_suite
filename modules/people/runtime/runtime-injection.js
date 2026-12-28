@@ -15,6 +15,7 @@ import { injectDepthOf, getSettings, effectiveCustomFieldNames, rpgIsOn } from '
 import { narrationCaptureEnabled, replayScope } from '../calls/runtime-scan-helpers.js';
 import { peoplePrompts } from '../prompt-texts.js';
 import { pageHandles } from './handles.js';
+import { bindTracker, trackerOn } from '../../../core/tracker/switch.js';
 
 // The text an injection is built from is read in one read scope (adapter/list-memo.js): the build only reads, so every dossier and meter
 // lookup in it shares one people list instead of building it again per lookup. Without the hosted adapter it runs as it is.
@@ -87,16 +88,31 @@ export function createInjectionPart(rt, deps) {
 
     // The one-pass lines a reply carries: the rules (when armed or kept for a swipe) and the context (armed only), with the note options they
     // were asked with. Hosted only; without Story Block nothing is asked for. Pure: updateInjection sends these, "What's sent" shows them.
-    function captureParts(state, settings, { armed, rulesSent, namedNpcIds }) {
+    // `tracker`: asked for the separate tracking model; while that is on, the narrator's own prompt carries neither part.
+    function captureParts(state, settings, { armed, rulesSent, namedNpcIds, tracker = false }) {
         if (!armed && !rulesSent) return { rules: '', context: '', noteOptions: {} };
         // (v2 hidden notes) The one-pass lines are asked for layered notes (with the rules, byte-identical each reply) and for
         // the story events of present people's locked notes (with the context); the list is kept for the reply that carries it.
         const noteOptions = hostedNotePromptOptions(state, settings);
+        if (trackerOn() && !tracker) return { rules: '', context: '', noteOptions };
         const built = adapterMeters()
-            ? buildLinesParts({ ...noteOptions, moodWord: true, levelOn: rpgIsOn(), existingNpcs: state.npcs || [], turn: state.turn, dormantAfter: settings.staleArchiveAfter, namedNpcIds, present: presentNames(state, namedNpcIds) })
+            ? buildLinesParts({ ...noteOptions, moodWord: true, levelOn: rpgIsOn(), tracker, existingNpcs: state.npcs || [], turn: state.turn, dormantAfter: settings.staleArchiveAfter, namedNpcIds, present: presentNames(state, namedNpcIds) })
             : { rules: '', context: '' };
         return { rules: built.rules, context: armed ? built.context : '', noteOptions };
     }
+    // What the tracking model is told of the people after a reply: the rules, the names and the dossiers; null with NPC State off or no chat loaded.
+    function trackerParts() {
+        const settings = getSettings();
+        const key = getChatKey();
+        if (!settings.enabled || !narrationCaptureEnabled(settings) || key === 'no-chat' || chatHydrationStatus(key) !== 'ready') return null;
+        const state = getChatState();
+        return readScoped(() => {
+            const { rules, context } = captureParts(state, settings, { armed: true, rulesSent: true, namedNpcIds: [], tracker: true });
+            return { rules, context, dossiers: liveInjectionText(state, settings, { namedNpcIds: [], saidBeside: context }) };
+        });
+    }
+    bindTracker({ people: trackerParts });
+
     // A prompt text with the host's macros ({{user}}) filled in, as SillyTavern fills in an extension prompt.
     const withNames = (text, ctx = getContext()) => (text && typeof ctx.substituteParams === 'function' ? ctx.substituteParams(text) : text);
     // The one-pass lines the next ordinary reply would carry (it is armed, so rules and context), as "What's sent" shows them.

@@ -1,4 +1,11 @@
 {
+  "core/tracker/kinds.js": "Names the change lines a separate tracking model writes (people, thoughts, choices) and which of them belong to one reply only.",
+  "core/tracker/switch.js": "Tells whether a separate model keeps the people notes, and hands over NPC State's part of its prompt; bound once by the host.",
+  "modules/assist/tracker.js": "The tracking helper's public face: re-exports its prompt and its runner.",
+  "modules/assist/tracker-parts/prompt.js": "Builds the tracking model's prompt for one finished reply: the fixed rules first, then the people, then the reply.",
+  "modules/assist/tracker-parts/create.js": "Asks the tracking model once per finished reply and hands its lines to the capture; a failed call is told on the reply and asked again by Re-read.",
+  "tests/people/tracker-model.test.js": "Tests the separate tracking model on the real host: prompt, kept lines, a quick send, a failed call and replay.",
+  "tests/modules/assist/tracker-parts.test.js": "Tests which kinds the tracking model writes, what a late line may add, and the order of its prompt.",
   "scripts/random-chats/cli.mjs": "The long run of the random chats, by hand: seeds and steps shared out over processes, each failure cut down to its shortest chat.",
   "tests/people/cast-dossier-note-text.test.js": "Tests that the Cast's dossier list shows an opened note's body first (the reader's own words for a told pack secret, a told made-up secret), else the dossier's own words.",
   "modules/people/core/core-injection-parts-parts/also-present.js": "Present people the dossier limit leaves out: one short look line each (kind, hair, eyes, their kind's marks), so the narrator keeps them as written.",

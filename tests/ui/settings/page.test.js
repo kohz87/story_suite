@@ -33,10 +33,10 @@ test('a module feature switch is reported with its path and shows Custom on the 
   assert.ok(first().querySelector('.custom'));
 });
 
-test('Models: three connection cards; Test marks one as answered', () => {
+test('Models: four connection cards; Test marks one as answered', () => {
   const { pages, section } = build();
   const draw = () => { const r = globalThis.document.createElement('div'); for (const n of nodes(pages.page(section('models'), null))) r.appendChild(n); return r; };
-  assert.equal(draw().querySelectorAll('.cn').length, 3);
+  assert.equal(draw().querySelectorAll('.cn').length, 4);
   draw().querySelector('.cn .tst2 button').click();
   assert.ok(draw().querySelector('.cn .tst2 small').textContent.startsWith('answered'));
 });

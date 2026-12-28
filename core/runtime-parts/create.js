@@ -20,6 +20,9 @@ import { createCardNotes } from '../settings/card-notes.js';
 import { createPromptHost } from '../prompt-blocks/host.js';
 import { createPromptActions } from '../prompt-blocks/actions.js';
 import { bindPromptHost } from '../prompt-blocks/bound.js';
+import { TRACKED_MODULE, isTrackedLine } from '../tracker/kinds.js';
+import { bindTracker, trackerOn } from '../tracker/switch.js';
+import { TRACKER_TIMEOUT_MS } from '../../modules/assist/tracker.js';
 import { displayLines } from '../../modules/scene/extras.js';
 import { DEFAULT_HIDDEN } from '../../packs/screens/registry.js';
 import { SCENE_SCREEN_ID } from '../../packs/screens/defaults/scene.js';
@@ -112,6 +115,7 @@ export function createRuntime({
         });
     };
     let chatterReaders = null;   // the timeline's readers of earlier messages for the Inner chatter tail line and its two queries
+    const kindLines = () => registry.contexts().flatMap(context => context.kinds.map(kind => kind.grammar)).filter(Boolean);
     let assistCall = async () => { throw new Error('Story Block is not ready.'); };
     let turn = null;
     // What a reply's display lines (Choices, Inner chatter; extras.js) show, read from its text with the
@@ -167,7 +171,9 @@ export function createRuntime({
                     [ASSIST_SETTING.classifier]: registry.featureOn(CORE_FEATURE.preroll),
                     [ASSIST_SETTING.extractor]: registry.featureOn(CORE_FEATURE.extractor),
                 }),
-                grammar: () => registry.contexts().flatMap(context => context.kinds.map(kind => kind.grammar)).filter(Boolean),
+                grammar: () => kindLines().filter(line => !(trackerOn() && isTrackedLine(line))),
+                // The separate tracking model (Models page): its kinds' lines and how feelings are written.
+                tracked: { grammar: () => kindLines().filter(isTrackedLine), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
                 // The scene's place, the map's places (the atlas's when Story Director is on, else the packs') and the story's date and
                 // time, for the safety net (assist/where.js). A query that is not there or throws is none of it.
                 where: () => {
@@ -248,7 +254,7 @@ export function createRuntime({
     // The assist helpers' call (assist/index.js: (prompt, { maxTokens, profile, helper }) → text, throwing
     // with a code on failure; an empty answer is '' as before).
     assistCall = async (prompt, { maxTokens, profile = '', role = '', helper = 'pre-roll', timeoutMs } = {}) => {
-        const result = await modelCalls.callModel({ prompt, maxTokens, profile, role, module: `${CORE_MODULE_ID} (${helper === 'extractor' ? 'safety net' : helper === 'repair' ? 'repair of a missing block' : helper === 'precheck' ? 'fight setup' : helper === 'rolls' ? 'rolls' : 'pre-roll'})`, timeoutMs: (helper === 'rolls' || helper === 'precheck') && Number.isFinite(timeoutMs) ? timeoutMs : helper === 'extractor' ? SAFETY_TIMEOUT_MS : ASSIST_TIMEOUT_MS }, { idle: false, urgent: helper === 'pre-roll' || helper === 'precheck' || helper === 'rolls', givesWay: helper === 'extractor' || helper === 'repair' });
+        const result = await modelCalls.callModel({ prompt, maxTokens, profile, role, module: `${CORE_MODULE_ID} (${helper === 'extractor' ? 'safety net' : helper === 'repair' ? 'repair of a missing block' : helper === 'precheck' ? 'fight setup' : helper === 'rolls' ? 'rolls' : helper === 'tracker' ? 'people notes' : 'pre-roll'})`, timeoutMs: (helper === 'rolls' || helper === 'precheck') && Number.isFinite(timeoutMs) ? timeoutMs : helper === 'extractor' ? SAFETY_TIMEOUT_MS : helper === 'tracker' ? TRACKER_TIMEOUT_MS : ASSIST_TIMEOUT_MS }, { idle: false, urgent: helper === 'pre-roll' || helper === 'precheck' || helper === 'rolls', givesWay: helper === 'extractor' || helper === 'repair' || helper === 'tracker' });
         if (result.ok) return result.text;
         if (result.error === MODEL_CALL_ERRORS.EMPTY) return '';
         throw Object.assign(new Error(result.message), { code: result.error });
@@ -259,6 +265,7 @@ export function createRuntime({
         saveMetadata: () => { try { const c = live() ?? ctx; (c.saveMetadata ?? c.saveMetadataDebounced)?.call(c); } catch { /* saved with the next chat write */ } },
     });
     bindPromptHost(prompts);
+    bindTracker({ on: () => settings()?.trackerOn === true });
     const publicPaths = createPublicPaths();   // the paths modules offer to the public API (sdk.registerPublicPaths)
     const made = createSdk({ prompts, publicPaths, store, bus, registry, settings, events, chat: () => ctx.chat, onRegister: def => onRegister?.(def), rewind,
         substitute: text => substituteNames(text, ctx), dialog: (screenId, opts) => dialogOpener?.(screenId, opts) ?? null,

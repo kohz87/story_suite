@@ -128,7 +128,7 @@ export function selectSettings(answers) {
     ...[selectDirector(a.directorPage)].filter(Boolean),
     section('money', 'Rules', 'Money', 'Coins and prices.', selectMoneyRows(a.money)),
     section('extras', 'Rules', 'Chat extras', 'Choices, inner chatter and your look.', extrasRows(a.extras, hasFeatures ? a.features : undefined)),
-    section('models', 'Setup', 'Connections and calls', 'Three connections instead of five pickers, and the one fallback call.', selectCalls({ queue: host.callQueue, keepBlocks: host.keepRecentBlocks, ...(isObj(a.calls) ? a.calls : {}) }, a.features), 'models'),
+    section('models', 'Setup', 'Connections and calls', 'Who makes which call, and the fallback for forgotten lines.', selectCalls({ queue: host.callQueue, keepBlocks: host.keepRecentBlocks, tracker: host.trackerOn, ...(isObj(a.calls) ? a.calls : {}) }, a.features), 'models'),
     section('addons', 'Setup', 'Add-ons', 'The plug-in modules installed.', selectAddons(a.modules)),
     section('prompts', 'Setup', 'Prompts and card', 'Every prompt’s wording, and what the play card shows.', [], 'prompts'),
     section('budgets', 'Setup', 'Budgets', 'Notes per reply, the share of the context and change lines.', budgetRows),

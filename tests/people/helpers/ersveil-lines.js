@@ -12,8 +12,9 @@ const PAIR = ['examples/packs/ersveil/pack.json', 'examples/packs/ersveil-game/p
 const block = lines => (lines.length ? `\n\n<Changes>\n${lines.join('\n')}\n</Changes>` : '');
 
 /** `features`: feature switches by id (world events: 'story-director.world-events'); `liveChat`: Story Director's parts read the chat's messages (as in SillyTavern);
+ * `core`: host settings; `callModel`: answers the suite's own model calls;
  * `packs`: other shipped packs to install instead of the pair (their paths from the repository's root, the world pack first). → { host, adapter, say(story, lines), swipe(story, lines), people(), person(name), bonds() } */
-export async function ersveilLines({ features = {}, settings = {}, liveChat = false, world = null, game = true, director = null, packs = null } = {}) {
+export async function ersveilLines({ features = {}, settings = {}, liveChat = false, world = null, game = true, director = null, packs = null, core = null, callModel = undefined } = {}) {
     const probe = await createHost({ settings: {} });
     // `world(json)` changes the world pack before it is installed; `game(json)` the game pack, and `game: false` installs no game pack (the built-in Gregorian game); `director` is
     // Story Director's own settings.
@@ -32,7 +33,8 @@ export async function ersveilLines({ features = {}, settings = {}, liveChat = fa
     storySuite.modules = { ...(storySuite.modules ?? {}), [MODULE_ID]: { ...settings } };
     if (director) storySuite.modules[sd.id] = { ...director };
     storySuite.features = { ...(storySuite.features ?? {}), ...features };
-    host = await createHost({ settings: storySuite, modules: [sd] });
+    if (core) storySuite.core = { ...(storySuite.core ?? {}), ...core };
+    host = await createHost({ settings: storySuite, modules: [sd], ...(callModel ? { callModel } : {}) });
     sdk = host.sdk;
     const box = { ready: Promise.resolve(host.sdk), sdk: host.sdk };
     // NPC State's runtime holds the same dossiers as the store (its people sync): here it reads them from the head.

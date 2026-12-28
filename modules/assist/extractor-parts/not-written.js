@@ -1,6 +1,7 @@
 // Which lines the reply's own block does not already hold: repeats and scene-kind lines are dropped.
 
 import { parseChanges, sameChangeLine } from '../../../core/capture.js';
+import { isShownKind, isTrackedKind } from '../../../core/tracker/kinds.js';
 
 // Two lines are one change when C-1 calls them the same line, or when they share op, kind and name
 // (a `- item Pelt` the block wrote is not handed over twice because the extractor added a label).
@@ -33,7 +34,8 @@ export function notWritten(lines, written, { scene = written, late = false } = {
         const sceneSet = kind !== null && set.has(kind) && !(late && line.op === '!' && kind === 'time');
         if (!line || same.has(sameChangeLine(raw)) || names.has(nameKey(line)) || sceneSet) continue;
         same.add(sameChangeLine(raw));
-        names.add(nameKey(line));
+        // (one person may have several lines of their own in one answer: a goal, a memory, a feeling)
+        if (!isTrackedKind(line.kind) || isShownKind(line.kind)) names.add(nameKey(line));
         out.push(raw);
     }
     return out;

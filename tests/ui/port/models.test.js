@@ -20,6 +20,9 @@ test('picking a connection stores the role\'s profile name on the host settings'
   assert.deepEqual(await modelsCommand(s, 'settings.set', { key: 'models.quick', value: 'Cheap' }, Date.now, s.writes), { ok: true, value: 'Cheap' });
   await modelsCommand(s, 'settings.set', { key: 'models.background', value: '' }, Date.now, s.writes);
   assert.deepEqual(s.stored, { quickConnection: 'Cheap', backgroundConnection: '' });
+  await modelsCommand(s, 'settings.set', { key: 'models.tracker', value: 'Light' }, Date.now, s.writes);
+  await modelsCommand(s, 'settings.set', { key: 'calls.tracker', value: true }, Date.now, s.writes);
+  assert.deepEqual([s.stored.trackerConnection, s.stored.trackerOn], ['Light', true]);
   assert.equal((await modelsCommand(s, 'settings.set', { key: 'models.story', value: 'x' }, Date.now, s.writes)).ok, false, 'Story has no setting');
 });
 

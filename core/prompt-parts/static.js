@@ -3,6 +3,8 @@
 import { CORE_PROMPT_BLOCKS } from '../prompt-blocks/core-blocks.js';
 import { blockText } from '../prompt-blocks/block-text.js';
 import { attempt } from './shared-helpers.js';
+import { TRACKED_MODULE, isTrackedLine } from '../tracker/kinds.js';
+import { trackerOn } from '../tracker/switch.js';
 
 const coreText = id => blockText(CORE_PROMPT_BLOCKS, id);
 const header = () => [coreText('core.header.marker'), coreText('core.header.facts')].join('\n');
@@ -15,11 +17,13 @@ const changesHeader = () => ['intro', 'envelope', 'ops', 'only-block', 'kinds-he
  */
 export function staticParts(registry, problems = [], hint = undefined) {
     const contexts = registry.contexts(hint);
-    const kinds = contexts.flatMap(context => context.kinds.map(kind => kind.grammar)).filter(Boolean);
+    // (a separate model keeps the people notes, thoughts and choices: the narrator is not taught them)
+    const tracked = trackerOn();
+    const kinds = contexts.flatMap(context => context.kinds.map(kind => kind.grammar)).filter(line => line && !(tracked && isTrackedLine(line)));
     const head = kinds.length ? `${header()}\n${changesHeader()}\n${kinds.join('\n')}` : header();
     const parts = [{ module: 'story-suite', label: 'Story Suite: instructions', place: 'static', text: head }];
     for (const context of contexts) {
-        if (typeof context.static !== 'function') continue;
+        if (typeof context.static !== 'function' || (tracked && context.moduleId === TRACKED_MODULE)) continue;
         const text = attempt(() => context.static(hint), '', problems, `${context.name}: instructions`);
         const clean = typeof text === 'string' ? text.trim() : '';
         if (clean) parts.push({ module: context.moduleId, label: `${context.name}: instructions`, place: 'static', text: clean });

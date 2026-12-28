@@ -10,7 +10,9 @@
     "sealHistory": true,
     "sendPending": true,
     "tailBudget": 1500,
-    "textSize": "100"
+    "textSize": "100",
+    "trackerConnection": "",
+    "trackerOn": false
   },
   "modules": {
     "checks": {

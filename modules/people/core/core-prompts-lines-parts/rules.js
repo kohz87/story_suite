@@ -8,9 +8,10 @@ import { NPC_LINES_PROMPT_BLOCKS, NPC_LINES_FLAGS } from '../../lines-prompt-blo
 // The level sentence is code, not a block: the RPG feature that turned it on is gone, so a reader's edit of it could never be sent.
 const LEVEL_TEXT = 'level: write it only when the story states a person\'s level outright, as a number (e.g. ~ npc Mira | level: 5); code keeps it and a line never lowers it.';
 
-// `moodWord`: the held mood sentence (default off). `levelOn`: the RPG feature is on (the Level sentence is sent only then). The rest is always sent.
+// `tracker`: a separate model writes the lines after the reply, so the header ("write your reply first") is left out. `moodWord`: the held mood sentence (default off). `levelOn`: the RPG feature is on (the Level sentence is sent only then). The rest is always sent.
 export function buildLinesRules(flags = {}) {
     return NPC_LINES_PROMPT_BLOCKS
+        .filter(block => !(flags.tracker && block.id === 'npc-state.lines.header'))
         .filter(block => !NPC_LINES_FLAGS[block.id] || flags[NPC_LINES_FLAGS[block.id]])
         .flatMap(block => [blockText(NPC_LINES_PROMPT_BLOCKS, block.id), ...(block.id === 'npc-state.lines.not-written' && flags.levelOn ? [LEVEL_TEXT] : [])])
         .join('\n');

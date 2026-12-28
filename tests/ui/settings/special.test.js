@@ -4,10 +4,10 @@ import { mountSettings } from './sections/mount.js';
 
 const press = (el, label) => el.querySelectorAll('.btn2').find(b => b.textContent === label).click();
 
-test('Models draws three connection cards with the read-only Story one, the order note and the call rows', () => {
+test('Models draws four connection cards with the read-only Story one, the order note and the call rows', () => {
   const { page, sec } = mountSettings();
   const el = page('models');
-  assert.equal(el.querySelectorAll('.cn').length, 3);
+  assert.equal(el.querySelectorAll('.cn').length, 4);
   assert.match(el.querySelector('.cn .sel2').textContent, /read-only/);
   assert.ok(el.querySelector('.scope').textContent.includes('Who goes first'));
   assert.ok(el.querySelectorAll('.sgrp .srow').length >= sec('models').rows.length);

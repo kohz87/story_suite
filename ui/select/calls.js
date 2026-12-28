@@ -9,7 +9,7 @@ const FALLBACK = 'story-block.extractor';
 const row = (key, type, label, value, more = {}) => ({ key, group: GROUP, type, label, value, default: null, options: null, hint: null, unit: null, tags: [], wide: false, ...more });
 
 /**
- * `calls`: { queue (host callQueue), keepBlocks (host keepRecentBlocks, default on), repair (the stored assistRepair, or undefined: then the default, on), kinds (the stored assistExtractorKinds text, or undefined), maxOutput (People's scannerMaxOutputTokens, or undefined) };
+ * `calls`: { queue (host callQueue), keepBlocks (host keepRecentBlocks, default on), tracker (host trackerOn, default off), repair (the stored assistRepair, or undefined: then the default, on), kinds (the stored assistExtractorKinds text, or undefined), maxOutput (People's scannerMaxOutputTokens, or undefined) };
  * `features`: the feature list (the fallback is `story-block.extractor`). → the group's contract rows, in the mock's order.
  */
 export function selectCalls(calls, features) {
@@ -19,6 +19,7 @@ export function selectCalls(calls, features) {
     row('calls.queue', 'sw', 'One call at a time per connection', calls?.queue === true, { hint: 'Calls wait their turn; only a call the reply waits on can run beside a background one' }),
     row('calls.priority', 'info', 'Calls the reply waits on go first', 'always on', { hint: 'Pre-roll checks and fight set-up go first on a shared connection and never queue behind background calls (such as cast moves), which run on beside them; arc plans never start while a reply is being sent' }),
     row('calls.repair', 'sw', FEATURE_TEXT.repair.label, (calls?.repair ?? DEFAULTS[SETTING.repair]) === true, { hint: 'Runs only when a reply has no change block at all: one call on the Quick connection writes the block from the story, coin and items too. The lines are marked Assist and can be discarded per reply, in that reply’s sheet (Discard repair)', tags: ['cost:model call'] }),
+    row('calls.tracker', 'sw', 'A separate model keeps the people notes', calls?.tracker === true, { hint: 'After each reply the Tracking connection writes the NPC State notes, inner chatter and choices; the story model no longer does. A quick send waits up to 30 seconds for them. If the call fails, Re-read the reply to ask again', tags: ['cost:model call'] }),
     row('calls.keepBlocks', 'sw', 'Keep the last two replies’ change blocks in the prompt', calls?.keepBlocks === true, { hint: 'The two newest replies reach the model with the change block the narrator wrote for them. On by default; about 0.7-3k characters more per prompt (measured live), no extra call', tags: ['cost:tokens'] }),
     row('calls.fallback', 'sw', 'Fallback when a reply forgot its lines', fallback?.on === true, { hint: 'Runs after each reply, on the Background connection: adds time, place, who came or went and quest progress the change lines missed, marked Assist. Never coin or items (Repair writes those)', tags: ['cost:model call'] }),
     row('calls.maxOutput', 'num', 'Most output per People call', normalizeScannerMaxOutputTokens(calls?.maxOutput), { default: 0, unit: 'tokens', hint: `0 keeps the built-in limits; otherwise ${SCANNER_MAX_OUTPUT_TOKENS_MIN} to ${SCANNER_MAX_OUTPUT_TOKENS_MAX}, for every People call; the planner has its own (Director)` }),

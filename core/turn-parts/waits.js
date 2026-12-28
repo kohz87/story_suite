@@ -6,6 +6,8 @@ export const REPLY_BUSY_MAX_MS = 5 * 60_000;
 // How long a send waits for the Assist safety net still reading the last reply (MODULES §F123): briefly.
 // Lines that come later are kept on that reply and applied on the next one, right after its own lines.
 export const ASSIST_WAIT_MS = 1500;
+// The same wait while a separate model keeps the people notes: the next reply needs them, so a quick send waits longer.
+export const TRACKER_WAIT_MS = 30000;
 // How long what `prepare` loads (the RPG's code, rpg-lazy.js, and the pack checker) may take before a reply or a chat goes on without it:
 // a stalled import never holds a generation or a chat open.
 export const PREPARE_WAIT_MS = 4000;
