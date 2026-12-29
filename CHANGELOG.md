@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: a new spot just outside a town is listed under that town's region, even when the story still names the region you came from.
 - Bag: when the story takes something out of a bag to load it on a mount, wear it or hold it, it now leaves the bag instead of staying where it was.
 - Map: a spot in a town is now listed under the town's own region, whatever the story calls it, and places already saved under a wrong one are put right.
 - Map: the narrator is asked to tell a new place from a known town or district nearby, not from the last stop, so long trips drift less.

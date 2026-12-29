@@ -1,6 +1,6 @@
 // The region a place the story made lies in (owner, 29 Dec: "Saltreach", an inlet by Marshledger the story once wrote as a region, was copied onto every
-// later spot, the ones in Thousand Sails too). One in a pack's town is in the town's region, whatever the story writes; one outside, whose region no pack
-// knows, is in the region of the pack's place, or of the town of the spot, it is told from. A region set on purpose (`regionBy`) stays. Pure.
+// later spot, the ones in Thousand Sails too). One in a pack's town is in the town's region, whatever the story writes; so is one outside told from at most
+// 20 km off (a copse 300 m from Oxbow Court was filed under the last town's region), and one farther off whose region no pack knows. A region set on purpose (`regionBy`) stays. Pure.
 
 import { toldAt } from './capture-parts/told-words.js';
 import { keyOf } from './domain.js';
@@ -9,6 +9,7 @@ import { anchorPlace, inRegionOnly, townOf } from './told-from.js';
 import { packPlace, worldOf } from './world.js';
 
 // The pack's place a joined-world place is, or whose town it is in; null for none.
+const NEAR_KM = 20;
 const packTown = (world, place) => [place, place ? townOf(world, place) : null].find(each => each && !each.storyMade && each.region) ?? null;
 
 /**
@@ -18,7 +19,8 @@ const packTown = (world, place) => [place, place ? townOf(world, place) : null].
 function betterRegion(world, spot, { same, known }) {
     const town = townOf(world, spot);
     const inside = town && !town.storyMade && town.region ? town : null;
-    const said = !inside && !known(spot.region) ? toldAt(spot.told) : null;
+    const told = inside ? null : toldAt(spot.told);
+    const said = told && (told.km <= NEAR_KM || !known(spot.region)) ? told : null;
     const from = inside ?? (said ? packTown(world, anchorPlace(world, said.of, null)) : null);
     return from && !same(from.region, spot.region) ? from.region : '';
 }
@@ -28,6 +30,14 @@ function reading(pack, query) {
     const { key, name } = regionReader(rows);
     const keys = new Set([...rows.map(row => key(row?.id)), ...(pack.places ?? []).map(place => key(place.region))].filter(Boolean));
     return { name, same: (a, b) => key(a) === key(b), known: text => keys.has(key(text)) };
+}
+
+/** Whether `text` names a region of the packs (id, name or alias). */
+export function namesRegion(query) {
+    const rows = packRegions(query);
+    const { key } = regionReader(rows);
+    const keys = new Set(rows.map(row => key(row?.id)));
+    return text => Boolean(keyOf(text)) && keys.has(key(text));
 }
 
 /** The saved places whose region is not the one they lie in → `[{ id, region }]` (what `atlas.visit` with `regions: true` mends). */
@@ -43,8 +53,8 @@ export function wrongRegions(atlas, pack, query) {
 
 /**
  * The region the scene's place line should have, by its name, for `{ name, at, region }` as the story wrote them; '' to leave it. A place the reader (or a
- * landmark line) gave a region has that one. A name whose first part is its own region ("Saltreach / Ferry"), not on the map yet, is left as written:
- * its region tells the map that it is in no town (told-from.js inRegionOnly).
+ * landmark line) gave a region has that one. A name whose first part is its own region ("Saltreach / Ferry"), not on the map yet, is left as written
+ * unless a pack has that region: its region tells the map that it is in no town (told-from.js inRegionOnly).
  */
 export function regionFor(atlas, pack, query, { name = '', at = '', region = '' } = {}) {
     if (!keyOf(name) || packPlace(pack, name)) return '';
@@ -55,7 +65,7 @@ export function regionFor(atlas, pack, query, { name = '', at = '', region = '' 
     const own = row?.atlasId ? atlas.places[row.atlasId] : null;
     if (own?.regionBy) return own.region && !read.same(own.region, region) ? read.name(own.region) : '';
     const head = String(name).split(' / ')[0];
-    if (!row && !world.find(head) && inRegionOnly(world, name, region)) return '';
+    if (!row && !world.find(head) && !namesRegion(query)(head) && inRegionOnly(world, name, region)) return '';
     const better = betterRegion(world, { name: row?.name ?? name, parent: row?.parent ?? null, told: row?.told ?? at, region }, read);
     return better ? read.name(better) : '';
 }

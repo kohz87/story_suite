@@ -68,10 +68,11 @@ export const townOf = (world, place) => (place.parent ? world.find(place.parent)
  * Whether the part before " / " in `name` is only the name of the region it lies in ("Saltreach / Reed-Weir Crossing", region Saltreach) and no town:
  * no place has it, or one the story made only for such a name (no kind). A spot so named lies in open country, however far from the last one.
  */
-export function inRegionOnly(world, name, region) {
+export function inRegionOnly(world, name, region, isRegion = () => false) {
     const [head, ...rest] = String(name ?? '').split(' / ');
     if (!rest.length) return false;
     const found = world.find(head);
+    if (!found && isRegion(head)) return true;   // (a pack's region by name, whichever region the spot is in)
     // (the spot's own region may have been put right since, spot-region.js: a head already on the map is asked for its own)
     const area = found ? found.region : region;
     return Boolean(keyOf(area)) && keyOf(head) === keyOf(area) && (!found || Boolean(found.storyMade && !found.kind && !found.parent && !found.told));

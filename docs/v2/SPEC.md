@@ -1047,7 +1047,7 @@ Rule mark `moodMoves`: on a reply that carries it (lines mode), `~ npc Name | fe
 Rule mark `mountNoNpc`: on a reply that carries it (lines mode), a line about a person (`+ npc`, `~ npc`, `+ milestone`, `~ memory`, the note kinds) whose name nobody listed has but one of the party's mounts has, or had, changes nothing and is no Problem, and `+ present` with that name makes no record. The name counts once the `mount` line that gave it has run (the main lines run before a tracking call's).
 Rule mark `mountYou`: on a reply that carries it, a `mount` line's `where:` that is the reader's own name (the `youName` rule) is stored as "with the party".
 Rule mark `inNone`: on a reply that carries it, an `item` line's `in:` (or `on:`) that says none takes the item out of what it is in.
-Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or, when no pack knows it, of the town it is told from.
+Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory
 ```js

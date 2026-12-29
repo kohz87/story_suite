@@ -159,6 +159,24 @@ test('a spot is in its town\'s region, one outside in that of the town it is tol
     assert.deepEqual([asked('Sails / New Lane', '', 'Saltmarsh'), asked('Copse', '3 km north of Sails', 'Saltmarsh'), asked('Copse', '3 km north of Far Ridge', 'Saltmarsh'), asked('Sails', '', 'Saltmarsh'), asked('Kept', '', 'Saltmarsh')], ['Heartland', 'Heartland', '', '', 'Mine']);
 });
 
+test('a spot at most 20 km from a pack\'s town is in its region though the story wrote another the pack knows; a name under a pack\'s region is in no town', () => {
+    const pack = { ...PACK, places: [...PACK.places, { name: 'Oxford', kind: 'town', region: 'locks', x: 40, y: 80 }], regions: [{ id: 'Heartland', name: 'Heartland' }, { id: 'locks', name: 'River Locks' }] };
+    const opts = { pack };
+    const scene = (state, name, told) => at(state, name, { kind: 'wild', region: 'Heartland', at: told });
+    const send = state => { const out = beforeGenerate({ state, query: (name, args) => queryFor(pack)(state, name, args) })?.commands.find(each => each.type === 'atlas.visit'); const run = command(state, 'atlas.visit', out.payload, opts); assert.equal(run.ok, true, run.message); return run.state; };
+    const asked = (state, name, told) => query(state, 'atlas.spotRegion', { name, at: told, region: 'Heartland' }, opts);
+    let state = send(scene(makeState(), 'Sails'));
+    assert.deepEqual([asked(state, 'Heartland / Copse', '300 m south-west of Oxford'), asked(state, 'Heartland / Fold', '30 km south of Oxford'), asked(state, 'Copse', '2 km west of Sails')], ['River Locks', '', '']);
+    // (as the scene has it then, and as a reply before this rule left it)
+    for (const region of ['River Locks', 'Heartland']) {
+        const next = send(at(state, 'Heartland / Copse', { kind: 'wild', region, at: '300 m south-west of Oxford' }));
+        const copse = placeNamed(next, 'Heartland / Copse');
+        assert.equal(copse.region, region === 'Heartland' ? 'locks' : region);
+        assert.deepEqual([copse.parent, copse.told, Boolean(placeNamed(next, 'Heartland'))], [undefined, '300 m south-west of Oxford', false]);
+        assert.equal(beforeGenerate({ state: next, query: (name, args) => queryFor(pack)(next, name, args) })?.commands.find(each => each.type === 'atlas.visit'), undefined, 'settled');
+    }
+});
+
 test('a told spot follows its town and its ward when a pack moves them; a saved one with no told offset is drawn as before', () => {
     let state = visit(visit(start(), 'Sails / Rag Barge', '300 m east of Lockhead'), 'Sails / Attic');
     state = visit(state, 'Sails / Mill', '500 m south of the centre');
