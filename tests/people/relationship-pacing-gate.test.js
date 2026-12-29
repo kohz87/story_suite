@@ -62,17 +62,17 @@ for (const seed of fuzzSeeds(process.env.FUZZ_SEEDS, [3, 11, 29])) {
 // ---- the anti-lever gate (npc-meters-gate.js; feature npc-state-delta.anti-lever, off by default) ----
 
 
-test('gate: the same approach to the same person gives less, the third time nothing and never a backfire, with the receipt words and the cue', async () => {
+test('gate: the same approach to the same person gives less, the third time a fifth and never a backfire, with the receipt words and the cue', async () => {
     const s = await suite({ allowance: null, features: gateOn });
     await s.setDay(1);
     await s.say([praise()]);
     assert.equal(s.npc('Oren').meters.affection, 3, 'the first approach gives what it asked');
     assert.equal(gateOf(s), 'via praise');
     await s.say([praise()]);
-    assert.equal(s.npc('Oren').meters.affection, 4, 'the second gives half (3 → 1)');
+    assert.equal(s.npc('Oren').meters.affection, 4, 'the second gives half (3 → 1, half a point saved)');
     assert.equal(gateOf(s), 'via praise · 2nd in 1 day · less');
     await s.say([praise()]);
-    assert.deepEqual(s.npc('Oren').meters, { trust: 0, affection: 4, desire: 0, tension: 0 }, 'the third: no affection, and nothing lost');
+    assert.deepEqual(s.npc('Oren').meters, { trust: 0, affection: 5, desire: 0, tension: 0 }, 'the third: a fifth, on top of what was saved, and nothing lost');
     assert.equal(gateOf(s), 'via praise · 3rd in 1 day · less');
     assert.ok(tailOf(s).optional.includes('Oren has heard this praise before; it lands less.'), JSON.stringify(tailOf(s)));
     assert.deepEqual(validateNpcSlice(s.host.head().domains.people?.bonds ?? { npcs: {}, problems: [] }), []);

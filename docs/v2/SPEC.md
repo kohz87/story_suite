@@ -1051,6 +1051,8 @@ Rule mark `spotName`: on a reply that carries it, a place given by its spot's na
 Rule mark `mountStowed`: on a reply that carries it, a `mount` line's `where:` that puts it inside a container the party carries is stored as "with the party (inside <container>)".
 Rule mark `mountAlong`: on a reply that carries it, a mount the `place` line's `with:` names is stored as "with the party", unless a `mount` line of the same reply says where it is.
 Rule mark `bagMoves`: on a reply that carries it, `- item … | to:` a bag the party carries moves the item into that bag, and `+ item … | from:` that bag takes it out (no more than lie there); a cart's `- item` with either stays with the party.
+Rule mark `repeatRest`: on a story reply that carries it, a repeated praise, gift, flirting or threat within the anti-lever window counts the strength's factor of its trust and affection, and a fifth from the place it used to give nothing, kept as part-points; with `dayRest` the smaller part counts; from someone of low trust a worn praise or gift still gives nothing (people/meters/npc-meters-gate-parts/approach.js).
+Rule mark `moodWords`: the mood word a reply stores is shaken, pleased or thrilled where an older one stores frightened, proud or triumphant.
 Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory

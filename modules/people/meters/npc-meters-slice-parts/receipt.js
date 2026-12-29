@@ -14,7 +14,8 @@ function changeText(name, moved, pace = '') {
 // a rung moved); the numbers are for the reply's card.
 export function result({ name, key, moved, settled, problems, created, disposition, milestone = null, pace = '', dayRule = 0, rest = null }) {
     const notes = [...settled.stages.map(move => move.text), ...settled.ranks.map(move => move.text), ...settled.unlocked.map(note => note.text)];
-    const numbers = changeText(name, moved, pace);
+    // (nothing moved because the approach is worn: the summary says so)
+    const numbers = changeText(name, moved, pace || (!moved.length && rest?.again ? `${rest.again}: it counts less` : ''));
     const marked = milestone ? `${name}: milestone “${milestone.name}”` : '';
     const summary = sentence(notes.length
         ? [...notes, marked, numbers, settled.held]
@@ -31,7 +32,7 @@ export function result({ name, key, moved, settled, problems, created, dispositi
             ...(settled.ranks.length ? { ranks: settled.ranks.map(({ from, to }) => ({ from, to })) } : {}),
             ...(milestone ? { milestone: milestone.key } : {}),
             ...(dayRule ? { dayRule } : {}),
-            // (a moment past the day's full ones, counted at a part: what it gave and what is saved, and how many counted in full)
+            // (a moment past the day's full ones, or a repeated approach, counted at a part: what it gave and what is saved, how many counted in full, which repeat it is)
             ...(rest && Object.keys(rest.given).length ? { rest } : {}),
             unlocked: settled.unlocked.map(note => note.id),
             problems,

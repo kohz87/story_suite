@@ -379,4 +379,8 @@ export const RULE_LINES = Object.freeze({
     mountAlong: () => false,
     // (owner, 29 Dec) `- item … | to:` a bag you carry puts it in there, `+ item … | from:` that bag takes it out (inventory/story-parts/item-bag-move.js). Static: an older reply loses and gains it.
     bagMoves: () => false,
+    // (owner, 29 Dec) a repeated praise, gift, flirting or threat keeps its part of a point: half (the strength's), then a fifth, saved up (NPC State meters/npc-meters-gate-parts/approach.js). Static: an older reply's is cut to whole points, then nothing.
+    repeatRest: () => false,
+    // (owner, 29 Dec) the mood words shaken, pleased and thrilled where it said frightened, proud and triumphant (npc-mood-parts/mood-state.js). Static: an older reply's stored word stays.
+    moodWords: () => false,
 });

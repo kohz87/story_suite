@@ -16,8 +16,8 @@ test('27 moods, each its own word; the furthest axis is the strength', () => {
     const words = MOOD_STATES.flat(2);
     assert.equal(words.length, 27);
     assert.equal(new Set(words).size, 27);
-    assert.deepEqual([at(-1, 1, 1), at(-2, 2, 1), at(-3, 3, 3), at(-3, 3, -3), at(3, 3, 3), at(2, 0, 1), at(0, 0, 0)].map(moodState),
-        ['a little angry', 'angry', 'very angry', 'very frightened', 'very triumphant', 'proud', 'neutral']);
+    assert.deepEqual([at(-1, 1, 1), at(-2, 2, 1), at(-3, 3, 3), at(-3, 3, -3), at(3, 3, 3), at(2, 0, 1), at(0, 0, 0)].map(mood => moodState(mood)),
+        ['a little angry', 'angry', 'very angry', 'very shaken', 'very thrilled', 'pleased', 'neutral']);
 });
 
 test('a move steps the named axes by the size of the moment, on top of what is left, and never past 3', () => {
@@ -43,10 +43,10 @@ test('a line moves the axes it names, tells the reason, and writes the dossier\'
     await s.say(['~ npc Oren | feeling: down | energy: up | control: down | impact: meaningful | why: you hid the letter']);
     assert.deepEqual(axes(recordOf(s).mood), [-2, 2, -2]);
     assert.equal(recordOf(s).mood.cause, 'you hid the letter');
-    assert.equal(people(s).npcs.npc_oren.mood, 'frightened');
+    assert.equal(people(s).npcs.npc_oren.mood, 'shaken');
     assert.deepEqual([recordOf(s).meters.trust, recordOf(s).meters.affection], [dossiers().npc_oren.relationship.trust, dossiers().npc_oren.relationship.affection], 'a mood moves no feeling toward you');
     assert.ok(!JSON.stringify(people(s).npcs.npc_oren.memories ?? []).includes('hid the letter'), 'the reason of a mood is no memory');
-    assert.ok(tailOf(s).lines.some(line => String(line).startsWith('Moods now: Oren: frightened (you hid the letter). ')));
+    assert.ok(tailOf(s).lines.some(line => String(line).startsWith('Moods now: Oren: shaken (you hid the letter). ')));
     const first = JSON.stringify(people(s));
     const at = await s.say(['~ npc Oren | control: up | impact: major | why: the guards came']);
     assert.deepEqual(axes(recordOf(s).mood), [-2, 2, 1], 'the others stay where they were');
@@ -91,4 +91,14 @@ test('the moods line asks for its own room only, so it neither lets one more sec
     const line = tail({ extra: 1000 }).lines.find(text => String(text).startsWith('Moods now: '));
     assert.equal(tail({ extra: 1000 }).extra, Math.ceil(line.length / 4) + 1);
     assert.equal(tail({ extra: 0 }).extra, undefined, 'none left: none asked');
+});
+
+test('an older reply stores the words from before; the prompt says today\'s', async () => {
+    const s = await start();
+    const restore = unmarked(s.host, 'moodWords');
+    await s.say(['~ npc Oren | feeling: down | energy: up | control: down | impact: meaningful | why: you hid the letter']);
+    restore();
+    assert.equal(people(s).npcs.npc_oren.mood, 'frightened');
+    assert.ok(tailOf(s).lines.some(line => String(line).startsWith('Moods now: Oren: shaken ')));
+    same(s, 'rebuild');
 });

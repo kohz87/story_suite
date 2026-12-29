@@ -12,6 +12,9 @@ import { gateCue } from './cue.js';
 const STEADY_KINDS = Object.freeze(['help', 'shared-danger']);
 const STEADY_METERS = Object.freeze(['trust', 'affection']);
 
+// With `rest` a repeat worn down past the strength's place still counts this part (the day's rest share, relationship-pacing.js).
+const REPEAT_REST_SHARE = 0.2;
+
 const isLowTrust = trust => typeof trust === 'number' && trust < GATE_LOW_TRUST_BELOW;
 
 /**
@@ -28,13 +31,15 @@ const isLowTrust = trust => typeof trust === 'number' && trust < GATE_LOW_TRUST_
  *          `steady`, help or shared danger: never `back`; a raised trust or affection keeps at least 1; nothing made smaller is `none`.
  *          `calm`: never `back` for any kind; from n = backfireAt a raised trust or affection gives nothing, nor is it `susp` (help and
  *          shared danger as above), a raised tension is never cut (the story says they mind); nothing made smaller is `none`.
+ *          `rest` (with `calm`; the rule mark `repeatRest`): a repeat of praise, a gift, flirting or a threat cuts no trust or affection here: `shares` says which part of each counts
+ *          (the factor, and REPEAT_REST_SHARE from n = backfireAt), kept as part-points by the caller; worn praise or a gift to someone of low trust still gives nothing.
  *   none   otherwise, or when the source is not 'story', or the label is not a known kind.
  * n counts the same kind in the window, this reply included (the first approach is n = 1).
  *
  * Returns { delta, mode, n, via, cue, gate, ring }: the adjusted move; the outcome tag; the cue text (or ''); the gate record
  * for the last-change record (null when none fired); and the ring to store (updated for a story approach, unchanged otherwise).
  */
-export function gateApproach({ source, via, day, reply, name, trust, delta, ring, settings, steady = false, whole = [], calm = false }) {
+export function gateApproach({ source, via, day, reply, name, trust, delta, ring, settings, steady = false, whole = [], calm = false, rest = false }) {
     const kind = normalizeApproachKind(via);
     const out = { ...(delta ?? {}) };
     const stored = normalizeApproachRing(ring);
@@ -49,6 +54,7 @@ export function gateApproach({ source, via, day, reply, name, trust, delta, ring
 
     const care = steady && STEADY_KINDS.includes(kind);
     let mode = 'none';
+    const shares = {};
     const worn = n >= rule.backfireAt && !care;
     if (worn && !calm) {
         mode = 'back';
@@ -64,9 +70,10 @@ export function gateApproach({ source, via, day, reply, name, trust, delta, ring
         for (const meter of METERS_GATED) {
             const kept = care && STEADY_METERS.includes(meter);
             if (!(out[meter] > 0) || (kept && whole.includes(meter)) || (calm && !STEADY_METERS.includes(meter))) continue;
+            if (rest && calm && !care && !(worn && FLATTERY_KINDS.includes(kind) && isLowTrust(trust))) { shares[meter] = worn ? REPEAT_REST_SHARE : rule.less; continue; }
             out[meter] = Math.max(worn ? 0 : Math.trunc(out[meter] * rule.less), kept ? 1 : 0);
         }
-        if ((care || calm) && METERS_GATED.every(meter => out[meter] === delta?.[meter])) mode = 'none';
+        if ((care || calm) && !Object.keys(shares).length && METERS_GATED.every(meter => out[meter] === delta?.[meter])) mode = 'none';
     }
 
     const gate = mode === 'none' ? null : { day, reply, via: kind, mode, n, span };
@@ -78,5 +85,6 @@ export function gateApproach({ source, via, day, reply, name, trust, delta, ring
         cue: gateCue({ mode, via: kind, name }),
         gate,
         ring: addApproach(stored, { day, reply, kind }),
+        ...(Object.keys(shares).length ? { shares } : {}),
     };
 }

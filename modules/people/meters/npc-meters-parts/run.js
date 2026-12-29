@@ -51,14 +51,17 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
         const gated = via && story && limit && featureOn(FEATURE_GATE, ctx) && !(spent && !spent.used && !rest) ? gateStoryLine({
             changes: mine, read: id => meterValue(record, defs.find(def => def.id === id)), via, day: clockDay(at, now), reply: replyKey(reply, reply), name: record.name, settings: ctx.settings(), stored: record.via, cap: impact ? normalizeRelationshipCaps(impact.caps)[spent?.used ?? impact.tier] : null,
             steady: ctx.carrier?.rules?.includes('helpSteady') === true, checkpoints: RELATIONSHIP_MILESTONE_THRESHOLDS, calm: ctx.carrier?.rules?.includes('noBackfire') === true,
+            rest: Boolean(impact) && ctx.carrier?.rules?.includes('repeatRest') === true,
         }) : null;
         if (gated) { mine = gated.changes; if (gated.ring) record.via = gated.ring; }
-        const axes = rest ? [...new Set(mine.map(change => change.meter))].filter(id => RELATIONSHIP_KEYS.includes(id)) : [];
+        // (what counted a part only, for the card: every feeling once the day is used up, else the ones a repeated approach moves)
+        const shares = gated?.shares ?? {}, again = gated?.again ?? '';
+        const axes = [...new Set(mine.map(change => change.meter))].filter(id => RELATIONSHIP_KEYS.includes(id) && (rest || Object.hasOwn(shares, id)));
         const valueNow = id => meterValue(record, defs.find(def => def.id === id));
         const was = { part: { ...record.progress }, values: Object.fromEntries(axes.map(id => [id, valueNow(id)])) };
         let stepped = mine;
         if (spent && !spent.used && !rest) stepped = [];
-        else if (impact) stepped = tiered(record, mine, defs, { ...impact, tier: spent?.used ?? impact.tier, gateBands: ctx.carrier?.rules?.includes('gateBands') === true, ...(rest ? { share: DAY_REST_SHARE } : {}) });
+        else if (impact) stepped = tiered(record, mine, defs, { ...impact, tier: spent?.used ?? impact.tier, gateBands: ctx.carrier?.rules?.includes('gateBands') === true, shares, ...(rest ? { share: DAY_REST_SHARE } : {}) });
         else if (spent?.used && spent.used !== asked) stepped = cutToTier(mine, spent.used, normalizeRelationshipCaps(tierCaps() ?? {}), id => meterValue(record, defs.find(def => def.id === id)));
         const moved = moveMeters(record, stepped, { defs, cap: settings.changeCap, reply, at, limit, limits: limitsFor(settings, setup), story });
         // Mood (npc-mood.js; feature mood-pull): the trust this line moved, as code reads it, is a trust drop or a betrayal.
@@ -110,8 +113,8 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
             ctx.fail('REFUSED', 'Nothing to update.');
         }
         note(slice, ctx.rev, problems);
-        return result({ name: record.name, key: who.key, moved: rest ? moved.filter(item => item.after !== item.before) : moved, settled, problems, created, disposition, milestone: marked, pace, dayRule: rule,
-            rest: rest ? { given: partsAdded(axes, { value: id => was.values[id], part: was.part }, { value: valueNow, part: record.progress }), full: spent.skipped.reduce((sum, tier) => sum + (tierAllowance()?.[tier] || 0), 0) } : null });
+        return result({ name: record.name, key: who.key, moved: axes.length ? moved.filter(item => item.after !== item.before) : moved, settled, problems, created, disposition, milestone: marked, pace, dayRule: rule,
+            rest: axes.length ? { given: partsAdded(axes, { value: id => was.values[id], part: was.part }, { value: valueNow, part: record.progress }), ...(rest ? { full: spent.skipped.reduce((sum, tier) => sum + (tierAllowance()?.[tier] || 0), 0) } : {}), ...(again ? { again } : {}) } : null });
     }
 
     return { run };

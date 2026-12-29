@@ -20,11 +20,11 @@ test('mood: a trust drop and a betrayal move the axes by the rules and keep the 
     assert.deepEqual(plain(recordOf(s).mood), { v: -3, a: 3, d: -2, day: 2, cause: 'betrayed: the vault' });
     assert.deepEqual(validateNpcSlice(s.host.head().domains.people?.bonds ?? { npcs: {}, problems: [] }), []);
     const row = (await s.host.sdk.query('npc.cast', {})).find(item => item.key === 'npc_oren');
-    assert.equal(row.mood.word, 'very frightened');
+    assert.equal(row.mood.word, 'very shaken');
     assert.deepEqual(row.mood.bars, { energy: 6, control: 1, max: 6 });
     assert.equal(row.mood.cause, 'betrayed: the vault');
     const shown = s.adapter.dossierMeters([{ id: 'npc_oren', name: 'Oren' }]);
-    assert.equal(shown.npc_oren.mood.word, 'very frightened', 'the dossier view model carries the mood');
+    assert.equal(shown.npc_oren.mood.word, 'very shaken', 'the dossier view model carries the mood');
 });
 
 test('mood eases toward rest over story time: per-axis speed, proportional, same minute = no extra easing, always all three fields', async () => {

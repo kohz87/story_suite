@@ -11,19 +11,20 @@ const line = (via, parts, impact = 'ordinary') => `~ npc Oren | ${parts} | via: 
 const feel = s => { const { trust, affection, tension } = s.npc('Oren').meters; return [trust, affection, tension]; };
 const started = async (extra = {}) => { const s = await suite({ allowance: null, features: gateOn, ...extra }); await s.setDay(1); return s; };
 
-test('each approach five times in a day: full, half, then nothing; never a loss, never tension', async () => {
-    for (const via of WEARING) {
+test('each approach five times in a day: full, half, then a fifth saved up (an older reply: nothing); never a loss, never tension', async () => {
+    for (const via of WEARING) for (const older of [false, true]) {
         const s = await started();
+        if (older) olderReplies(s.host, 'repeatRest');
         const seen = [];
         for (let n = 1; n <= 5; n += 1) { await s.say([line(via, 'trust: +3 | affection: +3', 'major')]); seen.push(feel(s)); }
-        assert.deepEqual(seen, [[3, 3, 0], [4, 4, 0], [4, 4, 0], [4, 4, 0], [4, 4, 0]], via);
+        assert.deepEqual(seen, older ? [[3, 3, 0], [4, 4, 0], [4, 4, 0], [4, 4, 0], [4, 4, 0]] : [[3, 3, 0], [4, 4, 0], [5, 5, 0], [5, 5, 0], [6, 6, 0]], via);
         assert.equal(gateOf(s), `via ${via} · 5th in 1 day · less`);
         assert.ok(tailOf(s).optional.every(text => !/backfire/.test(text)));
     }
 });
 
-test('light gives nothing from the fourth time, strong from the second', async () => {
-    for (const [gateStrength, after] of [['light', [3, 5, 7, 7, 7]], ['strong', [3, 3, 3]]]) {
+test('light gives a fifth from the fourth time, strong from the second', async () => {
+    for (const [gateStrength, after] of [['light', [3, 5, 7, 8, 8]], ['strong', [3, 3, 4]]]) {
         const s = await started({ settings: { gateStrength } });
         for (const want of after) { await s.say([line('praise', 'affection: +3', 'major')]); assert.deepEqual(feel(s), [0, want, 0], gateStrength); }
     }
@@ -121,4 +122,30 @@ test('an older reply keeps its backfire on rebuild, Re-read and reload; new repl
     await s.host.st.deleteMessage(middle - 1);
     await check('after the delete');
     assert.deepEqual(s.host.store.problems(), []);
+});
+
+test('a small repeat is saved up, the reply says which repeat it is, and a used-up day takes the smaller part', async () => {
+    const s = await suite({ features: gateOn });
+    await s.setDay(1);
+    const card = () => s.host.sdk.query('reply.changes').lines.filter(row => row.line.startsWith('Oren')).map(row => [row.line, row.detail, row.held === true]);
+    await s.say([line('gift', 'trust: +1 | affection: +1')]);
+    assert.deepEqual(feel(s), [1, 1, 0]);
+    await s.say([line('gift', 'trust: +1 | affection: +1')]);
+    assert.deepEqual(feel(s), [1, 1, 0]);
+    assert.deepEqual(card(), [['Oren: trust +0.5, affection +0.5 (0.5 saved towards the next point)', 'second gift today', false]]);
+    await s.setDay(2);
+    await s.say([line('gift', 'trust: +1')]);
+    assert.deepEqual(card(), [['Oren: trust +0.2 (0.7 saved towards the next point)', 'third gift in 2 days', false]]);
+    assert.match(JSON.stringify(s.host.store.receipts()), /Oren: nothing changed \(third gift in 2 days: it counts less\)/);
+    const at = s.host.store.headIndex();
+    const live = JSON.stringify(s.npc('Oren'));
+    assert.equal((await s.host.sdk.reread(at)).ok, true);
+    assert.equal(JSON.stringify(s.npc('Oren')), live, 'Re-read == live');
+    s.host.store.rebuild();
+    assert.equal(JSON.stringify(s.npc('Oren')), live, 'rebuild == live');
+    for (let n = 0; n < 2; n += 1) await s.say(['~ npc Oren | tension: +1']);
+    await s.say([line('gift', 'trust: +1')]);
+    assert.deepEqual(card(), [['Oren: trust +0.2 (0.9 saved towards the next point)', 'fourth gift in 2 days; 3 full moments used today', false]]);
+    await s.say([line('gift', 'trust: +1')]);
+    assert.deepEqual([feel(s)[0], card()], [2, [['Oren: trust 1 → 2', 'fifth gift in 2 days; 3 full moments used today', false]]]);
 });

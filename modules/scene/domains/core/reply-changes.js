@@ -128,12 +128,12 @@ function paceOf(receipt, name) {
   return found ? text(found[1]) : '';
 }
 
-// A moment counted at a part once the day's full ones are used (NPC State's `data.rest`: { given: { meter: { add, saved } }, full }): [what it gave, why], or null.
+// A moment counted at a part, the day's full ones used or the approach a repeat (NPC State's `data.rest`: { given: { meter: { add, saved } }, full?, again? }): [what it gave, why], or null.
 function partOf(data, name) {
   const given = isRec(data.rest?.given) ? Object.entries(data.rest.given).filter(([, each]) => Number.isFinite(each?.add) && Number.isFinite(each?.saved)) : [];
   if (!given.length) return null;
-  const full = Number.isSafeInteger(data.rest.full) ? data.rest.full : 0;
-  const why = `${full} full ${full === 1 ? 'moment' : 'moments'} used today`;
+  const { full, again } = data.rest;
+  const why = [text(again), Number.isSafeInteger(full) ? `${full} full ${full === 1 ? 'moment' : 'moments'} used today` : ''].filter(Boolean).join('; ');
   const moved = new Set((Array.isArray(data.changes) ? data.changes : []).map(move => move?.meter));
   const waiting = given.filter(([meter]) => !moved.has(meter));
   if (!waiting.length) return { line: '', why };

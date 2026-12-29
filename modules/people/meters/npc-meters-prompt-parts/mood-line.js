@@ -7,7 +7,7 @@ const PEOPLE_MAX = 6;
 const AXES = ['v', 'a', 'd'];
 const RULE = 'Let it show in how they speak, how much they move, and whether they lead, hold firm or give way. It eases with time or when its cause is settled.';
 
-/** "Moods now: Kel: frightened (the cave-in); … " for `records` ({ name, mood }), the strongest first, or '' when nobody's mood is away from their usual one. */
+/** "Moods now: Kel: shaken (the cave-in); … " for `records` ({ name, mood }), the strongest first, or '' when nobody's mood is away from their usual one. */
 export function moodLine(records) {
     const felt = [];
     for (const [order, record] of records.entries()) {

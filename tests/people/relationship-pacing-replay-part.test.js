@@ -29,7 +29,7 @@ test('the tail tells mood and pull for present people only; feature off: the tai
     // The moods are a required line of their own, after the meters; the cue stays, and Pull comes after it (it takes what the kept cap leaves).
     const moods = told.lines.filter(line => typeof line === 'string' && line.startsWith('Moods now: '));
     assert.equal(moods.length, 1);
-    assert.match(moods[0], /^Moods now: Mira: frightened \(Astra lied\); Oren: happy\. Let it show in how they speak/, 'present people only: Tomas is not here');
+    assert.match(moods[0], /^Moods now: Mira: shaken \(Astra lied\); Oren: happy\. Let it show in how they speak/, 'present people only: Tomas is not here');
     const others = told.lines.filter(line => line !== moods[0]);
     const cueAt = base.lines.length - 1;
     assert.deepEqual(others.slice(0, cueAt + 1), base.lines.slice(0, cueAt + 1), 'the meter lines and the cue are untouched');
@@ -224,7 +224,7 @@ test('mood line: the mood is the three axes together, with its strength and reas
         return line?.slice('Moods now: '.length, line.indexOf('. Let it show'));
     };
     assert.equal(lineFor({ v: -2, a: 2, d: 2, day: 5, cause: 'you hid the letter' }), 'Hanne: angry (you hid the letter)');
-    assert.equal(lineFor({ v: -3, a: 1, d: -1, day: 5, cause: 'betrayed: Astra lied' }), 'Hanne: very frightened (Astra lied)');
+    assert.equal(lineFor({ v: -3, a: 1, d: -1, day: 5, cause: 'betrayed: Astra lied' }), 'Hanne: very shaken (Astra lied)');
     // A mood word written before the axes moved: its reason only, never the old word.
     assert.equal(lineFor({ v: 0, a: 0, d: 1, day: 5, cause: 'now curt — she counts coins' }), 'Hanne: a little confident (she counts coins)');
     assert.equal(lineFor({ v: 0, a: 0, d: 1, day: 5, cause: 'now shaken — mood word not rated' }), 'Hanne: a little confident');

@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- Rule mark `repeatRest`: `gateApproach` returns `shares` (the strength's factor, then REPEAT_REST_SHARE) and `tiered` keeps them as part-points, the smaller of it and the day's rest share; `data.rest.again` names the repeat. Rule mark `moodWords`: three words of MOOD_STATES; an older reply's Re-read stores the old word.
 - `- item X | to: Void` (a bag the party carries) moves it in there and `+ item X | from: Void` takes it out, as `mountHolding` does for a mount (`story-parts/item-bag-move.js`, rule mark `bagMoves`); `item-mount.js` keeps a cart so moved with the party.
 - A `dayRest` moment's receipt carries `data.rest` ({ given: { meter: { add, saved } }, full }, `partsAdded`); `reply.changes` shows it as a plain line. Display only: state, the summary and the stored event are unchanged; an older receipt reads as before.
 - `~ place X | with: Rav, Asta` sets a mount of that name that stood elsewhere to "with the party" (`mounts-parts/came-along.js`, rule mark `mountAlong`), unless a `mount` line of the reply says where it is. MAX_RULE_MARKS 128 → 160.

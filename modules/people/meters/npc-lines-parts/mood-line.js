@@ -21,5 +21,5 @@ export function moveLine(ctx, { key, record, dossier, asked, world }) {
     const prev = readLeaf(record.mood) ?? restMood(restingMood(dossier?.personality), world.minutes);
     const mood = moveMood(prev, world.minutes, { said: asked.said, toward, tier: asked.tier, reason: clean(asked.reason, 80) });
     writeMood(ctx, key, record, { prev, mood, day: world.minutes, n: isInt(world.at) ? world.at : null, s: isReplyId(world.reply) ? world.reply : null, date: world.date });
-    return { word: moodState(mood) };
+    return { word: moodState(mood, !ctx.carrier?.rules?.includes('moodWords')) };
 }

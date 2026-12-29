@@ -27,6 +27,11 @@ export function gateCue({ mode, via, name }) {
     return '';
 }
 
+const NTH = ['second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+
+/** The words of a repeat for the reply's card: "third gift in 2 days", "second praise today". */
+export const repeatWords = ({ via, n, span }) => `${NTH[n - 2] ?? ordinalWord(n)} ${via} ${span === 1 ? 'today' : `in ${span} days`}`;
+
 /** The receipt words for a gate: "via praise · 3rd in 2 days · backfired" ('' when none fired). */
 export function describeGate(gate) {
     if (!gate || !Object.hasOwn(GATE_MODES, gate.mode)) return '';
