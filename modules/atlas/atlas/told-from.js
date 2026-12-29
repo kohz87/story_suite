@@ -64,6 +64,17 @@ export function anchorPlace(world, text, town) {
 export const townOf = (world, place) => (place.parent ? world.find(place.parent) : null)
     ?? (place.name.includes(' / ') ? world.find(place.name.split(' / ')[0]) : null);
 
+/**
+ * Whether the part before " / " in `name` is only the name of the region it lies in ("Saltreach / Reed-Weir Crossing", region Saltreach) and no town:
+ * no place has it, or one the story made only for such a name (no kind). A spot so named lies in open country, however far from the last one.
+ */
+export function inRegionOnly(world, name, region) {
+    const [head, ...rest] = String(name ?? '').split(' / ');
+    if (!rest.length || !keyOf(region) || keyOf(head) !== keyOf(region)) return false;
+    const found = world.find(head);
+    return !found || Boolean(found.storyMade && !found.kind && !found.parent && !found.told);
+}
+
 // Each place that lies where its words say → `{ row, anchor, said }`: one of a town told from the town or a ward of it, and one outside told from a
 // town's ward, or from a place that itself hangs from one. A place out of town told from a town is not among them (its point is its own), nor one told from a ward that is gone (or goes by
 // another name now), nor one a pack has a point for: those stay at their saved point.

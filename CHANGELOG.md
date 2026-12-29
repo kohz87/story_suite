@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: a new place named under its region now lands where the story says, even far from the last one, instead of jumping beside the region's name.
 - Your condition no longer stays as first written: the narrator is told each reply to write it anew when it no longer fits.
 - Mounts: a horse the story puts beside your character by name now counts as with you, so gear can be loaded on it.
 - NPC State: a horse or cart you name stays a mount; it no longer gets a person's profile each time the reply runs.

@@ -117,6 +117,29 @@ test('in a town at most 20 km from it, however it was told; more is the guess', 
     near(seen(visit(start(), 'Sails / Barn', '20 km east of Sails'), 'Sails / Barn'), 42, 40);
 });
 
+test('a spot named under its region is in no town: it lies as far as its words say, and so does the next; an old visit keeps the 20 km, and the reader can mend it', () => {
+    const marsh = (state, name, told) => go(at(state, name, { kind: 'wild', region: 'Saltmarsh', at: told }));
+    let state = marsh(marsh(start(), 'Saltmarsh / Ferry', '19 km west of Sails'), 'Saltmarsh / Weir-Ford', '95 km west of Saltmarsh / Ferry');
+    near(seen(state, 'Saltmarsh / Ferry'), 38.1, 40);
+    near(seen(state, 'Saltmarsh / Weir-Ford'), 28.6, 40);
+    assert.deepEqual([seen(state, 'Saltmarsh / Weir-Ford').guessed, placeNamed(state, 'Saltmarsh / Weir-Ford').parent], [undefined, undefined]);
+    // (visits as they were sent before: the region became a town, and 95 km from the ferry was thrown away)
+    const old = (from, name, told) => { const run = command(from, 'atlas.visit', { name, kind: 'wild', region: 'Saltmarsh', parents: true, near: true, at: told }, options); assert.equal(run.ok, true, run.message); return run.state; };
+    state = old(old(start(), 'Saltmarsh / Bank', '3 km east of Weir'), 'Saltmarsh / Ferry', '19 km west of Sails');
+    state = old(state, 'Saltmarsh / Weir-Ford', '95 km west of Saltmarsh / Ferry');
+    assert.equal(seen(state, 'Saltmarsh / Weir-Ford').guessed, true);
+    state = old(state, 'Saltmarsh / Arch', '5 km south of Saltmarsh / Weir-Ford');
+    for (const [name, words] of [['Saltmarsh / Ferry', '19 km west of Sails'], ['Saltmarsh / Weir-Ford', '95 km west of Saltmarsh / Ferry']]) {
+        const run = edit(state, name, { at: words });
+        assert.equal(run.ok, true, run.message);
+        state = run.state;
+    }
+    near(seen(state, 'Saltmarsh / Weir-Ford'), 28.6, 40);
+    near(seen(state, 'Saltmarsh / Arch'), 28.6, 39.5);
+    state = marsh(state, 'Saltmarsh / Ridge', '55 km west of Saltmarsh / Arch');
+    near(seen(state, 'Saltmarsh / Ridge'), 23.1, 39.5);
+});
+
 test('a told spot follows its town and its ward when a pack moves them; a saved one with no told offset is drawn as before', () => {
     let state = visit(visit(start(), 'Sails / Rag Barge', '300 m east of Lockhead'), 'Sails / Attic');
     state = visit(state, 'Sails / Mill', '500 m south of the centre');

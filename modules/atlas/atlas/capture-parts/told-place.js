@@ -49,23 +49,24 @@ function sideOf(text) {
  * `reader`: the reader said it, so the point is known whatever it was told from; the story's is known only when the anchor's is. In a town the story may also
  * tell it from a thing the map has not ("150 m north of the top lock") or say only its side: it is put that way from the town's point, as a guess, with its words.
  */
-export function tellPlace(ctx, atlas, pack, place, words, { reader = false } = {}) {
+export function tellPlace(ctx, atlas, pack, place, words, { reader = false, open = false } = {}) {
     const text = String(words ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_TOLD);
-    const side = !reader && place.parent ? sideOf(text) : null;
+    const within = open ? null : place.parent;   // (`open`: its "town" is only its region, told-from.js inRegionOnly: it gets a point of its own)
+    const side = !reader && within ? sideOf(text) : null;
     const said = toldAt(text) ?? side;
     if (!said) return `"${text}" cannot be read as where a place lies: write it like 300 m east of Lockhead, or 12 km north of Thousand Sails.`;
     const map = mapSettings(typeof ctx?.settings === 'function' ? ctx.settings()?.map : undefined);
     // (with each spot where it is now: one told from a ward that was moved since lies by that ward)
     const world = worldOf(atlas, pack, map);
     const self = world.find(place.id);
-    const town = townOf(world, self);
+    const town = open ? null : townOf(world, self);
     const named = anchorPlace(world, said.of, town);
-    const from = named ?? (!reader && place.parent ? town : null);
+    const from = named ?? (!reader && within ? town : null);
     if (!from) return `There is no place called "${said.of.replace(/\s*\.$/, '')}" on the map.`;
     if (from.id === self.id) return `${self.name} cannot be told from itself.`;
     if (leansOn(world, from, self.id)) return `${from.name} is itself told from ${self.name}: tell where one of them lies from another place.`;
     if (!finite(from)) return `${from.name} has no point on the map yet.`;
-    const saved = place.parent ? town : null;
+    const saved = within ? town : null;
     if (saved && !finite(saved)) return `${saved.name} has no point on the map yet.`;
     const scale = kmScale(world, map) ?? map.kmPerUnit;
     const step = stepOf(said.way, said.km / scale, map);
@@ -82,6 +83,7 @@ export function tellPlace(ctx, atlas, pack, place, words, { reader = false } = {
     Object.assign(place, { x: round6(point.x), y: round6(point.y), told: plainWords(text, from) });
     if (saved) place.off = { dx: round6(point.x - saved.x), dy: round6(point.y - saved.y) };
     else delete place.off;
+    if (open) delete place.parent;
     if (known) delete place.auto;
     else place.auto = true;
     place.rev = revOf(ctx);

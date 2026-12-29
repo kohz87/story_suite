@@ -214,7 +214,7 @@ export function beforeGenerate(view) {
     if (scene.region) payload.region = scene.region;
     if (about) payload.about = about;
     // (where a place with no point yet lies; it goes with a visit sent for another reason and never causes one)
-    if (scene.at && !parseLocation(scene.name).spot && (worldOf(atlas, packWorld(view.query ?? null)).find(name)?.x ?? null) === null) payload.at = scene.at;
+    if (scene.at && !parseLocation(scene.name).spot && (worldOf(atlas, packWorld(view.query ?? null)).find(name)?.x ?? null) === null) Object.assign(payload, { at: scene.at, open: true });
     return { commands: [...commands, { type: 'atlas.visit', payload }] };
 }
 
