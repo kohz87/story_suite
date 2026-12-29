@@ -29,6 +29,7 @@ import { onStabled } from '../mount-reach.js';
 import { nearItem } from './item-near.js';
 import { saysBag, makeBags } from './item-bag.js';
 import { loadOnMount } from './item-load.js';
+import { lessNone, takeOut } from './item-taken-out.js';
 import { carriedNow, storedFor } from './item-stored.js';
 import { isAmmunition, asAmmunition } from '../ammunition.js';
 import { toldLoad, offMount, byMount } from './item-told-load.js';
@@ -87,6 +88,7 @@ export function captureItem(ctx, line, env) {
         if (!read.ok) ctx.fail('INVALID', `The item line was not understood: ${read.reason}.`);
         line = read.line;
     }
+    line = lessNone(ctx, inv, line);
     const name = cleanName(line?.name);
     if (!name) ctx.fail('INVALID', 'An item line needs the item\'s name.');
     const text = String(line.text ?? '').trim();
@@ -273,6 +275,8 @@ export function captureItem(ctx, line, env) {
             def.name = next;
             changes.push(`${old} is now called ${next}`);
         }
+        // (inNone: "| in: none", before it is worn or loaded; one that goes onto a mount leaves its bag there)
+        if (line.takenOut && !cleanName(labelOf(line, 'in') ?? '') && !cleanName(labelOf(line, 'on') ?? '')) changes.push(...[takeOut(inv, def, unbound(ctx, inv, reachable(ctx, carriedNow(ctx, inv, def.id))))].filter(Boolean));
         // (wornLine: "| equipped: none" takes a worn thing off, "| equipped: cloak" puts it on, before `in:` looks for a loose one)
         const wornDone = marked(ctx, 'wornLine') ? wornChange(ctx, inv, def, line) : null;
         if (wornDone?.said) changes.push(wornDone.said);

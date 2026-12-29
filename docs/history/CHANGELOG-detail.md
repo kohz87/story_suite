@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- `~ item X | in: none` (or `on: none`) takes X out of its bag or off its mount (`story-parts/item-taken-out.js`, rule mark `inNone`); with `on: <mount>` it is loaded there, with `equipped:` worn. It was refused with "You carry no none to put it in".
 - New `atlas/spot-region.js`: the region of a story-made place is its pack town's, or, when no pack knows the written one, that of the town it is told from. The place line asks it (`atlas.spotRegion`, rule mark `townRegion`); saved places are mended once by the next `atlas.visit` (`regions: true`). A region the reader or a landmark line set stays.
 - The place line's `at:` wording (`scene.place.line`) reads "12 km north of the nearest known town as travelled" (was "known Place"); a longer sentence first tried put the default prompt over the 8K context warning. Static golden changed.
 - `atlas.visit` with `at` also sends `open: true`: a place named "Region / Spot", where the head is only its own region (`told-from.js` `inRegionOnly`), gets a point of its own with no parent, so the 20 km town limit does not refuse it. The reader's Edit does the same. A visit recorded without it re-reads as before.

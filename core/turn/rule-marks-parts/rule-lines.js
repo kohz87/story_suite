@@ -367,4 +367,6 @@ export const RULE_LINES = Object.freeze({
     // (owner, 29 Dec) a spot in a pack's town is in the town's region whatever the line says, and one outside under a region no pack knows in that of the town it is told from
     // (scene/place.js, atlas spot-region.js). Static: an older reply's place keeps the region it wrote.
     townRegion: () => false,
+    // (owner, 29 Dec) an item line's `in: none` (or `on: none`) takes it out of its bag (inventory/story-parts/item-taken-out.js). Static: an older reply's looks for a bag called none.
+    inNone: () => false,
 });
