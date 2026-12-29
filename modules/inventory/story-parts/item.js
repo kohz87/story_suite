@@ -175,7 +175,7 @@ export function captureItem(ctx, line, env) {
         const reach3 = marked(ctx, 'itemsHere3') && !load;
         const cartAt = reach3 && mountSaid.mount && !labelOf(line, 'from') ? cartLeftAt(ctx, inv, def.id) : null;
         if (reach3 && !cartAt && !created && alreadyWithYou(ctx, inv, line, def, held.qty)) return { summary: `${def.name} is already with you.`, data: { def: def.id, qty: held.qty }, narrate: false };
-        const picked = load ? takeOff(ctx, inv, load, held.qty, owner === 'party' ? box?.id ?? null : null, !cart && owner === 'party') : pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4, { orStart: reach3, ...(cartAt ? { place: cartAt } : {}) });
+        const picked = load ? takeOff(ctx, inv, load, held.qty, owner === 'party' ? box?.id ?? null : null, !cart && owner === 'party') : pickUpLine(ctx, inv, line, def, held.qty, owner === 'party' ? box?.id ?? null : null, v4, { orStart: reach3, apart: Boolean(cart) || owner !== 'party', ...(cartAt ? { place: cartAt } : {}) });
         const fresh = held.qty - (picked?.taken ?? 0);
         // Given by a story line: the story's own whatever its def (B-a2-2), for what it sells for.
         const stacks = [...(picked?.stacks ?? []), ...(fresh > 0 ? grantInto(ctx, inv, def, fresh, owner, note, false, true, box?.id ?? null, cart?.key ?? null) : [])];

@@ -15,6 +15,7 @@ import { NEW_PLACE_AT, askWhere } from './ask-place.js';
 import { peopleNames } from './people-names.js';
 import { PLACES_TAIL_BUDGET, placesLine } from './places-line.js';
 import { wayLine } from './way-line.js';
+import { openRoad } from '../open-road.js';
 import { anchorOf, packRegions } from '../anchor.js';
 
 // Characters the line may take: Story Block estimates tokens as characters / 4.
@@ -101,16 +102,22 @@ export function routesLine(world, here, { map, pointOf = anyPoint } = {}) {
     return text ? `${head}${text}.` : '';
 }
 
+// The view's map: the atlas with the pack's places, and whether the pack gives a place its point.
+function mapOf(view) {
+    const atlas = view.state.domains.atlas;
+    const pack = packOf(view);
+    const map = mapSettings(settingsOf(view).map);
+    const packHas = name => { const found = packPlace(pack, name); return Number.isFinite(found?.x) && Number.isFinite(found?.y); };
+    return { atlas, pack, map, world: worldOf(atlas, pack, map), packHas };
+}
+
 /** `context.tail(view)` → `{ lines, optional }` (SPEC §5). */
 export function atlasTail(view) {
     const atlas = view?.state?.domains?.atlas;
     if (!atlas) return { lines: [], optional: [] };
     const here = scenePlace(view).name;
     if (!here.trim()) return { lines: [], optional: [] };
-    const pack = packOf(view);
-    const map = mapSettings(settingsOf(view).map);
-    const world = worldOf(atlas, pack, map);
-    const packHas = name => { const found = packPlace(pack, name); return Number.isFinite(found?.x) && Number.isFinite(found?.y); };
+    const { pack, map, world, packHas } = mapOf(view);
     const pointOf = place => trustedPoint(place, { atlas, world, packHas });
     let line = routesLine(world, here, { map, pointOf });
     // World events on (LAB2-3): a place with no routes of its own the story made (a tavern) gives the routes of the pack place it stands for (anchor.js), as the news and conditions do.
@@ -149,4 +156,13 @@ function tripNow(view) {
  * The trip's tail lines (a context part under feature `story-director.trip`): while a trip is on, "On the road: …", and when a stage's
  * arrival has passed and the story has not moved the place, the cue to write `~ place` (trip.js `tripLines`). `{ lines, optional }`.
  */
-export const tripTail = view => ({ lines: tripLines(tripNow(view).shown), optional: [] });
+export const tripTail = view => {
+    const { shown } = tripNow(view);
+    return { lines: tripLines(shown, { open: shown?.phase === 'road' && legOpen(view, shown.legs[shown.leg - 1]) }), optional: [] };
+};
+
+// Whether the leg the party is on is a road with no town beside it, by the map's vouched-for points.
+function legOpen(view, leg) {
+    const { atlas, world, packHas } = mapOf(view);
+    return openRoad(world, world.find(leg.from), world.find(leg.to), leg.kind, place => trustedPoint(place, { atlas, world, packHas }));
+}

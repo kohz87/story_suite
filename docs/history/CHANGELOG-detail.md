@@ -4,6 +4,10 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- Rule mark `loadApart` (owner, 30 Dec): `pickUpAt` has a `join` option like `leftAt`; `pickUpLine` gets `apart` when the gain goes on to a mount, a cart or a companion's bag, as `takeOff` had already.
+- Tracking model, missed moves (owner, 30 Dec): when neither the reply nor a repair wrote an item line, the prompt ends with the Bag's rows (`core/runtime-parts/bag-rows.js`) and the forms allowed (`tracker-parts/moves.js`); `movesAllowed` drops every line that is not a move or use of a listed thing. The late capture lets such lines through while the reply is still the newest. They are kept in the reply's Assist section, so Re-read uses them again. A reply that writes only some of its item lines is not asked about.
+- Atlas (owner, 30 Dec): `open-road.js` judges a road by the map's vouched-for points (land kinds only, no lived-in place within 6% of its length of the straight line). Said in the trip's line for the leg the party is on and in a way line for a named place one road away. Prompt tail only: no rule mark.
+- Arsveil-Type0 0.1.35: Wolfmere Outpost's place note; zip rebuilt.
 - `tiered` marks a built-in meter's step that lost nothing to a tier's cap or a gate with its part-points (`part`); `moveMeters` then sets `saved` and not `held` (`data.changes[].saved`, `reply.changes`, the receipt's summary). Words only: no rule mark, the values and part-points are as before.
 - Rule mark `repeatRest`: `gateApproach` returns `shares` (the strength's factor, then REPEAT_REST_SHARE) and `tiered` keeps them as part-points, the smaller of it and the day's rest share; `data.rest.again` names the repeat. Rule mark `moodWords`: three words of MOOD_STATES; an older reply's Re-read stores the old word.
 - `- item X | to: Void` (a bag the party carries) moves it in there and `+ item X | from: Void` takes it out, as `mountHolding` does for a mount (`story-parts/item-bag-move.js`, rule mark `bagMoves`); `item-mount.js` keeps a cart so moved with the party.

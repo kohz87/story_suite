@@ -5,6 +5,7 @@ import { keyOf } from '../domain.js';
 import { DAY, daysWord, isInt, tidy } from './shared-constants.js';
 import { positionOf, tripOf } from './state.js';
 import { isOver } from './status.js';
+import { OPEN_ROAD } from '../open-road.js';
 import { dateText, legTime, paceText } from './format.js';
 
 /**
@@ -43,11 +44,14 @@ export function tripView(atlas, { now, here = '', calendar }) {
     return view;
 }
 
+// The line's room with the open road's words (characters; the trip's part has 90 tokens for all its lines).
+const OPEN_ROOM = 260;
+
 /**
  * What the narrator is told while a trip is on (`view` from tripView), as lines: "On the road: …" and, when a leg's arrival has passed
- * and the story has not moved the place, "{{user}} has reached …: write ~ place …".
+ * and the story has not moved the place, "{{user}} has reached …: write ~ place …". `open`: the leg now is a road with no town beside it (open-road.js), said while the line stays short.
  */
-export function tripLines(view) {
+export function tripLines(view, { open = false } = {}) {
     if (!view) return [];
     const lines = [];
     if (view.reached) lines.push(`{{user}} has reached ${view.reached.place}${view.reached.date ? ` (${view.reached.date})` : ''}: write ~ place ${view.reached.place}.`);
@@ -55,7 +59,8 @@ export function tripLines(view) {
         const now = view.legs[view.leg - 1];
         const then = view.legs.slice(view.leg).slice(0, 3).map(leg => `${leg.to}${leg.arrive ? `, ${leg.arrive}` : ''}`);
         const more = view.legs.length - view.leg - then.length;
-        lines.push(`On the road: ${now.from} → ${now.to}, ${view.along} of ${view.of} km${now.arrive ? `, arrive ${now.arrive}` : ''}${then.length ? `; then ${then.join('; then ')}` : ''}${more > 0 ? `; and ${more} more` : ''}.`);
+        const line = straight => `On the road: ${now.from} → ${now.to}, ${view.along} of ${view.of} km${straight ? `, ${OPEN_ROAD}` : ''}${now.arrive ? `, arrive ${now.arrive}` : ''}${then.length ? `; then ${then.join('; then ')}` : ''}${more > 0 ? `; and ${more} more` : ''}.`;
+        lines.push(open && line(true).length <= OPEN_ROOM ? line(true) : line(false));
     }
     return lines;
 }

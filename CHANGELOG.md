@@ -4,6 +4,10 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: things picked up and loaded straight onto a cart or mount no longer take along the same thing you carry.
+- Tracking model: when a reply writes no item line, it now notes which of your things were moved, loaded or used up. It never adds new items or coins.
+- Travel: the narrator is told when a road goes straight to the next place, with no town or outpost on the way.
+- Arsveil-Type0 0.1.35: Wolfmere Outpost's note says it lies on the road from Shorn to Auvoth; import the pack again to get it.
 - People: a feeling that counted in full no longer says "held at 7"; Changes says how much is saved towards the next point.
 - People: a repeated gift, praise or flirt now saves up a small part of a point instead of giving nothing, and Changes says which repeat it is.
 - Moods: "pleased", "thrilled" and "shaken" replace "proud", "triumphant" and "frightened", which often did not fit.

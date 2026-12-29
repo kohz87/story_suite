@@ -4,6 +4,7 @@
 import { mapSettings } from '../../places.js';
 import { durationText } from '../../routes.js';
 import { packRegions } from '../anchor.js';
+import { OPEN_ROAD, openRoad } from '../open-road.js';
 import { parentOf } from '../parent.js';
 import { townOf } from '../travel.js';
 import { modeWords, planTrip, startOf, tripOf } from '../trip.js';
@@ -72,6 +73,7 @@ function apart(ways) {
 /**
  * "The way from Shorn to Bluewatch Village by wagon, by these stops in this order and no other road: Varnhold Watch 2 days, then Wolfmere Outpost 3.5 days, …; 17 days in all."
  * or '': for at most two places `said` names (the reader's message before the last reply) that no single road joins to where the party is and that have a known way.
+ * One joined by a single road with no town beside it: "The way from Bluewatch Village to Auvoth on foot: straight there, no town or outpost on the way, 4 days."
  * A place that is a stop of another way told is not told on its own. At the pace of the trip that is on, else the party's own.
  * Not for a name of one word that only starts a sentence, a place in the same town, a hidden one or a way through one or by a hidden road, another plane, a point the map guessed (`pointOf(place)` null), or a stop
  * still ahead on the trip that is on, `trip` (trip.js tripView's, or null; the trip's own line tells it). `here`: the scene's place name; `now`: the story minute, null when trips are off;
@@ -93,20 +95,22 @@ export function wayLine(world, here, said, { atlas, pack, query = null, map, poi
     const ahead = new Set((trip?.legs ?? []).filter(leg => leg.state !== 'done').map(leg => leg.to));
     const home = at.road ? null : outermost(world, near);
     const goals = new Map();
+    const straight = [];
     for (const { place } of named) {
         const goal = townOf(world, place) ?? place;
         const guessed = Number.isFinite(goal.x) && !pointOf(goal);
         if (goals.has(goal.id) || goal.id === start?.id || goal.hidden || guessed || (goal.layer || '') !== (near.layer || '') || ahead.has(goal.name) || ahead.has(place.name) || outermost(world, goal) === home) continue;
-        if (start && world.routes.some(route => (route.from === start.id && route.to === goal.id) || (route.to === start.id && route.from === goal.id))) continue;
+        if (start && world.routes.some(route => (route.from === start.id && route.to === goal.id) || (route.to === start.id && route.from === goal.id))) { straight.push(goal); continue; }
         goals.set(goal.id, goal);
     }
     const from = at.road ? `the road between ${at.road.from} and ${at.road.to}` : start.name;
     const opening = goal => `The way from ${from} to ${goal.name} ${modeWords(mode)}, by these stops in this order and no other road: `;
     // (the first of two leaves the second some room)
     const firstRoom = Math.round(MAX_CHARS * 0.7);
+    const planTo = goal => planTrip(world, { from: at.road ? { road: at.road } : { node: start.id }, to: goal.id, mode, pace: mode === 'ride' ? pace : null, modern, at: 0, rest: true });
     const found = [];
     for (const goal of goals.values()) {
-        const plan = planTrip(world, { from: at.road ? { road: at.road } : { node: start.id }, to: goal.id, mode, pace: mode === 'ride' ? pace : null, modern, at: 0, rest: true });
+        const plan = planTo(goal);
         if (plan.error || plan.legs.length < 2 || plan.legs.some(leg => UNKNOWN_ROAD.test(leg.kind) || world.find(leg.to)?.hidden)) continue;
         found.push({ goal, plan, stops: stopsText(plan, mode, unit, firstRoom - opening(goal).length - 1).stops });
         if (found.length === MOST_PLANS) break;
@@ -118,5 +122,13 @@ export function wayLine(world, here, said, { atlas, pack, query = null, map, poi
         const stops = stopsText(plan, mode, unit, (n === 0 && ways.length > 1 ? firstRoom : MAX_CHARS) - head.length - 1).text;
         if (stops) text = head + stops;
     });
-    return text && `${text}.`;
+    // (then the places one road away, in the room left)
+    const lines = text ? [`${text}.`] : [];
+    for (const goal of straight.slice(0, MOST_WAYS - ways.length)) {
+        const plan = planTo(goal);
+        if (plan.error || plan.legs.length !== 1 || UNKNOWN_ROAD.test(plan.legs[0].kind) || ways.some(({ stops }) => stops.includes(goal.name)) || !openRoad(world, start, goal, plan.legs[0].kind, pointOf)) continue;
+        const line = `The way from ${from} to ${goal.name} ${modeWords(mode)}: ${OPEN_ROAD}, ${durationText(plan.days, unit)}.`;
+        if ([...lines, line].join(' ').length <= MAX_CHARS) lines.push(line);
+    }
+    return lines.join(' ');
 }

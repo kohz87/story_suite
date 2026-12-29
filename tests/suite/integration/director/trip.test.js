@@ -89,21 +89,21 @@ test('set out from Bluewatch Village: the legs are planned and kept, the narrato
         assert.deepEqual(record.legs.map(leg => [leg.from, leg.to, leg.km, leg.days]), [['Bluewatch Village', "Hollin's Reach", 100, 5], ['Hollin\'s Reach', 'Wolfmere Outpost', 60, 4]]);
         assert.equal(host.sdk.query('atlas.trip').row, "Bluewatch Village → Hollin's Reach → Wolfmere Outpost · on foot, 20 km/day · leg 1 of 2 · arrive Wolfmere Outpost Goldwane 21");
         await host.send('On.', reply('Two days.', ['! time +2 days']));
-        assert.deepEqual(tripLine(host), ["On the road: Bluewatch Village → Hollin's Reach, 0 of 100 km, arrive Goldwane 17; then Wolfmere Outpost, Goldwane 21."], 'the tail is built before the reply: the clock had not moved yet');
+        assert.deepEqual(tripLine(host), ["On the road: Bluewatch Village → Hollin's Reach, 0 of 100 km, straight there, no town or outpost on the way, arrive Goldwane 17; then Wolfmere Outpost, Goldwane 21."], 'the tail is built before the reply: the clock had not moved yet');
         await host.send('On.', reply('Two more days.', ['! time +2 days']));
-        assert.deepEqual(tripLine(host), ["On the road: Bluewatch Village → Hollin's Reach, 40 of 100 km, arrive Goldwane 17; then Wolfmere Outpost, Goldwane 21."]);
+        assert.deepEqual(tripLine(host), ["On the road: Bluewatch Village → Hollin's Reach, 40 of 100 km, straight there, no town or outpost on the way, arrive Goldwane 17; then Wolfmere Outpost, Goldwane 21."]);
         // Past the first arrival (day 5) with the story still at Bluewatch: the cue, and the next stage (day 7: 40 of 60 km).
         await host.send('On.', reply('Three days.', ['! time +3 days']));
-        assert.deepEqual(tripLine(host), ["On the road: Bluewatch Village → Hollin's Reach, 80 of 100 km, arrive Goldwane 17; then Wolfmere Outpost, Goldwane 21."]);
+        assert.deepEqual(tripLine(host), ["On the road: Bluewatch Village → Hollin's Reach, 80 of 100 km, straight there, no town or outpost on the way, arrive Goldwane 17; then Wolfmere Outpost, Goldwane 21."]);
         await host.send('Quiet.', reply('Hollin\'s Reach at dusk.'));
         assert.deepEqual(tripLine(host), [
             "You has reached Hollin's Reach (Goldwane 17): write ~ place Hollin's Reach.",
-            "On the road: Hollin's Reach → Wolfmere Outpost, 30 of 60 km, arrive Goldwane 21.",
+            "On the road: Hollin's Reach → Wolfmere Outpost, 30 of 60 km, straight there, no town or outpost on the way, arrive Goldwane 21.",
         ]);
         // The story writes the place: the next prompt has no cue, only the road.
         await host.send('We rest.', reply('An inn.', ["~ place Hollin's Reach"]));
         await host.send('Rest.', reply('A night.'));
-        assert.deepEqual(tripLine(host), ["On the road: Hollin's Reach → Wolfmere Outpost, 30 of 60 km, arrive Goldwane 21."]);
+        assert.deepEqual(tripLine(host), ["On the road: Hollin's Reach → Wolfmere Outpost, 30 of 60 km, straight there, no town or outpost on the way, arrive Goldwane 21."]);
         assert.match(host.sdk.query('atlas.trip').row, /leg 2 of 2/);
         // Past the last arrival: the cue for Wolfmere Outpost, "Arrived" on the status.
         await host.send('Two more.', reply('Arrival.', ['! time +3 days']));

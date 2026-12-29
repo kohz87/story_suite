@@ -1,4 +1,11 @@
 {
+  "modules/atlas/atlas/open-road.js": "Tells whether a road goes straight between two places with no town or outpost beside it, and the words the narrator is given for it.",
+  "core/runtime-parts/bag-rows.js": "The reader's own things as short rows with where each lies, for the tracking model's look at things a reply moved.",
+  "modules/assist/tracker-parts/moves.js": "What the tracking model is asked about things already owned when a reply wrote no item line, and which of its item lines may run.",
+  "tests/modules/atlas/open-road.test.js": "Tests which roads are told as straight, and the line for a named place one road away on the shipped map.",
+  "tests/modules/assist/tracker-moves.test.js": "Tests that the tracking model's item lines only move or use up what the Bag lists, and when they are asked for.",
+  "tests/people/tracker-moves.test.js": "Tests on the real host that a reply with no item line has its moves written by the tracking model, and replays the same.",
+  "tests/modules/inventory/load-apart.test.js": "Tests on the real host that things picked up onto a cart stay apart from the same thing carried.",
   "core/tracker/kinds.js": "Names the change lines a separate tracking model writes (people, thoughts, choices) and which of them belong to one reply only.",
   "core/tracker/switch.js": "Tells whether a separate model keeps the people notes, and hands over NPC State's part of its prompt; bound once by the host.",
   "modules/assist/tracker.js": "The tracking helper's public face: re-exports its prompt and its runner.",

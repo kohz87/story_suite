@@ -1,6 +1,7 @@
 // The tracking model's prompt for one finished reply: the fixed instructions first (for a provider's cache), then the people, then the reply.
 
 import { clip } from '../common.js';
+import { movesPrompt } from './moves.js';
 
 const TRACKER_HEAD = [
     'You keep the records of an interactive story. The reply below is already written and final: never continue it, retell it or judge it.',
@@ -10,7 +11,7 @@ const TRACKER_HEAD = [
 ].join('\n');
 const TRACKER_FOOT = [
     'Write only what the reply shows. When someone hides what they feel, record what the reply lets the reader see, not a guess. Write died, with you: yes or with you: no only when the reply says so plainly.',
-    'Write no line for place, time, who is present, items, money, wounds, skills, quests or dice: they are kept elsewhere. Lines under "Already recorded" are done; do not write them again.',
+    'Write no line for place, time, who is present, items, money, wounds, skills, quests or dice: they are kept elsewhere (items only when the end of this message asks for them). Lines under "Already recorded" are done; do not write them again.',
     'Answer with the lines only, between <Changes> and </Changes>. If nothing changed, answer <Changes></Changes>.',
 ].join('\n');
 
@@ -25,7 +26,7 @@ const part = (title, text) => (String(text ?? '').trim() ? `\n\n${title}\n${Stri
 
 /**
  * `input`: { story, message (the reader's own, before the reply), rules (NPC State's), meters (how feelings are written), grammar (the tracked kinds' lines),
- * dossiers, context (the people it may name), written (raw lines already recorded), persona (replaces {{user}}) }.
+ * things (the Bag's rows, moves.js, when the things a reply moved are asked for; else null), dossiers, context (the people it may name), written (raw lines already recorded), persona (replaces {{user}}) }.
  */
 export function trackerPrompt(input) {
     const name = String(input.persona ?? '').trim() || 'the player';
@@ -37,6 +38,7 @@ export function trackerPrompt(input) {
         part('Already recorded:', (input.written ?? []).join('\n')),
         part(`What ${name} did or said:`, clip(input.message, MESSAGE_LIMIT)),
         part('The reply:', `"""\n${clip(input.story, REPLY_LIMIT)}\n"""`),
+        part('', input.things ? movesPrompt(input.things) : '').replace(/^\n+/, '\n\n'),
         part('', choicesMissing(input.grammar, input.written) ? TRACKER_CHOICES : '').replace(/^\n+/, '\n\n'),
     ].join('');
     return `${fixed}${live}`.replace(/\{\{user\}\}/gi, () => name);

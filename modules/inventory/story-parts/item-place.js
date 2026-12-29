@@ -31,14 +31,15 @@ export function putDown(ctx, inv, held, qty, place, v4 = true) {
 /**
  * For a gain of `def`: what was left at the line's `from:` place is picked up first ({ taken, stacks, place }), else null. H22 (`v4`, a reply
  * made with Bag v4's rules): only when the scene is at that place; anywhere else it is out of reach and the line is refused. opts = { place?
- * (taken from there with no `from:`), orStart? (the place the reply began at counts too) }.
+ * (taken from there with no `from:`), orStart? (the place the reply began at counts too), apart? (it goes on to a mount, a cart or a companion's bag:
+ * a pile of the same you carry stays with you; rule mark `loadApart`) }.
  */
 export function pickUpLine(ctx, inv, line, def, qty, holder, v4 = true, opts = {}) {
     const place = opts.place ?? linePlace(ctx, inv, line);
     if (place === null || !leftStacks(inv, place, def.id).length) return null;
     // (itemSibling) a spot of the same town as the scene's is near enough
     if (v4 && !atPlace(ctx, place, opts.orStart === true) && !(marked(ctx, 'itemSibling') && nearSpot(ctx, place, opts.orStart === true))) ctx.fail('REFUSED', `${def.name} is at ${place}, out of reach: it can be taken only when you are there.`);
-    return { ...pickUpAt(ctx, inv, place, def.id, qty, holder), place };
+    return { ...pickUpAt(ctx, inv, place, def.id, qty, holder, !(opts.apart && marked(ctx, 'loadApart'))), place };
 }
 
 /**

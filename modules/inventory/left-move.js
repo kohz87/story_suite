@@ -71,8 +71,8 @@ export function pickUpStack(ctx, inv, stack) {
     return move(ctx, inv, stack, stack.qty, null, null, false);
 }
 
-/** Picks up at most `qty` of a def left at `place`, into `holder` or loose: { taken, have, stacks } (the carried stack IDs that hold it now). */
-export function pickUpAt(ctx, inv, place, defId, qty, holder = null) {
+/** Picks up at most `qty` of a def left at `place`, into `holder` or loose: { taken, have, stacks } (the carried stack IDs that hold it now). `join` false: apart from one like it you carry. */
+export function pickUpAt(ctx, inv, place, defId, qty, holder = null, join = true) {
     const found = leftStacks(inv, place, defId);
     const have = found.reduce((sum, stack) => sum + stack.qty, 0);
     const stacks = [];
@@ -80,7 +80,7 @@ export function pickUpAt(ctx, inv, place, defId, qty, holder = null) {
     for (const stack of found) {
         if (!left) break;
         const n = Math.min(left, stack.qty);
-        stacks.push(move(ctx, inv, stack, n, null, holder));
+        stacks.push(move(ctx, inv, stack, n, null, holder, join));
         left -= n;
     }
     return { taken: Math.min(qty, have), have, stacks };

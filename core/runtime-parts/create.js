@@ -14,6 +14,7 @@ import { setCallRedactor } from '../diagnostics-parts/call-log.js';
 import { createRegistry } from '../registry.js';
 import { MAX_CHANGE_LINES, announceModules, createEvents, createSdk, createSettings, makeView, runQuery } from '../sdk.js';
 import { stateLinesOf } from './state-lines.js';
+import { bagRowsOf } from './bag-rows.js';
 import { HOST_SETTINGS_DEFAULTS } from '../sdk/constants.js';
 import { loadSettings } from '../settings/load.js';
 import { createCardNotes } from '../settings/card-notes.js';
@@ -173,7 +174,7 @@ export function createRuntime({
                 }),
                 grammar: () => kindLines().filter(line => !(trackerOn() && isTrackedLine(line))),
                 // The separate tracking model (Models page): its kinds' lines and how feelings are written.
-                tracked: { grammar: () => kindLines().filter(isTrackedLine), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
+                tracked: { bag: () => bagRowsOf(store.head()), grammar: () => kindLines().filter(isTrackedLine), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
                 // The scene's place, the map's places (the atlas's when Story Director is on, else the packs') and the story's date and
                 // time, for the safety net (assist/where.js). A query that is not there or throws is none of it.
                 where: () => {

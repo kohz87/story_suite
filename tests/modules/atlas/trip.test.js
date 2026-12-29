@@ -177,7 +177,7 @@ test('the narrator is told where the party is, then to write ~ place when a stag
     // The same through the part's tail, on the state it is given; nothing while the feature is off.
     const head = stateAt(T0 + 2 * DAY, { base: state });
     const viewOf = feature => ({ state: head, query: (name, args) => query(head, name, args, { pack: PACK }), feature: () => feature });
-    assert.deepEqual(tripTail(viewOf(true)).lines, lines(2));
+    assert.deepEqual(tripTail(viewOf(true)).lines, lines(2).map(text => text.replace(' km, arrive', ' km, straight there, no town or outpost on the way, arrive')), 'the map knows no town beside that road');
     assert.deepEqual(tripTail(viewOf(false)).lines, []);
     assert.deepEqual(tripTail({ state: stateAt(T0), query: () => null, feature: () => true }).lines, []);
 });

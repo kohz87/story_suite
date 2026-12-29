@@ -33,8 +33,9 @@ const view = (state, { said = '', reply = '', settings = {} } = {}) => ({ state,
 const tailAt = (place, options) => part.context.tail(view(at(makeState({ place }), place), options)).optional;
 
 test('the line gives the places the message and the last reply name first, then the nearest city or capital each way, as the crow flies', () => {
-    const [routes, where] = tailAt('Bluewatch Village', { said: 'I set out for Shackles City.', reply: 'The convoys left Glassdock and Hollin.' });
+    const [routes, straight, where] = tailAt('Bluewatch Village', { said: 'I set out for Shackles City.', reply: 'The convoys left Glassdock and Hollin.' });
     assert.match(routes, /^Routes from Bluewatch Village: Auvoth \(west\)/);
+    assert.equal(straight, "The way from Bluewatch Village to Hollin's Reach on foot: straight there, no town or outpost on the way, 5.5 days.");
     assert.equal(where, 'Where places lie from Bluewatch Village, as the crow flies: Shackles City about 1,650 km south-west · Glassdock about 380 km south · '
         + "Hollin's Reach about 85 km south-west · Auvoth about 50 km west · Shorn about 210 km south-west · Coinwater about 600 km south. Going to a place new to the map: its ~ place line must say at: how far and which way from a known one.");
     assert.doesNotMatch(where, /Sealed Vault/, 'a hidden place is never told');

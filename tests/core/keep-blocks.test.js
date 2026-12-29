@@ -75,7 +75,7 @@
 // And for the new rule mark `yearsOld` of 24 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule mark `descLong` of 24 Dec (state hashes only, by script; with the mark left out every old hash matched, every other field too).
 // And for the new rule marks `bodyKept` and `mountRoom` of 25 Dec (state hashes only, by script; with the marks left out every old hash matched, every other field too).
-// And for the new rule marks `dayRest`, `stubFills`, `gateBands`, `moodMoves` `mountNoNpc`, `mountYou`, `townRegion`, `inNone`, `spotName`, `mountStowed`, `mountAlong`, `bagMoves`, `repeatRest` and `moodWords` of 28 and 29 Dec (state hashes only, by script; with the marks left out every old hash matched, every other field too).
+// And for the new rule marks `dayRest`, `stubFills`, `gateBands`, `moodMoves` `mountNoNpc`, `mountYou`, `townRegion`, `inNone`, `spotName`, `mountStowed`, `mountAlong`, `bagMoves`, `repeatRest`, `moodWords` and `loadApart` of 28 to 30 Dec (state hashes only, by script; with the marks left out every old hash matched, every other field too).
 // And the place line's words on telling a place from a near town, not the last stop (owner-approved 29 Dec).
 import test from 'node:test';
 import assert from 'node:assert/strict';

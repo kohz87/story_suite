@@ -65,8 +65,9 @@ test('a trip set out afterwards has the same stops, times and days', () => {
     }
 });
 
-test('none for a neighbour by road, the same town, a hidden place or a way through one, another plane, or a place no road leads to', () => {
-    for (const name of ['Cold Post', 'Osk', 'Pellwick', 'Sealed Vault', 'Beyond', 'Deep Hall', 'Lone Keep', 'Nowhere']) assert.equal(way(`We ask for ${name}.`), '', name);
+test('none for the same town, a hidden place or a way through one, another plane, or a place no road leads to', () => {
+    for (const [name, days] of [['Cold Post', 2], ['Osk', 2.5]]) assert.equal(way(`We ask for ${name}.`), `The way from Pellwick to ${name} on foot: straight there, no town or outpost on the way, ${days} days.`, 'a neighbour by road');
+    for (const name of ['Pellwick', 'Sealed Vault', 'Beyond', 'Deep Hall', 'Lone Keep', 'Nowhere']) assert.equal(way(`We ask for ${name}.`), '', name);
     assert.equal(way('We ride on.'), '');
     assert.equal(way('To Tarnow Village.', { place: 'Tarnow Village / Net Loft' }), '');
     assert.equal(way('To Tarnow Village.', { place: 'An Unknown Copse' }), '');

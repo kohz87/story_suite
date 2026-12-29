@@ -4,6 +4,7 @@
 import { extractBlock, hideBlock, markOff, parseChanges, withAssist } from '../capture.js';
 import { readRecord } from '../persist.js';
 import { notWritten } from '../../modules/assist/extractor.js';
+import { isMoveLine } from '../../modules/assist/tracker-parts/moves.js';
 import { heldWhy, refusedWhy, waitForBarrier } from '../../modules/assist/safety.js';
 import { assistPresentGuard } from '../../modules/assist/where.js';
 import { ruleMarksOf } from './rule-marks.js';
@@ -69,9 +70,9 @@ export function createLateEvents(s, deps) {
         let kept = parsed.filter(line => {
             const held = fresh.has(line.raw) ? heldWhy(registry, line) : null;
             if (held) refusals.push(problem({ module: held.module, index, line: line.raw, code: 'MODULE_HELD', assist: 'now', message: held.message }));
-            // (the tracking model writes its own kinds only; a thought or a choice belongs to its own reply, so it is never kept for the next one)
+            // (the tracking model writes its own kinds and moves of things already owned; those, a thought or a choice belong to their own reply, so they are never kept for the next one)
             const late = Boolean(s.session || s.replyBusy);
-            if (tracker && (!isTrackedKind(line.kind) || (late && isShownKind(line.kind)))) return false;
+            if (tracker && !(isTrackedKind(line.kind) ? !(late && isShownKind(line.kind)) : !late && isMoveLine(line))) return false;
             return fresh.has(line.raw) && !held && !refusedWhy(line, null, { late, repair: repair || tracker });
         });
         if (marks.includes('assistPresent')) {   // arrivals judged against the end of the reply (only replies that carry the mark)

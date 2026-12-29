@@ -383,4 +383,7 @@ export const RULE_LINES = Object.freeze({
     repeatRest: () => false,
     // (owner, 29 Dec) the mood words shaken, pleased and thrilled where it said frightened, proud and triumphant (npc-mood-parts/mood-state.js). Static: an older reply's stored word stays.
     moodWords: () => false,
+    // (owner, 30 Dec) what a gain picks up at a place and loads on a mount, a cart or a companion's bag stays apart from the same thing you carry (inventory/story-parts/item-place.js).
+    // Static: an older reply's load takes the carried ones along.
+    loadApart: () => false,
 });
