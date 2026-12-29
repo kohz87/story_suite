@@ -15,6 +15,7 @@ import { itemText } from '../validate.js';
 import { listItems } from '../queries.js';
 import { keepsakePeople } from '../keepsake-people.js';
 import { samePlace } from '../reach.js';
+import { sameSpot } from '../near-spot.js';
 import { BAG_PLACE } from '../state.js';
 import { carrierOf } from '../carrier-of.js';
 import { mountStands, standOf } from '../mount-load.js';
@@ -106,7 +107,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     const here = state?.domains?.scene?.place?.name ?? '';
     const left = everything.map(row => (away.has(row.stack) ? { ...row, place: away.get(row.stack).place, mount: away.get(row.stack).name } : row)).filter(item => item.place !== undefined);
     // The supplies, told once on one line first: yours, in bags, on mounts, each companion's (with the holder) and what is stored where the scene is.
-    const hereLeft = left.filter(item => samePlace(here, item.place));
+    const hereLeft = left.filter(item => samePlace(here, item.place) || sameSpot(here, item.place));
     // (someone who left keeps a "Carried (name)" line with their food: only the party's and the travellers' are told as supplies, and asked about after a day)
     const inParty = owner => owner === 'party' || !Array.isArray(loads) || withYou.has(owner);
     const supplyRows = [...items.filter(item => !worn(item) && isSupply(item) && inParty(item.owner)), ...hereLeft.filter(isSupply)];

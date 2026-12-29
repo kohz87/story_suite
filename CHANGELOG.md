@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: things left at a spot outside town are in reach when you go back for them, even when the story names the spot more briefly than the map does.
 - Map: a place the story added can be removed: tap it, Edit, Remove from the map. Your world pack's places, where you are now and towns with places in them stay.
 - Map: a wild spot the story names under a stretch of country ("Eastern Floodplain / …") now lies where the story says, not beside a made-up town.
 - Map: a new spot just outside a town is listed under that town's region, even when the story still names the region you came from.

@@ -5,6 +5,7 @@
 
 import { foldKey } from '../../core/text.js';
 import { standFinder } from './mount-away.js';
+import { sameSpot } from './near-spot.js';
 import { saidAt } from './said-at.js';
 
 const keyOf = text => foldKey(text).replace(/^the\s+/, '');
@@ -29,12 +30,15 @@ export function namesPlace(where, scene) {
 
 /** Whether the scene is at `place` now; with `orStart`, or was when the reply began (a reply that packs up and moves on: owner, 3 Dec). */
 export function atPlace(ctx, place, orStart = false) {
+  // (spotName: a place written by its spot's name alone is that spot)
+  const named = Array.isArray(ctx.carrier?.rules) && ctx.carrier.rules.includes('spotName');
+  const same = name => samePlace(name, place) || (named && sameSpot(name, place));
   let scene = null;
   try { scene = ctx.read('scene'); } catch { scene = null; }
-  if (samePlace(scene?.place?.name ?? '', place)) return true;
+  if (same(scene?.place?.name ?? '')) return true;
   let start = null;
   if (orStart) try { start = ctx.carrier?.atStart?.('scene') ?? null; } catch { start = null; }
-  return Boolean(start) && samePlace(start?.place?.name ?? '', place);
+  return Boolean(start) && same(start?.place?.name ?? '');
 }
 
 /** The IDs of the people travelling with you (away ones too). */

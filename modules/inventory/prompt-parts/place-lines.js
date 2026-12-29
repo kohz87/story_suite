@@ -5,6 +5,7 @@
 
 import { foldKey, oneLine } from '../../../core/text.js';
 import { samePlace, namesPlace } from '../reach.js';
+import { sameSpot } from '../near-spot.js';
 import { isGone } from '../mount-words.js';
 import { placePhrases } from './tail-groups.js';
 
@@ -14,7 +15,7 @@ const townOf = text => foldKey(String(text ?? '').split(' / ')[0]).replace(/^the
  * Whether a row left somewhere (`place`; a stabled mount's load also `mount`) is where the scene is. A mount's free words, "halted beside the gate of Oxbow Court",
  * may name the scene (not "impounded at Oxbow Court"); "Harrow / Stable" is a place of its own.
  */
-export const atScene = (row, here) => samePlace(here, row.place) || (Boolean(row.mount) && !String(row.place).includes(' / ') && !isGone(row.place) && namesPlace(row.place, here));
+export const atScene = (row, here) => samePlace(here, row.place) || sameSpot(here, row.place) || (Boolean(row.mount) && !String(row.place).includes(' / ') && !isGone(row.place) && namesPlace(row.place, here));
 
 /**
  * The parts to tell for the rows `left` (each with its `place`; a stabled mount's load also with `mount`, its name), as `[{ label, phrases }]`, the

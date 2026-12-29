@@ -369,4 +369,7 @@ export const RULE_LINES = Object.freeze({
     townRegion: () => false,
     // (owner, 29 Dec) an item line's `in: none` (or `on: none`) takes it out of its bag (inventory/story-parts/item-taken-out.js). Static: an older reply's looks for a bag called none.
     inNone: () => false,
+    // (owner, 29 Dec) a place an item line gives by its spot's name alone is that spot ("Grass-Plain Camp" is "Eastern Flats / Grass-Plain Camp"; inventory/near-spot.js sameSpot).
+    // Static: an older reply's is another place, out of reach there.
+    spotName: () => false,
 });

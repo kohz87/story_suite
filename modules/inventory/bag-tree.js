@@ -7,14 +7,16 @@
 
 import { rootLevels, rootKey, ownerKey } from './bag-text-root-names.js';
 import { samePlace } from './reach.js';
+import { sameSpot } from './near-spot.js';
 import { heldWeights } from './bag-weigh.js';
 import { gearRoleOf } from './gear-role.js';
 
+const atHere = (here, place) => samePlace(here, place) || sameSpot(here, place);
 const low = text => String(text ?? '').toLowerCase();
 
 // The tag of a group: a person's base, a place's cap, whether you are there, and "Base" for a place the reader marked as theirs.
 function topTag(group, { here }, isBase) {
-  if (group.root.kind === 'asset') return [...(isBase ? [{ text: 'Base', tone: 'mark' }] : []), { text: samePlace(here, group.root.place) ? 'here' : 'not here', tone: samePlace(here, group.root.place) ? 'here' : 'away' }];
+  if (group.root.kind === 'asset') return [...(isBase ? [{ text: 'Base', tone: 'mark' }] : []), { text: atHere(here, group.root.place) ? 'here' : 'not here', tone: atHere(here, group.root.place) ? 'here' : 'away' }];
   return [];
 }
 
