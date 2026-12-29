@@ -12,6 +12,7 @@ import { nameKey } from './shared-keys.js';
 import { MAX_DESC, OLD_DESC, WHERE_SHOWN } from './caps-told.js';
 import { mountMeant } from './known-name.js';
 import { namedIn } from './named-in.js';
+import { stowedWhere } from './stowed.js';
 import { toldAt } from './told-at.js';
 import { isYouName } from '../../people/you-name-rule.js';
 
@@ -26,6 +27,7 @@ const withYou = (ctx, where) => typeof where === 'string' && ctx.carrier?.rules?
  * before or "Burr (Sorrel)" finds it (known-name.js).
  * Under the `mountPlace` mark "(named Sorrel)" in its `where` is the rename too (named-in.js).
  * Under the `townLoad` mark the place it was told at is kept with the `where` (`wroteAt`: told-at.js).
+ * Under the `mountStowed` mark one put inside a bag you carry is with the party (stowed.js).
  * Under the `mountWhole` mark the whole `where` is kept, not its first 80 characters.
  * A missing pace takes the kind's usual one. A thirteenth row is refused (a seventh on a reply without the `mountRiders` mark).
  */
@@ -38,7 +40,7 @@ export function captureMount(ctx, line) {
     const here = Object.values(scene?.mounts ?? {}).some(row => nameKey(row.name) === nameKey(written));
     const item = itemMount(ctx, written);
     const said = labelOf(line, 'where', 'at', 'with');
-    const wrote = withYou(ctx, said) ? 'with the party' : said;
+    const wrote = withYou(ctx, said) ? 'with the party' : stowedWhere(ctx, said) ?? said;
     // (the one your Bag holds as an item has that name now, so it comes before a mount that had it once)
     const known = tells && !here && !item ? mountMeant(ctx, scene, written, wrote ?? '') : null;
     // (`+` with a kind is an animal the party gets: when only a name another had before fits, it is a new one of that name)

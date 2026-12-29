@@ -372,4 +372,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 29 Dec) a place an item line gives by its spot's name alone is that spot ("Grass-Plain Camp" is "Eastern Flats / Grass-Plain Camp"; inventory/near-spot.js sameSpot).
     // Static: an older reply's is another place, out of reach there.
     spotName: () => false,
+    // (owner, 29 Dec) a mount's or cart's `where:` that puts it inside a bag you carry ("stored inside Void") is with the party (scene/mounts-parts/stowed.js).
+    // Static: an older reply's reads as a place, its load out of reach.
+    mountStowed: () => false,
 });
