@@ -1049,6 +1049,7 @@ Rule mark `mountYou`: on a reply that carries it, a `mount` line's `where:` that
 Rule mark `inNone`: on a reply that carries it, an `item` line's `in:` (or `on:`) that says none takes the item out of what it is in.
 Rule mark `spotName`: on a reply that carries it, a place given by its spot's name alone (two words or more) is the scene's "Area / Spot", so what was left there is in reach.
 Rule mark `mountStowed`: on a reply that carries it, a `mount` line's `where:` that puts it inside a container the party carries is stored as "with the party (inside <container>)".
+Rule mark `mountAlong`: on a reply that carries it, a mount the `place` line's `with:` names is stored as "with the party", unless a `mount` line of the same reply says where it is.
 Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory

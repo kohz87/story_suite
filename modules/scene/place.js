@@ -12,6 +12,7 @@ import { knownPlace, knownPlaces } from './place-known.js';
 import { told } from './shared.js';
 import { followPlace, leavePlace } from './place-follow.js';
 import { filedInside } from './place-inside.js';
+import { mountsAlong } from './mounts-parts/came-along.js';
 import { toldDistance } from '../atlas/atlas/capture-parts/told-distance.js';
 
 function field(ctx, value, what) {
@@ -82,6 +83,8 @@ export function setPlace(ctx, { name, kind, region, about, at, with: along }, { 
         ...(kept ? { about: kept } : {}),
         ...(keptAt ? { at: keptAt } : {}),
     };
+    // (a horse named among them is on the road with the party again)
+    if (!keepPresent) mountsAlong(ctx, scene, named);
     const keys = list => new Set(list.map(person => person.toLowerCase()));
     const cameKeys = keys(came);
     const left = moved && !keepPresent ? scene.present.filter(person => !cameKeys.has(person.toLowerCase())) : [];

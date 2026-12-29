@@ -375,4 +375,6 @@ export const RULE_LINES = Object.freeze({
     // (owner, 29 Dec) a mount's or cart's `where:` that puts it inside a bag you carry ("stored inside Void") is with the party (scene/mounts-parts/stowed.js).
     // Static: an older reply's reads as a place, its load out of reach.
     mountStowed: () => false,
+    // (owner, 29 Dec) a mount the place line's `with:` names travels with the party again (scene/mounts-parts/came-along.js). Static: an older reply's stays where it was left.
+    mountAlong: () => false,
 });

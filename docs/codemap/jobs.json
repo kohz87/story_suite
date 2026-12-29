@@ -208,6 +208,7 @@
   "tests/modules/inventory/mount-riders.test.js": "Tests that mounts naming party members travel with the party, the carry limit's old reading on Re-read, the roll guard and the mount grammar.",
   "modules/inventory/gear/carry-parts/party-names.js": "Gives the names a mount's `where` can call the party by: the current members and, for display, the reader's persona.",
   "modules/inventory/gear/carry-parts/mount-travel.js": "Decides whether a mount row travels with the party, from its `where`, the party's place and the party's names.",
+  "modules/scene/mounts-parts/came-along.js": "Puts a mount the place line names among who came along back with the party, unless the same reply says where it is.",
   "modules/scene/mounts-parts/stowed.js": "Reads a mount or cart put inside a bag the party carries (\"stored inside Void\") as with the party.",
   "modules/scene/mounts-parts/age.js": "Keeps an animal's age as a birth date in the story's calendar (or the months told while there is no date), so it grows with story time, and works out the age shown today.",
   "modules/scene/mounts-parts/age-words.js": "Reads an animal's age as people write it (4, 19 months, about 6) and writes a number of months in words.",
