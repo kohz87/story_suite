@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- The place line's `at:` wording (`scene.place.line`) gains "when a known town or district is near, tell it from that, not from the last stop"; static golden regenerated.
 - `atlas.visit` with `at` also sends `open: true`: a place named "Region / Spot", where the head is only its own region (`told-from.js` `inRegionOnly`), gets a point of its own with no parent, so the 20 km town limit does not refuse it. The reader's Edit does the same. A visit recorded without it re-reads as before.
 - The scene tail's condition ends with an ask to write it anew when it no longer fits (`scene-parts/tail.js`), only while there is a free text. Rule mark `mountYou`: `where:` with the reader's own name is "with the party" (`mounts-parts/capture.js`).
 - Mounts and people (rule mark `mountNoNpc`): lines about an unlisted person named as one of the party's mounts are passed over (`npc-lines-parts/mount-name.js`), arrivals too.
