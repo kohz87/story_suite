@@ -140,6 +140,25 @@ test('a spot named under its region is in no town: it lies as far as its words s
     near(seen(state, 'Saltmarsh / Ridge'), 23.1, 39.5);
 });
 
+test('a spot is in its town\'s region, one outside in that of the town it is told from when no pack knows its own; the next visit mends the saved ones, once', () => {
+    const old = (from, name, region, told) => { const run = command(from, 'atlas.visit', { name, kind: 'street', region, parents: true, near: true, ...(told ? { at: told } : {}) }, options); assert.equal(run.ok, true, run.message); return run.state; };
+    let state = old(start(), 'Sails / Alley', 'Saltmarsh', '200 m east of Lockhead');
+    state = old(state, 'Bluff', 'Saltmarsh', '2 km west of Alley');
+    state = old(state, 'Far Ridge', 'Saltmarsh', '9 km west of Bluff');
+    state = old(state, 'Kept', 'Saltmarsh', '2 km west of Sails');
+    state = edit(state, 'Kept', { region: 'Mine' }).state;
+    const region = name => placeNamed(state, name).region;
+    assert.deepEqual(['Sails / Alley', 'Bluff'].map(region), ['Saltmarsh', 'Saltmarsh']);
+    const points = JSON.stringify(query(state, 'atlas.view', {}, options).places.map(place => [place.name, place.x, place.y]));
+    assert.equal(visitOf(at(state, 'Sails')).regions, true);
+    state = go(at(state, 'Sails'));
+    assert.deepEqual(['Sails / Alley', 'Bluff', 'Far Ridge', 'Kept'].map(region), ['Heartland', 'Heartland', 'Saltmarsh', 'Mine']);
+    assert.equal(JSON.stringify(query(state, 'atlas.view', {}, options).places.map(place => [place.name, place.x, place.y])), points, 'nothing moves');
+    assert.equal(visitOf(at(state, 'Sails')), undefined, 'once');
+    const asked = (name, told, written) => query(state, 'atlas.spotRegion', { name, at: told, region: written }, options);
+    assert.deepEqual([asked('Sails / New Lane', '', 'Saltmarsh'), asked('Copse', '3 km north of Sails', 'Saltmarsh'), asked('Copse', '3 km north of Far Ridge', 'Saltmarsh'), asked('Sails', '', 'Saltmarsh'), asked('Kept', '', 'Saltmarsh')], ['Heartland', 'Heartland', '', '', 'Mine']);
+});
+
 test('a told spot follows its town and its ward when a pack moves them; a saved one with no told offset is drawn as before', () => {
     let state = visit(visit(start(), 'Sails / Rag Barge', '300 m east of Lockhead'), 'Sails / Attic');
     state = visit(state, 'Sails / Mill', '500 m south of the centre');

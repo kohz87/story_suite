@@ -12,6 +12,7 @@ import { ensurePlace } from './places.js';
 import { asText, queryOf } from './shared-helpers.js';
 import { MAX_TOLD, tellPlace } from './told-place.js';
 import { inRegionOnly } from '../told-from.js';
+import { wrongRegions } from '../spot-region.js';
 
 /** `atlas.visit { name, kind?, region?, about?, at? }`: the story is at this place (`at`: where a new one lies, "12 km north of Place"). */
 export function visit(ctx, payload = {}) {
@@ -45,6 +46,8 @@ export function visit(ctx, payload = {}) {
     const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES, near, from });
     if (inTown && place.parent && place.x !== undefined) tellPlace(ctx, atlas, pack, place, told);
     if (near) atlas.here = place.id;
+    // `regions` (29 Dec): the places saved under a region they do not lie in are put right; a visit recorded without it leaves them.
+    if (payload.regions === true) for (const { id, region } of wrongRegions(atlas, pack, queryOf(ctx))) Object.assign(atlas.places[id], { region });
     return { summary: changed || settled || put ? `${place.name} is on the map.` : '', narrate: false, data: { place: place.id, created } };
 }
 

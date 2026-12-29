@@ -106,6 +106,24 @@ test('a pack that moves the town moves its told spots with it, on the map and af
     live('moved town');
 });
 
+test('a line that writes a wrong region for a spot in the village is put in the village\'s; an older reply keeps what it wrote; live, rebuild and Re-read agree', async t => {
+    for (const marked of [true, false]) {
+        const { host, live } = await start(t);
+        const own = host.sdk.query('scene.place', {}).region;
+        if (!marked) unmarked(host, 'townRegion');
+        await host.send('In.', said('A lane.', '~ place Bluewatch Village / Eel Lane | kind: street | region: Saltmarsh | at: 200 m east of Bluewatch Village'));
+        const place = () => host.sdk.query('scene.place', {}).region;
+        assert.equal(place(), marked ? own : 'Saltmarsh');
+        live('the lane');
+        assert.equal((await host.sdk.reread(host.ctx.chat.length - 1)).ok, true);
+        assert.equal(place(), marked ? own : 'Saltmarsh', 'Re-read == live');
+        await host.send('Wait.', said('Quiet.'));
+        await host.send('Wait.', said('Quiet.'));
+        assert.equal(on(host, 'Bluewatch Village / Eel Lane').region === 'Saltmarsh', false, 'the map has it right either way');
+        live('mended');
+    }
+});
+
 test('a wrong anchor gives the guess; a swipe takes the told place back; a Re-read reads an added `at:`', async t => {
     const { host, live } = await start(t);
     await host.send('We walk.', said('Willows.', '~ place Willow-Copse | kind: wild | at: 12 km north of Atlantis'));

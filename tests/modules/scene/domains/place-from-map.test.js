@@ -21,7 +21,7 @@ const place = h => h.state.domains.scene.place;
 
 test('SB12: the place grammar asks for kind, region, what it is and where it lies only for a new place', async () => {
     const { CORE_KINDS } = await import('../../../../modules/scene/domains/core/kinds.js');
-    assert.match(CORE_KINDS.place.grammar(), /about: what it is, what to do or find there, one short line \| at: 12 km north of known Place as travelled, in town 300 m east of Spot; when a known town or district is near, tell it from that, not from the last stop \(these four only if new to the map\)/);
+    assert.match(CORE_KINDS.place.grammar(), /about: what it is, what to do or find there, one short line \| at: 12 km north of the nearest known town as travelled, in town 300 m east of Spot \(these four only if new to the map\)/);
 });
 
 test('an atlas place by name or alias gets its kind and region, and the summary says so', () => {

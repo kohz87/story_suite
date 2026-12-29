@@ -70,9 +70,11 @@ export const townOf = (world, place) => (place.parent ? world.find(place.parent)
  */
 export function inRegionOnly(world, name, region) {
     const [head, ...rest] = String(name ?? '').split(' / ');
-    if (!rest.length || !keyOf(region) || keyOf(head) !== keyOf(region)) return false;
+    if (!rest.length) return false;
     const found = world.find(head);
-    return !found || Boolean(found.storyMade && !found.kind && !found.parent && !found.told);
+    // (the spot's own region may have been put right since, spot-region.js: a head already on the map is asked for its own)
+    const area = found ? found.region : region;
+    return Boolean(keyOf(area)) && keyOf(head) === keyOf(area) && (!found || Boolean(found.storyMade && !found.kind && !found.parent && !found.told));
 }
 
 // Each place that lies where its words say → `{ row, anchor, said }`: one of a town told from the town or a ward of it, and one outside told from a

@@ -19,7 +19,7 @@ export const CORE_PROMPT_BLOCKS = Object.freeze([
     block('scene.coin.line', 'Coin line', 'format',
         '+ coin 30 | from: who (- coin 5 | to: who when paid; whenever {{user}} is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once, in one reply only.'),
     block('scene.place.line', 'Place line', 'format',
-        '~ place Name | kind: settlement|wild|dungeon|… | region: wider area | about: what it is, what to do or find there, one short line | at: 12 km north of known Place as travelled, in town 300 m east of Spot; when a known town or district is near, tell it from that, not from the last stop (these four only if new to the map) | with: who came (the rest stay). A spot in a town is Town / Spot, own kind (building, room, yard…), never settlement'),
+        '~ place Name | kind: settlement|wild|dungeon|… | region: wider area | about: what it is, what to do or find there, one short line | at: 12 km north of the nearest known town as travelled, in town 300 m east of Spot (these four only if new to the map) | with: who came (the rest stay). A spot in a town is Town / Spot, own kind (building, room, yard…), never settlement'),
     block('scene.present.line', 'Present line', 'format',
         '+ present Name when someone arrives, - present Name when they leave; when someone already here is first named, - present the old word and + present the name (- present clerk, + present Nelje)'),
     block('scene.weather.line', 'Weather line', 'format',

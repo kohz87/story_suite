@@ -15,6 +15,7 @@ import { atlasView, mapProps } from './map.js';
 import { scenePlace } from './note.js';
 import { parentOf, placeLine, tidyPlaces } from './parent.js';
 import { bankRoadName } from './bank-road.js';
+import { regionFor, wrongRegions } from './spot-region.js';
 import { travelTime } from './travel.js';
 import { scaledMap } from './where.js';
 import { packPlace, packWorld, worldOf } from './world.js';
@@ -158,6 +159,8 @@ export const queries = {
         // `placeKind`: the map's own kind for the place, whatever the scene says now.
         return { id: place.id, name: place.name, line: lineOf(world, scene.name), kind: scene.kind || place.kind, placeKind: place.kind, region: place.region || scene.region };
     },
+    /** The region a place line should have when the one it was written with is not where it lies (spot-region.js), or '': `{ name, at, region }` as written. */
+    'atlas.spotRegion': (state, args, tools) => (state?.domains?.atlas ? regionFor(state.domains.atlas, packWorld(toolsQuery(tools)), toolsQuery(tools), args ?? {}) : ''),
     /** The place picked on the map (`atlas.focus`) with its routes, or null. */
     'atlas.selected': (state, _args, tools) => {
         const focus = state?.domains?.atlas?.focus ?? null;
@@ -203,7 +206,9 @@ export function beforeGenerate(view) {
     const about = line && !worldOf(atlas, packWorld(view.query ?? null)).find(name)?.note ? line : '';
     // A region saved from the scene where a pack says better is mended by a visit (ensurePlace).
     const packRegion = known && !known.regionBy && scene.region && known.region === scene.region ? packPlace(packWorld(view.query ?? null), name)?.region : '';
-    const fresh = !known || !known.discovered || (scene.kind && !known.kind) || (scene.region && !known.region) || Boolean(packRegion && packRegion !== known.region) || Boolean(about)
+    // (places saved under a region they do not lie in are put right by the next visit, once)
+    const regions = wrongRegions(atlas, packWorld(view.query ?? null), view.query ?? null).length > 0;
+    const fresh = regions || !known || !known.discovered || (scene.kind && !known.kind) || (scene.region && !known.region) || Boolean(packRegion && packRegion !== known.region) || Boolean(about)
         // (a return to a place the map has: where the story is now, atlas.here, so a new place it names next goes beside it; a chat whose
         // map has no `here` yet starts it at its next new place, so an older chat plays on as it did until then)
         || (atlas.here !== undefined && known.id !== atlas.here);
@@ -213,6 +218,7 @@ export function beforeGenerate(view) {
     if (scene.kind) payload.kind = scene.kind;
     if (scene.region) payload.region = scene.region;
     if (about) payload.about = about;
+    if (regions) payload.regions = true;
     // (where a place with no point yet lies; it goes with a visit sent for another reason and never causes one)
     if (scene.at && !parseLocation(scene.name).spot && (worldOf(atlas, packWorld(view.query ?? null)).find(name)?.x ?? null) === null) Object.assign(payload, { at: scene.at, open: true });
     return { commands: [...commands, { type: 'atlas.visit', payload }] };

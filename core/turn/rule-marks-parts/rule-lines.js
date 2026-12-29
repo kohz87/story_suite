@@ -364,4 +364,7 @@ export const RULE_LINES = Object.freeze({
     mountNoNpc: () => false,
     // (owner, 29 Dec) a mount's `where:` that is the reader's own name (`where: Rav`) is with the party (scene/mounts-parts/capture.js). Static: an older reply's reads as a place.
     mountYou: () => false,
+    // (owner, 29 Dec) a spot in a pack's town is in the town's region whatever the line says, and one outside under a region no pack knows in that of the town it is told from
+    // (scene/place.js, atlas spot-region.js). Static: an older reply's place keeps the region it wrote.
+    townRegion: () => false,
 });

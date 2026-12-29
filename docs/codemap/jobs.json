@@ -2277,6 +2277,7 @@
   "tests/modules/atlas/outside.test.js": "Tests which places the map treats as out of town: the kinds, a known point, and never a pack's place, a building or a spot in a town.",
   "tests/ui/tabs/world/map-ring.test.js": "Tests a fanned town's ring: true bearings, the gap between dots, the order kept when crowded, the name's arc, and the even slots when nothing is known.",
   "tests/ui/tabs/world/map-outside.test.js": "Tests places out of town on the map: never folded, drawn clear along the true bearing, none covering another, the opening view, and the Edit's Where it lies box.",
+  "modules/atlas/atlas/spot-region.js": "Says which region a place the story made lies in: its pack town's, or that of the town it is told from when no pack knows the written one; for the place line and for mending saved places.",
   "modules/atlas/atlas/told-from.js": "Finds the place that told words name and puts a place told from a ward (and a town's spot told from the town) by where that place is now, worked out from the saved words each time the world is joined.",
   "ui/tabs/world/map-room.js": "Works out how far the map must be zoomed in for a town to fan with its camps clear of, and nearer than, every other place, and how far for the known places to lie apart, true to scale; the layout, the closest zoom and the opening view all read it.",
   "ui/tabs/world/map-grow.js": "Grows a fanned town to its true size as the map zooms in: each ward, spot and camp goes outward from its place in the fan to its true point, timed so that no two dots cover each other.",

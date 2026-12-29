@@ -32,6 +32,12 @@ function packPlaceKind(ctx, name) {
     return typeof place?.kind === 'string' && place.kind.trim() ? place.kind : null;
 }
 
+// The region the place lies in when that is not the one written: its town's, or that of the town it is told from (atlas spot-region.js; a reply marked `townRegion`), or ''.
+function townRegion(ctx, written) {
+    if (!ctx.carrier?.rules?.includes('townRegion')) return '';
+    try { return field(ctx, ctx.query('atlas.spotRegion', written), 'region') ?? ''; } catch { return ''; }
+}
+
 // A place's kind: what the line says (an explicit empty `kind:` clears it); without `kind:`, the
 // same place keeps its stored kind (a model often leaves it out), and a move to another place takes
 // the kind a pack gives a place of that name, else none (B4r2-5: never the old place's kind). The
@@ -68,10 +74,11 @@ export function setPlace(ctx, { name, kind, region, about, at, with: along }, { 
     const said = ctx.carrier?.rules?.includes('placeAbout') && typeof about === 'string' ? about.replace(/\s+/g, ' ').trim().slice(0, PLACE_ABOUT_CHARS).replace(/\p{Cs}$/u, '') : '';
     const kept = said || (moved ? '' : scene.place.about);
     const keptAt = lies || (moved ? '' : scene.place.at);   // (where it lies, for the map: kept as `about` is)
+    const area = given.region ?? fromKnown('region') ?? scene.place.region;
     scene.place = {
         name: placeName,
         kind: given.kind ?? fromKnown('kind') ?? (moved ? field(ctx, packPlaceKind(ctx, placeName), 'kind') ?? '' : scene.place.kind),
-        region: given.region ?? fromKnown('region') ?? scene.place.region,
+        region: townRegion(ctx, { name: placeName, at: keptAt ?? '', region: area }) || area,
         ...(kept ? { about: kept } : {}),
         ...(keptAt ? { at: keptAt } : {}),
     };
