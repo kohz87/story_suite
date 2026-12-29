@@ -36,7 +36,10 @@ export function moveMeters(record, changes, { defs, cap, reply, at = null, limit
         const stop = after !== asked && why && after === (why === 'ceiling' ? high : low) ? why : '';
         // `ask`: what the line asked for before its impact tier cut the step.
         const wanted = isInt(change.ask) ? change.ask : asked;
-        moved.push({ meter: def.id, label: def.label, before, after, asked: wanted, held: after !== wanted, ...(stop ? { stop } : {}) });
+        // `part`: the whole move counted, so another number than asked is only part-points kept (`saved`), not a move held back.
+        const counted = change.part !== undefined && after === asked;
+        const saved = counted && after !== wanted ? Math.round(Math.abs(change.part) * 100) / 100 : 0;
+        moved.push({ meter: def.id, label: def.label, before, after, asked: wanted, held: !counted && after !== wanted, ...(stop ? { stop } : {}), ...(saved ? { saved } : {}) });
     }
     // The meters a story line named in this reply: Delta's own scan of the same reply leaves them to the story.
     if (story && limit && known && record.turn && sameReply(record.turn, reply)) {

@@ -142,8 +142,9 @@ function partOf(data, name) {
   return { line: `${name}: ${waiting.map(([meter, each]) => `${meter} ${each.add > 0 ? '+' : '−'}${Math.abs(each.add)}`).join(', ')} (${kept} saved towards the next point)`, why };
 }
 
-// What a `~ npc` line moved, from its receipt (NPC State's `data.changes`: { meter, before, after, held, stop }): "Wenna Coll: trust 0 → 1".
+// What a `~ npc` line moved, from its receipt (NPC State's `data.changes`: { meter, before, after, held, stop, saved }): "Wenna Coll: trust 0 → 1".
 // A move held back is `held: true` with its why as the detail: a cap stopped it ("held at 22, at the <stop>"), or the day's allowance moved nothing.
+// One that counted whole with part-points left over says what is `saved`; it is not held back.
 function personLines(receipts) {
   const lines = [];
   for (const receipt of receipts.filter(item => item.type === PERSON)) {
@@ -156,7 +157,8 @@ function personLines(receipts) {
     for (const move of moves) {
       const capped = move.held === true ? `held at ${move.after}${text(move.stop) ? `, at the ${text(move.stop)}` : ''}` : '';
       const why = [pace, capped].filter(Boolean).join('; ');
-      lines.push({ glyph: 'people', line: `${name}: ${text(move.meter)} ${move.before} → ${move.after}`, detail: why || part?.why || null, applied: true, ...(why ? { held: true } : {}) });
+      const saved = Number.isFinite(move.saved) && move.saved > 0 ? `${move.saved} saved towards the next point` : '';
+      lines.push({ glyph: 'people', line: `${name}: ${text(move.meter)} ${move.before} → ${move.after}`, detail: why || part?.why || saved || null, applied: true, ...(why ? { held: true } : {}) });
     }
     if (part?.line) lines.push({ glyph: 'people', line: part.line, detail: part.why, applied: true });
     if (pace && !moves.length) lines.push({ glyph: 'people', line: `${name}: nothing moved`, detail: pace, applied: true, held: true });

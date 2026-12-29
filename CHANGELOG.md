@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- People: a feeling that counted in full no longer says "held at 7"; Changes says how much is saved towards the next point.
 - People: a repeated gift, praise or flirt now saves up a small part of a point instead of giving nothing, and Changes says which repeat it is.
 - Moods: "pleased", "thrilled" and "shaken" replace "proud", "triumphant" and "frightened", which often did not fit.
 - Bag: when the story puts something into a bag you carry, or takes it out, the thing moves; it is no longer lost or made a second time.

@@ -7,7 +7,7 @@ export const sentence = parts => parts.filter(Boolean).map(part => (/[.!?]$/.tes
 function changeText(name, moved, pace = '') {
     if (!moved.length) return pace ? `${name}: nothing changed (${pace})` : '';
     const why = item => (item.stop ? `, at the ${item.stop}` : '');
-    return `${name}: ${moved.map(item => `${item.label.toLocaleLowerCase()} ${item.before} → ${item.after}${item.held && !pace ? ` (held at ${item.after}${why(item)}; ${signed(item.asked - item.before)} asked)` : ''}`).join(', ')}${pace ? ` (${pace})` : ''}`;
+    return `${name}: ${moved.map(item => `${item.label.toLocaleLowerCase()} ${item.before} → ${item.after}${item.held && !pace ? ` (held at ${item.after}${why(item)}; ${signed(item.asked - item.before)} asked)` : item.saved && !pace ? ` (${item.saved} saved towards the next point)` : ''}`).join(', ')}${pace ? ` (${pace})` : ''}`;
 }
 
 // The receipt: stage, ladder and note lines are what the next reply is told (narrate when a stage or
@@ -27,7 +27,7 @@ export function result({ name, key, moved, settled, problems, created, dispositi
             name,
             key,
             created,
-            changes: moved.map(({ meter, before, after, held, stop }) => ({ meter, before, after, held, ...(stop ? { stop } : {}) })),
+            changes: moved.map(({ meter, before, after, held, stop, saved }) => ({ meter, before, after, held, ...(stop ? { stop } : {}), ...(saved ? { saved } : {}) })),
             stages: settled.stages.map(({ meter, from, to }) => ({ meter, from, to })),
             ...(settled.ranks.length ? { ranks: settled.ranks.map(({ from, to }) => ({ from, to })) } : {}),
             ...(milestone ? { milestone: milestone.key } : {}),
