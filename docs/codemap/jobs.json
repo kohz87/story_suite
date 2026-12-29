@@ -2173,6 +2173,7 @@
   "modules/inventory/mount-away.js": "Gives a story line the stand of the mount a stack is on, read from the chat's state with the party's stored names, so a Re-read decides the same.",
   "modules/inventory/mount-load.js": "Reads what a story mount or cart holds under the cartLoad mark: a stack's on key, where each mount stands (with the party or stabled at a place), and the mount a stack is on, through its container chain.",
   "modules/inventory/mount-rows.js": "Puts a stabled story mount's load on its place in the Bag's rows, as a thing left there.",
+  "modules/inventory/story-parts/item-bag-move.js": "Puts an item into a bag the party carries (`- item … | to:`) and finds what a gain takes out of one (`+ item … | from:`).",
   "modules/inventory/story-parts/item-bag.js": "Makes the new stacks of a + item line with kind: bag carriers, adding the number of the name's last word or 5, under the cartLoad mark.",
   "modules/inventory/story-parts/item-box-near.js": "Finds the one reachable container or carrier whose name is near the name an in: or on: label wrote, or names the several that are, under the cartLoad mark.",
   "modules/inventory/story-parts/item-gift.js": "Routes a gift to a companion under the cartLoad mark: a bag becomes theirs, anything else they do not use goes in a bag of theirs with room, and taking back finds it there.",

@@ -377,4 +377,6 @@ export const RULE_LINES = Object.freeze({
     mountStowed: () => false,
     // (owner, 29 Dec) a mount the place line's `with:` names travels with the party again (scene/mounts-parts/came-along.js). Static: an older reply's stays where it was left.
     mountAlong: () => false,
+    // (owner, 29 Dec) `- item … | to:` a bag you carry puts it in there, `+ item … | from:` that bag takes it out (inventory/story-parts/item-bag-move.js). Static: an older reply loses and gains it.
+    bagMoves: () => false,
 });

@@ -18,6 +18,7 @@ import { spotsFor } from '../known-spots.js';
 import { stabledAt } from '../story-mounts.js';
 import { lineQty } from '../lines.js';
 import { marked } from './shared-marked.js';
+import { bagSaid } from './item-bag-move.js';
 import { mountMark } from './item-carrier.js';
 import { cartByName } from './item-here.js';
 
@@ -52,6 +53,10 @@ export function asMountLine(ctx, inv, line, name) {
         if (qty > row.count || (qty < row.count && (left || ours(to)))) return null;
         if (left) return move('~', { where: leftAt });
         if (ours(to)) return move('~', { where: `led by ${to}` });
+        // (bagMoves: a cart put into a bag you carry, or taken out of it, is yours still)
+        const into = bagSaid(ctx, inv, line, 'to');
+        if (into) return move('~', { where: `with the party (inside ${into.name})` });
+        if (bagSaid(ctx, inv, line, 'from')) return move('~', { where: 'with the party' });
         // (one of a string: the others stay)
         return qty < row.count ? move('~', { count: String(row.count - qty) }) : move('-');
     }

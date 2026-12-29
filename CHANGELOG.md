@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: when the story puts something into a bag you carry, or takes it out, the thing moves; it is no longer lost or made a second time.
 - Changes: once a day's full relationship moments are used, the line shows the part a moment still gave and what is saved, not "nothing moved".
 - Mounts: a horse or cart left somewhere is with you again, load and all, once the story says it came along to the next place.
 - Bag: a cart or mount the story puts inside a bag you carry stays with you, so what is on it can still be used and moved.

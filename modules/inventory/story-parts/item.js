@@ -36,6 +36,7 @@ import { toldLoad, offMount, byMount } from './item-told-load.js';
 import { townNear, townReach, townFirst } from './item-town.js';
 import { mountHolding, takeOff } from './item-off-mount.js';
 import { putDownAgain, unloadedAlready } from './item-again.js';
+import { putInBag, bagHolding } from './item-bag-move.js';
 import { asMountNote } from './item-mount-note.js';
 import { countSpot, takenStored } from './item-counted.js';
 import { lotsFor, liesThere, lotsMeant, countLots } from './item-lots.js';
@@ -117,6 +118,9 @@ export function captureItem(ctx, line, env) {
         const out = captureItem(ctx, { ...line, name: near.name }, env);
         return { ...out, summary: `${near.from} → ${near.name}: ${out.summary}`, data: { ...out.data, near: near.from } };
     }
+    // (bagMoves: "| to: Void", a bag you carry, puts it in there)
+    const stowed = putInBag(ctx, inv, line, name, lineQty(ctx, line, 1));
+    if (stowed) return stowed;
     // (itemWhole: a thing put down, picked up or given with no number is all of it)
     line = wholeLine(ctx, inv, line, name);
     // Bag v4's item rules (mounts, `on:`, reach) only for a reply made with them: an older reply reads its lines as it did (`bagCarriers`).
@@ -130,7 +134,8 @@ export function captureItem(ctx, line, env) {
         const asked = lineQty(ctx, line, 1);
         if (asked < 1) ctx.fail('INVALID', 'A gained item needs a quantity of at least 1.');
         // (townLoad: `from:` a mount of yours that has it takes it off there, as many as there are)
-        const load = mountHolding(ctx, inv, line, name, asked);
+        // (bagMoves: `from:` a bag you carry takes it out of there)
+        const load = mountHolding(ctx, inv, line, name, asked) ?? bagHolding(ctx, inv, line, name, asked);
         if (load?.already) return load.already;
         const qty = load ? Math.min(asked, load.have) : asked;
         const back = takeLine(ctx, inv, line, env, name, qty, def => storyCarry(ctx, def, 1, 'party'));
@@ -192,7 +197,7 @@ export function captureItem(ctx, line, env) {
         const gift = marked(ctx, 'giftOnGain') ? giveOnGain(ctx, inv, line, def, stacks, held.qty) : null;
         const worn = gift?.said ? null : equipFromLine(inv, def, stacks, labelOf(line, 'equipped', 'equip', 'worn') ?? (bareWorn ? '' : null));
         return {
-            summary: `${picked && !fresh ? `The party ${load ? 'takes' : 'picks up'} ${itemText(def.name, held.qty)} ${load ? `off ${load.name}` : `at ${picked.place}`}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${cart ? ` It is loaded on ${cart.name}.` : ''}${gift?.said ? ` ${gift.said}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
+            summary: `${picked && !fresh ? `The party ${load ? 'takes' : 'picks up'} ${itemText(def.name, held.qty)} ${load ? `${load.bag ? 'out of' : 'off'} ${load.name}` : `at ${picked.place}`}.` : `The party gains ${itemText(def.name, held.qty)}.`}${worn ? ` ${worn}` : ''}${cart ? ` It is loaded on ${cart.name}.` : ''}${gift?.said ? ` ${gift.said}` : ''}${heavy ? ENCUMBERED_NOTE : ''}`,
             data: { def: def.id, qty: held.qty, owner: 'party', stacks, created, from: labelOf(line, 'from') ?? '', ...(load?.withParty || (cart && !cart.withParty) ? { stored: held.qty } : {}), ...(heavy ? { encumbered: true } : {}) },
             narrate: false,
             ...(held.problem ? { problem: held.problem } : {}),
