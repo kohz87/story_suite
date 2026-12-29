@@ -7,4 +7,4 @@ export { readEvent } from './npc-meters-pacing-parts/event-read.js';
 export { eventLog } from './npc-meters-pacing-parts/event-log.js';
 export { nextEvent, withEvidence } from './npc-meters-pacing-parts/event-write.js';
 export { cutWords } from './npc-meters-pacing-parts/event-text.js';
-export { eventSummary, askedOf, movesOf } from './npc-meters-pacing-parts/event-summary.js';
+export { eventSummary, askedOf, movesOf, partsAdded } from './npc-meters-pacing-parts/event-summary.js';

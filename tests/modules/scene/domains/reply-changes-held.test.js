@@ -25,3 +25,11 @@ test('a capped move, a cut move and a move the day\'s allowance stopped are held
 test('a name with regex characters is matched as written', () => {
   assert.deepEqual(linesOf([npc('Sister (Old) Ma: nothing changed (today\'s minor is used on story day 3).', 'Sister (Old) Ma', [])]), [['Sister (Old) Ma: nothing moved', 'today\'s minor is used on story day 3', true]]);
 });
+
+test('a moment counted at a part says what it gave and what is saved, and is not held back; a point it completes is an ordinary move', () => {
+  const part = (given, changes = [], full = 3) => { const line = npc('Cora: nothing changed (today\'s ordinary is used on October 1; it counts 20%).', 'Cora', changes); line.receipt.data.rest = { given, full }; return linesOf([line]); };
+  assert.deepEqual(part({ trust: { add: 0.2, saved: 0.4 }, affection: { add: 0.2, saved: 0.4 } }), [['Cora: trust +0.2, affection +0.2 (0.4 saved towards the next point)', '3 full moments used today', false]]);
+  assert.deepEqual(part({ trust: { add: -0.2, saved: -0.2 }, tension: { add: 0.2, saved: 0.6 } }, [], 1), [['Cora: trust −0.2, tension +0.2 (trust 0.2, tension 0.6 saved towards the next point)', '1 full moment used today', false]]);
+  assert.deepEqual(part({ trust: { add: 0.2, saved: 0 } }, [{ meter: 'trust', before: 4, after: 5, held: false }]), [['Cora: trust 4 → 5', '3 full moments used today', false]]);
+  assert.deepEqual(part({}), [['Cora: nothing moved', 'today\'s ordinary is used on October 1; it counts 20%', true]]);
+});

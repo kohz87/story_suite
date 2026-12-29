@@ -128,6 +128,20 @@ function paceOf(receipt, name) {
   return found ? text(found[1]) : '';
 }
 
+// A moment counted at a part once the day's full ones are used (NPC State's `data.rest`: { given: { meter: { add, saved } }, full }): [what it gave, why], or null.
+function partOf(data, name) {
+  const given = isRec(data.rest?.given) ? Object.entries(data.rest.given).filter(([, each]) => Number.isFinite(each?.add) && Number.isFinite(each?.saved)) : [];
+  if (!given.length) return null;
+  const full = Number.isSafeInteger(data.rest.full) ? data.rest.full : 0;
+  const why = `${full} full ${full === 1 ? 'moment' : 'moments'} used today`;
+  const moved = new Set((Array.isArray(data.changes) ? data.changes : []).map(move => move?.meter));
+  const waiting = given.filter(([meter]) => !moved.has(meter));
+  if (!waiting.length) return { line: '', why };
+  const saved = waiting.map(([, each]) => Math.abs(each.saved));
+  const kept = saved.every(each => each === saved[0]) ? String(saved[0]) : waiting.map(([meter], at) => `${meter} ${saved[at]}`).join(', ');
+  return { line: `${name}: ${waiting.map(([meter, each]) => `${meter} ${each.add > 0 ? '+' : '−'}${Math.abs(each.add)}`).join(', ')} (${kept} saved towards the next point)`, why };
+}
+
 // What a `~ npc` line moved, from its receipt (NPC State's `data.changes`: { meter, before, after, held, stop }): "Wenna Coll: trust 0 → 1".
 // A move held back is `held: true` with its why as the detail: a cap stopped it ("held at 22, at the <stop>"), or the day's allowance moved nothing.
 function personLines(receipts) {
@@ -137,12 +151,14 @@ function personLines(receipts) {
     const name = text(data.name);
     if (!name) continue;
     const moves = (Array.isArray(data.changes) ? data.changes : []).filter(move => isRec(move) && text(move.meter) && Number.isFinite(move.before) && Number.isFinite(move.after));
-    const pace = paceOf(receipt, name);
+    const part = partOf(data, name);
+    const pace = part ? '' : paceOf(receipt, name);
     for (const move of moves) {
       const capped = move.held === true ? `held at ${move.after}${text(move.stop) ? `, at the ${text(move.stop)}` : ''}` : '';
       const why = [pace, capped].filter(Boolean).join('; ');
-      lines.push({ glyph: 'people', line: `${name}: ${text(move.meter)} ${move.before} → ${move.after}`, detail: why || null, applied: true, ...(why ? { held: true } : {}) });
+      lines.push({ glyph: 'people', line: `${name}: ${text(move.meter)} ${move.before} → ${move.after}`, detail: why || part?.why || null, applied: true, ...(why ? { held: true } : {}) });
     }
+    if (part?.line) lines.push({ glyph: 'people', line: part.line, detail: part.why, applied: true });
     if (pace && !moves.length) lines.push({ glyph: 'people', line: `${name}: nothing moved`, detail: pace, applied: true, held: true });
   }
   return lines;

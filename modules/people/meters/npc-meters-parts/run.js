@@ -6,7 +6,7 @@ import { gateStoryLine } from '../npc-meters-gate.js';
 import { FEATURE_GATE, FEATURE_MOOD_PULL, MAX_MILESTONES, NPC_DOMAIN, isInt, isObject, isReplyId, readLeaf, replyKey, sameReply } from '../npc-meters-config.js';
 import { logKept, meterValue, moodStands, moveMeters, reasonKept, result, writeMood } from '../npc-meters-slice.js';
 import { DAY_REST_SHARE, pacedTier, spendFlatEvent } from '../../relationship/relationship-pacing.js';
-import { askedOf, cutToTier, dayRuleFor, movesOf, nextEvent, pacingNote, withEvidence } from '../npc-meters-pacing.js';
+import { askedOf, cutToTier, dayRuleFor, movesOf, nextEvent, pacingNote, partsAdded, withEvidence } from '../npc-meters-pacing.js';
 
 /** The change runner of one npc part, built on its readers and record helpers. */
 export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFor, timeMinutes, tierAllowance, clockDay, clockMinutes, dateOf, featureOn, tiered, tierCaps, limitsFor, rulesFor, openCloseNotes, settleRecord, note }) {
@@ -53,6 +53,9 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
             steady: ctx.carrier?.rules?.includes('helpSteady') === true, checkpoints: RELATIONSHIP_MILESTONE_THRESHOLDS, calm: ctx.carrier?.rules?.includes('noBackfire') === true,
         }) : null;
         if (gated) { mine = gated.changes; if (gated.ring) record.via = gated.ring; }
+        const axes = rest ? [...new Set(mine.map(change => change.meter))].filter(id => RELATIONSHIP_KEYS.includes(id)) : [];
+        const valueNow = id => meterValue(record, defs.find(def => def.id === id));
+        const was = { part: { ...record.progress }, values: Object.fromEntries(axes.map(id => [id, valueNow(id)])) };
         let stepped = mine;
         if (spent && !spent.used && !rest) stepped = [];
         else if (impact) stepped = tiered(record, mine, defs, { ...impact, tier: spent?.used ?? impact.tier, gateBands: ctx.carrier?.rules?.includes('gateBands') === true, ...(rest ? { share: DAY_REST_SHARE } : {}) });
@@ -107,7 +110,8 @@ export function createNpcRun({ normalized, defsFrom, identifyIn, ensure, setupFo
             ctx.fail('REFUSED', 'Nothing to update.');
         }
         note(slice, ctx.rev, problems);
-        return result({ name: record.name, key: who.key, moved: rest ? moved.filter(item => item.after !== item.before) : moved, settled, problems, created, disposition, milestone: marked, pace, dayRule: rule });
+        return result({ name: record.name, key: who.key, moved: rest ? moved.filter(item => item.after !== item.before) : moved, settled, problems, created, disposition, milestone: marked, pace, dayRule: rule,
+            rest: rest ? { given: partsAdded(axes, { value: id => was.values[id], part: was.part }, { value: valueNow, part: record.progress }), full: spent.skipped.reduce((sum, tier) => sum + (tierAllowance()?.[tier] || 0), 0) } : null });
     }
 
     return { run };

@@ -35,6 +35,16 @@ export function eventSummary(event) {
     return { tier: top(countedSpent.length ? countedSpent : counted), held, note: held ? event.events[0].note : '', ask, date: event.date, ...(gate ? { gate } : {}), ...(why ? { why } : {}) };
 }
 
+/**
+ * What a moment counted at a part gave each built-in axis, for the reply's card: { axis: { add, saved } } (`add`: points and part-points it gave, `saved`: the part-points
+ * now waiting), to two decimals; an axis it gave nothing is left out. `before` and `after`: { value(axis), part: the record's progress }.
+ */
+export function partsAdded(axes, before, after) {
+    const round = value => Math.round(value * 100) / 100;
+    const of = (side, axis) => Number(side.part?.[axis]) || 0;
+    return Object.fromEntries(axes.map(axis => [axis, { add: round(after.value(axis) + of(after, axis) - before.value(axis) - of(before, axis)), saved: round(of(after, axis)) }]).filter(([, given]) => given.add));
+}
+
 /** What `changes` ask of the four built-in axes, per axis: an add is its value, a set the distance from the value now (`now(meter)`). */
 export function askedOf(changes, now) {
     const ask = {};

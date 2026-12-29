@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- A `dayRest` moment's receipt carries `data.rest` ({ given: { meter: { add, saved } }, full }, `partsAdded`); `reply.changes` shows it as a plain line. Display only: state, the summary and the stored event are unchanged; an older receipt reads as before.
 - `~ place X | with: Rav, Asta` sets a mount of that name that stood elsewhere to "with the party" (`mounts-parts/came-along.js`, rule mark `mountAlong`), unless a `mount` line of the reply says where it is. MAX_RULE_MARKS 128 → 160.
 - `~ mount X | where: stored inside <bag>` is kept as "with the party (inside <bag>)" when the party carries that container (`mounts-parts/stowed.js`, rule mark `mountStowed`). It was read as a place, so its load was refused as not loose.
 - `near-spot.js` `sameSpot` (rule mark `spotName`): a stash stored as "Spot" is at the scene "Area / Spot" (names of two words or more) for `reach.js` `atPlace`, the Bag tree and the tail. A pick-up `from:` it was refused as out of reach.

@@ -18,12 +18,15 @@ test('three ordinary moments count in full, the next five add up to one more poi
     const at = await s.say([LINE]);
     assert.equal(bond(s).meters.trust, 3);
     near(bond(s).progress.trust, 0.2);
+    const cardOf = () => s.host.sdk.query('reply.changes').lines.filter(line => line.line.startsWith('Oren')).map(line => [line.line, line.detail, line.held === true]);
+    assert.deepEqual(cardOf(), [['Oren: trust +0.2 (0.2 saved towards the next point)', '3 full moments used today', false]]);
     assert.match(JSON.stringify(s.host.store.receipts()), /Oren: nothing changed \(today's ordinary is used on [^)]*; it counts 20%\)/);
     const live = JSON.stringify(bond(s).progress);
     assert.equal((await s.host.sdk.reread(at)).ok, true);
     assert.equal(JSON.stringify(bond(s).progress), live, 'a Re-read counts it once');
     for (let n = 0; n < 5; n += 1) await s.say([LINE]);
     assert.equal(bond(s).meters.trust, 4);
+    assert.match(cardOf()[0][0], /^Oren: trust \+0\.2 \(0\.2 saved/, 'the sixth part starts the next point');
     same(s, 'rebuild');
 });
 
