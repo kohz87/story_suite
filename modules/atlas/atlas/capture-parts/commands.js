@@ -11,8 +11,7 @@ import { MAX_PLACES } from './limits.js';
 import { ensurePlace } from './places.js';
 import { asText, queryOf } from './shared-helpers.js';
 import { MAX_TOLD, tellPlace } from './told-place.js';
-import { inRegionOnly } from '../told-from.js';
-import { namesRegion, wrongRegions } from '../spot-region.js';
+import { inOpen, wrongRegions } from '../spot-region.js';
 
 /** `atlas.visit { name, kind?, region?, about?, at? }`: the story is at this place (`at`: where a new one lies, "12 km north of Place"). */
 export function visit(ctx, payload = {}) {
@@ -40,7 +39,7 @@ export function visit(ctx, payload = {}) {
     const told = !location.spot && typeof payload.at === 'string' && place.x === undefined && !packPlace(pack, place.name) ? payload.at : '';
     const world = told ? worldOf(atlas, pack) : null;
     // `open` (29 Dec): a spot named under its region ("Saltreach / Reed-Weir Crossing") is in no town, so it may lie 95 km from the last one; a visit recorded without it keeps the 20 km.
-    const open = Boolean(told) && payload.open === true && !place.parent && inRegionOnly(world, place.name, place.region, namesRegion(queryOf(ctx)));
+    const open = Boolean(told) && payload.open === true && !place.parent && inOpen(world, place, queryOf(ctx));
     const inTown = told && !open && Boolean(place.parent || parentOf(place.name, { find: ref => { const found = world.find(ref); return found?.id === place.id ? null : found; } }));
     const put = told && !inTown && !tellPlace(ctx, atlas, pack, place, told, { open });
     const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES, near, from });
@@ -137,7 +136,7 @@ export function edit(ctx, payload = {}) {
         changes.push(fields.about ? 'described anew' : 'no description of its own');
     }
     if (at) {
-        const why = tellPlace(ctx, atlas, pack, place, at, { reader: true, open: inRegionOnly(worldOf(atlas, pack), place.name, place.region, namesRegion(queryOf(ctx))) });
+        const why = tellPlace(ctx, atlas, pack, place, at, { reader: true, open: inOpen(worldOf(atlas, pack), place, queryOf(ctx)) });
         if (why) return ctx.fail('REFUSED', why);
         changes.push(`now ${place.told}`);
     }

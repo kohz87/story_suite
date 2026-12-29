@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- `spot-region.js` `inOpen`: a visit or an Edit with `at` gives a point of its own also to a spot of an open-country kind whose name's head no map knows as a town (or only as a kindless place made for such a name).
 - `spot-region.js`: a place told from at most 20 km off a pack's town takes its region even when the written one is a pack's own; a name under a pack region ("Confederacy Heartland / Copse") makes no town of it, whatever region the spot has.
 - `~ item X | in: none` (or `on: none`) takes X out of its bag or off its mount (`story-parts/item-taken-out.js`, rule mark `inNone`); with `on: <mount>` it is loaded there, with `equipped:` worn. It was refused with "You carry no none to put it in".
 - New `atlas/spot-region.js`: the region of a story-made place is its pack town's, or, when no pack knows the written one, that of the town it is told from. The place line asks it (`atlas.spotRegion`, rule mark `townRegion`); saved places are mended once by the next `atlas.visit` (`regions: true`). A region the reader or a landmark line set stays.

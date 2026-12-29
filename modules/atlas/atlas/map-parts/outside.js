@@ -4,6 +4,9 @@
 const OPEN = /\b(?:wild|wilds|wilderness|camp|campsite|campfire|bivouac|cave|cavern|woods?|woodland|forest|copse|grove|glade|clearing|jungle|marsh|swamp|bog|fen|moor|heath|hills?|hillside|mountains?|cliffs?|ridge|valley|gorge|canyon|pass|plains?|steppe|desert|ruins?|road|roadside|wayside|trail|path|track|river|riverbank|stream|lake|lakeside|shore|coast|beach|island|ford|spring|waterfall|fields?|meadow|pasture|open country)\b/i;
 const INDOORS = /\b(?:building|room|yard|shop|inn|tavern|\w*house|hall|office|cellar|stables?|smithy|market|square|street|lane|barracks|district|ward|quarter|loft|kitchen|bedroom|chamber)\b/i;
 
+/** Whether a kind is open country ("wild", "river ford", "road"). */
+export const isOpenKind = kind => OPEN.test(kind ?? '') && !INDOORS.test(kind ?? '');
+
 /** Whether a kind is a building, a room or a town's own part. */
 export const isIndoors = kind => INDOORS.test(kind ?? '');
 

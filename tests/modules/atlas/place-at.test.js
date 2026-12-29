@@ -177,6 +177,23 @@ test('a spot at most 20 km from a pack\'s town is in its region though the story
     }
 });
 
+test('a wild spot under a name no map knows as a town lies where its words say, before and after a town was made up for it; a building there keeps its town', () => {
+    let state = visit(start(), 'Eastern Flats / Bluff', '400 m south of Weir', 'wild');
+    near(seen(state, 'Eastern Flats / Bluff'), 60, 39.96);
+    assert.deepEqual([placeNamed(state, 'Eastern Flats / Bluff').parent, Boolean(placeNamed(state, 'Eastern Flats'))], [undefined, false]);
+    // (as it was: the visit made a town "Eastern Flats" by the last place, and 8 km from Weir was too far from it)
+    const run = command(start(), 'atlas.visit', { name: 'Eastern Flats / Bluff', kind: 'wild', region: 'Heartland', parents: true, near: true, at: '400 m south of Weir' }, options);
+    assert.ok(placeNamed(run.state, 'Eastern Flats'));
+    state = visit(run.state, 'Eastern Flats / Hollow', '8 km west of Weir', 'wild');
+    near(seen(state, 'Eastern Flats / Hollow'), 59.2, 40);
+    assert.equal(seen(state, 'Eastern Flats / Hollow').guessed, undefined);
+    const mended = edit(state, 'Eastern Flats / Bluff', { at: '400 m south of Weir' });
+    assert.equal(mended.ok, true, mended.message);
+    near(seen(mended.state, 'Eastern Flats / Bluff'), 60, 39.96);
+    assert.ok(placeNamed(visit(start(), 'Newtown / Inn', '3 km south of Weir', 'building'), 'Newtown / Inn').parent);
+    assert.ok(placeNamed(visit(start(), 'Weir / Orchard', '300 m south of Weir', 'wild'), 'Weir / Orchard').parent, 'a real town keeps its fields');
+});
+
 test('a told spot follows its town and its ward when a pack moves them; a saved one with no told offset is drawn as before', () => {
     let state = visit(visit(start(), 'Sails / Rag Barge', '300 m east of Lockhead'), 'Sails / Attic');
     state = visit(state, 'Sails / Mill', '500 m south of the centre');

@@ -4,6 +4,7 @@
 
 import { toldAt } from './capture-parts/told-words.js';
 import { keyOf } from './domain.js';
+import { isOpenKind } from './map-parts/outside.js';
 import { packRegions, regionReader } from './region-key.js';
 import { anchorPlace, inRegionOnly, townOf } from './told-from.js';
 import { packPlace, worldOf } from './world.js';
@@ -32,8 +33,20 @@ function reading(pack, query) {
     return { name, same: (a, b) => key(a) === key(b), known: text => keys.has(key(text)) };
 }
 
-/** Whether `text` names a region of the packs (id, name or alias). */
-export function namesRegion(query) {
+/**
+ * Whether the atlas place `place` lies in open country though its name reads "X / Spot": X is only a region (told-from.js inRegionOnly), or, for a wild
+ * spot or a road, a name no map knows as a town ("Eastern Floodplain / Birch-Bluff", 400 m south of Glassdock, was put by a town made up for the floodplain).
+ */
+export function inOpen(world, place, query) {
+    const [head, ...rest] = String(place.name).split(' / ');
+    if (!rest.length) return false;
+    if (inRegionOnly(world, place.name, place.region, namesRegion(query))) return true;
+    const found = world.find(head);
+    return isOpenKind(place.kind) && (!found || Boolean(found.storyMade && !found.kind && !found.parent && !found.told));
+}
+
+// Whether `text` names a region of the packs (id, name or alias).
+function namesRegion(query) {
     const rows = packRegions(query);
     const { key } = regionReader(rows);
     const keys = new Set(rows.map(row => key(row?.id)));
