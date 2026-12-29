@@ -12,3 +12,4 @@ export { MAX_PLACES, MAX_ROUTES, NEW_PER_REPLY } from './capture-parts/limits.js
 export { ensurePlace } from './capture-parts/places.js';
 export { applyLandmarkLine, applyRouteLine, routeTime, routeTimeText } from './capture-parts/lines.js';
 export { edit, focus, visit } from './capture-parts/commands.js';
+export { remove } from './capture-parts/remove.js';

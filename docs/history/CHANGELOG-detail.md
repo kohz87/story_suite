@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- `atlas.remove { place }` (`capture-parts/remove.js`): the place, its keys, routes, refs and focus go; refused for a pack's place, the scene's place and one that is another's `parent`. `atlas.view` places carry `removable`; the World editor has the confirmed button.
 - `spot-region.js` `inOpen`: a visit or an Edit with `at` gives a point of its own also to a spot of an open-country kind whose name's head no map knows as a town (or only as a kindless place made for such a name).
 - `spot-region.js`: a place told from at most 20 km off a pack's town takes its region even when the written one is a pack's own; a name under a pack region ("Confederacy Heartland / Copse") makes no town of it, whatever region the spot has.
 - `~ item X | in: none` (or `on: none`) takes X out of its bag or off its mount (`story-parts/item-taken-out.js`, rule mark `inNone`); with `on: <mount>` it is loaded there, with `equipped:` worn. It was refused with "You carry no none to put it in".

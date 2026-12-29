@@ -35,6 +35,15 @@ function wayOut(target, done) {
   return button({ label: 'Mark ended', className: 'ended', onClick: () => done({ id: target.id, state: 'resolved' }) });
 }
 
+// Remove, for a place the story made (`target.removable`): asked once more, then `atlas.remove`; a refusal shows the engine's reason in the window.
+function removal(target, onRemove) {
+  if (target.kind !== 'place' || !target.removable) return [];
+  const confirm = h('div', { class: 'cfm', hidden: true }, h('b', `Remove ${target.current?.name || 'this place'}?`),
+    h('small', 'It leaves the map, with the ways the story made to it. If the story goes there again, it comes back as a new place.'),
+    h('span', { class: 'ctl' }, button({ label: 'Remove', tone: 'danger', className: 'remove-yes', onClick: onRemove }), button({ label: 'Keep it', onClick: () => confirm.setAttribute('hidden', '') })));
+  return [button({ label: 'Remove from the map', tone: 'danger', className: 'remove', onClick: () => { confirm.removeAttribute('hidden'); confirm.scrollIntoView?.({ block: 'nearest' }); } }), confirm];
+}
+
 function control(kind, value) {
   if (kind === 'state') return editSelect({ value: STATES.includes(value) ? value : 'ongoing', options: STATES });
   if (kind === 'at') return editInput({ value: value ?? '', maxLength: 120 });
@@ -43,7 +52,8 @@ function control(kind, value) {
 
 /**
  * Opens the editor for `target` = { kind: 'news' | 'place', id, current: { field: text } }; ctx = { port | command, doc, backStack, refresh }.
- * Save sends only what changed (nothing is sent when nothing did). An open world news item also has Mark ended (not one with `target.thread`). Returns the window handle, or null for an unknown kind.
+ * Save sends only what changed (nothing is sent when nothing did). An open world news item also has Mark ended (not one with `target.thread`),
+ * a place the story made (`target.removable`) Remove. Returns the window handle, or null for an unknown kind.
  */
 export function openWorldEditor(ctx = {}, target) {
   const spec = KINDS[target?.kind];
@@ -66,7 +76,8 @@ export function openWorldEditor(ctx = {}, target) {
   const form = h('div', { class: 'qsheet wsheet', dataset: { edit: target.kind, id: target.id } },
     ...spec.fields.map(([key, label]) => editField(label, inputs[key], { hint: key === 'at' ? AT_HINT : null })),
     h('p', { class: 'ew-hint' }, `${HINT[target.kind]} Changes are kept as written by you.`),
-    ended);
+    ended,
+    ...removal(target, async () => { if (await done({ place: target.id }, 'atlas.remove')) win.close(); }));
   win = openEditWindow(ctx, {
     id: 'world-editor',
     title: `Edit ${spec.noun}`,

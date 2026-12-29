@@ -70,7 +70,7 @@ export function worldTab(world = {}, ctx = {}) {
     // The sheet shows what is there now: the place's own fields.
     edit(target) {
       const item = anyPlace(target?.id);
-      return ctx.edit?.({ ...target, current: { name: item?.name, kind: item?.kind, region: item?.region, about: item?.note, at: item?.told ?? whereOutside(item, data.places, data.kmPerUnit) } });
+      return ctx.edit?.({ ...target, ...(item?.removable ? { removable: true } : {}), current: { name: item?.name, kind: item?.kind, region: item?.region, about: item?.note, at: item?.told ?? whereOutside(item, data.places, data.kmPerUnit) } });
     },
     openPlace(id) {
       const place = anyPlace(id);

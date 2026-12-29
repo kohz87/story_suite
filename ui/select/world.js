@@ -16,7 +16,7 @@ const regionName = (region, names) => (names && typeof names === 'object' && typ
 // (`outside`: a place the story made out of town; `guessed`: its point is only the map's guess; `told`: the words that say where it lies; `from`: the id of the ward they tell it from)
 // What the pack says the place is, what is cheap and dear there, and what it is like ("river", "toll"); a dungeon's clearance tag ("clear-d") is for code and its note says it in words.
 const aboutOf = p => ({ note: text(p.note).trim() || null, tags: list(p.tags).filter(tag => text(tag) && !/^clear-/i.test(tag)), cheap: list(p.cheap).filter(text), dear: list(p.dear).filter(text),
-  ...(p.outside === true ? { outside: true } : {}), ...(p.guessed === true ? { guessed: true } : {}), ...(text(p.told) ? { told: p.told } : {}), ...(text(p.from) ? { from: p.from } : {}) });
+  ...(p.outside === true ? { outside: true } : {}), ...(p.guessed === true ? { guessed: true } : {}), ...(p.removable === true ? { removable: true } : {}), ...(text(p.told) ? { told: p.told } : {}), ...(text(p.from) ? { from: p.from } : {}) });
 
 // atlas.view places (SD/atlas/map.js:113-122); a place without coordinates cannot be drawn and is left out.
 // `names`: chronicle.regionNames (the pack's `content.regions`, with or without World events): the region's name by its id, name or alias; the id itself when the pack names none.

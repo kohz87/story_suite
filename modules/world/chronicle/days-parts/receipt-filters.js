@@ -12,7 +12,7 @@ export const quiet = receipt => QUIET_TYPES.has(receipt.type) || (receipt.cause 
 // never repeated under "happened".
 export const TOLD_ELSEWHERE = new Set([
     'capture.place', 'capture.coin', 'capture.world', 'capture.faction', 'wallet.receive', 'wallet.pay',
-    'atlas.visit', 'atlas.edit', 'atlas.focus', 'chronicle.edit', 'chronicle.remove',
+    'atlas.visit', 'atlas.edit', 'atlas.remove', 'atlas.focus', 'chronicle.edit', 'chronicle.remove',
 ]);
 // A tracker line's receipt repeats the line itself ("Director: + quest …"): the model's words, not code's.
 export const ECHO = /^Director: /;

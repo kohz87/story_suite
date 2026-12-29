@@ -7,7 +7,7 @@
 // canonical.js): the canonical place, regions, danger and `world.areaTier` (docs/dev/checks-and-danger.md).
 
 import { ATLAS_PROMPT_BLOCKS } from './prompt-blocks.js';
-import { applyLandmarkLine, applyRouteLine, edit, focus, visit } from './capture.js';
+import { applyLandmarkLine, applyRouteLine, edit, focus, remove, visit } from './capture.js';
 import { initialAtlas, validateAtlas } from './domain.js';
 import { ABOUT_TAIL_BUDGET, ASK_TAIL_BUDGET, GRAMMAR, MARKET_TAIL_BUDGET, PLACES_TAIL_BUDGET, STATIC_TEXT, TAIL_BUDGET, TRIP_TAIL_BUDGET, WAY_TAIL_BUDGET, atlasTail, tripTail } from './note.js';
 import { beforeGenerate, queries as atlasQueries } from './queries.js';
@@ -43,6 +43,7 @@ export const part = {
         'atlas.visit': visit,
         'atlas.mark': markTrips,
         'atlas.edit': edit,
+        'atlas.remove': remove,
         'atlas.focus': focus,
         ...policyCommands,
     },

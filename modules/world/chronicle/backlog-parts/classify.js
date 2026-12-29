@@ -20,7 +20,7 @@ const BY_TYPE = new Map([
     ['capture.dm', 'reputation'], ['dm.act', 'reputation'],
     ['capture.world', 'news'], ['capture.faction', 'news'], ['chronicle.world', 'news'],
     ['capture.place', 'places'], ['place', 'places'],
-    ['atlas.visit', 'bookkeeping'], ['atlas.edit', 'bookkeeping'], ['atlas.focus', 'bookkeeping'], ['npc.tick', 'bookkeeping'],
+    ['atlas.visit', 'bookkeeping'], ['atlas.edit', 'bookkeeping'], ['atlas.remove', 'bookkeeping'], ['atlas.focus', 'bookkeeping'], ['npc.tick', 'bookkeeping'],
 ]);
 // The kinds of the Ersveil reputation blocks (Story Block's world pack): Standing (gain, loss) and Court favour (back, undermine), Fame
 // (deed, spread), the Adventurer Guild (register, dues, contract, promote, yearend). Any other kind is an event of the day.
