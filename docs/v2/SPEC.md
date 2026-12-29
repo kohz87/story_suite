@@ -1045,6 +1045,7 @@ Rule mark `stubFills`: `+ npc` for someone listed with no role or no look yet fi
 Rule mark `gateBands`: a story line's move that deepens a built-in meter counts 1, 0.75, 0.5 or 0.25 at 0-25, 26-50, 51-75 and 76-100 (either side of 0); a meaningful or bigger one back toward 0 counts 1, 1.25, 1.5 or 1.75, an ordinary one 1 (people/core/core-relationship-apply.js).
 Rule mark `moodMoves`: on a reply that carries it (lines mode), `~ npc Name | feeling: down | energy: up | control: down | impact: meaningful | why: …` moves the named axes of the mood by 1, 2, 3 or 4 (ordinary, meaningful, major, extreme) on top of what is left of it, within -3..3; a `mood: word` pulls each axis toward the word's numbers by at most that step. The `why:` is the mood's reason, not a memory, when the line moves no feeling, and a trust drop on the same line adds no second mood move. An older reply's word sets all three axes.
 Rule mark `mountNoNpc`: on a reply that carries it (lines mode), a line about a person (`+ npc`, `~ npc`, `+ milestone`, `~ memory`, the note kinds) whose name nobody listed has but one of the party's mounts has, or had, changes nothing and is no Problem, and `+ present` with that name makes no record. The name counts once the `mount` line that gave it has run (the main lines run before a tracking call's).
+Rule mark `mountYou`: on a reply that carries it, a `mount` line's `where:` that is the reader's own name (the `youName` rule) is stored as "with the party".
 
 ### inventory
 ```js

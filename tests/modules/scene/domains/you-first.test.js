@@ -31,8 +31,8 @@ test('the tail lines: the note comes after the look line, only with the feature 
     assert.deepEqual(sceneTail(stateWith(null)), [], 'feature off: nothing');
     assert.deepEqual(sceneTail(stateWith(null), { weather: true }), [], 'feature off: nothing');
     assert.deepEqual(sceneTail(stateWith({ rank: '', wearing: 'a coat', condition: '' }), { you: true }), ['{{user}}: wears a coat', youNote({ wearing: 'a coat' })]);
-    assert.deepEqual(sceneTail(stateWith({ rank: '', wearing: 'a coat', condition: 'tired' }), { you: true }), ['{{user}}: wears a coat; condition tired']);
-    assert.deepEqual(sceneTail(stateWith({ rank: '', wearing: 'a coat', condition: 'tired' }), { you: true, rankLabel: 'Guild rank' }), ['{{user}}: wears a coat; condition tired']);
+    assert.deepEqual(sceneTail(stateWith({ rank: '', wearing: 'a coat', condition: 'tired' }), { you: true }), ['{{user}}: wears a coat; condition tired (as last written: when it no longer fits, write ~ you condition: … anew)']);
+    assert.deepEqual(sceneTail(stateWith({ rank: '', wearing: 'a coat', condition: 'tired' }), { you: true, rankLabel: 'Guild rank' }), ['{{user}}: wears a coat; condition tired (as last written: when it no longer fits, write ~ you condition: … anew)']);
 });
 
 test('a real flow: a new chat asks on its first reply, the reply fills the look, the next prompt has no note; the static part never changes', async t => {
@@ -49,7 +49,7 @@ test('a real flow: a new chat asks on its first reply, the reply fills the look,
     await host.send('On.', 'On.');
     assert.deepEqual(host.sdk.query('scene.you'), { wearing: '', outfit: 'oilskin coat', condition: 'cold and wet' });
     assert.doesNotMatch(tailText(host), /Your look is not set/);
-    assert.match(tailText(host), /^You: wears oilskin coat; condition cold and wet$/m);
+    assert.match(tailText(host), /^You: wears oilskin coat; condition cold and wet \(as last written: when it no longer fits, write ~ you condition: … anew\)$/m);
     assert.equal(staticText(host), staticBefore, 'static bytes unchanged');
 });
 

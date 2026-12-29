@@ -16,6 +16,9 @@ function wholeWords(text, max) {
     return `${kept}…`;
 }
 
+// The condition's free text stays until the story writes it anew, so the narrator is asked for it (owner, 29 Dec: a condition of the first reply stood for days).
+const aged = (told, written) => (written ? `${told} (as last written: when it no longer fits, write ~ you condition: … anew)` : told);
+
 /**
  * The scene's tail lines: the place and who is present (nothing when both are empty). With `weather`
  * (the feature is on), the weather ends the Place line, cut to WEATHER_TAIL_CHARS code points. With `you` (the feature is
@@ -39,7 +42,7 @@ export function sceneTail(state, { weather = false, you = false, rankLabel = '',
     if (you) {
         const text = part => (typeof scene?.you?.[part] === 'string' ? scene.you[part] : '');
         const wears = [wornWords(state), text('outfit'), text('wearing')].filter(Boolean).join(', ');
-        const said = [...(Number.isInteger(age) ? [['age', String(age)]] : []), ...(rankLabel ? [[rankLabel, text('rank')]] : []), ['body', text('body')], ['always', text('always')], ['wears', wears], ['looks', text('look')], ['condition', leadCondition(lead, text('condition'))], ['position', text('position')]].filter(([, words]) => words);
+        const said = [...(Number.isInteger(age) ? [['age', String(age)]] : []), ...(rankLabel ? [[rankLabel, text('rank')]] : []), ['body', text('body')], ['always', text('always')], ['wears', wears], ['looks', text('look')], ['condition', aged(leadCondition(lead, text('condition')), text('condition'))], ['position', text('position')]].filter(([, words]) => words);
         // "{{user}}: Guild rank …; wears …; condition …" (the pack's word for the Rank, only with a pack that gives one), only the parts that are set.
         if (said.length) lines.push(`{{user}}: ${said.map(([word, text]) => `${word} ${text}`).join('; ')}`);
         // (Prompt diet: the ask for the look is made once per chat, on the reader's first message (`askLook` false after it), not on every reply until it is set.)

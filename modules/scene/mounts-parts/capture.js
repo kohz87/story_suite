@@ -13,8 +13,11 @@ import { MAX_DESC, OLD_DESC, WHERE_SHOWN } from './caps-told.js';
 import { mountMeant } from './known-name.js';
 import { namedIn } from './named-in.js';
 import { toldAt } from './told-at.js';
+import { isYouName } from '../../people/you-name-rule.js';
 
 const M = STRINGS.mounts;
+// "Rav" or "beside Rav", the reader's own name, is with the party and no place (rule mark `mountYou`; owner, 29 Dec: nothing could be loaded on Asta).
+const withYou = (ctx, where) => typeof where === 'string' && ctx.carrier?.rules?.includes('mountYou') === true && isYouName(ctx, where.trim().replace(/^(?:beside|under|near|by|follows|following)\s+/iu, ''));
 
 /**
  * `+ mount Grey Mare | kind: horse | count: 1 | pace: 35 | where: ridden by Wessel` (a mount the party gets; one already
@@ -34,7 +37,8 @@ export function captureMount(ctx, line) {
     const scene = ctx.read('scene');
     const here = Object.values(scene?.mounts ?? {}).some(row => nameKey(row.name) === nameKey(written));
     const item = itemMount(ctx, written);
-    const wrote = labelOf(line, 'where', 'at', 'with');
+    const said = labelOf(line, 'where', 'at', 'with');
+    const wrote = withYou(ctx, said) ? 'with the party' : said;
     // (the one your Bag holds as an item has that name now, so it comes before a mount that had it once)
     const known = tells && !here && !item ? mountMeant(ctx, scene, written, wrote ?? '') : null;
     // (`+` with a kind is an animal the party gets: when only a name another had before fits, it is a new one of that name)

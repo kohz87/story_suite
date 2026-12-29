@@ -362,4 +362,6 @@ export const RULE_LINES = Object.freeze({
     // (owner, 28 Dec) a line about someone with no record, whose name one of the party's mounts has, makes nobody and is no Problem
     // (NPC State npc-lines-parts/mount-name.js). Static: an older reply's `+ npc` still makes a person.
     mountNoNpc: () => false,
+    // (owner, 29 Dec) a mount's `where:` that is the reader's own name (`where: Rav`) is with the party (scene/mounts-parts/capture.js). Static: an older reply's reads as a place.
+    mountYou: () => false,
 });

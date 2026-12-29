@@ -208,7 +208,7 @@ test('tail: place, present, equipped, wallet and carried items with notes trimme
         lines: [
             'Place: Bluewatch Village (settlement, Lakeshire)',
             'Present: Fenna, Old Tam',
-            '{{user}}: wears Iron Sword, a grey cloak; condition rested',
+            '{{user}}: wears Iron Sword, a grey cloak; condition rested (as last written: when it no longer fits, write ~ you condition: … anew)',
             // (H22: Carried first, then Equipped and the wallet)
             'Carried: Minor Healing Draught ×3 (cloudy), Lantern, Rope ×3 (tarred hemp, sixty feet, knotted every…)',
             'Equipped: Iron Sword',
@@ -227,7 +227,7 @@ test('tail: an empty start says so', () => {
     assert.deepEqual(module.context.tail(view(initialState([module]))), { lines: [youNote(undefined), 'Carried: nothing listed yet. Write + item for each thing the opening says {{user}} has, with | equipped for what is worn.', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [], optionalBefore: `Wallet (${WALLET_NOTE}): 0 gold` });
     const set = initialState([module]);
     set.domains.scene.you = { rank: '', wearing: 'a coat', condition: 'tired' };
-    assert.deepEqual(module.context.tail(view(set)), { lines: ['{{user}}: wears a coat; condition tired', 'Carried: nothing listed yet. Write + item for each thing the opening says {{user}} has, with | equipped for what is worn.', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [], optionalBefore: `Wallet (${WALLET_NOTE}): 0 gold` });
+    assert.deepEqual(module.context.tail(view(set)), { lines: ['{{user}}: wears a coat; condition tired (as last written: when it no longer fits, write ~ you condition: … anew)', 'Carried: nothing listed yet. Write + item for each thing the opening says {{user}} has, with | equipped for what is worn.', `Wallet (${WALLET_NOTE}): 0 gold`], optional: [], optionalBefore: `Wallet (${WALLET_NOTE}): 0 gold` });
     // (a view with no chat count is the first reader; after the first reply the bag says only "nothing")
     assert.equal(module.context.tail({ ...view(set), chat: { readers: 2 } }).lines[1], 'Carried: nothing');
 });

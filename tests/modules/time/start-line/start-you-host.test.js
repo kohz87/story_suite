@@ -212,5 +212,5 @@ test('the note and the body take nothing from the room for what you carry, and s
     const plain = tail({ condition: 'tired' }), full = tail({ condition: 'tired', body: 'b'.repeat(300), always: 'n'.repeat(120) });
     assert.ok(plain.optional.length > 0 && carried(plain).length > 0);
     assert.deepEqual(carried(full), carried(plain));
-    assert.ok(full.lines.includes(`{{user}}: body ${'b'.repeat(300)}; always ${'n'.repeat(120)}; condition tired`));
+    assert.ok(full.lines.includes(`{{user}}: body ${'b'.repeat(300)}; always ${'n'.repeat(120)}; condition tired (as last written: when it no longer fits, write ~ you condition: … anew)`));
 });

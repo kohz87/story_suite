@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Your condition no longer stays as first written: the narrator is told each reply to write it anew when it no longer fits.
+- Mounts: a horse the story puts beside your character by name now counts as with you, so gear can be loaded on it.
 - NPC State: a horse or cart you name stays a mount; it no longer gets a person's profile each time the reply runs.
 - Moods now build up and fade instead of starting over with every change, and the story is told each person's mood, why, and to let it show in how they speak and act.
 - NPC State: the story model now reads feelings as words, such as "a little trust" or "deep affection", instead of bare numbers, so people stop acting close too early.

@@ -154,7 +154,7 @@ test('no pack gives a Rank: none anywhere (no grammar word, no answer, no tail w
     assert.deepEqual(host.sdk.query('scene.you'), { wearing: '', outfit: 'a hat', condition: 'dry' });
     await host.send('On.', block('Rain.', ['~ you outfit: a coat | condition: wet']));
     await host.send('On.', 'On.');
-    assert.match(tailText(host), /^You: wears a coat; condition wet$/m);
+    assert.match(tailText(host), /^You: wears a coat; condition wet \(as last written: when it no longer fits, write ~ you condition: … anew\)$/m);
     assert.doesNotMatch(tailText(host), /rank/i);
     const refused = await host.sdk.command('scene.you', { rank: 'F-rank' });
     assert.equal(refused.ok, false, 'the reader\'s pencil does not exist either: the command refuses');

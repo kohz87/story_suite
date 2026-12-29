@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- The scene tail's condition ends with an ask to write it anew when it no longer fits (`scene-parts/tail.js`), only while there is a free text. Rule mark `mountYou`: `where:` with the reader's own name is "with the party" (`mounts-parts/capture.js`).
 - Mounts and people (rule mark `mountNoNpc`): lines about an unlisted person named as one of the party's mounts are passed over (`npc-lines-parts/mount-name.js`), arrivals too.
 - Moods (rule mark `moodMoves`): `feeling:` / `energy:` / `control:` up or down on a `~ npc` line move the three axes (`npc-mood-parts/mood-move.js`, `npc-lines-parts/mood-line.js`); 27 combined moods with a strength (`mood-state.js`) for the prompt's "Moods now:" line, the dossier and the lists; the line is required, up to six people (`npc-meters-prompt-parts/mood-line.js`), with room of its own beyond NPC State's note budget (`tail.extra`).
 - **Meters as words in the prompt** (owner-approved wording, 28 Dec). The tail's "NPC meters now: Mira trust 22, …" is "How they feel about {{user}} now: Mira: a little trust. …" (npc-meters-prompt-parts/feeling-words.js); bands 0-9, 10-25, 26-50, 51-75, 76-100 either side of 0, neutral ones left out. Companions who did not move lately follow on an "Also:" line. A custom meter keeps its band word or number.

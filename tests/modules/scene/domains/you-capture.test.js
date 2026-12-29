@@ -148,10 +148,10 @@ test('the tail: one line for the narrator, rank first, only the parts that are s
     assert.doesNotMatch(tailText(host), /^You:|wears/m, 'nothing set: no look line (the tail asks for one instead, you-first.test.js)');
     await host.send('On.', block('Rain.', ['~ you rank: F-rank | outfit: oilskin coat | condition: tired']));
     await host.send('On.', 'On.');
-    assert.match(tailText(host), /^You: Guild rank F-rank; wears oilskin coat; condition tired$/m, '{{user}} becomes the persona\'s name');
+    assert.match(tailText(host), /^You: Guild rank F-rank; wears oilskin coat; condition tired \(as last written: when it no longer fits, write ~ you condition: … anew\)$/m, '{{user}} becomes the persona\'s name');
     await host.send('On.', block('Bare.', ['~ you outfit:']));
     await host.send('On.', 'On.');
-    assert.match(tailText(host), /^You: Guild rank F-rank; condition tired$/m);
+    assert.match(tailText(host), /^You: Guild rank F-rank; condition tired \(as last written: when it no longer fits, write ~ you condition: … anew\)$/m);
     await host.send('On.', block('Bare.', ['~ you rank: | outfit: a shirt | condition:']));
     await host.send('On.', 'On.');
     assert.match(tailText(host), /^You: wears a shirt$/m);
@@ -164,5 +164,5 @@ test('the tail: one line for the narrator, rank first, only the parts that are s
     assert.deepEqual(sceneTail({ domains: { scene: { ...state.domains.scene, you: { rank: 'F', wearing: 'a coat', condition: '' } } } }, { you: true }), ['Place: Vell Harbour', 'Present: Ren', '{{user}}: wears a coat', youNote({ wearing: 'a coat' })], 'a rank with no pack that gives one is not told');
     assert.deepEqual(sceneTail(state), ['Place: Vell Harbour', 'Present: Ren']);
     assert.deepEqual(sceneTail({ domains: { scene: { ...initialScene(), you: NONE } } }, { you: true }), [youNote(NONE)]);
-    assert.deepEqual(sceneTail({ domains: { scene: { ...initialScene(), you: { condition: 'hurt', rank: 'F' } } } }, { you: true, rankLabel: 'Guild rank' }), ['{{user}}: Guild rank F; condition hurt', youNote({ condition: 'hurt' })]);
+    assert.deepEqual(sceneTail({ domains: { scene: { ...initialScene(), you: { condition: 'hurt', rank: 'F' } } } }, { you: true, rankLabel: 'Guild rank' }), ['{{user}}: Guild rank F; condition hurt (as last written: when it no longer fits, write ~ you condition: … anew)', youNote({ condition: 'hurt' })]);
 });

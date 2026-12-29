@@ -40,6 +40,24 @@ test('a horse named in this reply gets no dossier and the reader sees no Problem
     }
 });
 
+test('a horse whose where: is the reader\'s own name is with the party, so gear loads on it; an older reply reads a place', options, async t => {
+    for (const marked of [true, false]) {
+        const host = await begin(t);
+        if (!marked) unmarked(host, 'mountYou');
+        await host.send('Go.', host.reply('He leads the horse out.', ['~ mount Dun stallion | where: Rav', '+ item Leather saddlebags | kind: bag | weight: 1 | on: Dun stallion']));
+        const row = Object.values(host.head().domains.scene.mounts)[0];
+        assert.equal(row.where, marked ? 'with the party' : 'Rav');
+        const bag = Object.values(host.head().domains.inventory.stacks).find(stack => stack.def.includes('saddlebags'));
+        assert.equal(bag.on, marked ? 'm:dun stallion' : undefined);
+        const before = JSON.stringify(host.head());
+        host.store.rebuild();
+        assert.equal(JSON.stringify(host.head()), before);
+        const domains = JSON.stringify(host.head().domains);
+        assert.equal((await host.sdk.reread(host.ctx.chat.length - 1)).ok, true);
+        assert.equal(JSON.stringify(host.head().domains), domains, 'Re-read == live');
+    }
+});
+
 test('someone listed already stays a person when they are ridden; an older reply makes the person as it did', options, async t => {
     const host = await begin(t);
     await host.send('Ride.', host.reply('Kester changes shape.', ['+ mount Kester | kind: horse | pace: 60 | where: with the party', '~ npc Kester | goal: carry Rav home']));
