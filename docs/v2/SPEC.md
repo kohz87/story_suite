@@ -1057,6 +1057,7 @@ Rule mark `loadApart`: what a gain picks up at a place and loads on a mount, a c
 Rule mark `theirPurse`: `- coin … | to: Name` and `+ coin … | from: Name` with someone travelling with the reader move the same coins in that person's own purse (`wallets[<their id>]`, never below 0), and `+/- coin … | purse: Name` is theirs alone; an older reply's coin lines are the reader's purse only.
 Rule mark `mapWords`: a place line's miles, leagues, yards and feet are read as km, `~ place Road — Camp` is the camp, `Region / Place` and a town's spot said by its own name alone are the places the map has, and `+ landmark` puts a town's guessed spot where its `at:` says; an older reply's lines keep their old readings.
 Rule mark `downLoose`: `- item … | left at:` puts your loose ones down before those packed in a bag; an older reply's line keeps the pile it took.
+Rule mark `tripWith`: a `~ trip` by riding goes at the pace of the slowest mount that goes along (with the party, else at the scene's place, else in its town), and one told on a road called after its end sets out from where the reply began; an older reply's trip keeps its pace and start.
 Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory

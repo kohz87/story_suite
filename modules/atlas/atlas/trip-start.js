@@ -49,3 +49,17 @@ export function startNode(world, pack, name, regions = []) {
     if (node && joined(world, node.id)) return node;
     return own ?? null;
 }
+
+const ROAD = /\b(?:road|roads|track|trail|highway|path|way|route)$/i;
+
+/**
+ * `start` (startNode's) of a trip to `end`, or, when the scene is on a road the map does not know, or one called after `end` ("Bluewatch Frontier Road") so that it is `end` itself, the place the reply set out
+ * from (`began`, the scene's name when the reply began): rule mark `tripWith`. `scene`: `{ name, kind }` now. A street of the town itself stays there.
+ */
+export function setOutFrom(world, pack, start, end, { scene, began = '', regions = [] }) {
+    if (!began || (start && start.id !== end.id && joined(world, start.id))) return start;
+    const parts = String(scene?.name ?? '').split(' / ');
+    if (!(/^road$/i.test(String(scene?.kind ?? '')) || ROAD.test(parts.at(-1).trim())) || (parts.length > 1 && world.find(parts[0])?.id === end.id)) return start;
+    const from = startNode(world, pack, parseLocation(began).name, regions);
+    return from && from.id !== end.id && joined(world, from.id) ? from : start;
+}

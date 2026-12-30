@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Trips: a horse or cart left in another town no longer sets your pace, and a ride already on the road ("Bluewatch Frontier Road") counts from where you set out instead of being refused.
 - Bag: when you leave some of a thing at a place, your loose ones go first and those packed in a bag stay packed. The tracking model keeps a kit as one item, its parts in the note.
 - Models page: the separate tracking model can keep items and mounts too (a new switch, off by default). The story model then only writes coins, and says plainly in the story what changed hands.
 - Map: miles are read, distances by road are no longer drawn too far, camps named with a dash keep their own place, area names stop turning into towns, and guessed spots stay inside their town.

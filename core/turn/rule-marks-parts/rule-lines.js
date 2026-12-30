@@ -394,4 +394,7 @@ export const RULE_LINES = Object.freeze({
     mapWords: () => false,
     // (owner, 30 Dec) `- item … | left at:` takes your loose ones before those packed in a bag (inventory/story-parts/item-lots.js). Static: an older reply's line keeps the pile it took.
     downLoose: () => false,
+    // (owner, 30 Dec) a `~ trip` goes at the pace of the mounts that go along, not of one left in another town, and on a road called after its end it sets out from where the reply
+    // began (atlas/atlas/trip-start.js, scene/mounts-parts/along.js). Static: an older reply's trip keeps its pace and start.
+    tripWith: () => false,
 });

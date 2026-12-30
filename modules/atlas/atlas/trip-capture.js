@@ -14,7 +14,7 @@ import { MAX_NAME, cleanName, revOf } from './domain.js';
 import { MAX_DELAYS, MAX_DELAY_DAYS, MAX_LEGS, basePace, goKeyOf, modeOf, modeWords, planTrip, positionOf, startOf, tripOf } from './trip.js';
 import { packRegions } from './anchor.js';
 import { mountPace } from './trip-parts/pace.js';
-import { startNode } from './trip-start.js';
+import { setOutFrom, startNode } from './trip-start.js';
 import { packWorld, worldOf } from './world.js';
 import { replyKey } from '../../world/reply-keys.js';
 
@@ -26,13 +26,14 @@ const asText = value => (typeof value === 'string' ? value : value === null || v
 const queryOf = ctx => (typeof ctx?.query === 'function' ? (name, args) => ctx.query(name, args) : null);
 const isInt = value => Number.isSafeInteger(value);
 
-function sceneName(ctx) {
-    try {
-        const place = typeof ctx?.query === 'function' ? ctx.query('scene.place') : null;
-        return asText(place?.name).trim();
-    } catch {
-        return '';
-    }
+function scenePlace(ctx) {
+    try { return (typeof ctx?.query === 'function' ? ctx.query('scene.place') : null) ?? {}; } catch { return {}; }
+}
+const sceneName = ctx => asText(scenePlace(ctx).name).trim();
+
+// Where the scene was when the reply began, or ''.
+function beganAt(ctx) {
+    try { return asText(ctx?.carrier?.atStart?.('scene')?.place?.name).trim(); } catch { return ''; }
 }
 
 // The story time the line is told at: the Director's minutes, or null while the clock is not set.
@@ -119,18 +120,22 @@ export function applyTripLine(ctx, line) {
         if (!stop || stop.hidden) return ctx.fail('NOT_FOUND', `${piece} is not on the map, so the trip cannot pass through it.`);
         vias.push(stop.id);
     }
+    // (tripWith, owner, 30 Dec: only mounts that go along set the pace, and a ride already on the road sets out from where the reply began)
+    const withRule = ctx.carrier?.rules?.includes('tripWith') === true;
     const here = startOf(atlas, now, sceneName(ctx));
     if (!here) return ctx.fail('REFUSED', 'The scene has no place yet, so there is nowhere to set out from.');
     let from;
     if (here.road) from = { road: here.road };
     else {
         // A place the narrator made up has no route: set out from the pack place its name stands for (LF4-3; by name only, LF4B2).
-        const start = startNode(world, pack, here.node, packRegions(queryOf(ctx)));
+        const regions = packRegions(queryOf(ctx));
+        const named = startNode(world, pack, here.node, regions);
+        const start = withRule ? setOutFrom(world, pack, named, end, { scene: scenePlace(ctx), began: beganAt(ctx), regions }) : named;
         if (!start) return ctx.fail('NOT_FOUND', `${here.node} is not on the map, so no known route starts there.`);
         from = { node: start.id };
     }
     // A ride goes at Story Block's mount pace (its slowest mount; the walking pace when there are too few), else the default ride pace.
-    const ride = mode === 'ride' ? mountPace(queryOf(ctx)) : { pace: basePace(mode, modern), mount: '', short: false };
+    const ride = mode === 'ride' ? mountPace(queryOf(ctx), { every: !withRule }) : { pace: basePace(mode, modern), mount: '', short: false };
     const plan = planTrip(world, { from, via: vias, to: end.id, mode, pace: mode === 'ride' ? ride.pace : null, modern, at: now, rest: atlas.tripRest === true, old: ctx.carrier?.rules?.includes('bankPace') !== true });
     if (plan.error) return ctx.fail('REFUSED', plan.error);
     if (plan.legs.length > MAX_LEGS) return ctx.fail('REFUSED', 'That trip has too many stages.');

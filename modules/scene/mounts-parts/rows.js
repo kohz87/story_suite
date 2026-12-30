@@ -30,12 +30,11 @@ export function mountRows(state, query = null) {
 }
 
 /**
- * `{ pace, mounts, riders, short, slowest }` or null with no mount. `pace`: the slowest row's km a day; `mounts`: how many in all;
+ * `{ pace, mounts, riders, short, slowest }` or null with no mount. `rows`: the mounts that count (all of them, or along.js's). `pace`: the slowest row's km a day; `mounts`: how many in all;
  * `riders`: who has to be carried (the caller says); `short`: how many riders have no mount; with any short, they walk (WALK_PACE).
  * `slowest`: the slowest row's name (the first of equals).
  */
-export function mountsPace(state, riders = 1) {
-    const rows = mountRows(state);
+export function mountsPace(state, riders = 1, rows = mountRows(state)) {
     if (!rows.length) return null;
     const slowest = rows.reduce((best, row) => (row.pace < best.pace ? row : best), rows[0]);
     const mounts = rows.reduce((sum, row) => sum + row.count, 0);
