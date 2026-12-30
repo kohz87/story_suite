@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assistSections } from '../../core/capture.js';
 import { staticParts } from '../../core/prompt-parts/static.js';
+import { thingsPrompt } from '../../modules/assist/tracker-parts/things.js';
 import { bindTracker } from '../../core/tracker/switch.js';
 import { ersveilLines } from './helpers/ersveil-lines.js';
 
@@ -106,4 +107,15 @@ test('a reply that packs at home and ends in another town is shown what lay at h
     assert.equal(picture(s), live, 'rebuild');
     assert.equal((await s.host.sdk.reread(at)).ok, true);
     assert.equal(picture(s), live, 'Re-read');
+});
+
+test('a full Bag is shown whole: a long list shortens its notes before it leaves a thing out', () => {
+    const rows = count => Array.from({ length: count }, (_, i) => ({ name: `Thing ${i}`, qty: 1, at: 'place', where: 'Auvoth / Ash-Flue Yard', owner: '', kind: '', note: 'n'.repeat(140) }));
+    const list = count => thingsPrompt({ here: 'Auvoth', bags: [], rows: rows(count) }).split('Things:\n')[1];
+    assert.equal(list(100).split('\n').length, 100);
+    assert.match(list(100), /Thing 99 x1 \(left at Auvoth \/ Ash-Flue Yard; n{140}\)$/);
+    assert.match(list(150), /Thing 149 x1 \(left at Auvoth \/ Ash-Flue Yard; n{60}\)$/);
+    assert.match(list(300), /Thing 299 x1 \(left at Auvoth \/ Ash-Flue Yard\)$/);
+    assert.match(list(900), /more, not shown\)$/);
+    assert.ok(list(900).length < 20100);
 });

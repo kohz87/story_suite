@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Tracking model: with a very full Bag it now sees everything you own; before, things late in the list were not shown to it, so what you used up or melted down could stay in the Bag.
+- World: a person whose place is a long description no longer stops the world from noting where people are.
 - Feelings in a reply's changes: a second big moment in a day now says it counted as a smaller one and what is saved, and a feeling stopped at a gate says which kind of moment opens it.
 - Tracking model: with its items switch on it now also notes what new places are and where they lie; the story model only says where you are and what kind of place it is. Places the map knows are never changed. At a place the map only guesses, the story is asked to mention where it lies.
 - Map: a landmark line with a distance now moves a guessed spot that was drawn inside a town by its name alone, like a road named after the town.

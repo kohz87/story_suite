@@ -4,17 +4,17 @@
 // place ("waits for You at <place>"); they rejoined → their base is cleared (they travel with You). What was last seen (the dossier
 // place, whether they had left) is kept in the `told` slot, so only a change counts; the first sight is only noted. Pure.
 
-import { isRecord, slotOf } from '../domain.js';
+import { MAX_DOING, MAX_PLACE, cutPoints, cutWords, isRecord, slotOf } from '../domain.js';
 
 const low = text => String(text ?? '').trim().toLowerCase();
 
-/** The dossiers made from the pack, by cast key: `{ [key]: { where } }`. */
+/** The dossiers made from the pack, by cast key: `{ [key]: { where } }`, the place cut as `told` keeps it (a longer one would refuse the whole step). */
 function dossiers(npcs) {
     const out = {};
     for (const id of Object.keys(isRecord(npcs) ? npcs : {}).sort()) {
         const npc = npcs[id];
         const key = npc?.castFrom?.key;
-        if (typeof key === 'string' && !(key in out)) out[key] = { where: typeof npc.location === 'string' ? npc.location.trim() : '' };
+        if (typeof key === 'string' && !(key in out)) out[key] = { where: cutPoints(npc.location, MAX_PLACE) };
     }
     return out;
 }
@@ -47,8 +47,8 @@ export function storyBases(slice, { npcs = {}, party = [], place = '' } = {}) {
         out.told.push({ key, where, left });
         if (!told) continue;
         const base = slotOf(person.base);
-        if (where && low(where) !== low(told.where)) out.set.push({ key, at: where, by: 'story', routine: `staying at ${where}` });
-        else if (left === true && told.left === false && place) out.set.push({ key, at: place, by: 'stays', routine: `waits for You at ${place}` });
+        if (where && low(where) !== low(told.where)) out.set.push({ key, at: where, by: 'story', routine: cutWords(`staying at ${where}`, MAX_DOING) });
+        else if (left === true && told.left === false && place) out.set.push({ key, at: cutPoints(place, MAX_PLACE), by: 'stays', routine: cutWords(`waits for You at ${place}`, MAX_DOING) });
         else if (left === false && told.left === true && base) out.clear.push(key);
     }
     return out.set.length || out.clear.length || out.told.length ? out : null;

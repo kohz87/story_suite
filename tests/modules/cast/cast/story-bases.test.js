@@ -96,3 +96,14 @@ test('E1: a withdrawn meeting puts the person back, unless (world events on) an 
         assert.equal(cast.people['ersveil:sera'].met, null);
     }
 });
+
+test('a dossier place longer than the store takes is cut, so the step is taken and not told again', () => {
+    const slice = { people: { 'ersveil:kel': person('kel'), 'ersveil:sera': person('sera') }, notes: {} };
+    const long = `Upper dining-hall loft, ${'Ash-Flue Yard compound, '.repeat(5)}Auvoth`;
+    const at = (where, party = []) => storyBases(slice, { npcs: { n1: npc('ersveil:kel', where), n2: npc('ersveil:sera', 'Shorn') }, party, place: long });
+    story(ctxFor(slice), at('Shorn', [{ name: 'Sera' }]));
+    story(ctxFor(slice), at(long));
+    assert.deepEqual([slice.people['ersveil:kel'].base[0].by, slice.people['ersveil:sera'].base[0].by], ['story', 'stays']);
+    assert.deepEqual(validateCast(slice), []);
+    assert.equal(at(long), null, 'nothing changed: no step');
+});

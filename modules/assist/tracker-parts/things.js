@@ -1,18 +1,21 @@
 // The tracking model's look at items and mounts while it keeps them (host setting `trackerItems`): what it is told after the reply, with everything the party has and where it lies.
 
-const LIST_LIMIT = 9000;
-const NOTE_CHARS = 140;
+const LIST_LIMIT = 20000;
+// (a long list keeps every thing and shortens the notes)
+const NOTE_CHARS = [140, 60, 0];
 
 const flat = text => String(text ?? '').replace(/\s+/g, ' ').trim();
 const lies = row => (row.at === 'carried' ? '' : row.at === 'worn' ? 'worn' : row.at === 'mount' ? `on ${row.where}` : row.at === 'place' ? `left at ${row.where}` : `in ${row.where}`);
-const thing = row => {
-    const more = [row.owner ? `${row.owner}'s` : '', lies(row), row.kind === 'supply' ? 'supply' : '', flat(row.note).slice(0, NOTE_CHARS)].filter(Boolean).join('; ');
+const thing = (row, noteChars) => {
+    const more = [row.owner ? `${row.owner}'s` : '', lies(row), row.kind === 'supply' ? 'supply' : '', flat(row.note).slice(0, noteChars)].filter(Boolean).join('; ');
     return `${flat(row.name)} x${row.qty}${more ? ` (${more})` : ''}`;
 };
 const mount = row => `${flat(row.name)} (${[row.kind, row.where, row.condition].map(flat).filter(Boolean).join('; ')})`;
 
-// As many whole lines as fit, then how many are not shown.
-function fit(lines) {
+// Every row, its note as long as the room allows; without notes still too long: as many whole lines as fit, then how many are not shown.
+function fit(rows) {
+    const sizes = NOTE_CHARS.map(chars => rows.map(row => thing(row, chars)));
+    const lines = sizes.find(list => list.join('\n').length < LIST_LIMIT) ?? sizes.at(-1);
     const out = [];
     let room = LIST_LIMIT;
     for (const line of lines) {
@@ -40,6 +43,6 @@ export function thingsPrompt(bag) {
         `Place: ${flat(bag.here) || 'unknown'}. Bags: ${bag.bags.map(flat).join(', ') || 'none'}.`,
         `Mounts and carts: ${(bag.stands ?? []).map(mount).join(', ') || 'none'}.`,
         ...(bag.kept ?? []).map(person => `${flat(person.name)}'s own: ${person.things.map(flat).join(', ')}.`),
-        `Things:\n${fit(bag.rows.map(thing)).join('\n') || 'none'}`,
+        `Things:\n${fit(bag.rows).join('\n') || 'none'}`,
     ].join('\n');
 }
