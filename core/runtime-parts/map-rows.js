@@ -16,7 +16,7 @@ export function mapRowsOf(view, place, story = '') {
     const layers = new Map((view.layers ?? []).map(layer => [layer.id, layer.name]));
     const key = foldKey(name);
     const mine = places.find(each => [each.name, ...(each.aliases ?? [])].some(other => foldKey(other) === key)) ?? null;
-    const state = !mine || String(mine.id).startsWith('new:') ? 'new' : mine.guessed ? 'guessed' : 'known';
+    const state = !mine || String(mine.id).startsWith('new:') ? 'new' : mine.guessed || !Number.isFinite(mine.x) ? 'guessed' : 'known';
     const text = foldKey(story);
     const said = each => { const own = foldKey(each.name.split(' / ').at(-1)); return own.length > 3 && text.includes(own); };
     const far = each => (mine && Number.isFinite(mine.x) && Number.isFinite(each.x) ? Math.hypot(each.x - mine.x, each.y - mine.y) : Infinity);

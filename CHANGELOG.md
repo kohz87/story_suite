@@ -4,7 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
-- Tracking model: with its items switch on it now also notes what new places are and where they lie; the story model only says where you are. Places the map knows are never changed.
+- Tracking model: with its items switch on it now also notes what new places are and where they lie; the story model only says where you are and what kind of place it is. Places the map knows are never changed. At a place the map only guesses, the story is asked to mention where it lies.
 - Map: a landmark line with a distance now moves a guessed spot that was drawn inside a town by its name alone, like a road named after the town.
 - Tracking model: things packed before you set out are taken from home, no longer doubled. Notes on things you put down are kept, and heavy goods get weights that match each other.
 - Trips: a horse or cart left in another town no longer sets your pace, and a ride already on the road ("Bluewatch Frontier Road") counts from where you set out instead of being refused.

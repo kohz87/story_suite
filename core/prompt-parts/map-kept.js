@@ -2,8 +2,8 @@
 
 import { itemsTracked } from '../tracker/switch.js';
 
-// The place line then: only where the scene is; what a new place is and where it lies is read from the story (assist/tracker-parts/map.js).
-const PLACE_KEPT = '~ place Name | with: who came (the rest stay). A spot in a town is Town / Spot. What a new place is and where it lies is recorded for you: in the story say plainly what kind of place it is, and how far and which way it lies from a known one';
+// The place line then: only where the scene is and its kind (scene/place-inside.js files a new place with none in the town); what a new place is and where it lies is read from the story (assist/tracker-parts/map.js).
+const PLACE_KEPT = '~ place Name | kind: settlement|wild|road|dungeon|… (if new) | with: who came (the rest stay). A spot in a town is Town / Spot, own kind (building, room, yard…), never settlement. What a new place is and where it lies is recorded for you: in the story say plainly what it is, and how far and which way it lies from a known one';
 
 /** True while the tracking model records where places lie: it keeps the items, and the `landmark` line has a module that is on. */
 export function mapTold(registry) {

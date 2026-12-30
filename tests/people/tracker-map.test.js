@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { assistSections } from '../../core/capture.js';
 import { staticParts } from '../../core/prompt-parts/static.js';
 import { bindTracker } from '../../core/tracker/switch.js';
+import { atlasTail } from '../../modules/atlas/atlas/note.js';
 import { unmarked } from '../modules/skills/skills-pass-helpers.js';
 import { ersveilLines } from './helpers/ersveil-lines.js';
 
@@ -33,10 +34,10 @@ async function same(s, at) {
 }
 const refused = s => s.host.turn.problems().map(problem => problem.message).join('\n');
 
-test('the narrator writes the place alone and says the rest in the story; without the switch it is taught as before', async t => {
+test('the narrator writes the place and its kind and says the rest in the story; without the switch it is taught as before', async t => {
     const text = s => staticParts(s.host.registry).map(part => part.text).join('\n');
     const { s } = await rig(t);
-    assert.match(text(s), /~ place Name \| with: who came/);
+    assert.match(text(s), /~ place Name \| kind: settlement[^\n]*\(if new\) \| with: who came/);
     assert.doesNotMatch(text(s), /at: 12 km|\+ landmark/);
     const { s: other } = await rig(t, [], { trackerItems: false });
     assert.match(text(other), /~ place Name \| kind:[^\n]*at: 12 km north/);
@@ -69,6 +70,25 @@ test('a place told of goes on the map without a visit; one not told where, and o
     assert.match(refused(s), /does not say where it lies[\s\S]*is on the map already/);
     assert.equal(s.host.head().domains.scene.place.name, 'Bluewatch Village', 'nobody moved');
     await same(s, at);
+});
+
+test('while the scene\'s place is only guessed the narrator is asked to say in the story where it lies, never for a line; once told, no more; without the switch it is asked for the line', async t => {
+    const tail = s => atlasTail({ state: s.host.head(), query: (name, args) => s.host.sdk.query(name, args), settings: () => ({}), feature: () => true, chat: {} }).optional.join('\n');
+    const { s, calls, say } = await rig(t, [[], [], [], ['+ landmark Bluewatch Frontier Road | at: 24 km west of Bluewatch Village']]);
+    await say('The yard.', ['~ place Bluewatch Village']);
+    assert.doesNotMatch(tail(s), /only guesses/, 'a known place');
+    await say('Onto the road.', ['~ place Bluewatch Frontier Road | kind: road']);
+    await say('Along it.', []);
+    assert.match(tail(s), /only guesses where Bluewatch Frontier Road lies\. If the story has not said it, let this reply say in passing[^\n]* from Bluewatch Village/);
+    assert.doesNotMatch(tail(s), /\+ landmark/);
+    await say('A milestone reads twenty-four kilometres to the village, back east.', []);
+    assert.match(calls[3], /The map only guesses where Bluewatch Frontier Road/);
+    assert.doesNotMatch(tail(s), /only guesses/);
+    const { s: other } = await rig(t, [], { trackerItems: false });
+    await other.say('The yard.', ['~ place Bluewatch Village']);
+    await other.say('Onto the road.', ['~ place Bluewatch Frontier Road | kind: road']);
+    await other.say('Along it.', []);
+    assert.match(tail(other), /write \+ landmark Bluewatch Frontier Road once/);
 });
 
 test('a guessed spot told farther off than its town reaches gets a point of its own, from either model; a reply from before the rule leaves it', async t => {

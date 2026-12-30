@@ -133,9 +133,9 @@ export function atlasTail(view) {
     const where = placesLine(world, here, { said, map, pointOf, scale: kmScale(world, map), maxChars: PLACES_TAIL_BUDGET * 4, people });
     // (a place the narrator gave no `at:` is asked for while the scene is there; the landmark line that answers is the threads feature's)
     const canTell = typeof view?.feature !== 'function' || view.feature(THREADS_FEATURE) !== false;
-    // (while the tracking model records where places lie, it is asked, not the narrator)
+    // (while the tracking model records where places lie, the narrator is asked to say it in the story)
     const kept = canTell && itemsTracked();
-    const ask = canTell && !kept ? askWhere(world, here, pointOf) : '';
+    const ask = canTell ? askWhere(world, here, pointOf, { story: kept }) : '';
     // (the way to a far place just named: before the trip there is on, whose own line then tells it)
     const { now, shown } = tripNow(view);
     const way = wayLine(world, here, said, { atlas, pack, query: queryOf(view), map, pointOf, now, trip: shown, people });
