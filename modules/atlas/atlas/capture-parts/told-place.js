@@ -7,13 +7,17 @@ import { revOf } from '../domain.js';
 import { anchorPlace, townOf } from '../told-from.js';
 import { kmScale, trustedPoint } from '../where.js';
 import { packPlace, worldOf } from '../world.js';
-import { lessTown, toldDistance } from './told-distance.js';
+import { straightKm } from './road-straight.js';
+import { inMetric, lessTown, toldDistance } from './told-distance.js';
 import { stepOf, toldAt, wayOf } from './told-words.js';
 
 /** The most characters of the words that are kept. */
 export const MAX_TOLD = 120;
 /** The farthest a place inside a town lies from the town's point, km. */
 export const TOWN_KM = 20;
+
+// (a spot in a town told from outside it: farther than this from the town's point, the words are about the town)
+const SPOT_KM = 3;
 
 const finite = place => Number.isFinite(place?.x) && Number.isFinite(place?.y);
 // (finer than a point's three decimals: a map unit may be 100 km, and the story says metres)
@@ -48,12 +52,14 @@ function sideOf(text) {
  * Puts the atlas place `place` (a draft) where `words` say; returns '' when it did, else why not, in plain words (nothing is changed then).
  * `reader`: the reader said it, so the point is known whatever it was told from; the story's is known only when the anchor's is. In a town the story may also
  * tell it from a thing the map has not ("150 m north of the top lock") or say only its side: it is put that way from the town's point, as a guess, with its words.
+ * `road` (30 Dec): the story's km are as travelled, so a place told from another one out of its town is put as far as they are in a straight line; and a spot in a
+ * town whose words, told from elsewhere, lead away from the town is refused (they tell where the town is).
  */
-export function tellPlace(ctx, atlas, pack, place, words, { reader = false, open = false } = {}) {
-    const text = String(words ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_TOLD);
+export function tellPlace(ctx, atlas, pack, place, words, { reader = false, open = false, road = false } = {}) {
+    let text = (reader ? inMetric(words) : String(words ?? '')).replace(/\s+/g, ' ').trim().slice(0, MAX_TOLD);
     const within = open ? null : place.parent;   // (`open`: its "town" is only its region, told-from.js inRegionOnly: it gets a point of its own)
     const side = !reader && within ? sideOf(text) : null;
-    const said = toldAt(text) ?? side;
+    let said = toldAt(text) ?? side;
     if (!said) return `"${text}" cannot be read as where a place lies: write it like 300 m east of Lockhead, or 12 km north of Thousand Sails.`;
     const map = mapSettings(typeof ctx?.settings === 'function' ? ctx.settings()?.map : undefined);
     // (with each spot where it is now: one told from a ward that was moved since lies by that ward)
@@ -69,10 +75,17 @@ export function tellPlace(ctx, atlas, pack, place, words, { reader = false, open
     const saved = within ? town : null;
     if (saved && !finite(saved)) return `${saved.name} has no point on the map yet.`;
     const scale = kmScale(world, map) ?? map.kmPerUnit;
+    const away = road && !side && Boolean(named) && !(town && (from.id === town.id || townOf(world, from)?.id === town.id));
+    if (away && toldDistance(text)?.inKm) {
+        const km = straightKm(world, from, said, { scale, map });
+        text = lessTown(text).replace(/^(?:about\s+|~\s*)?[\d,.]+/i, String(km));
+        said = { ...said, km };
+    }
     const step = stepOf(said.way, said.km / scale, map);
     const point = { x: from.x + step.dx, y: from.y + step.dy };
     if (town && finite(town)) {
         const far = Math.hypot(point.x - town.x, point.y - town.y) * scale;
+        if (away && far > SPOT_KM) return `Those words tell where ${town.name} lies, not a spot in it.`;
         if (far > TOWN_KM + 1e-6) return `That is ${Math.round(far)} km from ${town.name}: a place in the town lies at most ${TOWN_KM} km from it.`;
     }
     const packHas = name => finite(packPlace(pack, name));

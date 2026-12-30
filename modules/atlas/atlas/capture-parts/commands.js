@@ -40,10 +40,13 @@ export function visit(ctx, payload = {}) {
     const world = told ? worldOf(atlas, pack) : null;
     // `open` (29 Dec): a spot named under its region ("Saltreach / Reed-Weir Crossing") is in no town, so it may lie 95 km from the last one; a visit recorded without it keeps the 20 km.
     const open = Boolean(told) && payload.open === true && !place.parent && inOpen(world, place, queryOf(ctx));
+    // `exact` (30 Dec): the story's km are as travelled, a guessed spot lies in its town, and a region's name makes no town; a visit recorded without it keeps the old readings.
+    const exact = payload.exact === true;
     const inTown = told && !open && Boolean(place.parent || parentOf(place.name, { find: ref => { const found = world.find(ref); return found?.id === place.id ? null : found; } }));
-    const put = told && !inTown && !tellPlace(ctx, atlas, pack, place, told, { open });
-    const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES, near, from });
-    if (inTown && place.parent && place.x !== undefined) tellPlace(ctx, atlas, pack, place, told);
+    const put = told && !inTown && !tellPlace(ctx, atlas, pack, place, told, { open, road: exact });
+    const loose = open || (exact && !place.parent && place.x === undefined && !packPlace(pack, place.name) && inOpen(world ?? worldOf(atlas, pack), place, queryOf(ctx)));
+    const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES, near, from, exact, open: exact && loose });
+    if (inTown && place.parent && place.x !== undefined) tellPlace(ctx, atlas, pack, place, told, { road: exact });
     if (near) atlas.here = place.id;
     // `regions` (29 Dec): the places saved under a region they do not lie in are put right; a visit recorded without it leaves them. A place put where its words say has its own looked at too.
     if (payload.regions === true || payload.open === true) {

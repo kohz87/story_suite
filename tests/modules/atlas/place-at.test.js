@@ -17,7 +17,8 @@ const PACK = {
 };
 const options = { pack: PACK };
 const at = (state, name, more = {}) => deepFreeze({ ...state, domains: { ...state.domains, scene: { place: { name, kind: '', region: 'Heartland', ...more }, present: [] } } });
-const visitOf = state => beforeGenerate({ state, query: (name, args) => queryFor(PACK)(state, name, args) })?.commands.find(each => each.type === 'atlas.visit')?.payload;
+// (visits as they were sent before 30 Dec: km in a straight line, a guess some km from its town; those sent now are in map-words.test.js)
+const visitOf = state => { const sent = beforeGenerate({ state, query: (name, args) => queryFor(PACK)(state, name, args) })?.commands.find(each => each.type === 'atlas.visit')?.payload; if (!sent) return undefined; const { exact, ...payload } = sent; assert.equal(exact, true); return payload; };
 const go = (state, opts = options) => { const run = command(state, 'atlas.visit', visitOf(state), opts); assert.equal(run.ok, true, run.message); return run.state; };
 const visit = (state, name, told, kind = '') => go(at(state, name, { kind, ...(told ? { at: told } : {}) }));
 const start = () => visit(makeState(), 'Sails');

@@ -389,4 +389,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 30 Dec) coins handed to or taken from someone travelling with you move in their own purse too, and `+ coin 5 | purse: Kel` is Kel's alone (inventory/companion-purse.js).
     // Static: an older reply's coin line is your purse's only.
     theirPurse: () => false,
+    // (owner, 30 Dec) a place line's miles are read, its name after a dash is the place, and a name the map knows by another is that place (scene/place-names.js); a landmark line
+    // puts a guessed spot of a town where it says. Static: an older reply's line keeps its old reading.
+    mapWords: () => false,
 });

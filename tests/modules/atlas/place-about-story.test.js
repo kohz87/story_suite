@@ -92,7 +92,7 @@ test('the reader writes or changes it, also for a pack\'s place; an empty one go
 
 test('a spot\'s line is not its town\'s; a line the reader cleared stays cleared; a renamed pack place keeps its pack note', async t => {
     const { host, live } = await begin(t);
-    for (const name of ['Auvoth · Guild Hall', 'Oakham — Back Room']) {
+    for (const name of ['Auvoth · Guild Hall']) {
         await host.send('In.', said('A room.', `~ place ${name} | kind: hall | about: A hall with a job board.`));
         await host.send('Wait.', said('Quiet.'));
         assert.equal(on(host, name.split(/ [·—] /)[0]).note, '', name);

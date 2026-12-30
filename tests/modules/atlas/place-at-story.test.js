@@ -33,20 +33,21 @@ const point = place => [place.x, place.y, place.name, place.kind, place.here, pl
 const visits = host => host.store.receipts().filter(({ receipt }) => receipt.type === 'atlas.visit').length;
 const start = async (t, map) => { const all = await begin(t, map); await all.host.send('Morning.', said('The village.', '~ place Bluewatch Village')); return all; };
 
-for (const [label, map, way] of [['north up', {}, 1], ['north down', { north: 'down' }, -1]]) {
+// (the story's km are as travelled: 12 of them are 9.6 in a straight line by the map's road factor, 9.8 where a road of the pack leads that way)
+for (const [label, map, way, far] of [['north up', {}, 1, 9.6], ['north down', { north: 'down' }, -1, 9.8]]) {
     test(`a camp told from the village, then one told from it, are shown at once where the next message saves them (${label})`, async t => {
         const { host, live } = await start(t, map);
         await host.send('We walk.', said('Willows.', '! time +3h', COPSE));
         assert.equal(host.sdk.query('scene.place', {}).name, 'Willow-Copse', 'told in km, it is not filed in the village');
         const first = on(host, 'Willow-Copse');
-        assert.deepEqual([first.here, first.outside, first.told], [true, true, '12 km north of Bluewatch Village']);
+        assert.deepEqual([first.here, first.outside, first.told], [true, true, `${far} km north of Bluewatch Village`]);
         await host.send('We walk on.', said('Flats.', FLATS));
         assert.deepEqual(point({ ...on(host, 'Willow-Copse'), here: true }), point(first), 'saved where it was shown');
         const second = on(host, 'Heron Flats');
         await host.send('We rest.', said('Night.'));
         assert.deepEqual(point(on(host, 'Heron Flats')), point(second));
-        assert.deepEqual(step(host, 'Bluewatch Village', 'Willow-Copse'), [0, 12 * way]);
-        assert.deepEqual(step(host, 'Willow-Copse', 'Heron Flats'), [10, 0]);
+        assert.deepEqual(step(host, 'Bluewatch Village', 'Willow-Copse'), [0, far * way]);
+        assert.deepEqual(step(host, 'Willow-Copse', 'Heron Flats'), [8, 0]);
         live('two camps');
         const sent = visits(host);
         await host.send('We rest more.', said('Dawn.'));
@@ -64,8 +65,8 @@ test('"about 12 km" for a building is out of the village too, on the map where t
     await host.send('We walk.', said('A mill.', '~ place Old Mill | kind: building | at: about 12 kilometres north of Bluewatch Village.'));
     assert.equal(host.sdk.query('scene.place', {}).name, 'Old Mill');
     await host.send('We rest.', said('Night.'));
-    assert.deepEqual(step(host, 'Bluewatch Village', 'Old Mill'), [0, 12]);
-    assert.equal(on(host, 'Old Mill').told, '12 kilometres north of Bluewatch Village');
+    assert.deepEqual(step(host, 'Bluewatch Village', 'Old Mill'), [0, 9.6]);
+    assert.equal(on(host, 'Old Mill').told, '9.6 kilometres north of Bluewatch Village');
     live('the mill');
 });
 
@@ -133,7 +134,7 @@ test('a wrong anchor gives the guess; a swipe takes the told place back; a Re-re
     await host.st.editMessage(at, said('Willows.', COPSE));
     assert.equal((await host.sdk.reread(at)).ok, true);
     await host.send('We rest.', said('Night.'));
-    assert.deepEqual(step(host, 'Bluewatch Village', 'Willow-Copse'), [0, 12]);
+    assert.deepEqual(step(host, 'Bluewatch Village', 'Willow-Copse'), [0, 9.6]);
     live('swiped and re-read');
 });
 

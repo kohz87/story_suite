@@ -1,4 +1,7 @@
 {
+  "modules/scene/place-names.js": "Which place a place line means: a name after a dash, a region's name before a known place, and a town's spot said by its own name alone.",
+  "modules/atlas/atlas/capture-parts/road-straight.js": "How far a distance told as travelled is in a straight line, by the pack's road that way or the map's road factor.",
+  "tests/modules/atlas/map-words.test.js": "Tests on the real host where the story's places go: miles, road km, dashed names, region names, known names, guesses in town and the line that mends them.",
   "modules/inventory/companion-purse.js": "A companion's own purse: coins handed over or back, what they earn or spend alone, and the reader's correction in the Bag's Edit.",
   "tests/modules/inventory/companion-purse.test.js": "Tests on the real host a companion's purse: coins handed over and back, their own earnings, the Edit's line, the Bag's row, an older reply and replay.",
   "modules/atlas/atlas/open-road.js": "Tells whether a road goes straight between two places with no town or outpost beside it, and the words the narrator is given for it.",

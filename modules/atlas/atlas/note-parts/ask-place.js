@@ -10,13 +10,22 @@ export const NEW_PLACE_AT = 'Going to a place new to the map: its ~ place line m
 
 const NAMED = 3;   // known places the question names, the nearest to the guess first
 
+// The same for a spot in a town whose place there is only a guess: the landmark line that answers is put in the town (capture-parts/lines.js).
+function askSpot(world, at, town) {
+    if (town.guessed) return '';
+    const spot = world.places.find(place => !place.hidden && place.parent === town.id && place.id !== at.id && !place.guessed && Number.isFinite(place.x));
+    return `The map only guesses where ${at.name} is. If the story has shown it, write + landmark ${at.name} once, with at: its distance and way in the town, from ${[town.name, spot?.name].filter(Boolean).join(' or ')}. The form: at: 300 m east of ${town.name}.`;
+}
+
 /**
  * Asks where the scene's place lies when nothing said it, so the map has only a guess beside the last place ('' when it is known, a pack's, a building,
- * or inside a town: a landmark line gives a point of its own, not one in the town). `pointOf(place)`: its vouched-for point or null. It names places
+ * or inside a town whose own point is a guess; a guessed spot in a known town is asked for its way in the town). `pointOf(place)`: its vouched-for point or null. It names places
  * the map does know, as an answer told from another guess would place nothing.
  */
 export function askWhere(world, here, pointOf) {
     const at = world.find(here);
+    const town = at?.guessed && at.atlasId && at.parent && !isIndoors(at.kind) ? world.find(at.parent) : null;
+    if (town) return askSpot(world, at, town);
     if (!at || !at.atlasId || at.parent || at.name.includes(' / ') || isIndoors(at.kind) || pointOf(at)) return '';
     const far = point => (Number.isFinite(at.x) && Number.isFinite(at.y) ? Math.hypot(point.x - at.x, point.y - at.y) : 0);
     const known = world.places

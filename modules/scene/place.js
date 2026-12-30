@@ -13,7 +13,8 @@ import { told } from './shared.js';
 import { followPlace, leavePlace } from './place-follow.js';
 import { filedInside } from './place-inside.js';
 import { mountsAlong } from './mounts-parts/came-along.js';
-import { toldDistance } from '../atlas/atlas/capture-parts/told-distance.js';
+import { inMetric, toldDistance } from '../atlas/atlas/capture-parts/told-distance.js';
+import { dashedName, placeAsKnown } from './place-names.js';
 
 function field(ctx, value, what) {
     if (value === undefined || value === null) return null;
@@ -48,12 +49,14 @@ function townRegion(ctx, written) {
 export function setPlace(ctx, { name, kind, region, about, at, with: along }, { keepPresent = false, departed = [], fromMap = false } = {}) {
     const scene = ctx.draft('scene');
     const fromPlace = scene.place.name;
-    const written = field(ctx, name, 'name');
+    const exact = Boolean(ctx.carrier?.rules?.includes('mapWords'));   // (place-names.js; and miles are read)
+    const asWritten = field(ctx, name, 'name');
+    const written = exact && asWritten ? placeAsKnown(ctx, asWritten, scene.place) : asWritten;
     if (!written) ctx.fail('INVALID', 'A place needs a name.');
     const given = { kind: field(ctx, kind, 'kind'), region: field(ctx, region, 'region') };
     // A new spot named in town, with no travel, is in that town and is no settlement itself (place-inside.js; a reply marked `placeInside`).
     // (told in km from another place, on a reply marked `placeAt`: it lies outside the town)
-    const lies = ctx.carrier?.rules?.includes('placeAt') && typeof at === 'string' ? at.replace(/\s+/g, ' ').trim().slice(0, PLACE_AT_CHARS).replace(/\p{Cs}$/u, '') : '';
+    const lies = ctx.carrier?.rules?.includes('placeAt') && typeof at === 'string' ? (exact ? inMetric(at.trim()) : at).replace(/\s+/g, ' ').trim().slice(0, PLACE_AT_CHARS).replace(/\p{Cs}$/u, '') : '';
     const inside = ctx.carrier?.rules?.includes('placeInside') && !toldDistance(lies)?.inKm ? filedInside(ctx, scene.place, { name: written, ...given }) : null;
     const placeName = inside?.name ?? written;
     if (inside) given.kind = inside.kind;
@@ -117,12 +120,15 @@ export function capturePlace(ctx, line) {
     // A safety-net place the reply's own lines contradict is refused (the carrier's check; absent on Re-read of a line already kept).
     const why = keepPresent && typeof ctx.carrier.assistCheck === 'function' ? ctx.carrier.assistCheck(line, knownPlaces(ctx)) : '';
     if (why) ctx.fail('REFUSED', why);
+    // ("Oakham — Back Room" is Oakham's back room, and the line is about it; a reply marked `mapWords`)
+    const dashed = line.text && ctx.carrier?.rules?.includes('mapWords') ? dashedName(ctx, cleanName(line.name), line.text) : null;
+    const whole = !line.text || dashed !== null;
     return setPlace(ctx, {
-        name: cleanName(line.name),
+        name: dashed ?? cleanName(line.name),
         kind: labelOf(line, 'kind', 'type'),
         region: labelOf(line, 'region', 'area'),
-        about: line.text ? null : labelOf(line, 'about'),   // ("Oakham — Back Room" is read as Oakham: the line is about the room)
-        at: line.text ? null : labelOf(line, 'at'),
+        about: whole ? labelOf(line, 'about') : null,   // (an older reply's "Oakham — Back Room" is read as Oakham: the line is about the room)
+        at: whole ? labelOf(line, 'at') : null,
         with: labelOf(line, 'with', 'present'),
     }, { keepPresent, departed: keepPresent ? ctx.carrier.assistLeft : [], fromMap: Boolean(ctx.carrier?.rules?.includes('placeFromMap')) });
 }

@@ -1055,6 +1055,7 @@ Rule mark `repeatRest`: on a story reply that carries it, a repeated praise, gif
 Rule mark `moodWords`: the mood word a reply stores is shaken, pleased or thrilled where an older one stores frightened, proud or triumphant.
 Rule mark `loadApart`: what a gain picks up at a place and loads on a mount, a cart or a companion's bag stays a pile apart from the same thing the reader carries; an older reply's load takes the carried ones along.
 Rule mark `theirPurse`: `- coin … | to: Name` and `+ coin … | from: Name` with someone travelling with the reader move the same coins in that person's own purse (`wallets[<their id>]`, never below 0), and `+/- coin … | purse: Name` is theirs alone; an older reply's coin lines are the reader's purse only.
+Rule mark `mapWords`: a place line's miles, leagues, yards and feet are read as km, `~ place Road — Camp` is the camp, `Region / Place` and a town's spot said by its own name alone are the places the map has, and `+ landmark` puts a town's guessed spot where its `at:` says; an older reply's lines keep their old readings.
 Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory
