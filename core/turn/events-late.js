@@ -65,7 +65,7 @@ export function createLateEvents(s, deps) {
         const blockLines = block === null ? [] : parseChanges(block, { caret: marks.includes('caretWords') }).lines.map(line => line.raw);
         const own = [...blockLines, ...lateLines(index, []).map(line => line.raw)];
         const parsed = parseChanges(String(text ?? '')).lines;
-        const fresh = new Set(notWritten(parsed.map(line => line.raw), own, { scene: blockLines }));
+        const fresh = new Set(notWritten(parsed.map(line => line.raw), own, { scene: blockLines, many: tracker }));
         // Refuse held modules before the late wall, so even a + line arriving during a send gets a visible reason, and before any hook runs.
         let kept = parsed.filter(line => {
             const held = fresh.has(line.raw) ? heldWhy(registry, line) : null;
@@ -73,7 +73,9 @@ export function createLateEvents(s, deps) {
             // (the tracking model writes its own kinds and moves of things already owned; those, a thought or a choice belong to their own reply, so they are never kept for the next one)
             const late = Boolean(s.session || s.replyBusy);
             if (tracker && !(isTrackedKind(line.kind) ? !(late && isShownKind(line.kind)) : !late && isMoveLine(line))) return false;
-            return fresh.has(line.raw) && !held && !refusedWhy(line, null, { late, repair: repair || tracker });
+            const why = fresh.has(line.raw) && !held ? refusedWhy(line, null, { late, repair: repair || tracker }) : 'held';
+            if (tracker && late && why && why !== 'held' && ['item', 'mount'].includes(line.kind)) refusals.push(problem({ index, line: line.raw, code: 'REFUSED', assist: 'now', message: `"${line.raw}" was not used: it came after you sent the next message. Add it in the Bag if it still counts.` }));
+            return !why;
         });
         if (marks.includes('assistPresent')) {   // arrivals judged against the end of the reply (only replies that carry the mark)
             const guarded = assistPresentGuard({ lines: kept, places: parseChanges((placeLines.length ? placeLines : parsed.filter(line => line.kind === 'place').map(line => line.raw)).join('\n')).lines, text: mes, heads: changeHeads(), own: parseChanges(blockLines.join('\n')).lines, state: store.head(), marks, registry, bus, index, sid: record?.sid, receipts: record?.receipts ?? [] });

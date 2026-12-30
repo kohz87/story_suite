@@ -12,6 +12,7 @@
     "tailBudget": 1500,
     "textSize": "100",
     "trackerConnection": "",
+    "trackerItems": false,
     "trackerOn": false
   },
   "modules": {

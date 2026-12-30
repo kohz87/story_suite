@@ -2,7 +2,7 @@
 
 import { MAX_CHANGE_LINES } from './limits.js';
 
-export const HOST_SETTINGS_DEFAULTS = Object.freeze({ tailBudget: 1500, contextShare: 40, maxChangeLines: MAX_CHANGE_LINES, callQueue: true, keepRecentBlocks: true, font: 'nunito', textSize: '100', sendPending: true, quickConnection: '', backgroundConnection: '', trackerOn: false, trackerConnection: '', sealHistory: true });
+export const HOST_SETTINGS_DEFAULTS = Object.freeze({ tailBudget: 1500, contextShare: 40, maxChangeLines: MAX_CHANGE_LINES, callQueue: true, keepRecentBlocks: true, font: 'nunito', textSize: '100', sendPending: true, quickConnection: '', backgroundConnection: '', trackerOn: false, trackerItems: false, trackerConnection: '', sealHistory: true });
 export const HOST_SETTINGS_SCHEMA = Object.freeze({
     tailBudget: Object.freeze({
         type: 'int', min: 100, max: 20000, label: 'Notes per reply (tokens)',
@@ -43,6 +43,10 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
     trackerOn: Object.freeze({
         type: 'bool', label: 'A separate model keeps the people notes',
         help: 'After each reply the Tracking connection writes the NPC State notes, inner chatter and choices, and the story model is no longer asked for them. One extra model call per reply. Off by default.',
+    }),
+    trackerItems: Object.freeze({
+        type: 'bool', label: 'The separate model keeps items and mounts too',
+        help: 'With the switch above on: the Tracking connection also writes what is gained, used, worn, moved and stored, and what mounts and carts do. Coins stay with the story model. Off by default.',
     }),
     trackerConnection: Object.freeze({
         type: 'profile', label: 'Tracking connection',

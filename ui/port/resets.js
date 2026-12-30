@@ -38,7 +38,7 @@ const PAGES = {
   [resetLabel('Pulse and checks')]: directorPage(PULSE_KEYS),
   [resetLabel('Chat extras')]: () => ({ settings: Object.values(EXTRAS_SETTINGS).map(n => [EXTRAS_MODULE, n, MODULE_DEFAULTS[EXTRAS_MODULE][n]]), features: Object.values(EXTRAS_FEATURES) }),
   [resetLabel('Connections and calls')]: () => ({
-    settings: [...hostPairs(['quickConnection', 'backgroundConnection', 'trackerOn', 'trackerConnection', 'callQueue', 'keepRecentBlocks']), [EXTRAS_MODULE, 'assistExtractorKinds', DEFAULT_KINDS], [EXTRAS_MODULE, ASSIST_SETTING.repair, ASSIST_DEFAULTS[ASSIST_SETTING.repair]]],
+    settings: [...hostPairs(['quickConnection', 'backgroundConnection', 'trackerOn', 'trackerItems', 'trackerConnection', 'callQueue', 'keepRecentBlocks']), [EXTRAS_MODULE, 'assistExtractorKinds', DEFAULT_KINDS], [EXTRAS_MODULE, ASSIST_SETTING.repair, ASSIST_DEFAULTS[ASSIST_SETTING.repair]]],
     features: [FALLBACK],
   }),
 };

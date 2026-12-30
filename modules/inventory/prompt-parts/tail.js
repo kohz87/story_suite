@@ -10,6 +10,7 @@
 
 import { ownerName } from '../../scene/domains/common.js';
 import { oneLine } from '../../../core/text.js';
+import { itemsTracked } from '../../../core/tracker/switch.js';
 import { formatWallet } from '../money.js';
 import { itemText } from '../validate.js';
 import { listItems } from '../queries.js';
@@ -115,7 +116,7 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     // (someone who left keeps a "Carried (name)" line with their food: only the party's and the travellers' are told as supplies, and asked about after a day)
     const inParty = owner => owner === 'party' || !Array.isArray(loads) || withYou.has(owner);
     const supplyRows = [...items.filter(item => !worn(item) && isSupply(item) && inParty(item.owner)), ...hereLeft.filter(isSupply)];
-    const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames(supplyRows, inventory, before, owner => ownerName(state, owner))) : null;
+    const cue = days > 0 ? upkeepCue(days, unchangedSupplyNames(supplyRows, inventory, before, owner => ownerName(state, owner)), { told: itemsTracked() }) : null;
     let spare = optionalChars;
     // What a wagon parked elsewhere in the scene's town carries: a line of its own, in the room the bag's own lines leave.
     const parked = townLoads(state, query, left, asOne);

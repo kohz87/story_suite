@@ -53,6 +53,8 @@ test('a name after a dash is the place: a camp on a road, a room of a town; what
     assert.deepEqual([step(host, TOWN, 'Shale Cleft Camp'), on(host, 'Bluewatch Frontier Road')], [[0, 8], undefined]);
     await go(host, `~ place ${TOWN} — Back Room | kind: room`);
     assert.equal(scene(host), `${TOWN} / Back Room`);
+    await go(host, '~ place Farhaven — Guild Office | kind: building');
+    assert.equal(scene(host), 'Farhaven / Guild Office', 'a town the map has not yet keeps its name');
     await go(host, `~ place ${TOWN} — a quiet place by the lake`);
     assert.equal(scene(host), TOWN);
     live(host, 'dash');

@@ -16,12 +16,16 @@ function isName(text) {
         && !(words.length === 1 && isSettlementKind(words[0]));
 }
 
-/** The place a line names in two halves with a dash (`name` — `text`): `Town / Spot` for a place the map has that is no road or wild, else the second half; null when the second is no name. */
-export function dashedName(ctx, name, text) {
+/**
+ * The place a line names in two halves with a dash (`name` — `text`): `Town / Spot`, but the second half alone when the first is a road or wild, or when the map has no
+ * such place and the line's `kind` is open country ("Frontier Road — Shale Camp | kind: wild"); null when the second is no name.
+ */
+export function dashedName(ctx, name, text, kind) {
     const spot = cleanName(text);
     if (!isName(spot)) return null;
     const head = knownPlace(ctx, name);
-    const full = head?.kind && !isOpenKind(head.kind) ? `${head.name ?? name} / ${spot}` : spot;
+    const alone = isOpenKind(head?.kind || kind);
+    const full = !alone ? `${head?.name ?? name} / ${spot}` : spot;
     return full.length <= MAX_NAME ? full : null;
 }
 

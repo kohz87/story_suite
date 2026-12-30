@@ -86,7 +86,7 @@ test('a place or time the block set is never set again by the safety net (anothe
     const late = await turn;
     // The place and the clock the block set stay; the weather it left out and a new person are used.
     assert.deepEqual(late.receipts.map(receipt => receipt.assistLine), ['~ weather rain', '+ present Kettle-Maw Tam']);
-    assert.equal(host.sdk.query('scene.place').name, 'Bluewatch');
+    assert.equal(host.sdk.query('scene.place').name, 'Bluewatch / Guild Office');
     assert.deepEqual(host.sdk.query('scene.present').sort(), ['Kettle-Maw Tam', 'Nelje']);
     host.close();
 });
@@ -102,7 +102,7 @@ test('Re-read of a reply that stored a reworded place from the safety net keeps 
     const again = await host.sdk.reread(reply.index);
     assert.equal(again.ok, true, JSON.stringify(again));
     assert.ok(!again.receipts.some(receipt => receipt.assist === 'now'), 'the stored place line is not used');
-    assert.equal(host.sdk.query('scene.place').name, 'Bluewatch');
+    assert.equal(host.sdk.query('scene.place').name, 'Bluewatch / Guild Office');
     assert.deepEqual(host.sdk.query('scene.present'), ['Nelje']);
     host.close();
 });

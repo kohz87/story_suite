@@ -2,20 +2,32 @@
 
 import { listItems } from '../../modules/inventory/queries.js';
 import { carrierOf } from '../../modules/inventory/carrier-of.js';
+import { ownerName } from '../../modules/scene/domains/common.js';
+import { keepsakePeople } from '../../modules/inventory/keepsake-people.js';
 import { foldKey } from '../text.js';
 
 const WITH_PARTY = 'with the party';
 const townOf = name => foldKey(String(name ?? '').split(' / ')[0]);
 
+// The keepsakes of whoever is here or carries something of the party's.
+function keptBy(state, rows) {
+    const near = new Set((state?.domains?.scene?.present ?? []).map(foldKey));
+    const owners = new Set(rows.map(row => row.item.owner));
+    return keepsakePeople(state).filter(person => person.keepsakes.length && (near.has(foldKey(person.name)) || owners.has(person.id)))
+        .map(person => ({ name: person.name, things: person.keepsakes.map(entry => entry.name) }));
+}
+
 /**
  * `{ here, bags, mounts, rows }` from the story's `state`: `bags` the bags carried, `mounts` the mounts and carts with the party, by name;
  * `rows`: `[{ name, qty, at: 'carried' | 'worn' | 'bag' | 'mount' | 'place', where }]`, one a pile. Only the reader's own, with the party or left in the town the scene is in.
+ * `all` (the tracking model writes the item and mount lines): everyone's, each row with its `owner`'s name ('' for the reader's), its `kind` and `note`, every mount as
+ * `stands: [{ name, kind, where, condition }]`, and `kept`: `[{ name, things }]`, the keepsakes of the people here or travelling along.
  */
-export function bagRowsOf(state) {
+export function bagRowsOf(state, { all = false } = {}) {
     const inv = state?.domains?.inventory;
     const mounts = state?.domains?.scene?.mounts ?? {};
     const here = String(state?.domains?.scene?.place?.name ?? '');
-    const items = listItems(inv, 'party', null, true);
+    const items = listItems(inv, all ? null : 'party', null, true);
     const byStack = new Map(items.map(item => [item.stack, item]));
     // (what is in a bag lies where the bag does)
     const spot = item => {
@@ -31,6 +43,7 @@ export function bagRowsOf(state) {
         here,
         bags: [...new Set(rows.filter(isBag).map(row => row.item.name))],
         mounts: Object.values(mounts).filter(mount => mount.where === WITH_PARTY).map(mount => mount.name),
-        rows: rows.map(({ item, at, where }) => ({ name: item.name, qty: item.qty, at, where })),
+        rows: rows.map(({ item, at, where }) => ({ name: item.name, qty: item.qty, at, where, ...(all ? { owner: item.owner === 'party' ? '' : ownerName(state, item.owner), kind: item.kind ?? '', note: item.note ?? '' } : {}) })),
+        ...(all ? { stands: Object.values(mounts).map(({ name, kind, where, condition }) => ({ name, kind, where, condition })), kept: keptBy(state, rows) } : {}),
     };
 }

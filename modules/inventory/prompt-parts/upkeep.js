@@ -45,11 +45,11 @@ export function unchangedSupplyNames(rows, inventory, before, nameOf) {
     return names;
 }
 
-/** The new-day line for `days` story days gone by and the unchanged supplies `names` (about 320 characters; null with none). */
-export function upkeepCue(days, names) {
+/** The new-day line for `days` story days gone by and the unchanged supplies `names` (about 320 characters; null with none). `told`: a separate model writes the item lines, so the story is asked to show it. */
+export function upkeepCue(days, names, { told: kept = false } = {}) {
     if (!names.length) return null;
     const head = `${days === 1 ? '1 day has' : `${days} days have`} passed and these supplies were not changed for it: `;
-    const foot = '. If the party used any, write ~ item Name | qty: how many are left (a note for what has no pieces), or qty: 0 when it is gone; if not, write nothing.';
+    const foot = kept ? '. If the party used any, say so in the story, with how many.' : '. If the party used any, write ~ item Name | qty: how many are left (a note for what has no pieces), or qty: 0 when it is gone; if not, write nothing.';
     let told = [];
     for (const name of names) {
         const next = [...told, name];

@@ -4,11 +4,14 @@ import { CORE_PROMPT_BLOCKS } from '../prompt-blocks/core-blocks.js';
 import { blockText } from '../prompt-blocks/block-text.js';
 import { attempt } from './shared-helpers.js';
 import { TRACKED_MODULE, isTrackedLine } from '../tracker/kinds.js';
-import { trackerOn } from '../tracker/switch.js';
+import { itemsTracked, trackerOn } from '../tracker/switch.js';
 
 const coreText = id => blockText(CORE_PROMPT_BLOCKS, id);
 const header = () => [coreText('core.header.marker'), coreText('core.header.facts')].join('\n');
 const changesHeader = () => ['intro', 'envelope', 'ops', 'only-block', 'kinds-head'].map(name => coreText(`core.changes.${name}`)).join('\n');
+
+// What the narrator is told in place of the item and mount lines while the tracking model writes them (owner, 30 Dec; core/tracker/).
+export const ITEMS_KEPT = 'Items and mounts are recorded for you after each reply: write no item or mount lines. In the story say plainly what is gained, used up or moved, how many, and where it is put. Coin lines are still yours.';
 
 /**
  * The static text alone (header + kind grammar + module statics), built from the registry only.
@@ -20,6 +23,7 @@ export function staticParts(registry, problems = [], hint = undefined) {
     // (a separate model keeps the people notes, thoughts and choices: the narrator is not taught them)
     const tracked = trackerOn();
     const kinds = contexts.flatMap(context => context.kinds.map(kind => kind.grammar)).filter(line => line && !(tracked && isTrackedLine(line)));
+    if (kinds.length && itemsTracked()) kinds.push(ITEMS_KEPT);
     const head = kinds.length ? `${header()}\n${changesHeader()}\n${kinds.join('\n')}` : header();
     const parts = [{ module: 'story-suite', label: 'Story Suite: instructions', place: 'static', text: head }];
     for (const context of contexts) {

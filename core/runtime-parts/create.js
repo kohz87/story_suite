@@ -174,7 +174,7 @@ export function createRuntime({
                 }),
                 grammar: () => kindLines().filter(line => !(trackerOn() && isTrackedLine(line))),
                 // The separate tracking model (Models page): its kinds' lines and how feelings are written.
-                tracked: { bag: () => bagRowsOf(store.head()), grammar: () => kindLines().filter(isTrackedLine), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
+                tracked: { bag: all => bagRowsOf(store.head(), { all }), grammar: () => kindLines().filter(isTrackedLine), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
                 // The scene's place, the map's places (the atlas's when Story Director is on, else the packs') and the story's date and
                 // time, for the safety net (assist/where.js). A query that is not there or throws is none of it.
                 where: () => {
@@ -266,7 +266,7 @@ export function createRuntime({
         saveMetadata: () => { try { const c = live() ?? ctx; (c.saveMetadata ?? c.saveMetadataDebounced)?.call(c); } catch { /* saved with the next chat write */ } },
     });
     bindPromptHost(prompts);
-    bindTracker({ on: () => settings()?.trackerOn === true });
+    bindTracker({ on: () => settings()?.trackerOn === true, items: () => settings()?.trackerItems === true });
     const publicPaths = createPublicPaths();   // the paths modules offer to the public API (sdk.registerPublicPaths)
     const made = createSdk({ prompts, publicPaths, store, bus, registry, settings, events, chat: () => ctx.chat, onRegister: def => onRegister?.(def), rewind,
         substitute: text => substituteNames(text, ctx), dialog: (screenId, opts) => dialogOpener?.(screenId, opts) ?? null,

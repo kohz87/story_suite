@@ -104,7 +104,7 @@ export function createCaptureFlow(s, deps) {
         if (!stored.length) return [];
         // (a repair's coin and item lines were walled when it wrote them: stored in the section, they run the same on every replay)
         const parsed = parseChanges(stored.join('\n')).lines.filter(line => !refusedWhy(line, null, { repair: true }));
-        const keep = new Set(notWritten(parsed.map(line => line.raw), own, { scene: block }));
+        const keep = new Set(notWritten(parsed.map(line => line.raw), own, { scene: block, many: true }));
         return parsed.filter(line => keep.has(line.raw));
     }
 

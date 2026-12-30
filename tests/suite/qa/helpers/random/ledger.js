@@ -10,13 +10,13 @@ const BASE = new Map(NAMES.items.flatMap(name => [[plain(name), name], [plain(`$
 /** The drawn item a name means ("the Rope", "ropes" → "Rope"), else the name itself. */
 const itemOf = name => BASE.get(plain(name)) ?? plain(name);
 
-/** { items: { name: pieces }, coin } of a state, every owner and place together; a keepsake of someone's is one piece. */
+/** { items: { name: pieces }, coin } of a state, every owner and place together; a keepsake of someone's is one piece; `coin` is your purse alone (coins handed to a companion are in theirs). */
 export function countsOf(state) {
     const { defs = {}, stacks = {}, wallets = {} } = state?.domains?.inventory ?? {};
     const items = {};
     for (const stack of Object.values(stacks)) { const name = itemOf(defs[stack.def]?.name ?? stack.def); items[name] = (items[name] ?? 0) + stack.qty; }
     for (const { keepsakes = [] } of Object.values(state?.domains?.people?.npcs ?? {})) for (const kept of keepsakes) items[itemOf(kept.name)] = (items[itemOf(kept.name)] ?? 0) + 1;
-    return { items, coin: Object.values(wallets).reduce((sum, wallet) => sum + (wallet.coin ?? 0), 0) };
+    return { items, coin: wallets.party?.coin ?? 0 };
 }
 
 const WORTH = { copper: 1, silver: 10, gold: 100 };

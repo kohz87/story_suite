@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Models page: the separate tracking model can keep items and mounts too (a new switch, off by default). The story model then only writes coins, and says plainly in the story what changed hands.
 - Map: miles are read, distances by road are no longer drawn too far, camps named with a dash keep their own place, area names stop turning into towns, and guessed spots stay inside their town.
 - Bag: each companion has their own purse, shown first in their Equipment, above their keepsakes. Coins you give them go in, coins they give you come out, and you can set it in the Bag's Edit.
 - Bag: things picked up and loaded straight onto a cart or mount no longer take along the same thing you carry.

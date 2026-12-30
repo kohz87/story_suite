@@ -1,4 +1,6 @@
 {
+  "modules/assist/tracker-parts/things.js": "What the tracking model is told of items and mounts while it keeps them: the rules, and everything the party has with where it lies.",
+  "tests/people/tracker-items.test.js": "Tests on the real host the tracking model keeping items and mounts: who is taught what, what lands, coins, a failed call and replay.",
   "modules/scene/place-names.js": "Which place a place line means: a name after a dash, a region's name before a known place, and a town's spot said by its own name alone.",
   "modules/atlas/atlas/capture-parts/road-straight.js": "How far a distance told as travelled is in a straight line, by the pack's road that way or the map's road factor.",
   "tests/modules/atlas/map-words.test.js": "Tests on the real host where the story's places go: miles, road km, dashed names, region names, known names, guesses in town and the line that mends them.",

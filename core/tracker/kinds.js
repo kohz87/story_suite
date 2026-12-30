@@ -1,6 +1,9 @@
-// The change lines a separate tracking model writes in the narrator's place while the tracking switch is on: people, their thoughts and the choices.
+// The change lines a separate tracking model writes in the narrator's place while the tracking switch is on: people, their thoughts and the choices; with its second switch, items and mounts.
+
+import { itemsTracked } from './switch.js';
 
 const KINDS = new Set(['npc', 'milestone', 'memory', 'lie', 'know', 'taste', 'tie', 'chatter', 'choice']);
+const THINGS = new Set(['item', 'mount']);
 // Shown with one reply only, so they are never carried over to the next one.
 const SHOWN = new Set(['chatter', 'choice']);
 
@@ -8,7 +11,10 @@ const SHOWN = new Set(['chatter', 'choice']);
 export const TRACKED_MODULE = 'npc-state-delta';
 
 /** True for a change-line kind the tracking model writes. */
-export const isTrackedKind = kind => KINDS.has(String(kind ?? '').toLowerCase());
+export const isTrackedKind = kind => {
+    const word = String(kind ?? '').toLowerCase();
+    return KINDS.has(word) || (THINGS.has(word) && itemsTracked());
+};
 
 /** True for a tracked kind that belongs to the reply it was written for and nothing after it. */
 export const isShownKind = kind => SHOWN.has(String(kind ?? '').toLowerCase());

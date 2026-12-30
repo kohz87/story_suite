@@ -121,7 +121,7 @@ export function capturePlace(ctx, line) {
     const why = keepPresent && typeof ctx.carrier.assistCheck === 'function' ? ctx.carrier.assistCheck(line, knownPlaces(ctx)) : '';
     if (why) ctx.fail('REFUSED', why);
     // ("Oakham — Back Room" is Oakham's back room, and the line is about it; a reply marked `mapWords`)
-    const dashed = line.text && ctx.carrier?.rules?.includes('mapWords') ? dashedName(ctx, cleanName(line.name), line.text) : null;
+    const dashed = line.text && ctx.carrier?.rules?.includes('mapWords') ? dashedName(ctx, cleanName(line.name), line.text, labelOf(line, 'kind', 'type')) : null;
     const whole = !line.text || dashed !== null;
     return setPlace(ctx, {
         name: dashed ?? cleanName(line.name),
