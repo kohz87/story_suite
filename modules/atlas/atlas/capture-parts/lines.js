@@ -5,6 +5,7 @@ import {
     MAX_NAME, cleanName, cleanWord, findPlace, keyOf, newId, routesBetween,
 } from '../domain.js';
 import { packPlace, packWorld } from '../world.js';
+import { lateLandmark, tellGuessed } from './late-landmark.js';
 import { MAX_PLACES, MAX_ROUTES, NEW_PER_REPLY } from './limits.js';
 import { ensurePlace } from './places.js';
 import { inMetric } from './told-distance.js';
@@ -210,6 +211,9 @@ export function applyLandmarkLine(ctx, line) {
     const known = onMap(atlas, pack, name);
     const reply = replyOf(ctx);
     const full = known ? '' : noRoom(atlas, reply, { places: 1 });
+    // (mapTells, 30 Dec: the tracking model's, read after the reply: it never changes what the map knows)
+    const tells = Boolean(ctx.carrier?.rules?.includes('mapTells'));
+    if (tells && ctx.carrier?.assist) return lateLandmark(ctx, atlas, pack, { name, labels, full, reply });
     if (full) return ctx.fail('REFUSED', `${full}.`);
     const aliases = asText(labels.aka ?? labels.alias).split(/\s*[,;]\s*/).map(cleanName).filter(Boolean);
     // A label left out keeps what the place has; one written empty (`| kind: `) clears it.
@@ -233,7 +237,7 @@ export function applyLandmarkLine(ctx, line) {
     });
     if (created && reply) place.made = reply;
     // (30 Dec) a spot in a town the map has only guessed is put where the line says
-    if (told && exact && place.parent && place.auto) tellPlace(ctx, atlas, pack, place, inMetric(words));
+    if (told && exact && place.parent && place.auto) (tells ? tellGuessed : tellPlace)(ctx, atlas, pack, place, inMetric(words));
     else if (told) placeTold(ctx, atlas, pack, place, { from: told.of, way: told.way, km: told.km, straight: true, loose: marked, words: marked ? (exact ? inMetric(words) : words).slice(0, MAX_TOLD) : '' });
     const about = [place.kind, place.region].filter(Boolean).join(', ');
     return { summary: `${place.name}${about ? ` (${about})` : ''} is on the map.`, narrate: false, data: { place: place.id, created } };

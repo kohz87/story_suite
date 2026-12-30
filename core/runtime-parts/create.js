@@ -15,6 +15,7 @@ import { createRegistry } from '../registry.js';
 import { MAX_CHANGE_LINES, announceModules, createEvents, createSdk, createSettings, makeView, runQuery } from '../sdk.js';
 import { stateLinesOf } from './state-lines.js';
 import { bagRowsOf } from './bag-rows.js';
+import { mapRowsOf } from './map-rows.js';
 import { HOST_SETTINGS_DEFAULTS } from '../sdk/constants.js';
 import { loadSettings } from '../settings/load.js';
 import { createCardNotes } from '../settings/card-notes.js';
@@ -22,6 +23,7 @@ import { createPromptHost } from '../prompt-blocks/host.js';
 import { createPromptActions } from '../prompt-blocks/actions.js';
 import { bindPromptHost } from '../prompt-blocks/bound.js';
 import { TRACKED_MODULE, isTrackedLine } from '../tracker/kinds.js';
+import { mapTold } from '../prompt-parts/map-kept.js';
 import { bindTracker, trackerOn } from '../tracker/switch.js';
 import { TRACKER_TIMEOUT_MS } from '../../modules/assist/tracker.js';
 import { displayLines } from '../../modules/scene/extras.js';
@@ -174,7 +176,7 @@ export function createRuntime({
                 }),
                 grammar: () => kindLines().filter(line => !(trackerOn() && isTrackedLine(line))),
                 // The separate tracking model (Models page): its kinds' lines and how feelings are written.
-                tracked: { bag: all => bagRowsOf(store.head(), { all, began: all && store.headIndex() > 0 ? store.at(store.headIndex() - 1)?.domains?.scene?.place?.name : '' }), grammar: () => kindLines().filter(isTrackedLine), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
+                tracked: { bag: all => bagRowsOf(store.head(), { all, began: all && store.headIndex() > 0 ? store.at(store.headIndex() - 1)?.domains?.scene?.place?.name : '' }), map: story => (mapTold(registry) ? mapRowsOf(sdk.query('atlas.view', {}), sdk.query('scene.place', {}), story) : null), grammar: () => kindLines().filter(isTrackedLine), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
                 // The scene's place, the map's places (the atlas's when Story Director is on, else the packs') and the story's date and
                 // time, for the safety net (assist/where.js). A query that is not there or throws is none of it.
                 where: () => {

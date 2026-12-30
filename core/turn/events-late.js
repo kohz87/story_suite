@@ -72,7 +72,7 @@ export function createLateEvents(s, deps) {
             if (held) refusals.push(problem({ module: held.module, index, line: line.raw, code: 'MODULE_HELD', assist: 'now', message: held.message }));
             // (the tracking model writes its own kinds and moves of things already owned; those, a thought or a choice belong to their own reply, so they are never kept for the next one)
             const late = Boolean(s.session || s.replyBusy);
-            if (tracker && !(isTrackedKind(line.kind) ? !(late && isShownKind(line.kind)) : !late && isMoveLine(line))) return false;
+            if (tracker && !(isTrackedKind(line.kind) ? !(late && isShownKind(line.kind)) : !late && (isMoveLine(line) || line.kind === 'place'))) return false;
             const why = fresh.has(line.raw) && !held ? refusedWhy(line, null, { late, repair: repair || tracker }) : 'held';
             if (tracker && late && why && why !== 'held' && ['item', 'mount'].includes(line.kind)) refusals.push(problem({ index, line: line.raw, code: 'REFUSED', assist: 'now', message: `"${line.raw}" was not used: it came after you sent the next message. Add it in the Bag if it still counts.` }));
             return !why;

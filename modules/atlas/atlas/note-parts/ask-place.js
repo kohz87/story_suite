@@ -8,6 +8,9 @@ export const ASK_TAIL_BUDGET = 100;
 /** Ends the "Where places lie" line, each turn: what a place new to the map needs on its line. */
 export const NEW_PLACE_AT = 'Going to a place new to the map: its ~ place line must say at: how far and which way from a known one.';
 
+/** The same while the tracking model writes that down from the story. */
+export const NEW_PLACE_SAID = 'Going to a place new to the map: say in the story how far and which way it lies from a known one.';
+
 const NAMED = 3;   // known places the question names, the nearest to the guess first
 
 // The same for a spot in a town whose place there is only a guess: the landmark line that answers is put in the town (capture-parts/lines.js).

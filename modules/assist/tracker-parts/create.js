@@ -5,6 +5,7 @@ import { isTrackedKind, isTrackedLine } from '../../../core/tracker/kinds.js';
 import { itemsTracked, trackerOn, trackerPeople } from '../../../core/tracker/switch.js';
 import { BACKGROUND, estimateTokens, normalizeType, withTimeout } from '../common.js';
 import { refusedWhy } from '../safety.js';
+import { placeLines } from './map.js';
 import { movesAllowed, movesWanted } from './moves.js';
 import { choicesMissing, choicesPrompt, trackerPrompt } from './prompt.js';
 
@@ -15,23 +16,24 @@ const TRACKER_LINES = 60;
 const TRACKER_LINES_ITEMS = 100;
 const CHOICES_TIMEOUT_MS = 30000;
 const WHAT = 'People notes, chatter and choices';
-const WHAT_ITEMS = 'Items, mounts, people notes, chatter and choices';
+const WHAT_ITEMS = 'Items, mounts, people notes, chatter, choices and map places';
 
-/** The answer's lines of a tracked kind the value wall lets through, and with `things` (the Bag's rows) its moves of things already owned; null when it holds no block and no line (not an answer). */
-function readAnswer(answer, things = null) {
+/** The answer's lines of a tracked kind the value wall lets through, and with `things` (the Bag's rows) its moves of things already owned; `map` (map.js) and the reply's own lines `written` turn the scene's new place into its place line; null when it holds no block and no line (not an answer). */
+function readAnswer(answer, things = null, map = null, written = []) {
     const text = String(answer ?? '');
     const block = extractBlock(text);
     const { lines } = parseChanges(block ?? text);
     if (block === null && !lines.length) return null;
     const moves = things ? movesAllowed(lines, things) : [];
-    return lines.filter(line => (isTrackedKind(line.kind) || moves.includes(line)) && !refusedWhy(line, null, { repair: true })).slice(0, itemsTracked() ? TRACKER_LINES_ITEMS : TRACKER_LINES).map(line => line.raw);
+    const mine = lines.filter(line => (isTrackedKind(line.kind) || moves.includes(line)) && (map || String(line.kind).toLowerCase() !== 'landmark') && !refusedWhy(line, null, { repair: true }));
+    return placeLines(mine, map, written).slice(0, itemsTracked() ? TRACKER_LINES_ITEMS : TRACKER_LINES).map(line => line.raw);
 }
 
 /**
- * `deps`: { callModel, grammar() (the tracked kinds' lines), meters() (how feelings are written), chat(), chatId(), persona(), bag(all) (the reader's things, moves.js, or with `all` everyone's, things.js; null: never asked about), log, warn, timer }.
+ * `deps`: { callModel, grammar() (the tracked kinds' lines), meters() (how feelings are written), chat(), chatId(), persona(), bag(all) (the reader's things, moves.js, or with `all` everyone's, things.js; null: never asked about), map(story) (the scene's place and the places near it, map.js; null: never asked about), log, warn, timer }.
  * Returns { afterReply(reply) }: runs once per reply and swipe; a failed call is told on the reply and asked again by Re-read. Never throws.
  */
-export function createTracker({ callModel, grammar, meters = () => '', bag = () => null, chat = () => [], chatId, persona = () => '', log, warn, timer, timeoutMs = TRACKER_TIMEOUT_MS }) {
+export function createTracker({ callModel, grammar, meters = () => '', bag = () => null, map = () => null, chat = () => [], chatId, persona = () => '', log, warn, timer, timeoutMs = TRACKER_TIMEOUT_MS }) {
     const done = new Set();
 
     function note(outcome, entry) {
@@ -57,6 +59,10 @@ export function createTracker({ callModel, grammar, meters = () => '', bag = () 
         try { return bag(all) ?? null; } catch { return null; }
     }
 
+    function theMap(story) {
+        try { return map(story) ?? null; } catch { return null; }
+    }
+
     async function afterReply(reply = {}) {
         if (!trackerOn()) return null;
         const type = normalizeType(reply.type);
@@ -68,8 +74,8 @@ export function createTracker({ callModel, grammar, meters = () => '', bag = () 
         if (!story) return null;
         const stored = assistSections(mes);
         const raw = [...parseChanges(extractBlock(mes) ?? '').lines.map(line => line.raw), ...stored.now, ...stored.next];
-        // (with the items its own, it is shown the coin lines too: they say what was paid for)
-        const written = raw.filter(line => isTrackedLine(line) || (itemsTracked() && /^\s*[+-]\s*coin\b/i.test(line)));
+        // (with the items its own, it is shown the coin and place lines too: they say what was paid for and where the scene went)
+        const written = raw.filter(line => isTrackedLine(line) || (itemsTracked() && /^\s*(?:[+-]\s*coin|[~+]\s*place)\b/i.test(line)));
         // A Re-read asks only for a reply that has none of these lines yet (its call failed).
         if (type === 'reread' && raw.some(isTrackedLine)) return null;
         const key = `${chatId?.() ?? ''}|${index}|${at.swipe}|${reply.sid ?? ''}|${type === 'continue' ? story.length : ''}`;
@@ -87,8 +93,9 @@ export function createTracker({ callModel, grammar, meters = () => '', bag = () 
             // (a reply that wrote an item line, itself or by a repair, has said what moved)
             const all = itemsTracked() ? ownThings(true) : null;
             const things = all ? null : ownThings();
+            const around = all ? theMap(story) : null;
             const input = {
-                story, written, things: movesWanted(raw, things) ? things : null, all, message: before?.is_user ? before.mes : '', persona: persona(),
+                story, written, things: movesWanted(raw, things) ? things : null, all, map: around, message: before?.is_user ? before.mes : '', persona: persona(),
                 rules: people.rules, context: people.context, dossiers: people.dossiers, meters: people.rules ? meters() : '', grammar: grammar(),
             };
             const prompt = trackerPrompt(input);
@@ -98,7 +105,7 @@ export function createTracker({ callModel, grammar, meters = () => '', bag = () 
             } catch (error) {
                 return await failed(error?.code === 'TIMEOUT' ? 'timeout' : 'failed', error?.message ?? String(error));
             }
-            const lines = readAnswer(answer, input.things);
+            const lines = readAnswer(answer, input.things, around, raw);
             if (lines === null) return await failed('unreadable', 'its answer held no change lines');
             note(lines.length ? 'lines' : 'nothing', { ...at, lines: lines.length, tokens: estimateTokens(prompt) });
             const saved = lines.length ? await reply.capture(lines.join('\n'), at, { assist: true, tracker: true }) ?? null : null;

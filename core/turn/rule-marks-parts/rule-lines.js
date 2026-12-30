@@ -402,4 +402,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 30 Dec) for a line written after the reply by another model, "where the reply began" is the scene before the reply, not after its own lines (turn/capture-each.js):
     // things packed at home are taken from there although the reply ended elsewhere. Static: an older reply's line keeps its reading.
     lateStart: () => false,
+    // (owner, 30 Dec) a landmark line moves a guessed spot out of the town its name put it in when it is told farther off, and the tracking model's landmark lines are read by
+    // atlas/capture-parts/late-landmark.js. Static: an older reply's landmark line keeps its reading.
+    mapTells: () => false,
 });

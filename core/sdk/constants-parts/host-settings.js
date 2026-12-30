@@ -45,8 +45,8 @@ export const HOST_SETTINGS_SCHEMA = Object.freeze({
         help: 'After each reply the Tracking connection writes the NPC State notes, inner chatter and choices, and the story model is no longer asked for them. One extra model call per reply. Off by default.',
     }),
     trackerItems: Object.freeze({
-        type: 'bool', label: 'The separate model keeps items and mounts too',
-        help: 'With the switch above on: the Tracking connection also writes what is gained, used, worn, moved and stored, and what mounts and carts do. Coins stay with the story model. Off by default.',
+        type: 'bool', label: 'The separate model keeps items, mounts and the map too',
+        help: 'With the switch above on: the Tracking connection also writes what is gained, used, worn, moved and stored, what mounts and carts do, and what new places are and where they lie. Coins, and where the scene is, stay with the story model. Off by default.',
     }),
     trackerConnection: Object.freeze({
         type: 'profile', label: 'Tracking connection',

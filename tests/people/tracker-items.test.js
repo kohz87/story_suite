@@ -69,7 +69,7 @@ test('a failed call is told on the reply with the items named, the coins stay, a
     await until(() => calls.length === 1, 'asked');
     const had = inv(s).wallets.party.coin;
     const at = await s.say('They buy a salt block.', ['- coin 4 | to: chandler']);
-    const told = () => s.host.turn.problems().filter(problem => /Items, mounts, people notes, chatter and choices/.test(problem.message));
+    const told = () => s.host.turn.problems().filter(problem => /Items, mounts, people notes, chatter, choices and map places/.test(problem.message));
     await until(() => told().length, 'told');
     assert.match(told()[0].message, /Re-read this reply to ask again/);
     assert.equal(inv(s).wallets.party.coin, had - 4);

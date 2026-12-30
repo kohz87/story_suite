@@ -1,9 +1,9 @@
-// The change lines a separate tracking model writes in the narrator's place while the tracking switch is on: people, their thoughts and the choices; with its second switch, items and mounts.
+// The change lines a separate tracking model writes in the narrator's place while the tracking switch is on: people, their thoughts and the choices; with its second switch, items, mounts and where places lie (`landmark`).
 
 import { itemsTracked } from './switch.js';
 
 const KINDS = new Set(['npc', 'milestone', 'memory', 'lie', 'know', 'taste', 'tie', 'chatter', 'choice']);
-const THINGS = new Set(['item', 'mount']);
+const THINGS = new Set(['item', 'mount', 'landmark']);
 // Shown with one reply only, so they are never carried over to the next one.
 const SHOWN = new Set(['chatter', 'choice']);
 
