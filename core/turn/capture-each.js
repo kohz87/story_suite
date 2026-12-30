@@ -87,7 +87,13 @@ export function createCaptureEach(s, deps) {
         // a rename leaves a Re-read as it was, and a reply no line asked it of keeps its record as it was)
         if (marks.includes('youName')) carrier.you = () => pinnedName(index, base === null);
         // The reply's state as it began, read-only, by domain: a line read after the reply's own move still knows where it began (inventory reach.js).
-        { const start = state; carrier.atStart = domain => start?.domains?.[domain] ?? null; }
+        // (lateStart: lines written after the reply (`assist`) run on what its own left, so the scene it began at is the one the reply before left)
+        {
+            const start = state;
+            let early = null;
+            if (assist && index > 0 && marks.includes('lateStart')) { try { early = store.at(index - 1)?.domains?.scene ?? null; } catch { early = null; } }
+            carrier.atStart = domain => (domain === 'scene' && early ? early : start?.domains?.[domain] ?? null);
+        }
         // (static mark kindGlued: "! beatDawn Gate Tally" with no kind "beatdawn" is read as "! beat Dawn Gate Tally")
         if (marks.includes('kindGlued')) lines = lines.map(line => (kindOf(line.kind, marks) ? line : ungluedLine(line, word => kindOf(word, marks)) ?? line));
         lines = linesInOrder(splitLines(lines, { kindOf: line => kindOf(line.kind, marks), marks, registry, store, settings, state }), marks);

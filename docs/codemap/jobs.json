@@ -2,6 +2,7 @@
   "modules/scene/mounts-parts/along.js": "Which mounts and carts go along when the party travels, so one left in another town does not set the pace.",
   "tests/modules/atlas/trip-with.test.js": "Tests that a trip goes at the pace of the mounts that go along and sets out from where the reply began.",
   "tests/modules/inventory/put-down-loose.test.js": "Tests that a thing put down at a place is taken from the loose ones before those packed in a bag.",
+  "tests/modules/inventory/put-down-note.test.js": "Tests that the note on a put-down line stays with what was put down.",
   "modules/assist/tracker-parts/things.js": "What the tracking model is told of items and mounts while it keeps them: the rules, and everything the party has with where it lies.",
   "tests/people/tracker-items.test.js": "Tests on the real host the tracking model keeping items and mounts: who is taught what, what lands, coins, a failed call and replay.",
   "modules/scene/place-names.js": "Which place a place line means: a name after a dash, a region's name before a known place, and a town's spot said by its own name alone.",

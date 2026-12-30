@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Tracking model: things packed before you set out are taken from home, no longer doubled. Notes on things you put down are kept, and heavy goods get weights that match each other.
 - Trips: a horse or cart left in another town no longer sets your pace, and a ride already on the road ("Bluewatch Frontier Road") counts from where you set out instead of being refused.
 - Bag: when you leave some of a thing at a place, your loose ones go first and those packed in a bag stay packed. The tracking model keeps a kit as one item, its parts in the note.
 - Models page: the separate tracking model can keep items and mounts too (a new switch, off by default). The story model then only writes coins, and says plainly in the story what changed hands.

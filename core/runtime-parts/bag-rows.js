@@ -20,13 +20,15 @@ function keptBy(state, rows) {
 /**
  * `{ here, bags, mounts, rows }` from the story's `state`: `bags` the bags carried, `mounts` the mounts and carts with the party, by name;
  * `rows`: `[{ name, qty, at: 'carried' | 'worn' | 'bag' | 'mount' | 'place', where }]`, one a pile. Only the reader's own, with the party or left in the town the scene is in.
+ * `began`: the scene's place when the reply began; what lies in that town counts too, last, for a reply that packs there and ends elsewhere (then in the answer as `began`).
  * `all` (the tracking model writes the item and mount lines): everyone's, each row with its `owner`'s name ('' for the reader's), its `kind` and `note`, every mount as
  * `stands: [{ name, kind, where, condition }]`, and `kept`: `[{ name, things }]`, the keepsakes of the people here or travelling along.
  */
-export function bagRowsOf(state, { all = false } = {}) {
+export function bagRowsOf(state, { all = false, began = '' } = {}) {
     const inv = state?.domains?.inventory;
     const mounts = state?.domains?.scene?.mounts ?? {};
     const here = String(state?.domains?.scene?.place?.name ?? '');
+    const left = began && townOf(began) !== townOf(here) ? String(began) : '';
     const items = listItems(inv, all ? null : 'party', null, true);
     const byStack = new Map(items.map(item => [item.stack, item]));
     // (what is in a bag lies where the bag does)
@@ -34,13 +36,16 @@ export function bagRowsOf(state, { all = false } = {}) {
         const box = item.in ? byStack.get(item.in) : null;
         if (box) return { at: 'bag', where: box.name, away: spot(box).away };
         if (item.on) return mounts[item.on]?.where === WITH_PARTY ? { at: 'mount', where: mounts[item.on].name, away: false } : { at: 'mount', where: '', away: true };
-        if (item.place !== undefined) return { at: 'place', where: item.place, away: townOf(item.place) !== townOf(here) };
+        if (item.place !== undefined) return { at: 'place', where: item.place, away: townOf(item.place) !== townOf(here) && !(left && townOf(item.place) === townOf(left)) };
         return { at: item.equipped !== null ? 'worn' : 'carried', where: '', away: false };
     };
-    const rows = items.map(item => ({ item, ...spot(item) })).filter(row => !row.away);
+    const behind = row => Number(Boolean(left) && row.at === 'place' && townOf(row.where) === townOf(left));
+    const rows = items.map(item => ({ item, ...spot(item) })).filter(row => !row.away)
+        .sort((a, b) => behind(a) - behind(b));
     const isBag = ({ item, at }) => at !== 'place' && (Boolean(carrierOf(inv, inv.stacks[item.stack])) || items.some(other => other.in === item.stack));
     return {
         here,
+        ...(left ? { began: left } : {}),
         bags: [...new Set(rows.filter(isBag).map(row => row.item.name))],
         mounts: Object.values(mounts).filter(mount => mount.where === WITH_PARTY).map(mount => mount.name),
         rows: rows.map(({ item, at, where }) => ({ name: item.name, qty: item.qty, at, where, ...(all ? { owner: item.owner === 'party' ? '' : ownerName(state, item.owner), kind: item.kind ?? '', note: item.note ?? '' } : {}) })),

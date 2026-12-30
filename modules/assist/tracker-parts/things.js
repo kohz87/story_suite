@@ -23,7 +23,7 @@ function fit(lines) {
     return out.length < lines.length ? [...out, `(and ${lines.length - out.length} more, not shown)`] : out;
 }
 
-/** The ask, after the reply. `bag`: { here, bags, rows, stands, kept } (core/runtime-parts/bag-rows.js, `all`). */
+/** The ask, after the reply. `bag`: { here, began, bags, rows, stands, kept } (core/runtime-parts/bag-rows.js, `all`). */
 export function thingsPrompt(bag) {
     return [
         'Then the items and mounts of {{user}} and those travelling along. Nobody else records them: write the item and mount lines for all the reply shows gained, bought, given, taken off or put on, used up, lost, broken, moved, stored, loaded or left behind.',
@@ -31,7 +31,10 @@ export function thingsPrompt(bag) {
         '- A kit, a set, or small parts got together for one use are one item with a short name, its parts and their counts in note:. When some of it is used, change that note. A part gets a line of its own only when it is listed on its own already.',
         '- Count in pieces. When the reply shows a meal, a camp, travel by day or a treated wound, take what it used from the listed supplies with - item Name | qty: how many.',
         '- When all that is on a cart, in a bag or at a place is moved, write a line for each thing that was there. An animal or cart left somewhere gets a ~ mount line with where:, and what it carries stays on it.',
+        ...(bag.began ? [`- The reply set out from ${flat(bag.began)}: what was packed or taken along there, also before leaving, is + item Name | qty: how many | from: the place the list has for it, never a new thing.`] : []),
         '- After left at: or from: write the Place below exactly as given, or a place the list has; a corner of it (a loft, a kitchen) goes in the note.',
+        '- weight: of a new thing goes by its real weight when that is told: about 1 for every 10 lb or 5 kg of one piece, so a 50 lb sack is 5 and a 300 lb anvil 30.',
+        '- A note never tells another count than the qty. What the reply finishes, eats up or empties out is a - item line for all that is left, not a note.',
         '- Coins are recorded already: never write a coin line. A coin line under "Already recorded" says something was paid for: write what was bought when the reply shows it.',
         '- Only what happens in this reply: nothing planned, offered, remembered or already as the list has it. When nothing changed, write no item or mount line.',
         `Place: ${flat(bag.here) || 'unknown'}. Bags: ${bag.bags.map(flat).join(', ') || 'none'}.`,

@@ -16,13 +16,14 @@ export function linePlace(ctx, inv, line) {
     return written === null ? null : storedPlace(ctx, inv, written);
 }
 
-/** Puts `qty` of these carried stacks (in this order) down at `place`, what is in or on it with it; with `v4` (a reply made with Bag v4's rules) yours there, an asset. */
-export function putDown(ctx, inv, held, qty, place, v4 = true) {
+/** Puts `qty` of these carried stacks (in this order) down at `place`, what is in or on it with it; `note` (not null) becomes the note of what was put down; with `v4` (a reply made with Bag v4's rules) yours there, an asset. */
+export function putDown(ctx, inv, held, qty, place, v4 = true, note = null) {
     let left = qty;
     for (const stack of held) {
         if (!left) break;
         const n = Math.min(left, stack.qty);
         const id = leftAt(ctx, inv, stack, n, place);
+        if (note !== null) inv.stacks[id].note = note;
         if (v4) for (const there of [inv.stacks[id], ...contentsOf(inv, id)]) if (there) there.owner = 'party';
         left -= n;
     }

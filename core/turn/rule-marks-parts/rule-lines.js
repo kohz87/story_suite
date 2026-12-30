@@ -397,4 +397,9 @@ export const RULE_LINES = Object.freeze({
     // (owner, 30 Dec) a `~ trip` goes at the pace of the mounts that go along, not of one left in another town, and on a road called after its end it sets out from where the reply
     // began (atlas/atlas/trip-start.js, scene/mounts-parts/along.js). Static: an older reply's trip keeps its pace and start.
     tripWith: () => false,
+    // (owner, 30 Dec) the `note:` of a `- item … | left at:` line is kept on what was put down (inventory/story-parts/item-place.js). Static: an older reply's line left it out.
+    downNote: () => false,
+    // (owner, 30 Dec) for a line written after the reply by another model, "where the reply began" is the scene before the reply, not after its own lines (turn/capture-each.js):
+    // things packed at home are taken from there although the reply ended elsewhere. Static: an older reply's line keeps its reading.
+    lateStart: () => false,
 });

@@ -46,6 +46,9 @@ import { wornChange } from './item-worn.js';
 import { weighNew, unweighMount } from './item-weight.js';
 import { wholeLine } from './item-whole.js';
 
+// A line's own `note:`, or null when it has none or an empty one.
+const cleanNote = text => trimText(text ?? '', MAX_NOTE) || null;
+
 // What the story gives past the carry limit (`story-block.encumbrance`): kept, and the party is
 // encumbered (derived from the load: inventory.encumbrance), so `true` comes back; with the feature
 // off the line is refused with the module's reason, as F39 has it. No module answering: no limit.
@@ -238,7 +241,11 @@ export function captureItem(ctx, line, env) {
         if (have < qty) ctx.fail('NOT_ENOUGH', shortOf(def.name, have));
         const stored = takenStored(ctx, inv, held, qty);
         if (place === null) takeAcross(inv, held, qty);
-        else putDown(ctx, inv, held, qty, place, v4);
+        else {
+            // (downNote, owner, 30 Dec: a note on the line is what is left there's own)
+            const said = marked(ctx, 'downNote') ? cleanNote(labelOf(line, 'note')) : null;
+            putDown(ctx, inv, held, qty, place, v4, said);
+        }
         return {
             summary: place === null ? `Lost ${itemText(def.name, qty)} (${have - qty} left).` : `${itemText(def.name, qty)} left at ${place} (${have - qty} still carried).`,
             data: { def: def.id, qty, left: have - qty, ...(stored > 0 ? { stored } : {}), ...(place === null ? {} : { place }) },

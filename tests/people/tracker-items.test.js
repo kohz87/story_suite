@@ -86,3 +86,24 @@ test('an item line the narrator writes all the same is used once, not twice', as
     assert.deepEqual(have(s, 'Salt block'), [[1, 'carried']]);
     assert.deepEqual(stored(s, at), []);
 });
+
+test('a reply that packs at home and ends in another town is shown what lay at home, and taking it leaves no double; replay == live', async t => {
+    const { s, calls } = await rig(t, n => block(n === 3 ? ['+ item Rope | qty: 1 | from: Bluewatch Village | on: Ash handcart', '- item Oat cakes | qty: 1'] : []));
+    await s.say('The yard.', START);
+    await until(() => calls.length === 1, 'asked');
+    await s.say('They unpack.', ['- item Rope | qty: 2 | left at: Bluewatch Village']);
+    await until(() => calls.length === 2, 'asked again');
+    assert.doesNotMatch(calls[1], /set out from/);
+    const at = await s.say('They pack a rope and ride to Auvoth.', ['~ place Auvoth / East Gate']);
+    await until(() => stored(s, at).length, 'stored');
+    assert.match(calls[2], /The reply set out from Bluewatch Village:/);
+    assert.match(calls[2], /Rope x2 \(left at Bluewatch Village/);
+    assert.match(calls[2], /50 lb sack is 5/);
+    assert.deepEqual(have(s, 'Rope').map(row => row[0]), [1, 1]);
+    assert.equal(have(s, 'Rope').filter(row => row[1] === 'Bluewatch Village').length, 1);
+    const live = picture(s);
+    s.host.store.rebuild();
+    assert.equal(picture(s), live, 'rebuild');
+    assert.equal((await s.host.sdk.reread(at)).ok, true);
+    assert.equal(picture(s), live, 'Re-read');
+});
