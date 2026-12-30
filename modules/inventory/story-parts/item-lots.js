@@ -47,9 +47,11 @@ const lastPart = place => String(place).split(' / ').at(-1);
 /**
  * The lots a line takes or changes, in order. `within`: those in its reach as the older rules have it. First what is stored at the place its `from:` names
  * (its whole name, or the last part of it where the scene is) and the load it names on a mount standing where the scene is. With nothing in reach: the one
- * store the `from:` words fit, else, when the line names nowhere, the load of any such mount.
+ * store the `from:` words fit, else, when the line names nowhere, the load of any such mount. `down` (rule mark `downLoose`): the line puts them down somewhere,
+ * so only what is in reach counts, in the same order.
  */
-export function lotsFor(ctx, inv, line, defId, within) {
+export function lotsFor(ctx, inv, line, defId, within, { down = false } = {}) {
+    if (down) return inOrder(ctx, inv, within, line);
     const free = storedStacks(ctx, inv, defId).filter(row => !boundId(ctx, row.stack));
     const from = said(line, 'from');
     const named = lotNaming(ctx, inv, line);

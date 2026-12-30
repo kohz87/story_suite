@@ -392,4 +392,6 @@ export const RULE_LINES = Object.freeze({
     // (owner, 30 Dec) a place line's miles are read, its name after a dash is the place, and a name the map knows by another is that place (scene/place-names.js); a landmark line
     // puts a guessed spot of a town where it says. Static: an older reply's line keeps its old reading.
     mapWords: () => false,
+    // (owner, 30 Dec) `- item … | left at:` takes your loose ones before those packed in a bag (inventory/story-parts/item-lots.js). Static: an older reply's line keeps the pile it took.
+    downLoose: () => false,
 });

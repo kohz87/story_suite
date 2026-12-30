@@ -1,7 +1,7 @@
 // The tracking model's look at items and mounts while it keeps them (host setting `trackerItems`): what it is told after the reply, with everything the party has and where it lies.
 
 const LIST_LIMIT = 9000;
-const NOTE_CHARS = 60;
+const NOTE_CHARS = 140;
 
 const flat = text => String(text ?? '').replace(/\s+/g, ' ').trim();
 const lies = row => (row.at === 'carried' ? '' : row.at === 'worn' ? 'worn' : row.at === 'mount' ? `on ${row.where}` : row.at === 'place' ? `left at ${row.where}` : `in ${row.where}`);
@@ -28,6 +28,7 @@ export function thingsPrompt(bag) {
     return [
         'Then the items and mounts of {{user}} and those travelling along. Nobody else records them: write the item and mount lines for all the reply shows gained, bought, given, taken off or put on, used up, lost, broken, moved, stored, loaded or left behind.',
         '- A listed thing keeps its name exactly as listed. + item is for a new thing, or for more of a listed one that the reply gives; never for one that is only seen, used or talked of.',
+        '- A kit, a set, or small parts got together for one use are one item with a short name, its parts and their counts in note:. When some of it is used, change that note. A part gets a line of its own only when it is listed on its own already.',
         '- Count in pieces. When the reply shows a meal, a camp, travel by day or a treated wound, take what it used from the listed supplies with - item Name | qty: how many.',
         '- When all that is on a cart, in a bag or at a place is moved, write a line for each thing that was there. An animal or cart left somewhere gets a ~ mount line with where:, and what it carries stays on it.',
         '- After left at: or from: write the Place below exactly as given, or a place the list has; a corner of it (a loft, a kitchen) goes in the note.',

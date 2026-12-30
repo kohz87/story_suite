@@ -226,7 +226,9 @@ export function captureItem(ctx, line, env) {
         }
         const within = !carried.length && place === null && marked(ctx, 'itemsHere') ? hereStacks(ctx, inv, def.id) : carried;
         // (owner, 12 Dec: the lots the line names first, what is stored at its `from:` place, a mount's load where the scene is)
-        const near = lotsRule && (place === null || named) ? lotsFor(ctx, inv, line, def.id, within) : within;
+        // (downLoose, owner, 30 Dec: put down at a place, the loose ones go before those packed in a bag)
+        const down = place !== null && !named && marked(ctx, 'downLoose');
+        const near = down || (lotsRule && (place === null || named)) ? lotsFor(ctx, inv, line, def.id, within, { down }) : within;
         // (townLoad: with the town's mounts in reach too, theirs first when it is put down somewhere, else last)
         const held = loaded.length ? [...loaded, ...near.filter(stack => !loaded.includes(stack))] : townFirst(ctx, inv, near, place !== null);
         const have = held.reduce((sum, stack) => sum + stack.qty, 0);
