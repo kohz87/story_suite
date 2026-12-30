@@ -54,6 +54,9 @@ const asOneEach = list => owners(list).flatMap(owner => asOne(list.filter(item =
 // (The ask for a coin line is the coin kind's grammar line alone, once.)
 export const WALLET_NOTE = 'before this reply';
 
+// How a companion's own earnings are written (companion-purse.js), told only while someone travels with you: the static coin line has no room for it.
+export const PURSE_NOTE = 'a companion\'s own earning or spending: + or - coin 5 | purse: Name';
+
 // The first reply's ask for what the opening says the reader has (the story's macro stays for the host's substitute).
 export const FIRST_BAG = 'nothing listed yet. Write + item for each thing the opening says {{user}} has, with | equipped for what is worn.';
 
@@ -86,7 +89,8 @@ export function inventoryTail(state, { currency, chars, optionalChars, days = 0,
     for (const owner of Object.keys(wallets).filter(key => key !== 'party').sort()) {
         if (Object.values(wallets[owner]).some(Boolean)) purse.push(`${ownerName(state, owner)} ${formatWallet(wallets[owner], currency)}`);
     }
-    const wallet = `Wallet (${WALLET_NOTE}): ${purse.join('; ')}`;
+    const travelling = (Array.isArray(loads) ? loads : []).some(row => row.owner !== 'party');
+    const wallet = `Wallet (${WALLET_NOTE}): ${purse.join('; ')}${travelling ? ` (${PURSE_NOTE})` : ''}`;
     // (a name as one line: a persona name with a line break never starts a line of its own here)
     const nameOf = row => oneLine(String(row?.name ?? '')).slice(0, 80);
     const mountOf = row => loaded.get(row.stack) ?? null;
