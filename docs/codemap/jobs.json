@@ -5,6 +5,7 @@
   "tests/modules/inventory/put-down-note.test.js": "Tests that the note on a put-down line stays with what was put down.",
   "tests/people/tracker-map.test.js": "Tests that the tracking model records what new places are and where they lie, and changes nothing the map knows.",
   "modules/assist/tracker-parts/map.js": "What the tracking model is told of the map, and the scene's new place turned into its place line.",
+  "modules/people/meters/npc-meters-pacing-parts/gate-stop.js": "Names the milestone gate a feeling was stopped on and the moment that opens it.",
   "core/prompt-parts/map-kept.js": "The narrator's short place and route lines while the tracking model records where places lie.",
   "core/runtime-parts/map-rows.js": "The scene's place and the known places near it as short rows, for the tracking model.",
   "modules/atlas/atlas/capture-parts/late-landmark.js": "Runs the tracking model's landmark lines: a place told of, or a guessed one put right, and nothing the map knows.",

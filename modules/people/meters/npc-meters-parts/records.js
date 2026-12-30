@@ -1,5 +1,6 @@
 // Builds and edits one NPC's record: who a change is about, a new entry, problems, meter changes, stages, notes and impact tiers.
 import { RELATIONSHIP_KEYS, applyRelationshipDelta, normalizeRelationshipCaps } from '../../core/core-mechanics.js';
+import { gateStop } from '../npc-meters-pacing.js';
 import { CUSTOM_RANGE, MAX_PROBLEMS, MAX_UNLOCKED, NAME_MAX, clamp, clean, intOr, isInt, isObject, npcKey, peopleRoom, slug } from '../npc-meters-config.js';
 import { makeNpcId } from '../../core/core-identity.js';
 
@@ -122,7 +123,8 @@ export function createNpcRecords({ resolve, setupFor, rulesFor, rungsFor }) {
     // as `progress` and adds up on the next line. A custom meter's step is held to the tier's cap. `=N` is a move
     // toward N. The per-reply cap and the meter's range still apply after (moveMeters).
     // `share` below 1: that part of the move only (the day's allowance is used up); `shares`: { meter: part } of a repeated approach (the smaller of the two counts).
-    // → the changes as { meter, mode: 'add', value, ask } (`ask`: the value the line asked for), with `part` (the part-points now kept) when nothing of the move was lost to a tier's cap or a gate.
+    // → the changes as { meter, mode: 'add', value, ask } (`ask`: the value the line asked for), with `part` (the part-points now kept) when nothing of the move was lost to a tier's cap or a gate;
+    // for the reply's card, a built-in meter's `kept` (the part-points now waiting that way) and `gate` (the milestone gate that stopped it, gateStop).
     function tiered(record, changes, defs, { tier, caps, share = 1, shares = {}, gateBands = false }) {
         const byId = new Map(defs.map(def => [def.id, def]));
         const limits = normalizeRelationshipCaps(caps);
@@ -135,19 +137,22 @@ export function createNpcRecords({ resolve, setupFor, rulesFor, rungsFor }) {
             const before = RELATIONSHIP_KEYS.includes(def.id) ? live[def.id] : meterValue(record, def);
             const asked = change.mode === 'add' ? before + change.value : change.value;
             const delta = asked - before;
-            let step, whole = false;
+            let step, whole = false, shown = {};
             if (RELATIONSHIP_KEYS.includes(def.id)) {
                 const prior = Number(part[def.id]) || 0;
                 const update = applyRelationshipDelta(live, { [def.id]: delta }, tier, limits, { [def.id]: prior }, [], Math.min(share, shares[def.id] ?? 1), gateBands);
                 step = update.appliedDelta[def.id];
                 live[def.id] = update.relationship[def.id];
                 part[def.id] = update.relationshipProgress[def.id];
-                whole = Math.abs(delta) <= limits[tier] && Math.abs(prior + update.evidenceDelta[def.id] - step - part[def.id]) < 0.0001;
+                const lost = Math.abs(prior + update.evidenceDelta[def.id] - step - part[def.id]) >= 0.0001;
+                whole = Math.abs(delta) <= limits[tier] && !lost;
+                const gate = lost ? gateStop(live[def.id], delta, tier) : null;
+                shown = { kept: Math.max(0, Math.round(part[def.id] * Math.sign(delta) * 100) / 100), ...(gate ? { gate } : {}) };
             } else {
                 const cap = limits[tier];
                 step = share === 1 ? Math.max(-cap, Math.min(cap, delta)) : 0;   // (a custom meter keeps no part-points)
             }
-            out.push({ meter: def.id, mode: 'add', value: step, ask: asked, ...(whole ? { part: part[def.id] } : {}) });
+            out.push({ meter: def.id, mode: 'add', value: step, ask: asked, ...(whole ? { part: part[def.id] } : {}), ...shown });
         }
         const kept = Object.fromEntries(Object.entries(part).filter(([, value]) => value));
         if (Object.keys(kept).length) record.progress = kept;

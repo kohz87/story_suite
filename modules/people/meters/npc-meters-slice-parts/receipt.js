@@ -27,7 +27,7 @@ export function result({ name, key, moved, settled, problems, created, dispositi
             name,
             key,
             created,
-            changes: moved.map(({ meter, before, after, held, stop, saved }) => ({ meter, before, after, held, ...(stop ? { stop } : {}), ...(saved ? { saved } : {}) })),
+            changes: moved.map(({ meter, before, after, held, stop, saved, kept, gate }) => ({ meter, before, after, held, ...(stop ? { stop } : {}), ...(saved ? { saved } : {}), ...(gate ? { gate } : {}), ...(pace && kept !== undefined ? { kept } : {}) })),
             stages: settled.stages.map(({ meter, from, to }) => ({ meter, from, to })),
             ...(settled.ranks.length ? { ranks: settled.ranks.map(({ from, to }) => ({ from, to })) } : {}),
             ...(milestone ? { milestone: milestone.key } : {}),

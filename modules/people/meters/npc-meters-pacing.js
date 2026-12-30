@@ -2,6 +2,7 @@
 // lower tier, and the reply's last-event record (lastEvent: readEvent, nextEvent, eventSummary, askedOf). A pure part of the pacing rule (src/relationship-pacing.js, which holds the count); never imports npc-meters.js.
 // Public face: re-exports its parts.
 export { dayRuleFor, clockReaders, pacingNote, cutToTier } from './npc-meters-pacing-parts/tier-words.js';
+export { gateStop } from './npc-meters-pacing-parts/gate-stop.js';
 export { EVENT_MAX, LOG_MAX } from './npc-meters-pacing-parts/shared-limits.js';
 export { readEvent } from './npc-meters-pacing-parts/event-read.js';
 export { eventLog } from './npc-meters-pacing-parts/event-log.js';

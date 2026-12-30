@@ -148,7 +148,8 @@ function partOf(data, name) {
 
 // What a `~ npc` line moved, from its receipt (NPC State's `data.changes`: { meter, before, after, held, stop, saved }): "Wenna Coll: trust 0 → 1".
 // A move held back is `held: true` with its why as the detail: a cap stopped it ("held at 22, at the <stop>"), or the day's allowance moved nothing.
-// One that counted whole with part-points left over says what is `saved`; it is not held back.
+// One that counted whole with part-points left over says what is `saved`; it is not held back. Nor is one the day counted as a smaller moment (`kept`: the
+// part-points then waiting); one stopped on a milestone gate (`gate`: { at, needs }) is, and says what opens it. An older receipt has neither and keeps its words.
 function personLines(receipts) {
   const lines = [];
   for (const receipt of receipts.filter(item => item.type === PERSON)) {
@@ -158,11 +159,14 @@ function personLines(receipts) {
     const moves = (Array.isArray(data.changes) ? data.changes : []).filter(move => isRec(move) && text(move.meter) && Number.isFinite(move.before) && Number.isFinite(move.after));
     const part = partOf(data, name);
     const pace = part ? '' : paceOf(receipt, name);
+    const less = /^(\w+) counted as (\w+):/u.exec(pace);
     for (const move of moves) {
+      const gate = isRec(move.gate) && move.held === true ? `at the ${move.gate.at} gate: needs ${/^[aeiou]/u.test(text(move.gate.needs)) ? 'an' : 'a'} ${text(move.gate.needs)} moment to go further` : '';
+      const eased = !gate && less && Number.isFinite(move.kept) ? `another ${less[1]} moment today, counted as ${less[2]}${move.kept > 0 ? ` · ${move.kept} saved towards the next point` : ''}` : '';
       const capped = move.held === true ? `held at ${move.after}${text(move.stop) ? `, at the ${text(move.stop)}` : ''}` : '';
-      const why = [pace, capped].filter(Boolean).join('; ');
+      const why = gate || (eased ? '' : [pace, capped].filter(Boolean).join('; '));
       const saved = Number.isFinite(move.saved) && move.saved > 0 ? `${move.saved} saved towards the next point` : '';
-      lines.push({ glyph: 'people', line: `${name}: ${text(move.meter)} ${move.before} → ${move.after}`, detail: why || part?.why || saved || null, applied: true, ...(why ? { held: true } : {}) });
+      lines.push({ glyph: 'people', line: `${name}: ${text(move.meter)} ${move.before} → ${move.after}`, detail: why || eased || part?.why || saved || null, applied: true, ...(why ? { held: true } : {}) });
     }
     if (part?.line) lines.push({ glyph: 'people', line: part.line, detail: part.why, applied: true });
     if (pace && !moves.length) lines.push({ glyph: 'people', line: `${name}: nothing moved`, detail: pace, applied: true, held: true });
