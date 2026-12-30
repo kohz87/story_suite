@@ -90,6 +90,14 @@ export function bagTree(parsed, { reader = '', people = [], here = '', fresh = n
       for (const step of trail) step.count += 1;
     }
   }
+  // (a companion's purse, the first row of their Equipment, beside their keepsakes; no thing, so it is not counted)
+  for (const [id, { line, text }] of parsed?.purses ?? []) {
+    const top = tops.get(id);
+    // (an empty one is a line of the text only)
+    if (!top || !/[1-9]/.test(text)) continue;
+    const kept = subIn(top, `${top.key}\u0005equipment`, () => ({ title: 'Equipment', level: 1, carrier: null, tags: [] }));
+    kept.rows.unshift({ name: 'Purse', qty: '', note: text, line, level: 1, rarity: null, role: null, where: `${top.title} › Equipment`, purse: true });
+  }
   for (const top of tops.values()) if (top.number !== null) top.tags.unshift({ text: `${top.kind === 'asset' ? 'cap' : 'base'} ${top.number}`, tone: 'base' });
   return [...tops.values()];
 }

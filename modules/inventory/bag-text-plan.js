@@ -85,6 +85,20 @@ function purseOp(model, parsed) {
   return { op: read.amount === now ? null : { amount: read.amount, ...(model.starting === true ? { starting: true } : {}) }, errors: [], amount: read.amount };
 }
 
+// The companions' purses the Save changes: `{ ops: [{ person, amount }], errors }`.
+function theirPurseOps(model, parsed) {
+  const ops = [];
+  const errors = [];
+  for (const [id, { line, text }] of parsed.purses) {
+    const now = (model?.people ?? []).find(person => person.id === id)?.purse;
+    if (!Number.isFinite(now)) continue;
+    const read = readPurse(text, model.currency);
+    if (read.error) errors.push({ line, message: `Line ${line}: ${read.error}` });
+    else if (read.amount !== now) ops.push({ person: id, amount: read.amount });
+  }
+  return { ops, errors };
+}
+
 /**
  * The start text read, with each line's ref and the carriers the Bag has (`known`, for reading the edited text): `{ before, known }`.
  * `model` gives each carrier's kind as stored.
@@ -123,8 +137,9 @@ export function planBagText(model, start, text, ctx = {}) {
   const had = new Set(before.groups.map(group => group.key));
   const fresh = new Set(parsed.groups.map(group => group.key).filter(key => !had.has(key)));
   const purse = purseOp(model, parsed);
+  const theirs = theirPurseOps(model, parsed);
   const done = errors => ({ payload: null, errors: errors.sort((a, b) => a.line - b.line), parsed, fresh, purse: purse.amount, mounts: [] });
-  if (parsed.errors.length || purse.errors.length) return done([...parsed.errors, ...purse.errors]);
+  if (parsed.errors.length || purse.errors.length || theirs.errors.length) return done([...parsed.errors, ...purse.errors, ...theirs.errors]);
   const renamed = mountRenames(before, parsed);
   const items = new Map((model?.items ?? []).map(item => [item.stack, item]));
   const matched = matchPiles(before.items, parsed.items, stack => items.get(stack)?.piece === true);
@@ -159,5 +174,6 @@ export function planBagText(model, start, text, ctx = {}) {
   if (limits.caps.length) payload.caps = limits.caps;
   if (limits.bases.length) payload.bases = limits.bases;
   if (purse.op) payload.purse = purse.op;
+  if (theirs.ops.length) payload.purses = theirs.ops;
   return { payload: Object.keys(payload).length ? payload : null, errors: [], parsed, fresh, purse: purse.amount, mounts: [...taken.removes, ...withRenames(mountMoves(before, parsed, start.mounts), renamed, mountInfoEdits(before, parsed))] };
 }

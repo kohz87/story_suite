@@ -20,6 +20,7 @@ import { isPiece, morePieces } from '../bag-table-pieces.js';
 import { keepsakePeople } from '../keepsake-people.js';
 import { takeBackRow } from '../bag-take-back.js';
 import { bringDefs, linesStandAlone, markLines } from '../bag-edit-lines.js';
+import { setTheirPurse } from '../companion-purse.js';
 import { TOLD, createWalletCommands } from './wallet.js';
 
 const NEW = 'new:';
@@ -92,14 +93,15 @@ export function createBagEditCommands(env) {
             for (const row of edit.caps) setCap(ctx, inv, row.place, row.value);
             for (const row of edit.bases) setBase(ctx, inv, row.place, row.on);
             const purse = edit.purse ? setPurse(ctx, { amount: edit.purse.amount, ...(edit.purse.starting ? { starting: true } : {}) }) : null;
+            const theirs = edit.purses.map(row => setTheirPurse(ctx, row.person, row.amount));
             const changed = edit.categories.add.length + edit.categories.rename.length + edit.categories.set.length
                 + edit.containers.add.length + edit.containers.rename.length + edit.containers.remove.length + edit.moves.length
                 + edit.table.add.length + edit.table.edit.length + edit.table.delete.length + edit.takeBack.length
                 + edit.carriers.set.length + edit.limits.length + edit.caps.length + edit.bases.length;
-            if (purse && !changed) return purse;
+            if (purse && !changed && !theirs.length) return purse;
             return {
-                summary: [changed ? 'You reorganise the Bag.' : 'Nothing in the Bag changes.', purse?.summary].filter(Boolean).join(' '),
-                data: { edit: true, changed, told: [TOLD.editKit, purse?.data.told].filter(Boolean).join(' '), ...(purse ? { from: purse.data.from, to: purse.data.to } : {}) },
+                summary: [changed ? 'You reorganise the Bag.' : theirs.length ? '' : 'Nothing in the Bag changes.', purse?.summary, ...theirs].filter(Boolean).join(' '),
+                data: { edit: true, changed, told: [TOLD.editKit, purse?.data.told ?? (theirs.length ? TOLD.editPurse : '')].filter(Boolean).join(' '), ...(purse ? { from: purse.data.from, to: purse.data.to } : {}) },
                 narrate: true,
             };
         },

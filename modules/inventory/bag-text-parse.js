@@ -39,7 +39,7 @@ function declared(lines, ctx, known, isMount, fail) {
 }
 
 /**
- * `text` → `{ groups, items, errors, carriers, limits, caps, bases, purse }`. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
+ * `text` → `{ groups, items, errors, carriers, limits, caps, bases, purse, purses }`. `purses`: Map companion's ID → theirs, the same way. `purse`: the purse line (H25, "Purse: 4 s") as `{ line, text }`, or
  * null when none is written; a second one is an error. A group: `{ line, root, owner, chain, carrier, path, key, number, items }`
  * (`chain` its carriers' keys from the outermost, `carrier` the innermost or null). An item: `{ line, name, qty, note, rarity, weight, root, owner,
  * carrier, path, key }` (rarity: the one its name ends with, or null; weight: the one written, or null). `carriers`: Map key → `{ key, name, plain (the name as stored: "Equipment (2)" is Equipment), owner, root, parent, line, carry, explicit, kind, info? }` (`info`: a story mount's `{ desc, age }`). `limits`: Map owner →
@@ -72,9 +72,17 @@ export function parseBagText(text, ctx = {}) {
   let group = null;
   let broken = false;
   let purse = null;
+  const purses = new Map();
   lines.forEach((line, index) => {
     if (line.kind === 'blank') return;
     if (line.kind === 'purse') {
+      // (under a companion's header it is theirs)
+      const whose = group?.root.kind === 'keep' ? group.root.person : null;
+      if (whose) {
+        if (purses.has(whose.id)) fail(index, `Purse: ${whose.name}'s purse is on line ${purses.get(whose.id).line} already.`);
+        else purses.set(whose.id, { line: index + 1, text: line.text });
+        return;
+      }
       if (purse) fail(index, `Purse: the purse is on line ${purse.line} already.`);
       else purse = { line: index + 1, text: line.text };
       return;
@@ -131,5 +139,5 @@ export function parseBagText(text, ctx = {}) {
     items.push(item);
   });
   markMounts({ carriers, groups }, find, fail);
-  return { groups, items, errors: errors.sort((a, b) => a.line - b.line), carriers, limits, caps, bases, purse };
+  return { groups, items, errors: errors.sort((a, b) => a.line - b.line), carriers, limits, caps, bases, purse, purses };
 }

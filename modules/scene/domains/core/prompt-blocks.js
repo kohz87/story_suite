@@ -17,7 +17,7 @@ export const CORE_PROMPT_BLOCKS = Object.freeze([
     block('scene.item.supply', 'Item line: supplies run down', 'format',
         '. Supplies run down: add kind: supply for food, bandages, herbs, oil, torches, fodder and the like (a potion or draught that heals stays a consumable). Anything used up counts by its pieces: qty is how many flasks, loaves, arrows or potions, one used is one less, and a note may say what one gives (qty: 4 | note: 2 feedings each); only what has no pieces (grain) keeps a note of what is left. Write the change when days pass or the party eats, camps, treats wounds or burns light.'),
     block('scene.coin.line', 'Coin line', 'format',
-        '+ coin 30 | from: who (- coin 5 | to: who when paid; whenever {{user}} is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it). Pay each find once, in one reply only.'),
+        '+ coin 30 | from: who (- coin 5 | to: who when paid; whenever {{user}} is paid or pays in the story, even a few coins, write the coin line, with the amount as the story says it; | purse: Name if a companion\'s own). Pay each find once, in one reply only.'),
     block('scene.place.line', 'Place line', 'format',
         '~ place Name | kind: settlement|wild|dungeon|… | region: wider area | about: what it is, what to do or find there, one short line | at: 12 km north of the nearest known town as travelled, in town 300 m east of Spot (these four only if new to the map) | with: who came (the rest stay). A spot in a town is Town / Spot, own kind (building, room, yard…), never settlement'),
     block('scene.present.line', 'Present line', 'format',

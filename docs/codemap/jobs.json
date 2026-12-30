@@ -1,4 +1,6 @@
 {
+  "modules/inventory/companion-purse.js": "A companion's own purse: coins handed over or back, what they earn or spend alone, and the reader's correction in the Bag's Edit.",
+  "tests/modules/inventory/companion-purse.test.js": "Tests on the real host a companion's purse: coins handed over and back, their own earnings, the Edit's line, the Bag's row, an older reply and replay.",
   "modules/atlas/atlas/open-road.js": "Tells whether a road goes straight between two places with no town or outpost beside it, and the words the narrator is given for it.",
   "core/runtime-parts/bag-rows.js": "The reader's own things as short rows with where each lies, for the tracking model's look at things a reply moved.",
   "modules/assist/tracker-parts/moves.js": "What the tracking model is asked about things already owned when a reply wrote no item line, and which of its item lines may run.",

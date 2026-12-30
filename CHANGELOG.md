@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Bag: each companion has their own purse, shown first in their Equipment, above their keepsakes. Coins you give them go in, coins they give you come out, and you can set it in the Bag's Edit.
 - Bag: things picked up and loaded straight onto a cart or mount no longer take along the same thing you carry.
 - Tracking model: when a reply writes no item line, it now notes which of your things were moved, loaded or used up. It never adds new items or coins.
 - Travel: the narrator is told when a road goes straight to the next place, with no town or outpost on the way.

@@ -386,4 +386,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 30 Dec) what a gain picks up at a place and loads on a mount, a cart or a companion's bag stays apart from the same thing you carry (inventory/story-parts/item-place.js).
     // Static: an older reply's load takes the carried ones along.
     loadApart: () => false,
+    // (owner, 30 Dec) coins handed to or taken from someone travelling with you move in their own purse too, and `+ coin 5 | purse: Kel` is Kel's alone (inventory/companion-purse.js).
+    // Static: an older reply's coin line is your purse's only.
+    theirPurse: () => false,
 });

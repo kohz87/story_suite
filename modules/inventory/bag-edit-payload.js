@@ -9,6 +9,7 @@
 //   value }] and caps: [{ place, value }] (value null: back to the default); bases: [{ place, on }] ("My base" marked or unmarked); a move may name `owner` (a carrier loose with a companion) and a
 //   `container` at a place; a move to `carried` may name a story `mount` (its row key): loaded on it.
 //   (H25) purse: { amount, starting? }   (the purse line: wallet.set for the reader in the same Save; `starting` before the story began)
+//   purses: [{ person, amount }]   (a companion's own purse, by their ID)
 // A `ref` names a thing this Save makes; anywhere an ID is taken, `new:<ref>` means that thing. Lists are kept in the order given. Refusals are ctx.fail.
 
 import { parseTable } from './bag-table-payload.js';
@@ -82,5 +83,6 @@ export function parseBagEdit(ctx, payload) {
         takeBack: list(ctx, edit.takeBack, 'takeBack').map(row => takeBackArg(ctx, row)),
         ...parseCarriers(ctx, edit, list),
         purse: purseArg(ctx, edit.purse),
+        purses: list(ctx, edit.purses, 'purses').map(row => ({ person: text(ctx, record(ctx, row, 'A purse').person, 'Whose purse'), amount: row.amount })),
     };
 }

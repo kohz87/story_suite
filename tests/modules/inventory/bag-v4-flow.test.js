@@ -59,7 +59,7 @@ test('a typical text edit is one Save: a carrier for a companion with its load, 
   assert.equal(loads[1].load, 12 + 1, 'the arrows and the pony');
   await same(t, host, 'saved');
   const again = bagText(host.sdk.query('inventory.bagEdit', { people: [{ id: SAI.id, name: SAI.name }] }), { reader: 'Rav' }).text;
-  assert.match(again, /\[Inventory > Sai \| 35\]\n\n\[Inventory > Sai > Equipment\]\n\n\[Inventory > Sai > Grey pony \| 30\]\nArrows \| 12 \|/);
+  assert.match(again, /\[Inventory > Sai \| 35\]\n\n\[Inventory > Sai > Equipment\]\nPurse: 0 gold\n\n\[Inventory > Sai > Grey pony \| 30\]\nArrows \| 12 \|/);
   assert.match(again, /\[Place > Stray Oar\]\nBread \| 3 \|/);
 });
 

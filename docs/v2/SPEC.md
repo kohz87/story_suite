@@ -1054,6 +1054,7 @@ Rule mark `bagMoves`: on a reply that carries it, `- item … | to:` a bag the p
 Rule mark `repeatRest`: on a story reply that carries it, a repeated praise, gift, flirting or threat within the anti-lever window counts the strength's factor of its trust and affection, and a fifth from the place it used to give nothing, kept as part-points; with `dayRest` the smaller part counts; from someone of low trust a worn praise or gift still gives nothing (people/meters/npc-meters-gate-parts/approach.js).
 Rule mark `moodWords`: the mood word a reply stores is shaken, pleased or thrilled where an older one stores frightened, proud or triumphant.
 Rule mark `loadApart`: what a gain picks up at a place and loads on a mount, a cart or a companion's bag stays a pile apart from the same thing the reader carries; an older reply's load takes the carried ones along.
+Rule mark `theirPurse`: `- coin … | to: Name` and `+ coin … | from: Name` with someone travelling with the reader move the same coins in that person's own purse (`wallets[<their id>]`, never below 0), and `+/- coin … | purse: Name` is theirs alone; an older reply's coin lines are the reader's purse only.
 Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory

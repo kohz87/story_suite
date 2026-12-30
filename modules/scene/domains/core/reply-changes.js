@@ -99,12 +99,16 @@ function itemLines(receipts, state) {
 
 function coinLines(receipts) {
   let total = 0;
+  const theirs = [];
   for (const receipt of receipts.filter(item => item.type === COIN)) {
     const amount = receipt.data?.amount;
+    // (a companion's own purse: its line; and coins that are theirs alone are none of yours)
+    if (text(receipt.data?.purse?.said)) theirs.push({ glyph: 'coin', line: text(receipt.data.purse.said), detail: null, applied: true });
+    if (receipt.data?.purse && receipt.data.owner !== 'party') continue;
     // `wallet.receive` says "receives"; a payment says "pays" (the money guard reads it the same way).
     if (Number.isSafeInteger(amount)) total += / receives /u.test(text(receipt.summary)) ? amount : -amount;
   }
-  return total === 0 ? [] : [{ glyph: 'coin', line: `${total > 0 ? '+' : '−'}${Math.abs(total)}`, detail: null, applied: true }];
+  return [...(total === 0 ? [] : [{ glyph: 'coin', line: `${total > 0 ? '+' : '−'}${Math.abs(total)}`, detail: null, applied: true }]), ...theirs];
 }
 
 function sceneLines(receipts) {

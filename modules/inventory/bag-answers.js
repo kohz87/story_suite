@@ -62,7 +62,7 @@ export function bagEditAnswer(state, args, env, tools = null) {
         ...(Object.keys(gone.defs).length ? { gone } : {}),
         ...(rooms.length ? { skillRooms: rooms } : {}),
         ...(mounts.length ? { storyMounts: mounts } : {}),
-        people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id) })),
+        people: model.people.map(person => ({ ...person, keepsakes: keepsakesOf(state, person.id), purse: inv?.wallets?.[person.id]?.[WALLET_KEY] ?? 0 })),
         limits: copy(inv?.limits), caps: copy(inv?.caps), ...(Array.isArray(inv?.bases) ? { bases: [...inv.bases] } : {}), here: String(state?.domains?.scene?.place?.name ?? ''),
         loadLimit: loadLimitOf(settingsOf(env).loadLimit),
         mounts: sceneMounts(readerLoad(state, tools, env)).map(({ name, carry }) => ({ name, carry })),

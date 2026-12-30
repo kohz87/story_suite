@@ -56,7 +56,7 @@ function carrierNames(items, isCarrier, parentOf, travellers = new Set()) {
 }
 
 /**
- * `model` (`{ items, people, limits?, caps?, bases?, purse?, currency? }`; items with `owner`, `carrier`, `ownPath`; people `[{ id, name, keepsakes }]`) → `{ text,
+ * `model` (`{ items, people, limits?, caps?, bases?, purse?, currency? }`; items with `owner`, `carrier`, `ownPath`; people `[{ id, name, keepsakes, purse? }]`) → `{ text,
  * refs }`. `refs[n]` is what line n + 1 shows: `{ stack }` (an item; with `pile`, `[{ stack }]`, when alike pieces of gear are one line), `{ keep: { person, name } }` (a keepsake), `{ carrier: stack }` (the
  * header that makes a carrier), `{ mount: name }` (a story mount's header) or null (the purse line too: H25, first when `purse` is a
  * number). `reader` names your Equipment group (You when there is none, or when a traveller has that name). With story mounts the answer
@@ -111,11 +111,13 @@ export function bagText(model, { reader = '' } = {}) {
   const wornHere = item => item.worn !== null && item.worn !== BAG_PLACE;
   // One person's groups: their Inventory (the loose things, by category; its number their limit), their Equipment (what they wear or wield, a
   // companion's keepsakes), then the bags and mounts they have: bags first, then what is worn in a gear slot of its own and mounts.
-  const person = (owned, levels, limit, keepsakes, lookup) => {
+  const person = (owned, levels, limit, keepsakes, lookup, purse = null) => {
     const here = owned.filter(item => top(item) && !item.mount);
     const bag = item => isCarrier(item) && item.carrier.kind === 'bag' && !wornHere(item);
     loose(levels.inventory, here.filter(item => !wornHere(item)), { number: limit, always: true, reserve: EQUIPMENT });
     header(levels.equipment, null);
+    // (a companion's own purse, above what they wear and keep)
+    if (Number.isFinite(purse)) { lines.push(`Purse: ${purseWords(purse, model.currency)}`); refs.push(null); }
     rows([...here.filter(item => wornHere(item) && !isCarrier(item)).map(item => ({ ...row(item), path: [] })), ...keepsakes]);
     for (const box of [...here.filter(bag), ...here.filter(item => isCarrier(item) && !bag(item))]) carrier(levels.inventory, box);
     storyMounts(levels.inventory, lookup);
@@ -124,7 +126,7 @@ export function bagText(model, { reader = '' } = {}) {
   person(mine, levelsOf({ kind: 'carried' }, { kind: 'worn' }), model?.limits?.party ?? null, [], withOwner('party'));
   for (const who of people) {
     const keepsakes = (who.keepsakes ?? []).map(entry => ({ name: plain(entry.name), qty: 1, note: plain(entry.description ?? ''), ref: { keep: { person: who.id, name: entry.name } } }));
-    person(items.filter(item => item.owner === who.id && item.place === null), levelsOf({ kind: 'keep', person: who, inventory: true }, { kind: 'keep', person: who }), model?.limits?.[who.id] ?? PERSON_BASE, keepsakes, withOwner(who.id));
+    person(items.filter(item => item.owner === who.id && item.place === null), levelsOf({ kind: 'keep', person: who, inventory: true }, { kind: 'keep', person: who }), model?.limits?.[who.id] ?? PERSON_BASE, keepsakes, withOwner(who.id), who.purse);
   }
   const bases = new Set((model?.bases ?? []).map(low));
   const stabled = mounts.map(mount => mount.place).filter(place => place !== null);

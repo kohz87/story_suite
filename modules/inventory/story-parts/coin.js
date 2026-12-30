@@ -4,6 +4,7 @@ import { labelOf } from '../../scene/domains/common.js';
 import { cleanName, trimText } from '../../scene/names.js';
 import { countedMoney, coinValue, parseAmount } from '../money.js';
 import { currencyIn, receive, pay } from '../stacks.js';
+import { handedCoins, theirCoins } from '../companion-purse.js';
 import { lineQty, storyCoin } from '../lines.js';
 
 // `+ item Marks | qty: 44`, `- item mark`: the party's wallet, as `+ coin 44` / `- coin 1` would.
@@ -18,11 +19,16 @@ export function itemAsCoin(ctx, line, env, currency) {
     const counted = countedMoney(cleanName(line?.name), currency);
     const amount = counted ? count * counted.count * counted.value : count * Math.max(1, coinValue(cleanName(line?.name), currency));
     if (!Number.isSafeInteger(amount)) ctx.fail('INVALID', 'That amount is too large.');
+    return coinsMoved(ctx, line, env, amount);
+}
+
+// The amount in or out of your purse, and of a companion's when the coins are theirs or pass between you (companion-purse.js).
+function coinsMoved(ctx, line, env, amount) {
+    const theirs = theirCoins(ctx, line, amount);
+    if (theirs) return theirs;
     const who = labelOf(line, line.op === '+' ? 'from' : 'to');
     const note = who ? `${line.op === '+' ? 'from' : 'to'} ${trimText(who, 80)}` : '';
-    return line.op === '+'
-        ? receiveStory(ctx, env, { owner: 'party', amount, note })
-        : payStory(ctx, env, { owner: 'party', amount, note });
+    return handedCoins(ctx, line, amount, (line.op === '+' ? receiveStory : payStory)(ctx, env, { owner: 'party', amount, note }));
 }
 
 // A story line's money, counted for the reply (storyCoin); `vouched` for a module's payout
@@ -37,7 +43,7 @@ function payStory(ctx, env, { owner, amount, note }) {
     return pay(ctx, env, { owner, amount, note });
 }
 
-/** `+ coin 30 | from: who`, `- coin 5 | to: who`: the party's wallet; only the number counts. */
+/** `+ coin 30 | from: who`, `- coin 5 | to: who`: the party's wallet (and a companion's, companion-purse.js); only the number counts. */
 export function captureCoin(ctx, line, env) {
     const written = labelOf(line, 'amount') ?? String(line?.name ?? '');
     if (line?.op !== '+' && line?.op !== '-') {
@@ -46,9 +52,5 @@ export function captureCoin(ctx, line, env) {
     // With coins, "3 silver" is read in the smallest unit here, before it is counted for the reply.
     const parsed = parseAmount(written, currencyIn(ctx));
     if (parsed.error) ctx.fail('INVALID', parsed.error);
-    const who = labelOf(line, line.op === '+' ? 'from' : 'to');
-    const note = who ? `${line.op === '+' ? 'from' : 'to'} ${trimText(who, 80)}` : '';
-    return line.op === '+'
-        ? receiveStory(ctx, env, { owner: 'party', amount: parsed.amount, note })
-        : payStory(ctx, env, { owner: 'party', amount: parsed.amount, note });
+    return coinsMoved(ctx, line, env, parsed.amount);
 }
