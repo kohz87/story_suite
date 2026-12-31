@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Map: directions like "south-southwest" are understood, in the story and in a place's Edit; before, a place told that way stayed where the map had guessed it.
 - Tracking model: it now sees what lies on a cart or mount left standing in the town you are in; before, goods sold or used off a parked cart could stay in the Bag.
 - Bag: when the story remakes a thing (a bow rebuilt around steel, shards joined into a ring), its description can change with it, and the tracking model is told to give it its new name.
 - Tracking model: with a very full Bag it now sees everything you own; before, things late in the list were not shown to it, so what you used up or melted down could stay in the Bag.

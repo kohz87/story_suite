@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- Sixteen ways (31 Dec, owner's chat: a camp "24 km south-southwest of Auvoth" stayed at its guess): `told-words.js` reads the eight ways between. Rule mark `fineWays` for landmark and route lines, payload flag `fine` for `atlas.visit`; the reader's Edit always reads them.
 - Tracking model, parked carts (31 Dec, owner's chat): `bagRowsOf` listed a load only while its mount was "with the party", so meat and game sold off a dray standing in the yard got no `- item` line. A mount or cart in the scene's town (or the one the reply set out from) now counts as a place there does; one stowed in a bag counts as with the party. Prompt only: no rule mark.
 - Things remade (31 Dec, owner's chat: a warbow rebuilt around a steel core and a ward-plate grown into a ring kept their old names and descriptions). Rule mark `descNew`: `~ item … | desc:` writes a story item's description anew. `things.js` tells the tracking model to rename and describe a remade thing; before, it was only told to keep listed names.
 - Tracking model, full Bag (30 Dec, owner's chat): `things.js` cut its list at 9,000 characters; a Bag of 114 rows showed 75, so quarrels and pig iron melted down got no `- item` line. Now 20,000 characters (owner); a longer list shortens every note (140, 60, then none) before a row is left out.

@@ -91,3 +91,19 @@ test('a guessed spot is inside its town, is asked about, and is put where the la
     assert.doesNotMatch(tail(host), /only guesses/);
     live(host, 'landmark');
 });
+
+test('a way between two of the eight is read, in words or letters; an older reply\'s is not', async t => {
+    const host = await begin(t);
+    await go(host, '~ place Willow-Copse | kind: wild | at: 10 km south-southwest of Bluewatch Village');
+    assert.deepEqual(step(host, TOWN, 'Willow-Copse'), [-3.1, -7.6]);
+    assert.equal(on(host, 'Willow-Copse').guessed, undefined);
+    await go(host, '+ landmark Pine Cairn | at: 10 km ENE of Bluewatch Village');
+    const [east, north] = step(host, TOWN, 'Pine Cairn');
+    assert.ok(east > 2 * north && north > 0, `${east}, ${north}`);
+    live(host, 'fine ways');
+    unmarked(host, 'fineWays');
+    await go(host, '+ landmark Heron Cairn | at: 10 miles south south west of Bluewatch Village');
+    assert.equal(on(host, 'Heron Cairn')?.told, undefined);
+    assert.notEqual(on(host, 'Heron Cairn')?.guessed, false);
+    live(host, 'older');
+});

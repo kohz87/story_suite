@@ -9,9 +9,9 @@ import { packPlace, packWorld, worldOf } from '../world.js';
 import { packRegions, regionReader } from '../region-key.js';
 import { MAX_PLACES } from './limits.js';
 import { ensurePlace } from './places.js';
-import { asText, queryOf } from './shared-helpers.js';
+import { asText, isFineWay, queryOf } from './shared-helpers.js';
 import { MAX_TOLD, tellPlace } from './told-place.js';
-import { inOpen, wrongRegions } from '../spot-region.js';
+import { inMetric } from './told-distance.js';import { inOpen, wrongRegions } from '../spot-region.js';
 
 /** `atlas.visit { name, kind?, region?, about?, at? }`: the story is at this place (`at`: where a new one lies, "12 km north of Place"). */
 export function visit(ctx, payload = {}) {
@@ -36,7 +36,8 @@ export function visit(ctx, payload = {}) {
     const from = near && atlas.here !== place.id ? atlas.here : undefined;
     // `at`, for a place with no point and no pack's: one outside any town is put there before the guess is made; one in a town gets its parent and
     // region first, then the told point in place of the guess. Words that cannot be used leave the guess, without a word (told-place.js).
-    const told = !location.spot && typeof payload.at === 'string' && place.x === undefined && !packPlace(pack, place.name) ? payload.at : '';
+    // `fine` (31 Dec): a way between two of the eight ("south-southwest") is read; a visit recorded without it passed such words over.
+    const told = !location.spot && typeof payload.at === 'string' && (payload.fine === true || !isFineWay(inMetric(payload.at))) && place.x === undefined && !packPlace(pack, place.name) ? payload.at : '';
     const world = told ? worldOf(atlas, pack) : null;
     // `open` (29 Dec): a spot named under its region ("Saltreach / Reed-Weir Crossing") is in no town, so it may lie 95 km from the last one; a visit recorded without it keeps the 20 km.
     const open = Boolean(told) && payload.open === true && !place.parent && inOpen(world, place, queryOf(ctx));

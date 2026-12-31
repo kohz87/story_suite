@@ -3,8 +3,12 @@
 
 import { toldDistance } from './told-distance.js';
 
-// The eight ways as (east, north) steps; their words, hyphen and space forms and letters.
-const STEPS = { n: [0, 1], ne: [1, 1], e: [1, 0], se: [1, -1], s: [0, -1], sw: [-1, -1], w: [-1, 0], nw: [-1, 1] };
+// The eight ways and the eight between them ("south-southwest") as (east, north) steps; their words, hyphen and space forms and letters.
+const HALF = Math.tan(Math.PI / 8);
+const STEPS = {
+    n: [0, 1], ne: [1, 1], e: [1, 0], se: [1, -1], s: [0, -1], sw: [-1, -1], w: [-1, 0], nw: [-1, 1],
+    nne: [HALF, 1], ene: [1, HALF], ese: [1, -HALF], sse: [HALF, -1], ssw: [-HALF, -1], wsw: [-1, -HALF], wnw: [-1, HALF], nnw: [-HALF, 1],
+};
 const NAMES = { north: 'n', south: 's', east: 'e', west: 'w' };
 
 /** The most km the story can tell a new place away (more is a slip: the place stays unplaced, as with a way the code cannot read). */
@@ -14,8 +18,8 @@ export const MAX_TOLD_KM = 5000;
 export function wayOf(text) {
     const words = String(text ?? '').toLowerCase().replace(/^\s*(?:to\s+the\s+|the\s+)/, '').replace(/[-\s]+/g, ' ').trim();
     if (STEPS[words.replace(/ /g, '')]) return words.replace(/ /g, '');
-    const parts = words.replace(/^(north|south)(east|west)$/, '$1 $2').split(' ');
-    if (parts.length > 2 || !parts.every(part => NAMES[part])) return null;
+    const parts = words.replace(/\b(north|south)(east|west)$/, '$1 $2').split(' ');
+    if (parts.length > 3 || !parts.every(part => NAMES[part])) return null;
     const key = parts.map(part => NAMES[part]).join('');
     return STEPS[key] ? key : null;
 }

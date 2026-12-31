@@ -214,7 +214,7 @@ export function beforeGenerate(view) {
         || (atlas.here !== undefined && known.id !== atlas.here);
     if (!fresh) return commands.length ? { commands } : undefined;
     // (`near`: a new place with no parent goes beside where the story just was before the middle of its region; parent-parts/settle.js)
-    const payload = { name: scene.name.trim(), parents: true, near: true, exact: true };
+    const payload = { name: scene.name.trim(), parents: true, near: true, exact: true, fine: true };
     if (scene.kind) payload.kind = scene.kind;
     if (scene.region) payload.region = scene.region;
     if (about) payload.about = about;

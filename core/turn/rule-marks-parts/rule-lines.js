@@ -408,4 +408,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 31 Dec: "didn't update description also") `~ item … | desc:` writes a story item's description anew, for a thing the reply remade (inventory/story-parts/item.js describe).
     // Static: an older reply's line leaves the first one standing.
     descNew: () => false,
+    // (31 Dec, owner's chat) a landmark's or a route's way between two of the eight ("24 km south-southwest of Auvoth") is read (atlas/capture-parts/told-words.js).
+    // Static: an older reply's line with one was passed over.
+    fineWays: () => false,
 });

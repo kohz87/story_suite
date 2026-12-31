@@ -11,7 +11,7 @@ import { ensurePlace } from './places.js';
 import { inMetric } from './told-distance.js';
 import { MAX_TOLD, tellPlace } from './told-place.js';
 import { placeTold, routeKm, toldAt, wayOf } from './told-point.js';
-import { asText, queryOf } from './shared-helpers.js';
+import { asText, isFineWay, queryOf } from './shared-helpers.js';
 
 const ARROW = /\s*(?:→|⟶|➔|->|=>)\s*/u;
 const AMOUNT = /^(\d+(?:\.\d+)?)\s*(h|hrs?|hours?|d|days?)?$/i;
@@ -105,6 +105,9 @@ export function routeTimeText(route) {
     return parts.join(' ');
 }
 
+// Whether the reply's rules read `text`'s way: one between two of the eight ("south-southwest") only with the mark `fineWays`.
+const fineOr = (ctx, text) => Boolean(ctx.carrier?.rules?.includes('fineWays')) || !isFineWay(text);
+
 function lineText(line) {
     const labels = Object.entries(line?.labels ?? {}).map(([label, value]) => ` | ${label}: ${value}`).join('');
     return `${line?.op ?? ''} ${line?.kind ?? ''} ${line?.name ?? ''}${line?.text ? ` — ${line.text}` : ''}${labels}`.trim();
@@ -177,7 +180,7 @@ export function applyRouteLine(ctx, line) {
     const what = route.kind || 'route';
     // `way: north`: where the second place lies from the first; it puts a new place (no point the code vouches for) on the map from the
     // other (told-point.js), `km:` or the route's time giving how far.
-    const way = wayOf(line?.labels?.way);
+    const way = fineOr(ctx, line?.labels?.way) ? wayOf(line?.labels?.way) : null;
     const era = mapSettings(typeof ctx.settings === 'function' ? ctx.settings()?.map : undefined).era;
     // (the time as the line says it: a part day kept as clock hours would be walked as road hours)
     const told = readTime(line?.labels);
@@ -205,7 +208,8 @@ export function applyLandmarkLine(ctx, line) {
     const location = parseLocation(line?.name);
     const name = cleanName(location.name);
     if (!keyOf(name)) return ctx.fail('INVALID', `"${lineText(line)}" names no place.`);
-    const labels = line?.labels ?? {};
+    const { at: where, ...rest } = line?.labels ?? {};
+    const labels = where === undefined || fineOr(ctx, inMetric(where)) ? line?.labels ?? {} : rest;
     const atlas = ctx.draft('atlas');
     const pack = packWorldFor(ctx, line);
     const known = onMap(atlas, pack, name);

@@ -25,9 +25,9 @@ const opts = { pack: PACK };
 const place = (state, name) => Object.values(state.domains.atlas.places).find(entry => entry.name === name);
 const where = (state, here, said) => part.context.tail({ state: at(state, here), query: (name, args) => queryFor(PACK)(at(state, here), name, args), settings: () => ({}), chat: { length: 3, lastUser: said, lastReply: '' } }).optional;
 
-test('the way words: eight directions in words, joined or hyphened, and letters; anything else is no way', () => {
+test('the way words: sixteen directions in words, joined or hyphened, and letters; anything else is no way', () => {
     assert.deepEqual(['north', 'North-East', 'northeast', 'north east', 'to the south-west', 'NW', 'e'].map(wayOf), ['n', 'ne', 'ne', 'ne', 'sw', 'nw', 'e']);
-    assert.deepEqual(['up', 'north-north-east', 'northsouth', '', undefined].map(wayOf), [null, null, null, null, null]);
+    assert.deepEqual(['up', 'north-north-east', 'northsouth', '', undefined].map(wayOf), [null, 'nne', null, null, null]);
     assert.deepEqual(toldAt('12 km north-east of Bluewatch Village'), { km: 12, way: 'ne', of: 'Bluewatch Village' });
     assert.equal(toldAt('12, 40'), null);
     assert.equal(toldAt('a day north of Bluewatch'), null);

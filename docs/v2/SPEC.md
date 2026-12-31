@@ -1063,6 +1063,8 @@ Rule mark `lateStart`: for the lines another model writes after the reply, the s
 Rule mark `mapTells`: a `+ landmark … | at:` line gives a guessed spot told farther than a town reaches a point of its own, and a landmark line the tracking model wrote only places what the map does not know or has guessed; an older reply's landmark line keeps its reading.
 
 Rule mark `descNew`: `~ item X | desc: …` replaces the description of an item the story made (a pack item keeps its own); an older reply's line leaves the first one standing.
+
+Rule mark `fineWays`: a way between two of the eight (`at: 24 km south-southwest of Auvoth`, a route's `way: NNE`) is read on landmark and route lines; an older reply's line with one was passed over. A place line's goes by the `fine` flag of its `atlas.visit`.
 Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory
