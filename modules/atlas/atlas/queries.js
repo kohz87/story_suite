@@ -15,6 +15,7 @@ import { atlasView, mapProps } from './map.js';
 import { scenePlace } from './note.js';
 import { parentOf, placeLine, tidyPlaces } from './parent.js';
 import { bankRoadName } from './bank-road.js';
+import { roadStop } from './road-stop.js';
 import { regionFor, wrongRegions } from './spot-region.js';
 import { travelTime } from './travel.js';
 import { scaledMap } from './where.js';
@@ -221,6 +222,10 @@ export function beforeGenerate(view) {
     if (regions) payload.regions = true;
     // (where a place with no point yet lies; it goes with a visit sent for another reason and never causes one)
     if (scene.at && !parseLocation(scene.name).spot && (worldOf(atlas, packWorld(view.query ?? null)).find(name)?.x ?? null) === null) Object.assign(payload, { at: scene.at, open: true });
+    // (31 Dec: a new stop while a trip is on is guessed on its road; the visit uses it only when nothing tells better)
+    const road = tripsOn(view) && !parseLocation(scene.name).spot && !(known && known.x !== undefined)
+        ? roadStop(atlas, worldOf(atlas, packWorld(view.query ?? null)), { now: view.state.domains.director?.time?.minutes, here: scene.name, last: atlas.here }) : null;
+    if (road) payload.road = road;
     return { commands: [...commands, { type: 'atlas.visit', payload }] };
 }
 

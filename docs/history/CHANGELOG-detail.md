@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- Stops on the road (owner, 31 Dec: "yes, build it and put it live"): `road-stop.js` guesses a new stop's point on the trip's leg by story time, at least 3 km past the last stop near the line; leading street legs take no time. Sent as the `road` of `atlas.visit` and used by `settlePlace` before the previous place; still a guess (`auto`), so a told distance moves it. An older visit has no `road`.
 - Sixteen ways (31 Dec, owner's chat: a camp "24 km south-southwest of Auvoth" stayed at its guess): `told-words.js` reads the eight ways between. Rule mark `fineWays` for landmark and route lines, payload flag `fine` for `atlas.visit`; the reader's Edit always reads them.
 - Tracking model, parked carts (31 Dec, owner's chat): `bagRowsOf` listed a load only while its mount was "with the party", so meat and game sold off a dray standing in the yard got no `- item` line. A mount or cart in the scene's town (or the one the reply set out from) now counts as a place there does; one stowed in a bag counts as with the party. Prompt only: no rule mark.
 - Things remade (31 Dec, owner's chat: a warbow rebuilt around a steel core and a ward-plate grown into a ring kept their old names and descriptions). Rule mark `descNew`: `~ item … | desc:` writes a story item's description anew. `things.js` tells the tracking model to rename and describe a remade thing; before, it was only told to keep listed names.

@@ -73,9 +73,10 @@ function looseSpot(atlas, world, place, near = null, from = undefined) {
  * it gives are marked `auto` (a pack's win over them, a reader's edit clears the mark). Leaves a pack place and a place that has
  * coordinates as it is. `canMake`: whether the atlas has room for one more place. `near`: a region key (region-key.js) when the visit
  * asks for the previous place first (looseSpot); `from`: the id of the place the story went to last (atlas.here). `exact` (30 Dec): a spot in a town is guessed a few
- * hundred metres from its middle; `open`: the name's first part is only a region, so no town is made for it. Returns whether anything changed.
+ * hundred metres from its middle; `open`: the name's first part is only a region, so no town is made for it.
+ * `road` (31 Dec): the point on the trip's road for a stop in no town (road-stop.js), taken before the previous place. Returns whether anything changed.
  */
-export function settlePlace(atlas, ctx, pack, place, { ensure, canMake = true, seen = new Set(), world: given, near = null, from = undefined, exact = false, open = false } = {}) {
+export function settlePlace(atlas, ctx, pack, place, { ensure, canMake = true, seen = new Set(), world: given, near = null, from = undefined, exact = false, open = false, road = null } = {}) {
     if (!place || place.x !== undefined || packPlace(pack, place.name) || seen.has(place.id)) return false;
     seen.add(place.id);
     const world = given ?? worldOf(atlas, pack);
@@ -100,7 +101,7 @@ export function settlePlace(atlas, ctx, pack, place, { ensure, canMake = true, s
         place.rev = revOf(ctx);
         return true;
     }
-    const spot = looseSpot(atlas, world, place, near, from);
+    const spot = pointOf(road) ?? looseSpot(atlas, world, place, near, from);
     if (!spot) return false;
     Object.assign(place, spot, { auto: true });
     place.rev = revOf(ctx);

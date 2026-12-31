@@ -46,7 +46,7 @@ export function visit(ctx, payload = {}) {
     const inTown = told && !open && Boolean(place.parent || parentOf(place.name, { find: ref => { const found = world.find(ref); return found?.id === place.id ? null : found; } }));
     const put = told && !inTown && !tellPlace(ctx, atlas, pack, place, told, { open, road: exact });
     const loose = open || (exact && !place.parent && place.x === undefined && !packPlace(pack, place.name) && inOpen(world ?? worldOf(atlas, pack), place, queryOf(ctx)));
-    const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES, near, from, exact, open: exact && loose });
+    const settled = payload.parents === true && settlePlace(atlas, ctx, pack, place, { ensure: ensurePlace, canMake: Object.keys(atlas.places).length < MAX_PLACES, near, from, exact, open: exact && loose, road: isRecord(payload.road) ? payload.road : null });
     if (inTown && place.parent && place.x !== undefined) tellPlace(ctx, atlas, pack, place, told, { road: exact });
     if (near) atlas.here = place.id;
     // `regions` (29 Dec): the places saved under a region they do not lie in are put right; a visit recorded without it leaves them. A place put where its words say has its own looked at too.
