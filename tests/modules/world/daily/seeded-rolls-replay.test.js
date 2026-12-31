@@ -39,12 +39,12 @@ async function play(host) {
     await day(host, 'Last.');
 }
 
-// The seed is drawn per chat; a chat whose draws all missed proves less, so up to five chats are drawn until a fractional roll hit.
+// The seed is drawn per chat; a chat whose draws all missed proves less, so up to twenty chats are drawn until a fractional roll hit.
 async function build() {
     for (let tries = 0; ; tries += 1) {
         const host = await newHost(true, spec, FAST);
         await play(host);
-        if (rolled(host) || tries === 4) return host;
+        if (rolled(host) || tries === 19) return host;
         host.done();
     }
 }
