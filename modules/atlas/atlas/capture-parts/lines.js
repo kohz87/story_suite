@@ -9,6 +9,7 @@ import { lateLandmark, tellGuessed } from './late-landmark.js';
 import { MAX_PLACES, MAX_ROUTES, NEW_PER_REPLY } from './limits.js';
 import { ensurePlace } from './places.js';
 import { inMetric } from './told-distance.js';
+import { sameButThe } from '../the-name.js';
 import { MAX_TOLD, tellPlace } from './told-place.js';
 import { placeTold, routeKm, toldAt, wayOf } from './told-point.js';
 import { asText, isFineWay, queryOf } from './shared-helpers.js';
@@ -113,6 +114,15 @@ function lineText(line) {
     return `${line?.op ?? ''} ${line?.kind ?? ''} ${line?.name ?? ''}${line?.text ? ` — ${line.text}` : ''}${labels}`.trim();
 }
 
+// The map's own name for `name`, a "the" more or less (rule mark `theName`); the scene's place counts, as the map has a new one only at the next message.
+function asKnown(ctx, atlas, pack, name) {
+    if (!ctx.carrier?.rules?.includes('theName') || onMap(atlas, pack, name)) return name;
+    const names = [...Object.values(atlas.places), ...(pack.places ?? []).filter(place => !place.hidden)].map(place => place.name);
+    let here = '';
+    try { here = cleanName(parseLocation(ctx.query('scene.place', {})?.name ?? '').name); } catch { /* no scene to ask */ }
+    return sameButThe(here ? [here, ...names] : names, name);
+}
+
 // The two ends a route line names: `A — B`, `A → B`, or `A | to: B`.
 function routeEnds(line) {
     let from = cleanName(line?.name);
@@ -125,12 +135,13 @@ function routeEnds(line) {
 export function applyRouteLine(ctx, line) {
     const op = line?.op;
     if (!['+', '~', '-'].includes(op)) return ctx.fail('INVALID', `"${lineText(line)}": route lines use +, ~ or -.`);
-    const { from, to } = routeEnds(line);
-    if (!keyOf(from) || !keyOf(to)) return ctx.fail('INVALID', `"${lineText(line)}" needs two places: + route Place — Other Place.`);
-    if (keyOf(from) === keyOf(to)) return ctx.fail('INVALID', `"${lineText(line)}" leads from a place to itself.`);
-    const kind = cleanWord(line?.labels?.kind, { lower: true });
+    const ends = routeEnds(line);
+    if (!keyOf(ends.from) || !keyOf(ends.to)) return ctx.fail('INVALID', `"${lineText(line)}" needs two places: + route Place — Other Place.`);
     const atlas = ctx.draft('atlas');
     const pack = packWorldFor(ctx, line);
+    const [from, to] = [ends.from, ends.to].map(name => asKnown(ctx, atlas, pack, name));
+    if (keyOf(from) === keyOf(to)) return ctx.fail('INVALID', `"${lineText(line)}" leads from a place to itself.`);
+    const kind = cleanWord(line?.labels?.kind, { lower: true });
 
     if (op === '-') {
         const a = findPlace(atlas, from) ?? findPlace(atlas, packPlace(pack, from)?.name);
@@ -161,8 +172,8 @@ export function applyRouteLine(ctx, line) {
         if (created && reply) entry.made = reply;
         return entry;
     };
-    const ends = [from, to].map(name => ensurePlace(atlas, ctx, pack, name, { discovered: false }));
-    const [a, b] = ends.map(end => made(end.place, end.created));
+    const joined = [from, to].map(name => ensurePlace(atlas, ctx, pack, name, { discovered: false }));
+    const [a, b] = joined.map(end => made(end.place, end.created));
     const between = routesBetween(atlas, a.id, b.id);
     let route = (kind ? between.find(entry => entry.kind === kind) : between[0]) ?? null;
     const created = !route;
@@ -206,12 +217,13 @@ export function applyLandmarkLine(ctx, line) {
     if (op === '-') return ctx.fail('REFUSED', `"${lineText(line)}": places stay on the map; the reader can rename them on the Map.`);
     if (!['+', '~'].includes(op)) return ctx.fail('INVALID', `"${lineText(line)}": landmark lines use + or ~.`);
     const location = parseLocation(line?.name);
-    const name = cleanName(location.name);
-    if (!keyOf(name)) return ctx.fail('INVALID', `"${lineText(line)}" names no place.`);
+    const written = cleanName(location.name);
+    if (!keyOf(written)) return ctx.fail('INVALID', `"${lineText(line)}" names no place.`);
     const { at: where, ...rest } = line?.labels ?? {};
     const labels = where === undefined || fineOr(ctx, inMetric(where)) ? line?.labels ?? {} : rest;
     const atlas = ctx.draft('atlas');
     const pack = packWorldFor(ctx, line);
+    const name = asKnown(ctx, atlas, pack, written);
     const known = onMap(atlas, pack, name);
     const reply = replyOf(ctx);
     const full = known ? '' : noRoom(atlas, reply, { places: 1 });

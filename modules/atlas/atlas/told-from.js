@@ -1,8 +1,9 @@
 // A spot told from a ward of its town ("150 m east of Hulkrow") lies where its words say from where that ward is now, so it follows the ward when the
-// reader or a pack moves it; one told from the town itself turns with the reader's north as the others do. Worked out from the saved words each time the world is joined; nothing is stored. Also finds the place such words name. Pure.
+// reader or a pack moves it; a spot the map only guessed lies on the side of its town its name tells (compass-name.js); one told from the town itself turns with the reader's north as the others do. Worked out from the saved words each time the world is joined; nothing is stored. Also finds the place such words name. Pure.
 
 import { mapSettings } from '../places.js';
 import { stepOf, toldAt } from './capture-parts/told-words.js';
+import { turnedTo, wayInName } from './compass-name.js';
 import { keyOf } from './domain.js';
 import { parentOf } from './parent-parts/resolve.js';
 import { kmScale } from './where.js';
@@ -109,12 +110,25 @@ function hungSpots(world, atlas) {
     return hung;
 }
 
+// Each spot of a town that lies by the map's guess alone and whose name tells a side ("North Gate") → `{ up, way }`, and each guessed one under such a spot (`way` null).
+function sidedSpots(world) {
+    const sided = new Map();
+    const rows = world.places.filter(row => row.guessed && !row.told && row.parent && row.parent !== row.id && finite(row));
+    for (const row of rows) {
+        const up = world.find(row.parent);
+        const way = finite(up) ? wayInName(row.name, up.name) : null;
+        if (way) sided.set(row.id, { up, way });
+    }
+    for (const row of rows) if (!sided.has(row.id) && sided.has(row.parent)) sided.set(row.id, { up: world.find(row.parent), way: null });
+    return sided;
+}
+
 // A frozen world (world.js keeps one per state) → the map settings it was last asked with and its answer.
 const followed = new WeakMap();
 
 /**
  * The joined `world` with each spot told from its town or a ward put where its words say from that place's point now (a chain follows too); one told
- * from a ward is marked `toldFrom`: the ward's id. `map`: the reader's map settings (the scale and which way north is). The same world when there is none.
+ * from a ward is marked `toldFrom`: the ward's id. A guessed spot named for a side of its town is put on that side. `map`: the reader's map settings (the scale and which way north is). The same world when there is none.
  */
 export function followTold(world, atlas, map) {
     const settings = mapSettings(map);
@@ -128,11 +142,21 @@ export function followTold(world, atlas, map) {
 
 function follow(world, atlas, map) {
     const hung = hungSpots(world, atlas);
-    if (!hung.size) return world;
+    const sided = sidedSpots(world);
+    if (!hung.size && !sided.size) return world;
     const scale = kmScale(world, map) ?? map.kmPerUnit;
     const now = new Map();
+    const frozen = row => (Object.isFrozen(world) ? Object.freeze(row) : row);
+    const sidedNow = (row, { up, way }) => {
+        now.set(row.id, row);   // (parents that name each other: the saved point ends the round)
+        const from = rowNow(up);
+        const step = { dx: row.x - up.x, dy: row.y - up.y };
+        const { dx, dy } = way ? turnedTo(step, way, map) : step;
+        now.set(row.id, frozen({ ...row, x: round6(from.x + dx), y: round6(from.y + dy) }));
+    };
     const rowNow = row => {
-        if (!hung.has(row.id)) return row;
+        if (!now.has(row.id) && sided.has(row.id)) sidedNow(row, sided.get(row.id));
+        if (!hung.has(row.id)) return now.get(row.id) ?? row;
         if (!now.has(row.id)) {
             const { anchor, said } = hung.get(row.id);
             const from = rowNow(anchor);
@@ -141,7 +165,7 @@ function follow(world, atlas, map) {
             const same = Math.abs(point.x - row.x) < SAME && Math.abs(point.y - row.y) < SAME;
             const ward = anchor.id !== townOf(world, row)?.id;   // (one told from its town hangs from no ward)
             const moved = same && !ward ? row : { ...row, ...(same ? {} : point), ...(ward ? { toldFrom: anchor.id } : {}) };
-            now.set(row.id, Object.isFrozen(world) ? Object.freeze(moved) : moved);
+            now.set(row.id, frozen(moved));
         }
         return now.get(row.id);
     };

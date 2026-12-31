@@ -2,6 +2,7 @@
 // is the post the map has, as the first part is only its region; and "Log-Boom Spit" said in a town that has one is that town's. Pure.
 
 import { foldKey } from '../../core/text.js';
+import { sameButThe } from '../atlas/atlas/the-name.js';
 import { isOpenKind } from '../atlas/atlas/map-parts/outside.js';
 import { MAX_NAME } from './constants.js';
 import { cleanName } from './names.js';
@@ -29,8 +30,18 @@ export function dashedName(ctx, name, text, kind) {
     return full.length <= MAX_NAME ? full : null;
 }
 
-/** The name the map has for the place `name` when it knows it by another; else `name`. `from`: the scene's place now, `{ name }`. */
+/** The name the map has for the place `name` when it knows it by another; else `name`. `from`: the scene's place now, `{ name }`. On a reply marked `theName` a "the" more or less is no other place. */
 export function placeAsKnown(ctx, name, from) {
+    const known = knownAs(ctx, name, from);
+    if (known !== name || !ctx.carrier?.rules?.includes('theName') || knownPlace(ctx, name)) return known;
+    const names = [String(from?.name ?? ''), ...knownPlaces(ctx).filter(place => !place?.hidden && !place?.secret).map(place => place?.name)].filter(Boolean);
+    const town = String(from?.name ?? '').split(' / ')[0];
+    const inTown = town && !name.includes(' / ') ? `${town} / ${name}` : '';
+    const spot = inTown ? sameButThe(names, inTown) : '';
+    return spot !== inTown ? spot : sameButThe(names, name);
+}
+
+function knownAs(ctx, name, from) {
     if (knownPlace(ctx, name)) return name;
     const [head, ...rest] = name.split(' / ');
     if (rest.length) {

@@ -1069,6 +1069,8 @@ Rule mark `mapTells`: a `+ landmark … | at:` line gives a guessed spot told fa
 Rule mark `descNew`: `~ item X | desc: …` replaces the description of an item the story made (a pack item keeps its own); an older reply's line leaves the first one standing.
 
 Rule mark `fineWays`: a way between two of the eight (`at: 24 km south-southwest of Auvoth`, a route's `way: NNE`) is read on landmark and route lines; an older reply's line with one was passed over. A place line's goes by the `fine` flag of its `atlas.visit`.
+Rule mark `theName`: on a reply that carries it, a `place`, `landmark` or `route` line's name that is a known place's (or the scene's) but for a leading "the" in a part of it is that place; none when two fit.
+A spot the map only guessed in its town (no words tell where) is drawn on the side its name tells ("North Gate"; atlas/compass-name.js), worked out on each read, never stored.
 Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory

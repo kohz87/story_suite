@@ -411,4 +411,6 @@ export const RULE_LINES = Object.freeze({
     // (31 Dec, owner's chat) a landmark's or a route's way between two of the eight ("24 km south-southwest of Auvoth") is read (atlas/capture-parts/told-words.js).
     // Static: an older reply's line with one was passed over.
     fineWays: () => false,
+    // (owner, 31 Dec: "yes, build both") a place said with or without "the" is the one the map or the scene has (atlas/atlas/the-name.js). Static: an older reply's line keeps its second place.
+    theName: () => false,
 });
