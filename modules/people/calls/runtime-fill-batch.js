@@ -6,7 +6,7 @@ import { chatContext as getContext, awayFromReplay, replayScope, latestMessageId
 import { isScannerRoutingError } from './scanner-routing.js';
 import { automaticBackfillStillRelevant } from './scan-context.js';
 import { BACKFILL_RESPONSE_LENGTH, generateParsedNpcJson } from './scanner-request.js';
-import { recentTranscript, currentExchangeTranscript, refreshMessageGate } from '../transcript/transcript.js';
+import { fillTranscript, recentTranscript, currentExchangeTranscript, refreshMessageGate } from '../transcript/transcript.js';
 import { buildBackfillBatchPrompt } from '../core/core.js';
 import { getSettings, effectiveCustomFieldNames } from '../settings/runtime-settings.js';
 import { fillAllowed } from '../appearance/appearance-fill.js';
@@ -59,7 +59,7 @@ export function createFillBatchPart(rt, deps, { prepareCanonicalScanBase }) {
         const notes = members.map(({ existing }) => hostedTargetNotes(existing, { newDossier: true, messageId }));
         if (notes.some(note => note?.watch?.length) || new Set(notes.map(note => Boolean(note?.layered))).size > 1) return none;
         const prompt = buildBackfillBatchPrompt({
-            transcript,
+            transcript: fillTranscript(settings.scanDepth, { names: members.flatMap(({ request, existing }) => [request.label, existing.name]), reply: members[0].request.requestedMessageId }),   // (one batch: one reply)
             userName: ctx.name1 || 'User',
             charName: ctx.name2 || 'Character',
             memoryCriteria: peoplePrompts(settings).memoryCriteria,

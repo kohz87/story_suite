@@ -22,6 +22,8 @@
   "modules/people/core/core-parts/refresh-batch-prompt.js": "Builds the one Refresh prompt for several people: rules and story window once, then each person's own part and answer key.",
   "tests/core/after-reply-runs.test.js": "Tests that work waits for its own reply's Assist and tracking calls, and never forever.",
   "tests/people/refresh-batch-prompt.test.js": "Tests the prompt that Refreshes several people in one call against the single one.",
+  "modules/people/transcript/transcript-parts/fill-window.js": "The story a new person's fill-in is sent: their reply and the message before it, or from where the recent window first names them.",
+  "tests/people/fill-window.test.js": "Tests the story window a new person's fill-in is sent.",
   "tests/people/refresh-batch-host.test.js": "Tests the Refresh of several people in one call on the synthetic host: own answers, misses, failures and replay.",
   "modules/atlas/atlas/road-stop.js": "Guesses where a new stop on the road lies while a trip is on: on the line of its leg, by the story time and past the last stop.",
   "tests/modules/atlas/road-stop.test.js": "Tests that a new stop with no distance told lies on the trip's road, past the last one, and that told words, towns and older visits keep their places.",

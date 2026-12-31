@@ -4,7 +4,7 @@
 import { chatContext as getContext, awayFromReplay, replayScope, latestMessageId } from './runtime-scan-helpers.js';
 import { isScannerRoutingError } from './scanner-routing.js';
 import { automaticBackfillStillRelevant, backfillNeedsRequest } from './scan-context.js';
-import { recentTranscript, recentUserDevelopmentContext, currentExchangeTranscript, currentExclusions, storyDayAt, storyDaysForTranscript, refreshMessageGate } from '../transcript/transcript.js';
+import { fillTranscript, recentTranscript, recentUserDevelopmentContext, currentExchangeTranscript, currentExclusions, storyDayAt, storyDaysForTranscript, refreshMessageGate } from '../transcript/transcript.js';
 import { IMPORTANT_MEMORY_LIMIT, DEFAULT_RELATIONSHIP, inferNpcIdentityKind, npcCurrentlyAbsentInText, buildBackfillPrompt, buildProfileRefreshPrompt, extractExplicitKeyRelationshipEdges } from '../core/core.js';
 import { getSettings, effectiveCustomFieldNames } from '../settings/runtime-settings.js';
 import { fillAllowed, FILL_MERGE_OPTION } from '../appearance/appearance-fill.js';
@@ -81,7 +81,7 @@ export function createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase,
                 turn: Number.isInteger(state.turn) ? state.turn : null,
                 storyDay: storyDayAt(latestMessageId(true)),
             })
-            : buildBackfillPrompt({ ...common, targetName: request.label, existingNpc: existing });
+            : buildBackfillPrompt({ ...common, ...(request.reason === FILL_REASON ? { transcript: fillTranscript(settings.scanDepth, { names: [request.label, existing.name], reply: request.requestedMessageId }) } : {}), targetName: request.label, existingNpc: existing });   // (a new person's fill-in is sent less story; its answer is still checked against the whole window)
         return runTargetedDossierPass({
             chatKey, ctx, prompt, messageId, notes, captureMessageId: request.requestedMessageId,
             ...(Number.isInteger(request.requestedMessageId) ? { requestIndex: request.requestedMessageId } : {}),

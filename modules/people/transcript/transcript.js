@@ -7,6 +7,7 @@ export { useTranscriptSource, currentExclusions } from './transcript-parts/sourc
 export { useMessageGate, refreshMessageGate, messageGateSettled, activeChat } from './transcript-parts/gate.js';
 export { cleanMessage } from './transcript-parts/shared-clean.js';
 export { recentTranscript, recentReplyIds, activeReplyIds, recentUserDevelopmentContext } from './transcript-parts/recent.js';
+export { fillTranscript } from './transcript-parts/fill-window.js';
 export { currentExchangeUserDevelopmentContext, currentExchangeMessages } from './transcript-parts/exchange.js';
 export { skippedExchangesWindow } from './transcript-parts/skipped.js';
 export { currentExchangeTranscript, currentExchangeBodies, currentExchangeProse } from './transcript-parts/exchange-text.js';
