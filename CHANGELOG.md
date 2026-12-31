@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.36: seven lore entries no longer appear for everyday words, such as Queen Asta's entry for anyone called Asta.
 - NPC State: when several people are due a Refresh after a reply, one model call now covers them all, and it waits until the tracking model has saved. Far fewer tokens are used.
 - Map: while you travel, a new stop the story gives no distance for is guessed on the road you are taking, past your last stop, instead of somewhere beside it.
 - Map: directions like "south-southwest" are understood, in the story and in a place's Edit; before, a place told that way stayed where the map had guessed it.

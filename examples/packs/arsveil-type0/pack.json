@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.35",
+	"version": "0.1.36",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -10905,8 +10905,9 @@
 				"keys": [
 					"the Turning",
 					"stampede season",
-					"planting",
-					"campaign season"
+					"campaign season",
+					"spring planting",
+					"planting season"
 				],
 				"text": "- Spring (March to May): planting, tax assessment and the thaw, when winter's dead can at last be buried.\n- Summer (June to August): campaign season; armies march, raiders ride, monsters migrate.\n- Autumn (September to November): harvest and levy musters.\n- The Turning (as winter sets in, from December): stampede season; Wildzone herds, the mammoth above all, migrate south ahead of the deep cold, and frontier villages watch their signal towers.\n- Winter (December to February): hunger, Wildzone pressure, ground too frozen to bury the dead. Debts come due at the year's end, in December.\nThese are civil seasons; local climate decides actual weather. Ordinary weather stays plausible; mana-dense sites can break the patterns locally."
 			},
@@ -10965,13 +10966,14 @@
 			{
 				"title": "Coin on Hand",
 				"keys": [
-					"strongbox",
 					"cash-chest",
 					"wall-safe",
-					"coffer",
 					"counting-room",
 					"robbery",
-					"loot"
+					"loot",
+					"looted",
+					"robbed",
+					"heist"
 				],
 				"text": "What people and places actually hold in coin, for loot, theft, robbery and windfalls:\n- A commoner's purse: a few copper.\n- A soldier, guard or tradesman: a few copper to a silver.\n- A shop's or taproom's till: a few silver.\n- A merchant house's strongbox, a gang boss's safe, a company paychest: a few gold to tens of gold.\n- A hundred gold or more in one place only with the real powers of a city (a bank vault, a great house, a mint, a treasury), guarded to match.\nReal wealth is held as goods, deeds, debts, bank notes and property, not loose coin; a chest of gold is heavy, a burden and a target. Stolen notes, deeds and marked goods sell only through a fence, at a third to half their worth, and leave a trail."
 			},
@@ -12050,8 +12052,6 @@
 					"the Depths",
 					"megadungeon",
 					"sealed descent",
-					"Lanternwood",
-					"Underbright Sea",
 					"Deep Bands"
 				],
 				"text": "Auvoth Depths: the largest known leyline and the only mega-dungeon ever sealed by human hand. In CY 384, the Crownless Winter, Veyr the Unbound closed it with seven seals no one has been able to remake or fully read since; the seventh, the uppermost, lies under the Seventh Seal Terrace at the city's heart. Other great dungeons are walled, warded or abandoned; only the Depths were shut.\nBelow the seals is not a cave but a stack of worlds. Each band is a land of its own, with its own sky and light, weather and seasons of circulation, its own plants, prey and predators, and food chains that never touch the surface: some creatures are born, breed and die there without ever rising. Upper bands are the most worked and the most dangerous to complacency. The deeper the band, the stronger everything in it: denser mana, stronger beasts, richer finds, a higher clearance letter (Depths Bands has the ladder).\nVeyr's seals stand between the worlds: one band meets the next only at a seal, through controlled gates, closed crossings, ward barriers and quarantine layers, all worked from the roofed Sealwarden gate-works and their lamp-lit gate-stairs. Entry requires a recorded party, a Guild permit matching the band's recommended clearance letter, and a recovery plan.\nNo band has ever been permanently cleared. What lies at the bottom, and what Veyr sealed in, is a sealed question; deeper bands are known only from broken records and survivors who will not talk about them."
@@ -12059,7 +12059,6 @@
 			{
 				"title": "Depths Bands",
 				"keys": [
-					"band",
 					"Deep Bands",
 					"Depths band",
 					"Lanternwood",
@@ -12068,7 +12067,23 @@
 					"Tempest Reach",
 					"Silent Courts",
 					"Whitefire Expanse",
-					"Depths root"
+					"Depths root",
+					"band one",
+					"band two",
+					"band three",
+					"band four",
+					"band five",
+					"band six",
+					"band seven",
+					"band 1",
+					"band 2",
+					"band 3",
+					"first band",
+					"second band",
+					"third band",
+					"upper bands",
+					"lower bands",
+					"next band"
 				],
 				"text": "Depths Bands: the Guild's ladder of the Auvoth Depths, one world per band, counted down from the seventh seal. Each band is a different world, and each is stronger than the one above it: denser mana, higher-grade beasts, richer cores and salvage, a higher clearance letter, fewer who come back. Below band 2 the Guild knows only pre-seal records, a few permitted parties and what their survivors will say; the rest is rumour.\n- Band 1, the Lanternwood (F-E): a forest world under a sky veined with glowing mana, with its own day of brightening and dimming; EG1-3 beasts, mana-moss and small cores; the most worked band, full of salvage camps.\n- Band 2, the Underbright Sea (D): a lightless salt sea under a sky of drifting mana motes; islands, the wrecks of earlier parties, things that hunt by sound (EG3-5); pearl-cores and wreck salvage.\n- Band 3, the Glasswind Steppe (C): dry grassland under a white glare that never sets, where the wind carries mana-glass grit that flays the careless; great herds and the packs that follow them (EG5-6); wind-glass and pack cores. Charted in part; the Guild keeps the maps.\n- Band 4, the Tempest Reach (B): broken high country under an endless storm of raw mana; its lightning leaves storm-glass where it strikes and draws thunder-beasts (EG6-8); one storm-core can buy a village. Known from a handful of B-rank returns; rumour says the storm has an eye that moves.\n- Band 5, the Silent Courts (A): a world of impossible ruins older than the Tides under slow stars that move wrong, perhaps built by a Mythic race; death gathers so thick that the dead do not stay down (EG8-9); Mythic-age relics. Two A-rank parties are on record; their survivors do not agree on what they saw.\n- Band 6, the Whitefire Expanse (S): white plains under a sky of slow white fire; the mana is so dense that the air shines and mana sickness takes the unready within hours; apex-scale beings range there (EG10). Known from pre-seal records only; no party permitted since CY 384 has brought back a map.\n- Band 7, the Root (SS, and SSS at the bottom): the leyline's root. No one living holds SS and SSS was Veyr's alone, so the Seventh Seal Court has never issued a permit for it. What is there is a sealed question; descending to a great dungeon's root is one of the boundaries that brings a Tide."
 			},
@@ -13596,8 +13611,11 @@
 				"keys": [
 					"class",
 					"classes",
-					"calling",
-					"callings"
+					"callings",
+					"your calling",
+					"my calling",
+					"a calling",
+					"what calling"
 				],
 				"text": "Every awakened soul starts the same: Level 1, no school. People are then known by the training they took, each a ladder of three titles an institution confers after years of real work. A title says where someone trained, never their level.\n- Soldier: Man-at-Arms, Iron Guard Sergeant, Iron Guard Knight (Highmark's Iron Guard Academy).\n- Shield: Hall Shieldbearer, Hammerfall Oathshield, Hammerfall Holdfast (the dwarven shield halls).\n- Duellist: House Fencer, House Duellist, Judicial Champion (the Mirage City houses).\n- Pit fighter: Pit Hand, Knifeglass Gladiator, Pit Champion (Shackles).\n- Breath monk: Breath Disciple, Snowbell Monk, Snowbell Breath Master (Kvildal).\n- Hunter: Lodge Tracker, Longstride Hunter, Lodge Huntmaster (the Chieftainates).\n- Assassin: Stalker, Shadow Blade, Executor (Hand of Oblivion).\n- Thief: Infiltrator, Phantom, Grand Redistributor (Nightingale).\n- Mage: Spell Student, Journeyman Spellwright, Startrace Master (spell grammar).\n- Runecarver: Rune Apprentice, Oathvault Runecarver, Rune Master (Ironanvil).\n- Priest: Acolyte, Flame Cleric, Inquest Flamecaller (the Church).\n- Healer: Hospice Novice, Hospice Healer, Grove Healer (temples, hospices, the Grove Schools).\nOther callings exist in the same spirit; name them from the institution that teaches them."
 			},
@@ -13799,7 +13817,6 @@
 			{
 				"title": "Queen Asta of Dunmere",
 				"keys": [
-					"Asta",
 					"Queen Asta",
 					"Asta of Dunmere"
 				],
@@ -14606,16 +14623,10 @@
 					"attacked",
 					"attacking",
 					"hunt",
-					"hunts",
 					"monster",
 					"monsters",
 					"bandits",
 					"the beast",
-					"lunge",
-					"lunges",
-					"snarl",
-					"snarls",
-					"snarling",
 					"go hunting",
 					"went hunting",
 					"charges at",
