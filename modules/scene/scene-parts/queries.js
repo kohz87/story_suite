@@ -3,12 +3,15 @@
 import { WEATHER_FEATURE, YOU_FEATURE } from '../constants.js';
 import { rankLabelIn, wornWords } from '../you.js';
 import { initialScene } from './state.js';
+import { expectingRows } from '../expecting.js';
 import { ageOn, stageOf, storyDate } from '../you-parts/age.js';
 import { leadCondition, leadOf } from '../you-parts/lead.js';
 
 export const sceneQueries = {
     'scene.place': state => ({ ...(state?.domains?.scene?.place ?? initialScene().place) }),
     'scene.present': state => [...(state?.domains?.scene?.present ?? [])],
+    // Who is with young: [{ key, name, type, by, kind, sinceText, dueText, along, stage, left, foal }] (expecting-parts/rows.js).
+    'scene.expecting': (state, _args, tools) => (typeof tools?.query === 'function' ? expectingRows(state, tools.query).map(({ row: _row, ...item }) => item) : []),
     // The weather now, `{ text }`, or null when no reply wrote one (and while `story-block.weather` is off).
     'scene.weather': Object.assign(state => {
         const text = state?.domains?.scene?.weather?.text;

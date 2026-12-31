@@ -30,10 +30,10 @@ function readAnswer(answer, things = null, map = null, written = []) {
 }
 
 /**
- * `deps`: { callModel, grammar() (the tracked kinds' lines), meters() (how feelings are written), chat(), chatId(), persona(), bag(all) (the reader's things, moves.js, or with `all` everyone's, things.js; null: never asked about), map(story) (the scene's place and the places near it, map.js; null: never asked about), log, warn, timer }.
+ * `deps`: { callModel, grammar() (the tracked kinds' lines), meters() (how feelings are written), expecting() (who is known to be with young), chat(), chatId(), persona(), bag(all) (the reader's things, moves.js, or with `all` everyone's, things.js; null: never asked about), map(story) (the scene's place and the places near it, map.js; null: never asked about), log, warn, timer }.
  * Returns { afterReply(reply) }: runs once per reply and swipe; a failed call is told on the reply and asked again by Re-read. Never throws.
  */
-export function createTracker({ callModel, grammar, meters = () => '', bag = () => null, map = () => null, chat = () => [], chatId, persona = () => '', log, warn, timer, timeoutMs = TRACKER_TIMEOUT_MS }) {
+export function createTracker({ callModel, grammar, meters = () => '', expecting = () => [], bag = () => null, map = () => null, chat = () => [], chatId, persona = () => '', log, warn, timer, timeoutMs = TRACKER_TIMEOUT_MS }) {
     const done = new Set();
 
     function note(outcome, entry) {
@@ -57,6 +57,10 @@ export function createTracker({ callModel, grammar, meters = () => '', bag = () 
 
     function ownThings(all = false) {
         try { return bag(all) ?? null; } catch { return null; }
+    }
+
+    function knownYoung() {
+        try { return expecting() ?? []; } catch { return []; }
     }
 
     function theMap(story) {
@@ -96,7 +100,7 @@ export function createTracker({ callModel, grammar, meters = () => '', bag = () 
             const around = all ? theMap(story) : null;
             const input = {
                 story, written, things: movesWanted(raw, things) ? things : null, all, map: around, message: before?.is_user ? before.mes : '', persona: persona(),
-                rules: people.rules, context: people.context, dossiers: people.dossiers, meters: people.rules ? meters() : '', grammar: grammar(),
+                rules: people.rules, context: people.context, dossiers: people.dossiers, meters: people.rules ? meters() : '', grammar: grammar(), expecting: knownYoung(),
             };
             const prompt = trackerPrompt(input);
             let answer;

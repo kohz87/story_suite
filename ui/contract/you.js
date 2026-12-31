@@ -6,6 +6,8 @@ export const YOU_SHAPE = {
   skillsOn: T.BOOLEAN,
   name: T.STRING,
   always: { $optional: T.STRING },
+  // Their own row of `scene.expecting`, while there is one.
+  expecting: { $optional: { key: T.STRING, name: T.STRING, by: T.STRING, along: T.STRING, dueText: T.STRING } },
   skills: [{
     id: T.STRING,
     name: T.STRING,

@@ -32,7 +32,7 @@ const part = (title, text) => (String(text ?? '').trim() ? `\n\n${title}\n${Stri
 
 /**
  * `input`: { story, message (the reader's own, before the reply), rules (NPC State's), meters (how feelings are written), grammar (the tracked kinds' lines),
- * things (the Bag's rows, moves.js, when the things a reply moved are asked for; else null), all (everything the party has, things.js, while this model keeps the items and mounts; else null), map (the scene's place and those near it, map.js; else null), dossiers, context (the people it may name), written (raw lines already recorded), persona (replaces {{user}}) }.
+ * things (the Bag's rows, moves.js, when the things a reply moved are asked for; else null), all (everything the party has, things.js, while this model keeps the items and mounts; else null), map (the scene's place and those near it, map.js; else null), dossiers, context (the people it may name), expecting (names known to be with young), written (raw lines already recorded), persona (replaces {{user}}) }.
  */
 export function trackerPrompt(input) {
     const name = String(input.persona ?? '').trim() || 'the player';
@@ -41,6 +41,7 @@ export function trackerPrompt(input) {
     const live = [
         part('The people as recorded before this reply:', input.dossiers),
         part('Names:', input.context),
+        part('Known to be with young already:', (input.expecting ?? []).join(', ')),
         part('Already recorded:', (input.written ?? []).join('\n')),
         part(`What ${name} did or said:`, clip(input.message, MESSAGE_LIMIT)),
         part('The reply:', `"""\n${clip(input.story, REPLY_LIMIT)}\n"""`),

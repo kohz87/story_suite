@@ -33,4 +33,6 @@ export const CORE_PROMPT_BLOCKS = Object.freeze([
         () => ({ body: YOU_BODY_CHARS })),
     block('scene.mount.line', 'Mount line', 'format',
         '+ mount Name | kind: horse|mule|cart|… | pace: km/day | where: with the party, rider, or the place name alone | desc: looks | age: 4 years (one line per animal, cart or boat, named by what sets it apart: Grey Mare; count: only for pack animals never split; ~ mount Grey Mare | condition: how it is, like lame | name: Sleet when named; - mount Name if lost or sold; at most 12)'),
+    block('scene.pregnancy.line', 'Pregnancy line (tracking model only)', 'format',
+        '+ pregnancy Name | by: the father | kind: horse|human|… | along: 3 weeks (only when the reply makes plain that a person or an animal is with young; along: only when told; term: 14 months only for a kind the story says carries unusually long or short; never again for one already known); - pregnancy Name | born when the reply shows the birth, with a + npc or + mount line for the young; - pregnancy Name | lost'),
 ]);

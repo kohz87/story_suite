@@ -7,6 +7,7 @@ import { YOU_CHARS, YOU_SHORT_CHARS } from '../../index.js';
 import { YOU_BODY_CHARS } from '../../constants.js';
 import { blockText } from '../../../../core/prompt-blocks/block-text.js';
 import { CORE_PROMPT_BLOCKS } from './prompt-blocks.js';
+import { trackerOn } from '../../../../core/tracker/switch.js';
 
 const text = (id, values) => blockText(CORE_PROMPT_BLOCKS, id, values);
 
@@ -33,6 +34,8 @@ export const CORE_KINDS = Object.freeze({
     you: Object.freeze({ grammar: () => youGrammar(''), feature: CORE_FEATURE.you }),
     // The party's mounts (src/v2/domains/mounts.js): their grammar line only while `story-block.mounts` is on.
     mount: Object.freeze({ grammar: () => text('scene.mount.line'), feature: CORE_FEATURE.mounts }),
+    // Who is with young (expecting.js): taught to the tracking model alone, for the narrator's own instructions have no room; the line is read from any reply.
+    pregnancy: Object.freeze({ grammar: () => (trackerOn() ? text('scene.pregnancy.line') : '') }),
     // MODULES §F115: display kinds, read for the reader alone (src/v2/extras.js); each under its feature.
     ...EXTRA_KINDS,
 });

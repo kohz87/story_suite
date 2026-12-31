@@ -2,7 +2,7 @@
 
 import { itemsTracked } from './switch.js';
 
-const KINDS = new Set(['npc', 'milestone', 'memory', 'lie', 'know', 'taste', 'tie', 'chatter', 'choice']);
+const KINDS = new Set(['npc', 'milestone', 'memory', 'lie', 'know', 'taste', 'tie', 'chatter', 'choice', 'pregnancy']);
 const THINGS = new Set(['item', 'mount', 'landmark']);
 // Shown with one reply only, so they are never carried over to the next one.
 const SHOWN = new Set(['chatter', 'choice']);

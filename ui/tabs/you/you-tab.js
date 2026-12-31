@@ -4,6 +4,7 @@ import { h } from '../../kit/dom.js';
 import { button } from '../../kit/controls.js';
 import { skillMeter } from './skill-meter.js';
 import { youAlways } from './you-always.js';
+import { expectingRow } from '../../sheets/expecting-row.js';
 import { youTrackers } from './you-trackers.js';
 
 /** ctx = { onEdit() | null (opens the Skills Edit window; none while Skills is off), onTrackers() | null (opens the Trackers window), and what the note's row asks (you-always.js) }. */
@@ -11,6 +12,7 @@ export function youTab(vm = {}, ctx = {}) {
   const skills = Array.isArray(vm.skills) ? vm.skills : [];
   return h('section', { class: 'you-tab', dataset: { tab: 'you' } },
     youAlways(vm.always, ctx),
+    expectingRow(vm.expecting, ctx),
     h('div', { class: 'you-sh' },
       h('h3', { class: 'you-sct' }, 'Skills'),
       ctx.onEdit ? button({ label: 'Edit', className: 'you-edit', onClick: () => ctx.onEdit() }) : null),

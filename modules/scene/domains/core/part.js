@@ -7,6 +7,8 @@ import {
 } from '../../../inventory/index.js';
 import { capturePlace, capturePresent, captureWeather, captureYou, initialScene, sceneCommands, sceneQueries, sceneTail, validateScene } from '../../index.js';
 import { MOUNTS_FEATURE, captureMount, createMountsQueries, mountsCommands, mountsTail } from '../../mounts.js';
+import { captureExpecting, expectingTail } from '../../expecting.js';
+import { trackerOn } from '../../../../core/tracker/switch.js';
 import { partyNames } from '../../../inventory/gear/carry-parts/party-names.js';
 import { moneyLine, resolveCurrency } from '../../../inventory/money.js';
 import { renderInventoryTab } from './inventory-tab.js';
@@ -82,7 +84,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
         domains: {
             // `weather`, `you` and `mounts` are scratch: a later reply's `~ weather` (or the part of `~ you` it writes) replays after the first one's reply is deleted;
             // a mount row added after the reply that first wrote the field was deleted still finds its place (mounts.js).
-            scene: { initial: initialScene, validate: slice => validateScene(slice), scratch: ['weather', 'you', 'mounts'] },
+            scene: { initial: initialScene, validate: slice => validateScene(slice), scratch: ['weather', 'you', 'mounts', 'expecting'] },
             // Coin and stack sizes are counts: a replay after a deleted reply adds each change to them.
             inventory: { initial: initialInventory, validate: slice => validateInventory(slice), counters: ['wallets/*/coin', 'stacks/*/qty'], scratch: ['perReply', 'storyClicks', 'condLog'] },
         },
@@ -99,6 +101,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             weather: { ...kind(CORE_KINDS.weather.grammar, (ctx, line) => captureWeather(ctx, line)), feature: CORE_FEATURE.weather },
             you: { ...kind(hint => youGrammar(env.youRank()?.label ?? '', hint?.view?.rule?.('youBody') ?? true), (ctx, line) => captureYou(ctx, line)), feature: CORE_FEATURE.you },
             mount: { ...kind(CORE_KINDS.mount.grammar, (ctx, line) => captureMount(ctx, line)), feature: MOUNTS_FEATURE },
+            pregnancy: kind(CORE_KINDS.pregnancy.grammar, (ctx, line) => captureExpecting(ctx, line)),
         },
         context: {
             // The money line (money.js moneyLine) always names the chat's currency (and its coins): it changes with the currency setting only.
@@ -110,7 +113,7 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
                 const chars = (CORE_BUDGET + more) * 4;
                 const mounts = featureOn(view, MOUNTS_FEATURE) ? mountsTail(view?.state, partyNames((name, args) => view.query(name, args)), (name, args) => view.query(name, args)) : null;
                 const hidden = unbornAmong((name, args) => view.query(name, args), view?.state?.domains?.scene?.present ?? []);
-                const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null, lead: leadOf(view) }), ...(mounts ? [mounts] : [])];
+                const scene = [...sceneTail(view?.state, { hidden, weather: featureOn(view, CORE_FEATURE.weather), you: featureOn(view, CORE_FEATURE.you), rankLabel: featureOn(view, CORE_FEATURE.you) ? youRankLabel(view) : '', askLook: firstReader(view), age: featureOn(view, CORE_FEATURE.you) ? youAge(view) : null, lead: leadOf(view) }), ...(mounts ? [mounts] : []), ...[expectingTail(view?.state, (name, args) => view.query(name, args), { ends: !trackerOn() })].filter(Boolean)];
                 // The encumbered condition, when the carry module reports it (one short line).
                 // Asked through the query, which a host with Features answers with null while it is off.
                 let found = null;

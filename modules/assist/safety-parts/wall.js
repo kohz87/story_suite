@@ -8,8 +8,8 @@ const ADDS = new Set(['item', 'coin', 'coins', 'money', 'gold', 'xp', 'exp', 'le
 const NEVER = new Set(['coin', 'coins', 'money', 'gold', 'xp', 'exp', 'level', 'reward', 'buy', 'sell', 'craft', 'grant']);
 // Labels that add value whatever the kind (a heal restores HP; a reward or price names coin).
 const VALUE_LABELS = ['heal', 'reward', 'price', 'pay', 'paid', 'xp', 'gold', 'coin', 'coins'];
-// What a late line may still add: someone here, a new person, a turning point between people.
-const LATE_ADDS = new Set(['present', 'npc', 'milestone']);
+// What a late line may still add: someone here, a new person, a turning point between people, someone found to be with young.
+const LATE_ADDS = new Set(['present', 'npc', 'milestone', 'pregnancy']);
 // An item name that is money ("30 gold", "a pouch of coins"): never an extractor's hand-over after send.
 const MONEY_WORD = /\b(?:coins?|gold|silver|copper|pennies|penny|crowns?|marks?|bits?|money|wallet|purse)\b/i;
 

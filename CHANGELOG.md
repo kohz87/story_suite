@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Pregnancies are tracked for mounts, creatures and people: who by, how far along and when due, with a nudge to the story near the birth. See and edit them in the Bag, a dossier or You.
 - NPC State: filling in someone new reads only the reply that introduced them, or further back if they were named earlier. It uses far fewer tokens.
 - NPC State: filling in someone new now waits until the tracking model has saved, so the same request is no longer sent twice.
 - Arsveil-Type0 0.1.36: seven lore entries no longer appear for everyday words, such as Queen Asta's entry for anyone called Asta.

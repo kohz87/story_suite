@@ -1036,6 +1036,10 @@ Queries (read by Story Director's trip line; each null while the feature is off)
 the counts, `riders` 1 (the reader), `short` =
 max(0, riders − mounts) and, when `short` > 0, `pace` = 20 (they walk), `slowest` that row's name (the first of equals).
 Home draws a Mounts card beside Save points while there is a mount.
+**With young** (`scene.expecting`, modules/scene/expecting.js; no feature switch): `+ pregnancy Name | by: | since: or along: | term: | due: | kind:`, `~ pregnancy Name | …`, `- pregnancy Name | born`
+keep `{ 'e:name': { name, by, kind, since, due } }`, the days as whole story days (both null while the story has no date), the term the kind's usual one unless told. A `+` for one already kept only
+fills what is missing. Refused for anyone known to be under 18. Query `scene.expecting`; command `scene.expecting({ name, by?, since?, due?, end? })` (`ui` only). Its grammar is given only to the tracking model.
+The tail line `With young: …` names those here or with the party, and anyone whose day is past.
 Rule mark `itemWhole`: with no `qty:`, `- item X | left at:` puts all of a stack down, `+ item X | from:` a place takes all that lies there, and `- item X | to:` someone gives all of a thing whose name is of several (story-parts/item-whole.js); used up or lost is still one.
 Rule mark `placeFell`: a `world` line whose words plainly say a town of the map fell sets the pack's place-status condition `fallen` there, and one that says it was rebuilt lifts it (world/chronicle/capture/world-parts/fallen.js).
 Rule mark `yearsOld`: a `look:` line over a look that says "eighteen-year-old" keeps the body it does not restate; the number of years is not read as old age (people/appearance/keep-body.js).

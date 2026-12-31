@@ -10,6 +10,7 @@ import { libraryPeople, stepPerson } from './library-sets.js';
 import { dossierMapTab } from './map-tab.js';
 import { sendFollow } from './follow.js';
 import { deathSection } from './death.js';
+import { expectingRow } from '../../../sheets/expecting-row.js';
 import { openedBoxes, reopenBoxes } from '../dossier-view/box-open.js';
 
 /**
@@ -112,6 +113,7 @@ export function dossierPage(first, ctx = {}) {
       following: state.following, canEdit: can(ctx, 'npc.edit'), canRefresh: can(ctx, 'npc.refresh'),
       menu: state.menu ? dossierMenu({ ctx, sure: state.sure, onPick: pick }) : null,
       lead: alive ? null : deathSection(d, ctx),
+      expecting: expectingRow(d.expecting, { ...ctx, command: (type, payload) => ctx.port?.command?.(type, payload), refresh: () => root.update(ctx.port?.view?.('dossier', { personId: d.id })) }),
       onFollow: follow, onPortrait: portrait, onEdit: () => act('npc.edit'), onRefresh: refresh, onMore: toggleMenu,
       openPerson: show,
     }));

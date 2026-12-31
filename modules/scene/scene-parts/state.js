@@ -3,6 +3,7 @@
 import { isPlainObject } from '../domains/common.js';
 import { trimText } from '../names.js';
 import { validateMounts } from '../mounts.js';
+import { validateExpecting } from '../expecting.js';
 import { MAX_NAME, MAX_PRESENT, PLACE_ABOUT_CHARS, PLACE_AT_CHARS, WEATHER_CHARS, WEATHER_KEY_CHARS, YOU_BODY_CHARS, YOU_CHARS, YOU_PARTS, YOU_SHORT, YOU_SHORT_CHARS } from '../constants.js';
 
 export function initialScene() {
@@ -50,7 +51,7 @@ export function validateScene(slice) {
             if (weather.key !== undefined && (typeof weather.key !== 'string' || !weather.key || Array.from(weather.key).length > WEATHER_KEY_CHARS)) errors.push(`The weather's key is not text of at most ${WEATHER_KEY_CHARS} characters.`);
         }
     }
-    errors.push(...validateMounts(slice));
+    errors.push(...validateMounts(slice), ...validateExpecting(slice));
     // {{user}}'s look (`~ you`, MODULES §F126): absent until a reply first writes one; each part may be missing (read as '').
     if (slice.you !== undefined) {
         if (!isPlainObject(slice.you)) errors.push('Your look is not a record.');

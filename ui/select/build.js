@@ -72,6 +72,12 @@ const arcStatus = () => { try { return arcController().status(); } catch { retur
 
 const openScene = selectScene;
 
+// Who is with young (scene.expecting) for the Bag (its mounts, a list) and the You tab (the reader's character, one row); no key when nobody is.
+const withYoung = (read, type) => {
+  const rows = (read('scene.expecting', {}) ?? []).filter(row => row?.type === type);
+  return rows.length ? { expecting: type === 'you' ? rows[0] : rows } : {};
+};
+
 const pluginValuesOf = sdk => Object.fromEntries((sdk?.modules?.() ?? []).filter(m => m.settingsPage).map(m => [m.id, sdk?.settings?.(m.id) ?? null]));
 const directorAnswers = (sdk, ctx) => ({ values: Object.fromEntries(['story-director', 'checks', 'npc-state-delta'].map(id => [id, sdk?.settings?.(id) ?? null])), features: sdk?.features?.() ?? [] });
 // One engine query for the Packs page; a build without it (or a query that throws) gives an empty page.
@@ -133,7 +139,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     startSetup: read => selectStartSetup(read, { context: ctx(), persona: String(ctx()?.name1 ?? '') }),
     // The You tab: the lasting note, every skill (the condition is the card's), then the trackers whose Show in You is on.
     you: read => {
-      return { ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}), you: read('scene.you', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };
+      return { ...withYoung(read, 'you'), ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}), you: read('scene.you', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };
     },
     // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit. Gear is the reader's own (`party`).
     bag: read => {
@@ -154,7 +160,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       // (H22: the tab's table folds carriers and categories inside their owner, as the Edit's preview does; each person's load on a chip)
       const tree = edit ? withWorn(bagTabTree(edit, { reader, newStacks }), wearing, { reader, people: company }) : null;
       // (`outfit`: the words the worn row shows, for the Edit window's Outfit field; null while the look is switched off)
-      return { ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [], outfit: you || own.outfit ? wearing : null } : {}) };
+      return { ...withYoung(read, 'mount'), ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [], outfit: you || own.outfit ? wearing : null } : {}) };
     },
     // (the death check's open questions ride along: death-asks.js)
     people: read => { const parts = peopleParts(read); return { ...selectPeople(parts), deathAsks: openDeathAsks(ctx, parts.list) }; },

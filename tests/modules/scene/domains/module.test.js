@@ -33,7 +33,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow', 'people.heal',
         'people.hit', 'people.memory', 'people.portrait.set', 'people.practice', 'people.rest', 'people.stamp', 'people.strain',
         'people.stub', 'people.timeHeal', 'people.train', 'people.twins', 'people.unroll', 'people.use', 'people.withYou', 'people.write', 'savepoint.make', 'savepoint.restore',
-        'scene.place', 'scene.present', 'scene.startPlace', 'scene.startYou', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive',
+        'scene.expecting', 'scene.place', 'scene.present', 'scene.startPlace', 'scene.startYou', 'scene.weather', 'scene.you', 'wallet.pay', 'wallet.receive',
         'wallet.set',
     ]);
     assert.deepEqual(Object.keys(module.queries).sort(), [
@@ -47,11 +47,11 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'packs.selected', 'packs.start', 'packs.weather', 'packs.worldStart', 'packs.youRank', 'people.condition', 'people.dossier',
         'people.hash', 'people.list', 'people.secretOwners', 'people.skill', 'people.ties', 'people.travelling', 'persona.name',
         'persona.portrait', 'reply.changes', 'reply.rolls', 'savepoint.contract', 'savepoint.list', 'scene.age', 'scene.chatter',
-        'scene.moved', 'scene.place', 'scene.present', 'scene.weather', 'scene.you', 'story.evidence', 'timeline.referenced',
+        'scene.expecting', 'scene.moved', 'scene.place', 'scene.present', 'scene.weather', 'scene.you', 'story.evidence', 'timeline.referenced',
     ]);
     assert.deepEqual(Object.keys(module.hooks).sort(), ['afterCapture', 'afterReply', 'beforeGenerate', 'chatStart', 'item.resolve', 'replayGuard', 'start']);
     assert.equal(typeof module.settings.render, 'function', 'the Packs and Events panels');
-    assert.deepEqual(Object.keys(module.capture.kinds), ['item', 'coin', 'place', 'present', 'weather', 'you', 'mount', 'choice', 'chatter', 'dm']);
+    assert.deepEqual(Object.keys(module.capture.kinds), ['item', 'coin', 'place', 'present', 'weather', 'you', 'mount', 'pregnancy', 'choice', 'chatter', 'dm']);
     // Choices and Inner chatter are display kinds under their features (MODULES §F115): no command runs for them.
     assert.deepEqual(['choice', 'chatter'].map(kind => [module.capture.kinds[kind].feature, Boolean(module.capture.kinds[kind].display)]), [['story-block.choices', true], ['story-block.chatter', true]]);
     assert.equal(module.queries['inventory.encumbrance'].feature, 'story-block.encumbrance');
@@ -60,7 +60,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
     // The weather (MODULES §F120): a kind and a query under its feature, on by default.
     assert.equal(module.capture.kinds.weather.feature, 'story-block.weather');
     assert.equal(module.queries['scene.weather'].feature, 'story-block.weather');
-    assert.deepEqual(module.domains.scene.scratch, ['weather', 'you', 'mounts']);
+    assert.deepEqual(module.domains.scene.scratch, ['weather', 'you', 'mounts', 'expecting']);
     // Your look (MODULES §F126): a kind, a command and a query under its feature, on by default.
     assert.equal(module.capture.kinds.you.feature, 'story-block.you');
     assert.equal(module.commands['scene.you'].feature, 'story-block.you');
@@ -69,7 +69,8 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
     assert.equal(module.capture.kinds.mount.feature, 'story-block.mounts');
     for (const name of ['mounts.list', 'mounts.pace']) assert.equal(module.queries[name].feature, 'story-block.mounts', name);
     for (const name of ['mounts.edit', 'mounts.ride', 'mounts.add', 'mounts.remove']) assert.equal(module.commands[name].feature, 'story-block.mounts', name);
-    for (const kind of Object.values(CORE_KINDS)) { const said = typeof kind.grammar === 'function' ? kind.grammar() : kind.grammar; assert.ok(said && !said.includes('\n')); }
+    // (the pregnancy line is taught to the tracking model alone)
+    for (const kind of Object.values(CORE_KINDS).filter(item => item !== CORE_KINDS.pregnancy)) { const said = typeof kind.grammar === 'function' ? kind.grammar() : kind.grammar; assert.ok(said && !said.includes('\n')); }
     assert.equal(module.context.budget, CORE_BUDGET);
     assert.deepEqual(module.tabs.map(tab => tab.id), [], 'the default screens replace the code tabs');
     assert.deepEqual(module.screens.map(screen => screen.id), ['story-block/home', 'story-block/inventory', 'story-block/scene', 'story-block/changes-card', 'story-block/inspector']);

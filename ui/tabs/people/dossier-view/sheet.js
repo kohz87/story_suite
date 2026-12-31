@@ -14,7 +14,7 @@ import { moreSection } from './more-section.js';
 
 /**
  * Builds the sheet for `d`. opts = portraitColumn's (following, canEdit, canRefresh, menu, onFollow(), onPortrait(), onEdit(), onRefresh(), onMore())
- * plus lead (a node shown first on the right: the Death section) and openPerson(id) (a tie's dossier).
+ * plus lead (a node shown first on the right: the Death section) and openPerson(id) (a tie's dossier), and expecting (the With young row, sheets/expecting-row.js).
  * The returned root has the class `dsheet`; its `.dcol-port` and `.dcol-right` columns are the two parts the phone stacks.
  */
 export function dossierSheet(d, opts = {}) {
@@ -22,6 +22,7 @@ export function dossierSheet(d, opts = {}) {
   const sections = [
     opts.lead ?? null,
     alive ? rightNowSection(d) : null,
+    alive ? opts.expecting ?? null : null,
     alive ? withYouSection(d) : null,
     whoSection(d),
     looksSection(d),

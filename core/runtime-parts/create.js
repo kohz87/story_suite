@@ -176,7 +176,7 @@ export function createRuntime({
                 }),
                 grammar: () => kindLines().filter(line => !(trackerOn() && isTrackedLine(line))),
                 // The separate tracking model (Models page): its kinds' lines and how feelings are written.
-                tracked: { bag: all => bagRowsOf(store.head(), { all, began: all && store.headIndex() > 0 ? store.at(store.headIndex() - 1)?.domains?.scene?.place?.name : '' }), map: story => (mapTold(registry) ? mapRowsOf(sdk.query('atlas.view', {}), sdk.query('scene.place', {}), story) : null), grammar: () => kindLines().filter(isTrackedLine), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
+                tracked: { bag: all => bagRowsOf(store.head(), { all, began: all && store.headIndex() > 0 ? store.at(store.headIndex() - 1)?.domains?.scene?.place?.name : '' }), map: story => (mapTold(registry) ? mapRowsOf(sdk.query('atlas.view', {}), sdk.query('scene.place', {}), story) : null), grammar: () => kindLines().filter(isTrackedLine), expecting: () => (sdk.query('scene.expecting', {}) ?? []).map(row => row.name), meters: () => registry.contexts().find(context => context.moduleId === TRACKED_MODULE)?.static?.() ?? '' },
                 // The scene's place, the map's places (the atlas's when Story Director is on, else the packs') and the story's date and
                 // time, for the safety net (assist/where.js). A query that is not there or throws is none of it.
                 where: () => {

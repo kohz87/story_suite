@@ -27,5 +27,7 @@ export function dossierFor(read, row, shared) {
 export function dossierOne(read, personId) {
   const shared = sharedDossier(read);
   const row = (Array.isArray(shared.parts.list) ? shared.parts.list : []).find(item => isRec(item) && item.id === personId);
-  return row ? dossierFor(read, row, shared) : null;
+  const vm = row ? dossierFor(read, row, shared) : null;
+  const expecting = vm ? (read('scene.expecting', {}) ?? []).find(item => item.type === 'person' && item.name === row.name) : null;
+  return expecting ? { ...vm, expecting } : vm;
 }
