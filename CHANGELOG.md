@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Tracking model: a mount's new pregnancy no longer replaces the description of how the animal looks.
 - Map: a spot the map has to guess now lies on the side of town its name tells, such as a North Gate, and a place written with or without "The" is no longer added twice.
 - Pregnancies are tracked for mounts, creatures and people: who by, how far along and when due, with a nudge to the story near the birth. See and edit them in the Bag, a dossier or You.
 - NPC State: filling in someone new reads only the reply that introduced them, or further back if they were named earlier. It uses far fewer tokens.
