@@ -31,6 +31,7 @@ export function thingsPrompt(bag) {
     return [
         'Then the items and mounts of {{user}} and those travelling along. Nobody else records them: write the item and mount lines for all the reply shows gained, bought, given, taken off or put on, used up, lost, broken, moved, stored, loaded or left behind.',
         '- A listed thing keeps its name exactly as listed. + item is for a new thing, or for more of a listed one that the reply gives; never for one that is only seen, used or talked of.',
+        '- When the reply remakes a listed thing into another (a bow rebuilt around a steel core), it is the same thing: ~ item Listed name | name: its new short name | desc: what it is now, in one sentence. Without a new name, a thing that no longer is what it was still gets the new desc: that way.',
         '- A kit, a set, or small parts got together for one use are one item with a short name, its parts and their counts in note:. When some of it is used, change that note. A part gets a line of its own only when it is listed on its own already.',
         '- Count in pieces. When the reply shows a meal, a camp, travel by day or a treated wound, take what it used from the listed supplies with - item Name | qty: how many.',
         '- When all that is on a cart, in a bag or at a place is moved, write a line for each thing that was there. An animal or cart left somewhere gets a ~ mount line with where:, and what it carries stays on it.',

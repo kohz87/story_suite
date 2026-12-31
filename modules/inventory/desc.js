@@ -1,5 +1,5 @@
 // An item's short description (B1, bag-engine item 3): at most 300 characters, from a pack's item definition when it gives one, else
-// the story's `| desc:` label the first time the story names the item, else whatever the reader wrote in the Bag's Edit. Pure.
+// the story's `| desc:` label the first time the story names the item, else whatever the reader wrote in the Bag's Edit; a later `~ item … | desc:` writes a story item's anew (rule mark `descNew`). Pure.
 
 import { labelOf } from '../scene/domains/common.js';
 import { cutAt } from '../../core/text.js';

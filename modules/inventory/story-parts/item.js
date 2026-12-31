@@ -16,7 +16,7 @@ import { usedByLine, useInStory } from './used.js';
 import { itemAsCoin } from './coin.js';
 import { descRoom, marked } from './shared-marked.js';
 import { lenientItemLine } from '../lenient-item.js';
-import { descFor } from '../desc.js';
+import { descFor, lineDesc } from '../desc.js';
 import { containerNameOf } from '../container-label.js';
 import { containerForGain, moveIntoContainer } from './item-container.js';
 import { linePlace, putDown, pickUpLine, alreadyWithYou } from './item-place.js';
@@ -61,10 +61,10 @@ function storyCarry(ctx, def, qty, owner) {
     return true;
 }
 
-// Gives `def` the description it keeps (desc.js descFor: its own, else the line's `| desc:`); true when that is new.
-function describe(ctx, def, line) {
+// Gives `def` the description it keeps (desc.js descFor: its own, else the line's `| desc:`; `anew`: a story item's is the line's first); true when that is new.
+function describe(ctx, def, line, anew = false) {
     const had = def.desc ?? null;
-    const desc = descFor(def, { line, max: descRoom(ctx) });
+    const desc = (anew && def.id.startsWith('story/') ? lineDesc(line, descRoom(ctx)) : null) ?? descFor(def, { line, max: descRoom(ctx) });
     if (desc !== null) def.desc = desc;
     return desc !== had;
 }
@@ -266,8 +266,8 @@ export function captureItem(ctx, line, env) {
             unweighMount(ctx, inv, def);
             changes.push(mountHere(ctx, inv, def));
         }
-        // (the first description stands: a later line never writes over it)
-        if (describe(ctx, def, line)) changes.push(`${def.name} is described`);
+        // (descNew, owner, 31 Dec: a thing remade is described anew; before it the first description stood)
+        if (describe(ctx, def, line, marked(ctx, 'descNew'))) changes.push(`${def.name} is described`);
         const worn = labelOf(line, 'wear');
         if (worn !== null) changes.push(storyWear(ctx, inv, def, worn, trimText(text, MAX_NOTE)).replace(/\.$/, ''));
         // The story's repair word mends a piece (one condition word up) or restores it (back to Good).

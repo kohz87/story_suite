@@ -4,6 +4,8 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- Tracking model, parked carts (31 Dec, owner's chat): `bagRowsOf` listed a load only while its mount was "with the party", so meat and game sold off a dray standing in the yard got no `- item` line. A mount or cart in the scene's town (or the one the reply set out from) now counts as a place there does; one stowed in a bag counts as with the party. Prompt only: no rule mark.
+- Things remade (31 Dec, owner's chat: a warbow rebuilt around a steel core and a ward-plate grown into a ring kept their old names and descriptions). Rule mark `descNew`: `~ item … | desc:` writes a story item's description anew. `things.js` tells the tracking model to rename and describe a remade thing; before, it was only told to keep listed names.
 - Tracking model, full Bag (30 Dec, owner's chat): `things.js` cut its list at 9,000 characters; a Bag of 114 rows showed 75, so quarrels and pig iron melted down got no `- item` line. Now 20,000 characters (owner); a longer list shortens every note (140, 60, then none) before a row is left out.
 - `cast.story` (same chat): one dossier place over 80 characters, or a routine over 120, refused the step for everyone, on every reply. `MAX_PLACE` is 160 now (owner: "double"), and `storyBases` cuts both as the step stores them.
 - Feeling lines (owner, 30 Dec: "yes"): wording only, no meter moves differently. `data.changes` of a `capture.npc` receipt gets `gate: { at, needs }` (gate-stop.js) and, when the day counted the moment as a smaller one, `kept` (part-points waiting); reply-changes.js words both. Receipts from before keep their words until a Re-read.

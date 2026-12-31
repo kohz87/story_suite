@@ -4,6 +4,8 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Tracking model: it now sees what lies on a cart or mount left standing in the town you are in; before, goods sold or used off a parked cart could stay in the Bag.
+- Bag: when the story remakes a thing (a bow rebuilt around steel, shards joined into a ring), its description can change with it, and the tracking model is told to give it its new name.
 - Tracking model: with a very full Bag it now sees everything you own; before, things late in the list were not shown to it, so what you used up or melted down could stay in the Bag.
 - World: a person whose place is a long description no longer stops the world from noting where people are.
 - Feelings in a reply's changes: a second big moment in a day now says it counted as a smaller one and what is saved, and a feeling stopped at a gate says which kind of moment opens it.

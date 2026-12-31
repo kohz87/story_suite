@@ -7,6 +7,7 @@ import { staticParts } from '../../core/prompt-parts/static.js';
 import { thingsPrompt } from '../../modules/assist/tracker-parts/things.js';
 import { bindTracker } from '../../core/tracker/switch.js';
 import { ersveilLines } from './helpers/ersveil-lines.js';
+import { unmarked } from '../modules/skills/skills-pass-helpers.js';
 
 const until = async (check, why) => { for (let i = 0; i < 200; i += 1) { if (check()) return; await new Promise(resolve => setTimeout(resolve, 10)); } assert.fail(why); };
 const block = lines => `<Changes>\n${lines.join('\n')}\n</Changes>`;
@@ -107,6 +108,48 @@ test('a reply that packs at home and ends in another town is shown what lay at h
     assert.equal(picture(s), live, 'rebuild');
     assert.equal((await s.host.sdk.reread(at)).ok, true);
     assert.equal(picture(s), live, 'Re-read');
+});
+
+test('what lies on a cart left standing in this town is shown and can be sold off it; one in another town is not; replay == live', async t => {
+    const { s, calls } = await rig(t, n => block(n === 2 ? ['- item Oat cakes | qty: 6 | from: Ash handcart'] : []));
+    await s.say('The yard.', [...START, '~ item Oat cakes | on: Ash handcart', '~ mount Ash handcart | where: Bluewatch Village']);
+    await until(() => calls.length === 1, 'asked');
+    const at = await s.say('They sell the oat cakes.', []);
+    await until(() => stored(s, at).length, 'stored');
+    assert.match(calls[1], /Oat cakes x6 \(on Ash handcart/);
+    assert.deepEqual(have(s, 'Oat cakes'), []);
+    const live = picture(s);
+    assert.equal((await s.host.sdk.reread(at)).ok, true);
+    assert.equal(picture(s), live, 'Re-read');
+    await s.say('The gate.', ['+ item Tin cup | qty: 1', '~ item Tin cup | on: Ash handcart']);
+    await until(() => calls.length === 3, 'asked');
+    await s.say('They ride to Auvoth.', ['~ place Auvoth / East Gate']);
+    await s.say('They rest there.', []);
+    await until(() => calls.length === 5, 'asked');
+    assert.doesNotMatch(calls[4], /Tin cup x1/);
+});
+
+test('a thing the reply remade gets its new name and description from the tracking model, and stays one thing; an older reply keeps the first description; replay == live', async t => {
+    const { s, calls } = await rig(t, n => block(n === 2 ? ['~ item Yew bow | name: Steel-cored bow | desc: A yew bow rebuilt around a steel core.'] : []));
+    await s.say('The yard.', [...START, '+ item Yew bow | qty: 1 | desc: A plain yew bow.']);
+    await until(() => calls.length === 1, 'asked');
+    const at = await s.say('The bow is rebuilt around steel.', []);
+    await until(() => stored(s, at).length, 'stored');
+    assert.match(calls[1], /When the reply remakes a listed thing/);
+    const bows = () => Object.values(inv(s).defs).filter(def => /bow/.test(def.name)).map(def => [def.name, def.desc]);
+    assert.deepEqual(bows(), [['Steel-cored bow', 'A yew bow rebuilt around a steel core.']]);
+    assert.deepEqual(have(s, 'Steel-cored bow'), [[1, 'carried']]);
+    const live = picture(s);
+    s.host.store.rebuild();
+    assert.equal(picture(s), live, 'rebuild');
+    assert.equal((await s.host.sdk.reread(at)).ok, true);
+    assert.equal(picture(s), live, 'Re-read');
+    const { s: old, calls: asked } = await rig(t, () => block([]));
+    unmarked(old.host, 'descNew');
+    await old.say('The yard.', [...START, '+ item Yew bow | qty: 1 | desc: A plain yew bow.']);
+    await old.say('Rebuilt.', ['~ item Yew bow | desc: A yew bow rebuilt around a steel core.']);
+    await until(() => asked.length === 2, 'asked');
+    assert.equal(Object.values(inv(old).defs).find(def => def.name === 'Yew bow').desc, 'A plain yew bow.');
 });
 
 test('a full Bag is shown whole: a long list shortens its notes before it leaves a thing out', () => {

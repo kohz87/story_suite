@@ -405,4 +405,7 @@ export const RULE_LINES = Object.freeze({
     // (owner, 30 Dec) a landmark line moves a guessed spot out of the town its name put it in when it is told farther off, and the tracking model's landmark lines are read by
     // atlas/capture-parts/late-landmark.js. Static: an older reply's landmark line keeps its reading.
     mapTells: () => false,
+    // (owner, 31 Dec: "didn't update description also") `~ item … | desc:` writes a story item's description anew, for a thing the reply remade (inventory/story-parts/item.js describe).
+    // Static: an older reply's line leaves the first one standing.
+    descNew: () => false,
 });

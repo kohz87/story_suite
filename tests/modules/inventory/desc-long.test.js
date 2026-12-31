@@ -17,8 +17,11 @@ test('a story line keeps 300 characters; the reader\'s Edit too; swipes, Re-read
     assert.equal((await host.sdk.command('inventory.edit', { stack: stackOf(host, 'Lamp'), desc: `${LONG} more` })).ok, true);
     const kept = descOf(host, 'Lamp');
     assert.ok(kept.length > 290 && kept.length <= 300, 'cut at 300');
+    await say(host, '+ item Lamp | desc: a short one');
+    assert.equal(descOf(host, 'Lamp'), kept, 'a gain leaves the first one');
     await say(host, '~ item Lamp | desc: a short one');
-    assert.equal(descOf(host, 'Lamp'), kept, 'the first one stands');
+    assert.equal(descOf(host, 'Lamp'), 'a short one', 'a change writes it anew (rule mark `descNew`)');
+    await same(t, host, 'described anew');
 });
 
 test('a reply from before the mark cuts it at 120', async t => {

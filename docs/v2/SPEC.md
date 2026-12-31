@@ -1061,6 +1061,8 @@ Rule mark `tripWith`: a `~ trip` by riding goes at the pace of the slowest mount
 Rule mark `downNote`: the `note:` of a `- item … | left at:` line becomes the note of what was put down there; an older reply's line leaves it out.
 Rule mark `lateStart`: for the lines another model writes after the reply, the scene the reply began at (`carrier.atStart('scene')`) is the one the reply before left; an older reply's lines read the scene after its own.
 Rule mark `mapTells`: a `+ landmark … | at:` line gives a guessed spot told farther than a town reaches a point of its own, and a landmark line the tracking model wrote only places what the map does not know or has guessed; an older reply's landmark line keeps its reading.
+
+Rule mark `descNew`: `~ item X | desc: …` replaces the description of an item the story made (a pack item keeps its own); an older reply's line leaves the first one standing.
 Rule mark `townRegion`: on a reply that carries it, a `place` line's region gives way to that of the pack's town the spot is in, or of the town it is told from, when that is at most 20 km off or no pack knows the written one.
 
 ### inventory
