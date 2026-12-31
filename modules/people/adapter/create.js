@@ -43,6 +43,8 @@ import { replyMarks, shareTwinsInView } from '../twins/reply.js';
 import { peopleView, peopleState, peopleCarry } from '../view.js';
 import { hashJson } from './hash.js';
 import { queueNewStubFills } from './stub-fills.js';
+import { afterReplyDone } from '../../../core/turn/after-reply-runs.js';
+import { trackerOn } from '../../../core/tracker/switch.js';
 import { keepStampContainers } from '../keep-containers.js';
 import { createNativeDeath } from './native-death.js';
 import { createCastUiPart } from './cast-ui.js';
@@ -148,7 +150,7 @@ export function createPeopleAdapter({
         chatKey: () => queriesPart.runtime()?.chatKey?.() ?? '',
         rescan: () => queriesPart.runtime()?.rescanLatest?.(),
         afterHydrate: at => {
-            if (linesMode()) queueNewStubFills(queriesPart.runtime(), queriesPart.runtime()?.chatKey?.() ?? '', at);   // the fill-in of a `+ npc` stub (NSD6)
+            if (linesMode()) queueNewStubFills(queriesPart.runtime(), queriesPart.runtime()?.chatKey?.() ?? '', at, trackerOn() ? { settled: () => afterReplyDone(at.index, { expected: true }).then(() => peopleSync.sync()) } : {});   // the fill-in of a `+ npc` stub (NSD6)
             // The host's turn and head events, and a chat opening, ask for the pictures before the cache holds the people the reply's lines made: asked again now that it does.
             deps.portraitFill?.();
         },

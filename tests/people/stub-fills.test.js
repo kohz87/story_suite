@@ -48,3 +48,29 @@ test('the people sync calls afterHydrate with the head reply once the cache stan
     await sync.hydrate();
     assert.deepEqual(seen, [{ index: 1, sid: 'b', swipeKey: 0 }]);
 });
+
+test('while the tracking model is on nothing is queued until its call has saved; a stub gone or another chat by then is not queued', async () => {
+    const { calls, runtime } = fake();
+    let save;
+    const settled = () => new Promise(resolve => { save = resolve; });
+    const turn = () => new Promise(resolve => { setTimeout(resolve, 5); });
+    const at = { index: 4, sid: 's9', swipeKey: 0 };
+    let open = 'chat-w';
+    runtime.chatKey = () => open;
+    assert.equal(queueNewStubFills(runtime, 'chat-w', at, { settled }), 1);
+    assert.equal(queueNewStubFills(runtime, 'chat-w', at, { settled }), 0, 'looked at again while waiting: not twice');
+    await turn();
+    assert.deepEqual([calls.queued.length, calls.started.length], [0, 0], 'the save would empty the queue');
+    save();
+    await turn();
+    assert.deepEqual(calls.queued, [{ stubs: [{ id: 'wiz', name: 'Wiz' }], at: 4 }]);
+    assert.equal(calls.started.length, 1);
+    queueNewStubFills(runtime, 'chat-w', { ...at, swipeKey: 1 }, { settled });
+    await turn();
+    open = 'chat-x';
+    save();
+    await turn();
+    assert.equal(calls.started.length, 1, 'another chat is open');
+    open = 'chat-w';
+    assert.equal(queueNewStubFills(runtime, 'chat-w', { ...at, swipeKey: 1 }), 1, 'asked when it is looked at again');
+});
