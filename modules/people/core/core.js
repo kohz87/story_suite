@@ -23,4 +23,5 @@ export { buildNpcPortraitPrompts, buildInjection } from './core-parts/projected-
 export { LEVEL_FIELD_RULE } from './core-parts/shared-custom-field-rule.js';
 export { buildScannerPrompt, buildBackfillPrompt, buildDossierImportPrompt, buildProfileRefreshPrompt } from './core-parts/scanner-prompts.js';
 export { buildBackfillBatchPrompt } from './core-parts/backfill-batch-prompt.js';
+export { buildRefreshBatchPrompt } from './core-parts/refresh-batch-prompt.js';
 export { NPC_STATE_VERSION } from './core-parts/version.js';

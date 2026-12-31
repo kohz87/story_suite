@@ -34,7 +34,7 @@ export function createScanPart(rt, deps) {
     // (live run 4) A scan cancelled because the saved state moved on under it (Delta's own native-change publication advances the sidecar revision) is asked for
     // again once per reply and chat, like one whose state version moved; a cancel by the reader or a chat change is not (reasons: runtime-scan-ops cancelScanOperation).
     const rerunOnce = new Set();
-    const { noteCaptureCatchUp, runCaptureCatchUp, replayCatchUp } = createCatchUpPart(rt, { diagnosticStore: deps.diagnosticStore, getChatKey, getChatState, hostedOnePass, isHostSwipeActive, isScanBusy, persist, processPendingBackfills, refreshNpcFromChat });
+    const { noteCaptureCatchUp, runCaptureCatchUp, replayCatchUp } = createCatchUpPart(rt, { diagnosticStore: deps.diagnosticStore, getChatKey, getChatState, hostedOnePass, isHostSwipeActive, isScanBusy, persist, processPendingBackfills, refreshNpcFromChat, batchRefreshAnswers: deps.batchRefreshAnswers });
     const { replyParentKey, sameReplyRewritten, stripLiveSceneFields, chatNeverScanned } = createScanReplyPart({ getChatKey });
     const { handleAssistantMessageReceivedInner } = createAssistantHandlerPart(rt, deps, { replyParentKey, sameReplyRewritten, scanInner: options => scanNowInner(options), noteCaptureCatchUp, runCaptureCatchUp, replayCatchUp });
     async function scanNowInner({ manual = false, messageId = null, allowDuringSwipe = false } = {}) {

@@ -19,6 +19,7 @@ import { createTargetedRefreshPart } from './runtime-targeted-refresh.js';
 import { createTargetedBackfillPart } from './runtime-targeted-backfill.js';
 import { createBackfillQueuePart } from './runtime-backfill-queue.js';
 import { createFillBatchPart, BATCH_MISS } from './runtime-fill-batch.js';
+import { createRefreshBatchPart } from './runtime-refresh-batch.js';
 import { advanceCastAdmission } from '../runtime/runtime-cast-sync.js';
 import { captureJournalEntry, recordAcceptedFill } from '../runtime/runtime-narration.js';
 
@@ -316,6 +317,7 @@ export function createTargetedPart(rt, deps) {
     }
 
     const { refreshNpcFromChat } = createTargetedRefreshPart(rt, deps, { prepareCanonicalScanBase, targetedRowFor, refreshChangedFields });
+    const { batchRefreshAnswers } = createRefreshBatchPart(rt, deps, { prepareCanonicalScanBase });
     const { backfillNpcFromHistory } = createTargetedBackfillPart(rt, deps, { prepareCanonicalScanBase, scopeTargetedChannels });
     const { batchKeyOf, batchFillAnswers, batchMaxPeople } = createFillBatchPart(rt, deps, { prepareCanonicalScanBase });
     const { processPendingBackfillsInner } = createBackfillQueuePart({
@@ -327,5 +329,5 @@ export function createTargetedPart(rt, deps) {
         stillRelevant: (request, target, npcs) => automaticBackfillStillRelevant(request, target, npcs, Number.isInteger(request.requestedMessageId) ? currentExchangeTranscript(request.requestedMessageId) : ''),
     });
 
-    return { prepareCanonicalScanBase, endTargetedRewriteTolerance, runTargetedDossierPassInner, scanNpcDossier, refreshNpcFromChat, processPendingBackfillsInner };
+    return { prepareCanonicalScanBase, endTargetedRewriteTolerance, runTargetedDossierPassInner, scanNpcDossier, refreshNpcFromChat, batchRefreshAnswers, processPendingBackfillsInner };
 }

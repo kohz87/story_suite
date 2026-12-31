@@ -155,7 +155,7 @@ test('hosted, catch-up 1, new admissions: each new NPC gets the Refresh and a ba
     assert.deepEqual(r.one, { scanner: 1, relationship: 0, backfill: 1, refresh: 1 }, 'the new person: the Refresh and the backfill');
     // (ONEPASSCAPR2-3) Every new admission gets its one fill in its own reply, none waits for another reply.
     assert.equal(r.two.backfill, 2, 'two new people: each gets its backfill this reply');
-    assert.equal(r.two.refresh, 2, 'both people in the reply are new admissions: each gets the Refresh');
+    assert.equal(r.two.refresh, 1, 'both people in the reply are new admissions: one Refresh call for the two');
     assert.equal(r.queuedAfterTwo, 0, 'nothing waits');
     assert.equal(r.three.backfill, 0, 'the next reply owes nothing');
     assert.equal(r.queued, 0);

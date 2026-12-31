@@ -9,6 +9,8 @@ import { isEmptyScannerAnswer, isScannerRoutingError, selectedScannerProfileId }
 import { refreshMessageGate, messageGateSettled } from '../transcript/transcript.js';
 import { chatLineage, fingerprintMessage, lineageCheckpointKey } from '../lineage/index.js';
 import { currentWriterId } from '../storage/storage.js';
+import { afterReplyDone } from '../../../core/turn/after-reply-runs.js';
+import { trackerOn } from '../../../core/tracker/switch.js';
 import { replayScope, setNpcDossierScanIndicator, setNpcChatRefreshIndicator, lineageMoved, setScanIndicator, latestMessageId } from './runtime-scan-helpers.js';
 
 export function createScanOpsPart(rt, deps) {
@@ -339,9 +341,10 @@ export function createScanOpsPart(rt, deps) {
     const BACKFILLS_PER_REPLY = 2;
     function scheduleReplyBackfills(chatKey, messageId) {
         const limit = hostedOnePass() ? 1 : BACKFILLS_PER_REPLY;
-        queueMicrotask(() => {
-            if (getChatKey() !== chatKey || latestMessageId(true) !== messageId) return;
+        queueMicrotask(async () => {
             const skipNpcIds = [...(rt.catchUpTaken?.get(chatKey) || [])];
+            if (trackerOn()) await afterReplyDone(messageId, { expected: true });   // (it writes about the same people: a fill-in sent before it has saved would be asked twice)
+            if (getChatKey() !== chatKey || latestMessageId(true) !== messageId) return;
             processPendingBackfills(messageId, { limit, skipNpcIds, admissions: hostedOnePass() })
                 .catch(error => console.warn('[NPC State] queued dossier backfills stopped.', error));
         });

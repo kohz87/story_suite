@@ -3,6 +3,7 @@
 // late-lines capture an afterReply hook's `capture` runs.
 import { missingProblem, repairOutcome } from './events-missing.js';
 import { stripStartLine } from '../capture.js';
+import { noteAfterReply } from './after-reply-runs.js';
 
 export function createReplyHooks(s, deps) {
     const { ia, store, problem, events, registry, view, captureLate, keepLog = () => {} } = deps;
@@ -44,6 +45,7 @@ export function createReplyHooks(s, deps) {
         });
         if (!runs.length && missing !== true) return;
         s.assistPending = all;
+        noteAfterReply(index, all);
     }
 
     // The reply is still the one asked about (not swiped, replaced or deleted while the hooks ran).

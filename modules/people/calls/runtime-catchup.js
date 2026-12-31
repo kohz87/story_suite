@@ -13,9 +13,12 @@ import { setRoll } from './catchup-history.js';
 import { markRefresh, noteReply, returnRefresh, rollHistory } from './refresh-marks.js';
 import { captureJournalEntry } from '../runtime/runtime-narration.js';
 import { markFillLater, noteFillPresence, pickFillLater } from './fill-later.js';
+import { BATCH_MISS } from './runtime-fill-batch.js';
+import { afterReplyDone } from '../../../core/turn/after-reply-runs.js';
+import { trackerOn } from '../../../core/tracker/switch.js';
 
 export function createCatchUpPart(rt, deps) {
-    const { diagnosticStore, getChatKey, getChatState, isHostSwipeActive, isScanBusy, persist, processPendingBackfills, refreshNpcFromChat, readSettings = getSettings } = deps;
+    const { diagnosticStore, getChatKey, getChatState, isHostSwipeActive, isScanBusy, persist, processPendingBackfills, refreshNpcFromChat, batchRefreshAnswers = null, readSettings = getSettings } = deps;
     // Picked, not finished (memory only): { chatKey, id, at: the reply, turn, fields: a later fill's or null, entry: the reply's journal entry, sent }.
     const held = rt.catchUpHeld ?? (rt.catchUpHeld = []);
     const heldFor = (chatKey, id, at) => held.find(item => item.chatKey === chatKey && item.id === id && item.at === at);
@@ -123,6 +126,8 @@ export function createCatchUpPart(rt, deps) {
 
     async function runCaptureCatchUp(chatKey, ids, tries = 0, at = null) {
         if (!ids.length) { taken.delete(chatKey); return; }
+        // (31 Dec) The reply's Assist and tracking calls write about the same people: a Refresh sent before they have saved is thrown away and asked for twice.
+        if (!tries && Number.isInteger(at)) await afterReplyDone(at, { expected: trackerOn() });
         const drop = (id, why) => {
             const item = heldFor(chatKey, id, at);
             trace(chatKey, Boolean(item?.fields), why, id, at);
@@ -143,7 +148,13 @@ export function createCatchUpPart(rt, deps) {
         }
         const established = [];
         try {
+            // Two or more people: one call for all, then each one's own pass on their answer (runtime-refresh-batch.js).
+            const here = ids.filter(id => getChatState(chatKey).npcs.some(npc => npc.id === id && !npc.archived));
+            const batch = here.length > 1 && batchRefreshAnswers ? await batchRefreshAnswers(here, {
+                fills: here.filter(id => heldFor(chatKey, id, at)?.fields), onCall: () => { for (const id of here) markSent(heldFor(chatKey, id, at)); },
+            }) : null;
             for (const id of ids) {
+                if (batch?.failed && here.includes(id)) { drop(id, 'failed: the call ended in an error'); continue; }
                 if (getChatKey() !== chatKey) { drop(id, 'skipped: the chat changed'); continue; }
                 if (!getChatState(chatKey).npcs.some(npc => npc.id === id && !npc.archived)) { drop(id, 'skipped: the person is gone'); continue; }
                 const fresh = newlyMet(chatKey, id);
@@ -152,8 +163,11 @@ export function createCatchUpPart(rt, deps) {
                 const fill = Boolean(item?.fields);
                 let sent = false;
                 let failed = false;
-                const refreshed = await refreshNpcFromChat(id, { automatic: true, fillLooks: false, ...(Number.isInteger(at) ? { at } : {}),   // (ONEPASSCAPR2-3) the admission backfill owns the single fill
-                    onCall: () => { sent = true; markSent(item); }, onFailed: () => { failed = true; }, onNothing: () => trace(chatKey, fill, 'wrote nothing: no grounded change in the answer', id, at) });
+                const options = { automatic: true, fillLooks: false, ...(Number.isInteger(at) ? { at } : {}),   // (ONEPASSCAPR2-3) the admission backfill owns the single fill
+                    onCall: () => { sent = true; markSent(item); }, onFailed: () => { failed = true; }, onNothing: () => trace(chatKey, fill, 'wrote nothing: no grounded change in the answer', id, at) };
+                const answer = batch?.answers.get(id);
+                let refreshed = await refreshNpcFromChat(id, answer ? { ...options, answer, answerFingerprint: batch.fingerprints.get(id) } : options);
+                if (refreshed === BATCH_MISS) refreshed = await refreshNpcFromChat(id, options);   // (their record moved since the call read it)
                 if (!refreshed) {
                     trace(chatKey, fill, failed ? 'failed: the call ended in an error' : sent ? 'discarded: the chat or the dossier changed during the call' : 'skipped before the call (busy, not ready, editor open or no text)', id, at);
                 } else markSent(item);   // (answered without a call: nothing was left to ask)
