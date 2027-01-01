@@ -8,6 +8,7 @@ import { bagGroup } from './bag-group.js';
 import { bagTreeFolds } from './bag-tree-table.js';
 import { bagLoadChips } from './bag-load-chips.js';
 import { expectingRow } from '../../sheets/expecting-row.js';
+import { startRow } from '../../sheets/start-row.js';
 
 /** → the table for `vm` ({ carried, equipment, left, tree?, loads? }); ctx = { prefs, onOpen(row)? (none since 3 Dec: a row opens nothing), onBagEdit() (the Bag's Edit) }. */
 export function bagTable(vm = {}, ctx = {}) {
@@ -20,6 +21,7 @@ export function bagTable(vm = {}, ctx = {}) {
     ctx.onBagEdit ? h('div', { class: 'bag-tools' }, button({ label: 'Edit', className: 'bag-edit-btn', onClick: () => ctx.onBagEdit() })) : null,
     loads,
     (Array.isArray(vm.expecting) ? vm.expecting : []).map(row => expectingRow(row, ctx, { named: true })),
+    startRow(vm.start),
     h('div', { class: 'bag-head', role: 'row' },
       h('span', { role: 'columnheader' }, 'Item'),
       h('span', { role: 'columnheader' }, 'Qty'),

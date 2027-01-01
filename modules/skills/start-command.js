@@ -13,13 +13,13 @@ import { findSkill, skillsOf } from './state.js';
 import { idFrom } from '../world/writes.js';
 
 export const START_SKILLS = 'skills.start';
-const CLAIM = 'start:skills';
+export const START_SKILLS_CLAIM = 'start:skills';
 
 /** `{ skills: [{ name, rank?, desc? }] }` (from the chatStart step only: ctx.chatStart): each is a skill of the reader's from the start; one they have already stays as it is. */
 export function startSkills(ctx, payload = {}) {
     if (ctx.chatStart !== true) ctx.fail('REFUSED', 'The skills a story starts you with are set by Story Block from the greeting, before the first reply.');
     if (!Array.isArray(payload?.skills) || !payload.skills.length) ctx.fail('INVALID', 'Starting skills are a list.');
-    if (!ctx.claim(CLAIM)) ctx.fail('CLAIMED', 'The starting skills were already given from the greeting.');
+    if (!ctx.claim(START_SKILLS_CLAIM)) ctx.fail('CLAIMED', 'The starting skills were already given from the greeting.');
     const slice = draftSkills(ctx);
     const given = [];
     for (const { name, rank, desc } of payload.skills) {
@@ -36,6 +36,6 @@ export function startSkills(ctx, payload = {}) {
 /** `chatStart(view, info)`: the greeting's skills, asked for once, while the Skills switch is on. */
 export function startSkillsHook(view, info) {
     const skills = skillsOn(view) ? greetingStartOf(view, info)?.skills : undefined;
-    if (!skills || Object.hasOwn(view.state?.meta?.claims ?? {}, CLAIM)) return undefined;
+    if (!skills || Object.hasOwn(view.state?.meta?.claims ?? {}, START_SKILLS_CLAIM)) return undefined;
     return { commands: [{ type: START_SKILLS, payload: { skills } }] };
 }

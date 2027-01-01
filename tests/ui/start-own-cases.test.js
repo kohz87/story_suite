@@ -7,6 +7,8 @@ import { castPlans } from '../../modules/cast/cast/index.js';
 import { createModule } from '../../modules/director/module.js';
 import { makeReader } from '../../ui/port/sb-port.js';
 import { buildSelectors } from '../../ui/select/build.js';
+import { checksModule } from '../../modules/checks/module.js';
+import { skillsModule } from '../../modules/skills/module.js';
 import { pack, reply } from '../modules/time/start-line/start.helpers.js';
 
 const GREETING = '<!-- ~ start 599-10-01 07:00 | outfit: filthy rags | money: 7 -->\nMorning comes with tar on the air.';
@@ -25,7 +27,8 @@ async function open(t, { modules = [createModule()], packs = [pack(), GAME], gre
     return { purse: bag.edit.purse, worn: bag.tree[0]?.subs.find(sub => sub.title === 'Equipment')?.rows.find(row => row.desc === 'worn')?.name ?? null, card: pick.chat(ask).replies.at(-1)?.closed?.purse ?? null };
   };
   const stored = () => ({ purse: host.sdk.query('inventory.wallet').coin, worn: host.head().domains.scene.you?.outfit || null });
-  return { host, seen, stored, say: async () => { castPlans.clear(); await host.send('Go on.', reply('Time passes.')); } };
+  const given = () => ({ you: pick.you(ask), bag: pick.bag(ask) });
+  return { host, given, seen, stored, say: async () => { castPlans.clear(); await host.send('Go on.', reply('Time passes.')); } };
 }
 
 // Before the reply: the given purse and clothes; after it the story holds the same, and the Bag and card still say so.
@@ -68,4 +71,25 @@ test('a message sent and not answered yet shows the same; a chat that went on sh
   assert.deepEqual([chat.seen().purse, chat.seen().worn], [7, 'Filthy rags']);
   chat.host.ctx.chat.push(aiMessage('Time passes.'));
   assert.deepEqual([chat.seen().purse, chat.seen().worn], [40, null], 'passed by: the line is not read any more');
+});
+
+const GIVEN = '<!-- ~ start 599-10-01 07:00 | always: does not age | skill: Stillcut (Adept): one cut | skill: Swimming | item: Fang knife (equipped): a tooth | item: Nails x3 -->\nMorning.';
+test('the opening\'s note, skills and things show before the first message, and are the reader\'s own after it', async t => {
+  const chat = await open(t, { modules: [createModule(), checksModule, skillsModule], greetings: [GIVEN] });
+  const { you, bag } = chat.given();
+  assert.deepEqual([you.always, you.skills], ['does not age', []]);
+  assert.deepEqual(you.start, [{ name: 'Stillcut', note: 'Adept', desc: 'one cut' }, { name: 'Swimming', note: 'Novice', desc: '' }]);
+  assert.deepEqual(bag.start, [{ name: 'Fang knife', note: 'equipped', desc: 'a tooth' }, { name: 'Nails', note: '×3', desc: '' }]);
+  assert.equal((await chat.host.sdk.command('inventory.add', { name: 'nails', qty: 1 })).ok, true);
+  assert.deepEqual(chat.given().bag.start.map(row => row.name), ['Fang knife'], 'one they have already is not to come');
+  await chat.say();
+  const after = chat.given();
+  assert.deepEqual([after.you.start, after.bag.start, after.you.always], [undefined, undefined, 'does not age']);
+  assert.deepEqual(after.you.skills.map(row => row.name).sort(), ['Stillcut', 'Swimming']);
+});
+
+test('with no Skills the opening\'s skills are not shown', async t => {
+  const chat = await open(t, { greetings: [GIVEN] });
+  assert.equal(chat.given().you.start, undefined);
+  assert.equal(chat.given().bag.start.length, 2);
 });

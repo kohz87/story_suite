@@ -139,7 +139,9 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
     startSetup: read => selectStartSetup(read, { context: ctx(), persona: String(ctx()?.name1 ?? '') }),
     // The You tab: the lasting note, every skill (the condition is the card's), then the trackers whose Show in You is on.
     you: read => {
-      return { ...withYoung(read, 'you'), ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}), you: read('scene.you', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };
+      // (before the first reply: the note and skills the greeting's start line gives)
+      const own = startOwn(read, startChat());
+      return { ...withYoung(read, 'you'), ...(own.skills ? { start: own.skills } : {}), ...selectYou({ condition: read('skills.condition', null), skills: read('skills.list', {}), reader: read('skills.reader', {}), you: own.always ? { ...read('scene.you', {}), always: own.always } : read('scene.you', {}) }), persona: String(ctx()?.name1 ?? ''), trackers: trackersForYou(selectPlayTrackers(read, { inYou: inYouOf(ctx) })) };
     },
     // The Bag: the groups for the table, and `items` (the item sheet's rows) for Edit. Gear is the reader's own (`party`).
     bag: read => {
@@ -149,7 +151,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       const givees = sheet?.givees ?? [];
       // (the Edit window's model: who travels with you can be given things; someone merely present, a rival or a foe, is not your company)
       const company = (read('people.travelling', { withAway: true }) ?? []).filter(row => row && typeof row.id === 'string' && row.name).map(({ id, name }) => ({ id: String(id), name: String(name) }));
-      // (before the first reply the purse and clothes are the ones the greeting's start line gives)
+      // (before the first reply the purse, clothes and things are the ones the greeting's start line gives)
       const own = startOwn(read, startChat());
       const held = read('inventory.bagEdit', { people: company });
       const edit = held && own.coin !== undefined ? { ...held, purse: own.coin } : held;
@@ -160,7 +162,7 @@ export function buildSelectors(ctx = () => null, sdk = null, tools = null, cards
       // (H22: the tab's table folds carriers and categories inside their owner, as the Edit's preview does; each person's load on a chip)
       const tree = edit ? withWorn(bagTabTree(edit, { reader, newStacks }), wearing, { reader, people: company }) : null;
       // (`outfit`: the words the worn row shows, for the Edit window's Outfit field; null while the look is switched off)
-      return { ...withYoung(read, 'mount'), ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [], outfit: you || own.outfit ? wearing : null } : {}) };
+      return { ...withYoung(read, 'mount'), ...(own.items ? { start: own.items } : {}), ...bagView(bags, { newStacks }), items: sheet?.items ?? [], rpg: sheet?.rpg === true, givees, ...(edit ? { edit, reader, tree, loads: read('inventory.loads', {}) ?? [], outfit: you || own.outfit ? wearing : null } : {}) };
     },
     // (the death check's open questions ride along: death-asks.js)
     people: read => { const parts = peopleParts(read); return { ...selectPeople(parts), deathAsks: openDeathAsks(ctx, parts.list) }; },
