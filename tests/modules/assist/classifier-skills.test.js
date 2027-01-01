@@ -30,3 +30,14 @@ test('40 skills are all named and the prompt stays within 950 tokens, whatever e
   assert.ok(estimateTokens(worst) <= PROMPT_BUDGET, `${estimateTokens(worst)} tokens`);
   assert.ok(worst.includes('A skill with a rather long name 0'), 'whole names, from the first');
 });
+
+test('the reader\'s lasting note stands after their skills, on top of the budget, and is left out when there is none', () => {
+  const note = 'superhuman strength; always on';
+  const p = classifierPrompt('I lift the beam.', ['Stillcut'], [{ name: 'Wren', skills: [] }], null, note);
+  assert.match(p, /: Stillcut\nAlways true of the reader's character, also when the message does not say so: superhuman strength; always on\nJudge the reader's own tries with it: [^\n]*\nCompanions here/);
+  assert.equal(classifierPrompt('I lift the beam.', ['Stillcut'], [], null, ' '), classifierPrompt('I lift the beam.', ['Stillcut']));
+  const scene = { place: 'Hulkrow', time: 'morning', weather: 'rain', reply: 'r '.repeat(600) };
+  const plain = classifierPrompt('word '.repeat(2000), ['Archery'], [], scene), noted = classifierPrompt('word '.repeat(2000), ['Archery'], [], scene, 'x'.repeat(500));
+  assert.ok(noted.length - plain.length < 420, 'cut to the note\'s own length');
+  assert.equal(noted.slice(noted.indexOf('The story just before')), plain.slice(plain.indexOf('The story just before')), 'the rest keeps its room');
+});

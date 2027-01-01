@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Dice before a reply now go by your lasting note too: a strength that is always on counts without being named, so what it makes easy needs no roll.
 - An opening can now give you starting skills and items: add `skill:` and `item:` to its start line, or `skills` and `items` to a pack's greeting. They are there from the first reply.
 - Tracking model: a mount's new pregnancy no longer replaces the description of how the animal looks.
 - Map: a spot the map has to guess now lies on the side of town its name tells, such as a North Gate, and a place written with or without "The" is no longer added twice.

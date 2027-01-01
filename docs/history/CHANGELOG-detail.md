@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- The pre-roll reads `scene.you.always` (owner, 1 Jan: "yes, build it and put it live"): one line after the reader's skills in the classifier's prompt (`classifier-parts/prompt.js` `alwaysLine`), on top of the 950-token budget; a changed note asks again.
 - Starting skills and items (owner, 1 Jan: "yes build it"): the start line takes `skill: Name (Rank): desc` (up to 6) and `item: Name x2 (equipped): desc` (up to 12), a pack greeting `skills` and `items` (`start-line-parts/given.js`); the line may be 5000 characters. `skills.start` and `inventory.startItems` are the `chatStart` step's alone and claim once; a skill or thing already there by that name stays.
 - Pregnancy line for the tracking model (1 Jan, owner's chat: a mare's looks gave way to "in foal by …"): the line says it never goes into a mount's `desc:` (`scene.pregnancy.line`, wording only; the static prompt has no such line).
 - Guessed spots and names (owner, 31 Dec: "yes, build both and put it live"): `compass-name.js` turns the guessed step of a town's spot to the way in its name, as long as it was, when the joined world is read with the map settings (`told-from.js` `sidedSpots`); nothing is stored, so spots already guessed move too, and told, edited and pack points stay. `the-name.js`: a place, landmark or route line's name that differs from a known one (or the scene's place) only by "the" is that place, under rule mark `theName`; doubles already on a map stay.

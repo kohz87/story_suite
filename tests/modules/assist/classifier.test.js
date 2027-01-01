@@ -247,3 +247,14 @@ test('a regenerate after the reader added a skill asks again, its prompt naming 
     assert.deepEqual(await before(withSkills(['Fade']), { type: 'regenerate' }), again);
     assert.equal(callModel.calls.length, 2, 'the same skills: the answer is reused');
 });
+
+test('the lasting note is told to the pre-roll, and a changed one asks again', async () => {
+    const { before, callModel } = setup({ answers: [CHECK, CHECK] });
+    const withNote = always => ({ ...view(), query: id => (id === 'scene.you' ? { always } : null) });
+    await before(withNote('strong as ten'));
+    assert.match(callModel.calls[0].prompt, /Always true of the reader's character[^\n]*: strong as ten\n/u);
+    await before(withNote('strong as ten'), { type: 'regenerate' });
+    assert.equal(callModel.calls.length, 1);
+    await before(withNote('weak again'), { type: 'regenerate' });
+    assert.equal(callModel.calls.length, 2);
+});

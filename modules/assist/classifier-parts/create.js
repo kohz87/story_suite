@@ -78,11 +78,14 @@ export function createClassifier({ callModel, settings, chat, chatId, hasKind, l
         // The reader's own skills, so a check names one when it fits (its rank, gear and practice then count).
         let skills = [];
         try { skills = (view?.query?.('skills.list', {}) ?? []).map(row => String(row?.name ?? '').trim()).filter(Boolean).slice(0, 40); } catch { skills = []; }
+        // (the lasting note, so a strength that is always on counts without being named)
+        let always = '';
+        try { always = String(view?.query?.('scene.you', {})?.always ?? ''); } catch { always = ''; }
         const { companions, readerNames } = partyOf(view);
-        const memo = `${base}|${hashText(JSON.stringify([skills, companions]))}`;
+        const memo = `${base}|${hashText(JSON.stringify([skills, companions, always]))}`;
         if (asked.has(memo)) return asked.get(memo) ? prepared(asked.get(memo)) : null;
         asked.set(memo, null);
-        const prompt = classifierPrompt(text, skills, companions, sceneOf(view, messages, index));
+        const prompt = classifierPrompt(text, skills, companions, sceneOf(view, messages, index), always);
         let answer;
         try {
             answer = await withTimeout(() => callModel(prompt, { maxTokens: ANSWER_TOKENS, role: 'quick' }), timeoutMs, timer);
