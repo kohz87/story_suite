@@ -97,8 +97,8 @@ function greetingCard(list, at, start, ctx, put) {
     card.append(text('text', 'label', 'Label', `Your name for it, at most ${LIMIT.label} characters; it is not on the card`),
         text('long', 'text', 'Text', '{{user}} and {{char}} may be used'),
         ...dateRowsFor(greeting, start, ctx, at, put), placeRow(greeting, start, ctx, at, put), lineRow(greeting, start, ctx));
-    // (`you` and `money` have no rows here: they are edited in the JSON row below, and shown on the start line)
-    const whole = problemAt(ctx, `greetings[${at}]`, true) || problemAt(ctx, `greetings[${at}].you`) || problemAt(ctx, `greetings[${at}].money`);
+    // (`you`, `money`, `skills` and `items` have no rows here: they are edited in the JSON row below, and shown on the start line)
+    const whole = problemAt(ctx, `greetings[${at}]`, true) || ['you', 'money', 'skills', 'items'].map(key => problemAt(ctx, `greetings[${at}].${key}`)).find(Boolean);
     if (whole) card.append(h('p', { class: 'st-problem', role: 'alert' }, whole));
     return card;
 }

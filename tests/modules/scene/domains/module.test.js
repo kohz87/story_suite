@@ -28,7 +28,7 @@ test('the definition has the §6 shape (core, packs, events and assist parts mer
         'dm.redefine', 'dm.remove', 'dm.set', 'dm.settle', 'dm.tick', 'dm.vacate', 'events.fire',
         'gear.wear', 'interaction.settle', 'inventory.add', 'inventory.bag', 'inventory.bagEdit', 'inventory.consume', 'inventory.drop', 'inventory.edit',
         'inventory.equip', 'inventory.give', 'inventory.grant', 'inventory.merge', 'inventory.mountGone', 'inventory.mountJoined', 'inventory.release', 'inventory.repair', 'inventory.restore',
-        'inventory.split', 'inventory.startPurse', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
+        'inventory.split', 'inventory.startItems', 'inventory.startPurse', 'inventory.stow', 'inventory.takeBack', 'inventory.transfer', 'inventory.unequip', 'inventory.wear', 'item.equip',
         'mounts.add', 'mounts.edit', 'mounts.remove', 'mounts.ride', 'packs.frame', 'packs.frameTold', 'packs.frameUse',
         'people.bonds', 'people.died', 'people.edit', 'people.fields', 'people.fill', 'people.follow', 'people.heal',
         'people.hit', 'people.memory', 'people.portrait.set', 'people.practice', 'people.rest', 'people.stamp', 'people.strain',

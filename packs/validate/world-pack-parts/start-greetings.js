@@ -52,7 +52,7 @@ export function checkStartGreetings(value, { places, startDate, hasDate, say, wa
     const seen = new Set();
     value.forEach((record, n) => {
         const at = `greetings[${n}]`;
-        if (!isObject(record)) return say(at, 'a greeting must be { "label": "…", "text": "…", "date": { … }, "place": "<place id>" } (date and place may be left out, and so may you and money).');
+        if (!isObject(record)) return say(at, 'a greeting must be { "label": "…", "text": "…", "date": { … }, "place": "<place id>" } (date and place may be left out, and so may you, money, skills and items).');
         checkFields(record, LIMIT.greetingFields, at, 'greeting', say);
         checkLabel(record.label, at, seen, say);
         checkText(record.text, at, say);

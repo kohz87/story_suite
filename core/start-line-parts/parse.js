@@ -2,6 +2,7 @@
 
 import { foldKey } from '../text.js';
 import { START_YOU, readStartField } from './fields.js';
+import { START_GIVEN, readStartGiven } from './given.js';
 import { isStartText } from './find.js';
 
 const TIME = '(?:\\s+(\\d{1,2}):(\\d{2}))?';
@@ -11,7 +12,7 @@ const DASHED = new RegExp(`^(\\d{1,6})-(.+?)-(\\d{1,3})${TIME}$`, 'u');
 const WRITTEN = new RegExp(`^(\\p{L}.*?)\\s+(\\d{1,3})\\s*,\\s*(\\d{1,6})${TIME}$`, 'u');
 
 // Room for every field at its longest; a longer line (a card is someone else's text) is not read.
-const MAX_LINE = 1400;
+const MAX_LINE = 5000;
 
 const bad = (code, message) => ({ ok: false, code, message, wrong: [message] });
 const SHAPE = 'write it like "~ start CY 599-10-01 07:00 | place: <place>".';
@@ -35,9 +36,19 @@ function eraPrefix(text, eras) {
     return '';
 }
 
-const FIELDS = ['place', ...Object.keys(START_YOU), 'money'];
+const FIELDS = ['place', ...Object.keys(START_YOU), 'money', ...Object.values(START_GIVEN).map(given => given.word)];
 
-// The `| key: value` fields, in any order, each once. → `{ place, extra: { you?, money? }, wrong: [{ code, message }] }`: what could be read, and what is wrong with the rest.
+// One more `skill:` or `item:` field, which may be written again for the next one.
+function addGiven(extra, { list, entry, problem }, say) {
+    const { word, count } = START_GIVEN[list];
+    const held = extra[list] ?? [];
+    if (problem) say('START_UNREADABLE', `its ${word} ${problem}`);
+    else if (held.some(other => foldKey(other.name) === foldKey(entry.name))) say('START_UNREADABLE', `it gives the ${word} "${entry.name}" twice.`);
+    else if (held.length >= count) say('START_UNREADABLE', `it gives more than ${count} ${list}.`);
+    else extra[list] = [...held, entry];
+}
+
+// The `| key: value` fields, in any order, each once (but `skill` and `item`). → `{ place, extra: { you?, money?, skills?, items? }, wrong: [{ code, message }] }`: what could be read, and what is wrong with the rest.
 function readFields(fields) {
     let place = null;
     const extra = {};
@@ -49,6 +60,8 @@ function readFields(fields) {
         if (!found) { say('START_UNREADABLE', `"${field.trim()}" is not a field; ${SHAPE}`); continue; }
         const key = found[1].toLowerCase();
         if (!FIELDS.includes(key)) { say('START_UNKNOWN_FIELD', `"${found[1]}" is not a field of a start line (${FIELDS.join(', ')}).`); continue; }
+        const given = found[2] ? readStartGiven(key, found[2]) : null;
+        if (given) { addGiven(extra, given, say); continue; }
         if (seen.has(key)) { say('START_UNREADABLE', key === 'place' ? 'it names a place twice.' : `it gives its ${key} twice.`); continue; }
         seen.add(key);
         if (!found[2]) { say('START_UNREADABLE', `its ${key} is empty.`); continue; }
@@ -65,7 +78,7 @@ function readFields(fields) {
  * `body` is the line from its `~` on; `eras` are the era names it may be written with. → `{ ok: true, era, year, month, day, hour, minute, place }` (`era` '' and
  * `hour`, `minute`, `place` null when not written; `month` is the word as written, a number or a name) or, with anything wrong, `{ ok: false, code, message,
  * wrong: [every message], … }` with the parts that could be read (a date that could not has no `year`), for the Set start window: the story never uses them.
- * Both hold `you` (`{ age?, body?, always?, outfit? }`) and `money` when the line gives them.
+ * Both hold `you` (`{ age?, body?, always?, outfit? }`) and `money` when the line gives them, and `skills` and `items` (given.js).
  */
 export function parseStartLine(body, { eras = [] } = {}) {
     const text = String(body ?? '').trim();

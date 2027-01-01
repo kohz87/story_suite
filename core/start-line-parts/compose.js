@@ -1,6 +1,7 @@
 // The job: writing a greeting's start line, in the comment form, from the greeting's own date, place and fields and the pack's start for the date and place it leaves out. Pure.
 
 import { writeStartFields } from './fields.js';
+import { writeStartGiven } from './given.js';
 import { findStartPlace } from './place.js';
 
 const two = value => String(value).padStart(2, '0');
@@ -24,7 +25,7 @@ function dateWords(date, base) {
 }
 
 /**
- * The start line of the pack greeting `greeting` (`{ date?, place?, you?, money? }`: a date as `start.date` writes it, a place's file id, `you` and `money` as fields.js checks them). `start`: the pack's
+ * The start line of the pack greeting `greeting` (`{ date?, place?, you?, money? }`: a date as `start.date` writes it, a place's file id, `you` and `money` as fields.js checks them, `skills` and `items` as given.js does). `start`: the pack's
  * `{ date?, place? }`; `world`: the pack's id; `places`: its places as `packs.content` gives them. What the greeting leaves out is the pack's.
  *
  * → the comment, or '' when no line is written: neither the greeting nor the pack gives a date (a line needs one),
@@ -37,6 +38,7 @@ export function composeStartLine(greeting, { start = null, world = null, places 
     const word = slug === null ? null : placeWord(slug, { world, places });
     if (greeting.place && word === null) return '';
     const fields = writeStartFields(greeting);
-    if (fields === null) return '';
-    return `<!-- ~ start ${dateWords(date, start?.date)}${word === null ? '' : ` | place: ${word}`}${fields} -->`;
+    const given = writeStartGiven(greeting);
+    if (fields === null || given === null) return '';
+    return `<!-- ~ start ${dateWords(date, start?.date)}${word === null ? '' : ` | place: ${word}`}${fields}${given} -->`;
 }

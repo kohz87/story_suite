@@ -68,7 +68,7 @@ function engineSays(problem, found, inputs) {
 
 /**
  * `text` as typed; `inputs` is startInputs' answer; `era` the era the greeting's line is written with ('' for the pack's);
- * `keep` its `you` and `money` (startFormTexts), written back as they are. →
+ * `keep` its `you`, `money`, `skills` and `items` (startFormTexts), written back as they are. →
  * `{ errors: [{ line, message }], keys: [written keys], comment, start: { minutes (null: no date to give), place ({ name, kind, region } or null: the pack's) } }`.
  * `comment` is the start line Save writes ('' for none: nothing written and no start date to write); it is '' while there are errors.
  */

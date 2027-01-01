@@ -1,8 +1,9 @@
 // The scene's place at the story's start, from the greeting's start line: the `scene.startPlace` command and the `chatStart` hook that asks for it, for how the reader's
-// character starts (start-you.js) and for their purse (inventory/start-purse.js). The place replaces the start place; it is no move, so nothing travels, is left behind or heard of by it. Pure.
+// character starts (start-you.js), for their purse (inventory/start-purse.js) and for what they carry (inventory/start-items.js). The place replaces the start place; it is no move, so nothing travels, is left behind or heard of by it. Pure.
 
 import { greetingStartOf } from '../../core/start-line.js';
 import { START_PURSE, START_PURSE_CLAIM } from '../inventory/start-purse.js';
+import { START_ITEMS, START_ITEMS_CLAIM } from '../inventory/start-items.js';
 import { MAX_NAME } from './constants.js';
 import { START_YOU_CLAIM, START_YOU_COMMAND } from './start-you.js';
 
@@ -39,5 +40,6 @@ export function startPlaceHook(view, info) {
     const commands = found.greeting && found.place && untouched(view.state?.domains?.scene?.place, view.query) ? [{ type: START_PLACE, payload: found.place }] : [];
     if (found.you && open(START_YOU_CLAIM)) commands.push({ type: START_YOU_COMMAND, payload: found.you });
     if (found.money !== undefined && open(START_PURSE_CLAIM)) commands.push({ type: START_PURSE, payload: { amount: found.money } });
+    if (found.items && open(START_ITEMS_CLAIM)) commands.push({ type: START_ITEMS, payload: { items: found.items } });
     return commands.length || found.problems.length ? { commands, problems: found.problems } : undefined;
 }

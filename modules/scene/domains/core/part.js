@@ -23,6 +23,7 @@ import { unbornAmong } from '../../unborn.js';
 import { startPlaceCommands, startPlaceHook } from '../../start-place.js';
 import { startYouCommands } from '../../start-you.js';
 import { startPurseCommands } from '../../../inventory/start-purse.js';
+import { createStartItems } from '../../../inventory/start-items.js';
 import { leadOf } from '../../you-parts/lead.js';
 import { wornWords } from '../../worn-words.js';
 
@@ -88,8 +89,8 @@ export function createCorePart({ hooks = () => [], settings = () => ({}), hookEn
             // Coin and stack sizes are counts: a replay after a deleted reply adds each change to them.
             inventory: { initial: initialInventory, validate: slice => validateInventory(slice), counters: ['wallets/*/coin', 'stacks/*/qty'], scratch: ['perReply', 'storyClicks', 'condLog'] },
         },
-        commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...startYouCommands, ...startPurseCommands, ...mountsCommands },
-        // The greeting's start line names the place the story starts at, how the reader's character starts and their purse (start-place.js).
+        commands: { ...createInventoryCommands(env), ...sceneCommands, ...startPlaceCommands, ...startYouCommands, ...startPurseCommands, ...createStartItems(env), ...mountsCommands },
+        // The greeting's start line names the place the story starts at, how the reader's character starts, their purse and what they carry (start-place.js).
         hooks: { chatStart: startPlaceHook },
         // `mounts.pace` counts the one reader as the rider.
         queries: { ...createInventoryQueries(env), ...sceneQueries, ...createMountsQueries({ riders: () => 1 }) },

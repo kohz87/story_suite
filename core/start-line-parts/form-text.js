@@ -18,7 +18,7 @@ function dated(calendar, date) {
 /**
  * `greeting`: message 0's text; `inputs`: startInputs' answer; `home`: the pack's start place's name ('' for none). → `{ current, pack, era, keep?, wrong? }`: `pack` the
  * pack's own start; `current` the greeting's line (what it leaves out the pack's; a line that cannot be used keeps its own words, to be fixed), the pack's
- * without one; `era` the era its line is written with ('' for none). `keep`: the line's `you` and `money` (fields.js), which the window does not show and Save
+ * without one; `era` the era its line is written with ('' for none). `keep`: the line's `you` and `money` (fields.js), `skills` and `items` (given.js), which the window does not show and Save
  * writes back; only when the line gives any. `wrong` (only then): what in the line could not be read, a message each; the parts that could be are shown and kept.
  */
 export function startFormTexts(greeting, inputs, home = '') {
@@ -26,7 +26,7 @@ export function startFormTexts(greeting, inputs, home = '') {
     const pack = lines({ place: home, ...dated(calendar, start) });
     const line = findStartLines(greeting)[0];
     const parsed = line ? parseStartLine(line.body, { eras: [calendar.config.era, start?.era].filter(Boolean) }) : null;
-    const own = { ...(parsed?.you ? { you: parsed.you } : {}), ...(parsed?.money === undefined ? {} : { money: parsed.money }) };
+    const own = { ...(parsed?.you ? { you: parsed.you } : {}), ...(parsed?.money === undefined ? {} : { money: parsed.money }), ...(parsed?.skills ? { skills: parsed.skills } : {}), ...(parsed?.items ? { items: parsed.items } : {}) };
     if (!parsed) return { current: pack, pack, era: '' };
     const more = { ...(Object.keys(own).length ? { keep: own } : {}), ...(parsed.ok ? {} : { wrong: parsed.wrong }) };
     const named = parsed.place ? findStartPlace(parsed.place, inputs).place?.name : home;

@@ -36,7 +36,7 @@ function counted(text) {
  * month a number, or null), world (the selected world's id, or null), places, regions (as `packs.content` gives them) }`.
  *
  * → `{ greeting, place, problems }`. `greeting`: `{ year, month (a number from 1), day, hour, minute }`, or null when there is no usable line. `place`:
- * `{ name, kind, region }` when the line names one, else null (the pack's start place stays). `you` and `money` are there only when the line gives them (fields.js). `problems`: `[{ code, message }]`. A line with anything wrong
+ * `{ name, kind, region }` when the line names one, else null (the pack's start place stays). `you`, `money` (fields.js), `skills` and `items` (given.js) are there only when the line gives them. `problems`: `[{ code, message }]`. A line with anything wrong
  * is not used at all. No line: no greeting and no problem.
  */
 export function resolveStartLine(text, { calendar, start = null, world = null, places = [], regions = [] }) {
@@ -56,7 +56,7 @@ export function resolveStartLine(text, { calendar, start = null, world = null, p
     const greeting = { year: read.year, month: index + 1, day: read.day, ...time };
     if (startMinutes(calendar, { ...greeting, month: months[index].name }) === null) return refuse('START_DATE', `${months[index].name} ${read.day}, ${read.year} is not a date on this story's calendar.`);
     if (start && isLater(greeting, start)) return refuse('START_LATER', 'its date is after the day the world starts on; a story can start on that day or earlier.');
-    const own = { ...(read.you ? { you: read.you } : {}), ...(read.money === undefined ? {} : { money: read.money }) };
+    const own = { ...(read.you ? { you: read.you } : {}), ...(read.money === undefined ? {} : { money: read.money }), ...(read.skills ? { skills: read.skills } : {}), ...(read.items ? { items: read.items } : {}) };
     if (read.place === null) return { greeting, place: null, problems: extra, ...own };
     if (!world) return refuse('START_NO_WORLD', 'it names a place, and no world is selected.');
     const found = findStartPlace(read.place, { world, places });

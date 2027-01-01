@@ -34,7 +34,7 @@ test('the fields read in any order and letter case, each once; a bad or unknown 
     for (const [words, code, said] of [
         ['age: 35 | age: 36', 'START_UNREADABLE', /age twice/], ['body:', 'START_UNREADABLE', /body is empty/], ['age: old', 'START_UNREADABLE', /age must be a whole number from 0 to 999/],
         ['age: 1000', 'START_UNREADABLE', /from 0 to 999/], ['money: -1', 'START_UNREADABLE', /money must be a whole number/], [`outfit: ${'x'.repeat(61)}`, 'START_UNREADABLE', /outfit must be text of 1 to 60/],
-        ['always: {{user}} is old', 'START_UNREADABLE', /always must be one line/], ['look: tall', 'START_UNKNOWN_FIELD', /"look" is not a field of a start line \(place, age, body, always, outfit, money\)/],
+        ['always: {{user}} is old', 'START_UNREADABLE', /always must be one line/], ['look: tall', 'START_UNKNOWN_FIELD', /"look" is not a field of a start line \(place, age, body, always, outfit, money, skill, item\)/],
     ]) {
         const bad = read(words);
         assert.deepEqual([bad.greeting, bad.you, bad.money, bad.problems.map(each => each.code)], [null, undefined, undefined, [code]], words);

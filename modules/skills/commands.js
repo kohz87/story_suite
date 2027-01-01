@@ -12,6 +12,7 @@ import { conditionCommands } from './condition-commands.js';
 import { unrollSkill } from './unroll-command.js';
 import { rolledSkill } from './rolled-step.js';
 import { rewordSkill } from './reword-command.js';
+import { START_SKILLS, startSkills } from './start-command.js';
 
 export const commands = Object.freeze({
     'skills.apply': applySkills,
@@ -24,5 +25,6 @@ export const commands = Object.freeze({
     'skills.unroll': unrollSkill,
     'skills.rolled': rolledSkill,
     'skills.reword': rewordSkill,
+    [START_SKILLS]: startSkills,
     ...conditionCommands,
 });

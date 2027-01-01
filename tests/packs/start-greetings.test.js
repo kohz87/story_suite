@@ -187,3 +187,10 @@ test('a bad you or money is refused under its own field, in words', () => {
     for (const you of [null, [], 'thin']) refused(one({ you }), `${AT}.you`, /you must be \{ "age"/);
     refused({ date: undefined, place: undefined, ...one({ money: 0 }) }, `${AT}.date`, /"you" or "money" needs a date/);
 });
+
+test('starting skills and items: what the start line can hold', () => {
+    accepted(one({ skills: [{ name: 'Stillcut', rank: 'Adept', desc: 'Quickdraw' }], items: [{ name: 'Dagger', equipped: true }, { name: 'Dried fish', qty: 3 }] }));
+    refused(one({ skills: [{ name: 'Stillcut', rank: 'Superb' }] }), `${AT}.skills[0]`, /this skill has a rank that is none of/);
+    refused(one({ items: [{ name: 'Rope' }, { name: 'rope' }] }), `${AT}.items[1]`, /same item as an earlier one/);
+    refused(one({ items: [] }), `${AT}.items`, /list of 1 to 12/);
+});
