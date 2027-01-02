@@ -24,6 +24,7 @@ export function frameOf(view) {
         party: partyPlace(query, view?.state),
         settings: settingsOf(view?.settings),
         calendar: ask(query, 'time.now', {}, null),
+        said: typeof view?.chat?.lastUser === 'string' ? view.chat.lastUser : '',
     };
 }
 

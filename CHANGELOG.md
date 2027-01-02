@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- The story now knows who lives in a town close by, or one you name in your message, so it uses the world's own people there instead of making up someone new.
 - Someone from the world pack who comes and goes within one reply now gets their full card, and one you removed comes back with it when the story brings them in again.
 - The story is now told the date with every reply. A new game with no plots yet was not, so people could name a wrong day.
 - Dice before a reply now go by your lasting note too: a strength that is always on counts without being named, so what it makes easy needs no roll.

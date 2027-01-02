@@ -46,6 +46,8 @@
   "tests/ui/sheets/start-row.test.js": "Tests the From the opening row in the You tab and the Bag.",
   "modules/cast/cast/world-parts/felt.js": "Lists the pack people whose feelings about the reader the story has moved, so they count as met.",
   "tests/people/pack-meet.test.js": "Tests that a pack person who came and left in one reply, or was removed and brought back, gets the pack's dossier.",
+  "modules/cast/cast/note-parts/nearby.js": "Finds the pack people of a town close by, or one the reader's message names, for the People here line.",
+  "tests/modules/cast/cast/here-nearby.test.js": "Tests that the People here line names the people of a town close by or named in the reader's message.",
   "tests/people/refresh-batch-host.test.js": "Tests the Refresh of several people in one call on the synthetic host: own answers, misses, failures and replay.",
   "modules/atlas/atlas/road-stop.js": "Guesses where a new stop on the road lies while a trip is on: on the line of its leg, by the story time and past the last stop.",
   "tests/modules/atlas/road-stop.test.js": "Tests that a new stop with no distance told lies on the trip's road, past the last one, and that told words, towns and older visits keep their places.",

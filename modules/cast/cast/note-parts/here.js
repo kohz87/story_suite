@@ -12,6 +12,7 @@ import { blockText } from '../../../../core/prompt-blocks/block-text.js';
 import { CAST_PROMPT_BLOCKS } from '../prompt-blocks.js';
 import { isMet } from '../domain.js';
 import { faceOf } from './face.js';
+import { nearbyTown } from './nearby.js';
 import { isPersona } from '../../../time/tracker/initiative.js';
 import { movable } from '../world-parts/movable.js';
 import { isSettlementKind } from '../../../scene/settlement-kind.js';
@@ -62,23 +63,25 @@ function rankOf(where, party) {
 }
 
 /**
- * The line for the reply being written, or '' for nobody. `frame`: `{ cast, party, present, pinned }` (hooks-parts/frame.js); `slice`: the cast
+ * The line for the reply being written, or '' for nobody. `frame`: `{ cast, party, present, pinned, query, said }` (hooks-parts/frame.js); `slice`: the cast
  * state as this reply's steps left it (a meeting made for this reply has marked its people met); `persona`: the player's name.
  */
 export function hereLine(slice, frame, { persona = '' } = {}) {
     if (!frame?.cast?.entries?.length || !frame.party?.place) return '';
     const order = new Map(frame.cast.entries.map((entry, index) => [entry.key, index]));
-    // The scene's place first, then its parent, each in the pack's order; then cut to the cap.
+    // The scene's place first, then its parent, then a town close by or named by the reader (nearby.js, told with the town), each in the pack's order; then cut to the cap.
+    const here = typeof frame.party.locate === 'function' && !frame.party.old ? frame.party.locate(frame.party.place) : null;
+    const near = nearbyTown(frame, Boolean(here?.key) && !settlementOf(here, frame.party));
     const people = movable(slice, frame.cast, { present: frame.present ?? new Set(), pinned: frame.pinned ?? new Set() })
         .filter(item => KINDS.has(item.entry.raw?.kind) && !isMet(item.person))
         .filter(item => !isPersona({ key: item.key, name: item.person?.name, names: item.person?.aliases }, persona))
-        .map(item => ({ ...item, rank: rankOf(item.person.where, frame.party) }))
+        .map(item => { const rank = rankOf(item.person.where, frame.party); const at = rank === null ? near(item.person.where) : ''; return { ...item, rank: at ? 3 : rank, at }; })
         .filter(item => item.rank !== null)
         .sort((a, b) => a.rank - b.rank || order.get(a.key) - order.get(b.key))
         .slice(0, HERE_MAX);
     if (!people.length) return '';
     let full = 0;
-    const said = people.map(({ entry, rank }) => faceOf(entry, { full: rank === 0 && full++ < HERE_FULL }));
+    const said = people.map(({ entry, rank, at }) => `${faceOf(entry, { full: rank === 0 && full++ < HERE_FULL })}${at ? `, is at ${at}` : ''}`);
     const head = `${blockText(CAST_PROMPT_BLOCKS, 'story-director.cast.here-tag')} ${blockText(CAST_PROMPT_BLOCKS, 'story-director.cast.here-head')}`;
     return `${head} ${said.join('; ')}.`;
 }
