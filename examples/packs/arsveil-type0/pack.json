@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.36",
+	"version": "0.1.37",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -12020,7 +12020,7 @@
 					"Thinning",
 					"autumn hunt"
 				],
-				"text": "The Thinning: every autumn the boar, wolf and wildcat broods of the Bluewatch Reach boom, and Bluewatch holds its hunting fair. New hunters and adventurers register at the Guild desk, merchants and pedlars crowd the quay, the Stray Oar is full; there are tallies, prizes and a closing feast. A barge berth then costs 5-10 silver, a seat with an Auvoth convoy 2-3 silver, and the gate toll doubles: months of pay for a laborer."
+				"text": "The Thinning: every autumn the boar, wolf and wildcat broods of the Bluewatch Reach boom, and Bluewatch holds its hunting fair. To most newcomers it is no fair but their one chance at another life: a Guild token gives a nobody a name and standing of their own. Poor laborers, younger children, outcasts and failed apprentices spend all they have to come north and register at the Guild desk, hopeful, scared and badly armed. Getting to Bluewatch then costs months of a laborer's pay: 5-10 silver for a barge berth upriver, 2-3 silver for a seat in a convoy from Auvoth, a doubled gate toll. Around them merchants and pedlars crowd the quay and the Stray Oar is full; there are tallies, prizes and a closing feast."
 			},
 			{
 				"title": "The Way to Bluewatch",
@@ -14642,7 +14642,7 @@
 					"muster-registered",
 					"register at Bluewatch"
 				],
-				"text": "In autumn CY 611 the Reach broke a season early and the Bluewatch desk, short of every hand, called the first Open Muster: for the weeks of each Thinning the frontier desk registers anyone who walks in, asks no status and writes none. Status is not erased, but a holder who wants a muster-registered member back must prove the claim before a Guild court. Each autumn runaways, bondfolk and bound tenants try for Bluewatch, convoys turn away whoever looks like a runaway, and slave-catchers work the Glassdock landings. Every other desk still turns the unfree away.",
+				"text": "In autumn CY 611 the short-handed Bluewatch desk called the first Open Muster: each Thinning it registers anyone who walks in, asks no status and writes none. So among the new hands at Bluewatch are runaways, bondfolk and bound tenants who risked everything to become someone: new names, hidden brands and collar marks, fear of questions. Status is not erased: a holder must prove the claim before a Guild court. Slave-catchers work the Glassdock landings; convoys turn away whoever looks a runaway. Other desks still refuse the unfree.",
 				"hidden": true,
 				"id": "open-muster",
 				"gate": "fired:bw-thinning-opens"
