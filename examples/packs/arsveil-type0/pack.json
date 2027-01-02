@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.37",
+	"version": "0.1.38",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -12011,7 +12011,7 @@
 					"Bluewatch Village",
 					"Bluewatch Watch"
 				],
-				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. Every autumn the Thinning, the cull of the Reach's broods, brings the hunting fair. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate, none ruling alone: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner tests newcomers, posts bounties and sends adventurers north; a clerk keeps the register and the job board), and the Reedmen, river smugglers who run the quay at night. Not governed by Auvoth, Highmark or Shornmarch.\nPlaces: the Watchhouse with its signal tower and the Guild desk; the inspection quay at the river-gate; storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse. No ordained priest lives this far north: a lay healer tends the sick, buries or burns the dead, and sells herbs and dear bandages. Watch Stores by the river-gate sells rope, lamp oil, boots and the like, and takes pelts in trade.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede."
+				"text": "Bluewatch: fortified River Confederacy watch village on the frontier road east of Auvoth, at the end of the Bluewatch Branch river route; the northernmost ordinary village in the known world. North of it lies nothing settled, only Wildzone and apex country.\nWork: river inspection, convoy support, signal posts, ferries, storehouses, evacuation, frontier warning. Every autumn the Thinning, the cull of the Reach's broods, brings the hunting fair. People: tired, practical, armed, always listening for the signal horn.\nThree hands on one gate, none ruling alone: the Watch (a Watch-Captain answering to the River Council, whose pay comes late; the signal tower and the river-gate toll), the Guild branch desk (an examiner tests newcomers, posts bounties and sends adventurers north; a clerk keeps the register and the job board), and the Reedmen, river smugglers who run the quay at night and lend money for the Grey Ledger, Shackles' black-market bank. Not governed by Auvoth, Highmark or Shornmarch.\nPlaces: the Watchhouse with its signal tower and the Guild desk; the inspection quay at the river-gate; storehouses; the Stray Oar (inn for convoy crews); the burial yard behind the Watchhouse. No ordained priest lives this far north: a lay healer tends the sick, buries or burns the dead, and sells herbs and dear bandages. Watch Stores by the river-gate sells rope, lamp oil, boots and the like, and takes pelts in trade.\nVisitors notice: wet stone, smoke from the signal braziers, everyone looking north. Locals complain: late pay, Auvoth prices, Confederacy clerks who have never seen a stampede."
 			},
 			{
 				"title": "The Thinning",
@@ -14642,7 +14642,7 @@
 					"muster-registered",
 					"register at Bluewatch"
 				],
-				"text": "In autumn CY 611 the short-handed Bluewatch desk called the first Open Muster: each Thinning it registers anyone who walks in, asks no status and writes none. So among the new hands at Bluewatch are runaways, bondfolk and bound tenants who risked everything to become someone: new names, hidden brands and collar marks, fear of questions. Status is not erased: a holder must prove the claim before a Guild court. Slave-catchers work the Glassdock landings; convoys turn away whoever looks a runaway. Other desks still refuse the unfree.",
+				"text": "In autumn CY 611 the Bluewatch Guild desk called the first Open Muster: each Thinning it registers anyone, asks no status and writes none. Many new hands are runaways and bondfolk risking all to become someone: new names, hidden brands. Three powers work the crowd: the Guild wants hands for the cull; the Watch tolls the gate and keeps the peace; Grey Ledger agents, dressed as clerks and travelers, note faces and buy up runaways' debts. Status is not erased: a holder must prove the claim before a Guild court. Slave-catchers work the Glassdock landings.",
 				"hidden": true,
 				"id": "open-muster",
 				"gate": "fired:bw-thinning-opens"
