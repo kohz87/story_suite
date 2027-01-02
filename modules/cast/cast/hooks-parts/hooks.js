@@ -12,7 +12,7 @@ import { CALL_MS, FEATURE, castOn } from '../settings.js';
 import { bothRequest, splitBoth } from '../plan-parts/both.js';
 import { callOnce } from '../plan-parts/call-once.js';
 import { readyPlan } from '../plan-parts/ready.js';
-import { askedAbout, batchKey, chooseMeetings, chooseRumor, dueMove, fingerprint, judgeKey, meetingAt, metInTheStory, moveReach, movable, paceOf, placedOf, refsOf, seekable, sortComes, unshown } from '../world.js';
+import { askedAbout, batchKey, chooseMeetings, chooseRumor, dueMove, feltKeys, fingerprint, judgeKey, meetingAt, metInTheStory, moveReach, movable, paceOf, placedOf, refsOf, seekable, sortComes, unshown } from '../world.js';
 import { copyOf, frameOf, placesOf, queryOf } from './frame.js';
 import { holdsBack } from '../entries-parts/born.js';
 import { regionName, whereText } from './where-text.js';
@@ -355,7 +355,7 @@ export function createCastHooks({ plans }) {
             // Someone sought who is elsewhere is heard of, with no name (no meeting in this reply to share the cue with).
             const rumor = chooseRumor(world, frame.cast, { party: frame.party, sought, fight, met: picks, present: frame.present, pinned: frame.pinned });
             // Someone the story already has in the scene is met at once, as they are (no cue, no pace).
-            picks.push(...metInTheStory(world, frame.cast, { present: frame.present, party: frame.party, persona: personaName() }));
+            picks.push(...metInTheStory(world, frame.cast, { present: frame.present, known: feltKeys(view?.state?.domains?.people), party: frame.party, persona: personaName() }));
             if (picks.length) {
                 const payload = { at, who: picks, names };
                 commands.push({ type: 'cast.meet', payload });

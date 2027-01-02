@@ -32,5 +32,6 @@ export { atPlace, daysBetween, reachDays } from './world-parts/places.js';
 export { holds, linkOf } from './world-parts/links.js';
 export { canBeHere, canReach, moveFits, moveReach } from './world-parts/reach.js';
 export { chanceCandidates, sortComes } from './world-parts/comes.js';
+export { feltKeys } from './world-parts/felt.js';
 export { chooseMeetings, chooseRumor, metInTheStory, seekable } from './world-parts/meetings.js';
 export { meetingAt, namedIn, unshown } from './world-parts/shown.js';

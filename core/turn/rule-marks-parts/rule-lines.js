@@ -413,4 +413,7 @@ export const RULE_LINES = Object.freeze({
     fineWays: () => false,
     // (owner, 31 Dec: "yes, build both") a place said with or without "the" is the one the map or the scene has (atlas/atlas/the-name.js). Static: an older reply's line keeps its second place.
     theName: () => false,
+    // (2 Jan, owner's chat: Nasai came and went in one reply) a pack person named by a `+ present` line who left again in that reply, and one a `+ npc` line brings back after the
+    // reader removed them, get the pack's dossier (people/meters/npc-lines-parts/cast-first.js). Static: an older reply's keeps the plain record.
+    packMeet: () => false,
 });

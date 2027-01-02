@@ -127,13 +127,19 @@ export function withStubs(handler, { hooks, linesMode, baseline, note, castFirst
             const listed = refused && ctx.carrier?.rules?.includes('stubFills') && !isPlayerName(stub.name, hooks) ? knownPerson(ctx, stub.name) : null;
             const details = missingDetails(listed?.record, stub);
             if (details) return fillDetails(ctx, { id: listed.key, record: listed.record, details, run: more => handler(ctx, { ...on, ...more }) });
+            // (rule mark `packMeet`) a pack person the reader removed leaves only a meter entry: the line brings their dossier back from the pack, onto that entry.
+            const back = ctx.carrier?.rules?.includes('packMeet') === true;
+            const bare = refused && back && typeof castFirst === 'function' && !isPlayerName(stub.name, hooks) && !manualOnly(ctx) ? knownPerson(ctx, stub.name) : null;
+            const again = bare && !bare.record ? castFirst(ctx, stub.name, { entry: bare.key, named: true, back }) : null;
+            if (again) return handler(ctx, { ...on, labels: {}, name: again.name, stubKey: again.id });
             if (refused) ctx.fail('REFUSED', refused);
             // F41: "Who gets a dossier: Manual only" (admissionMode manual_only): every dossier needs the reader's + Add, so the story's line makes nobody.
             if (manualOnly(ctx)) ctx.fail('REFUSED', `Who gets a dossier is Manual only; ${stub.name} gets a dossier only when you add them.`);
             // S2PA B2: a pack person met or present here (the story brings them in) is not someone new: their dossier is made from the pack (./cast-first.js),
             // with the pack's role, look, abilities, keepsakes and portrait, and the line's own role and look are not used.
             // LF4-1: also a pack person off-scene whom the line names exactly (their full name or an alias), so no plain double of them is made.
-            const pack = typeof castFirst === 'function' ? castFirst(ctx, stub.name, { named: true }) : null;
+            // (rule mark `packMeet`) Also one whose dossier the reader removed: the story brings them back, as the pack has them.
+            const pack = typeof castFirst === 'function' ? castFirst(ctx, stub.name, { named: true, back }) : null;
             if (pack) return handler(ctx, { ...on, labels: {}, name: pack.name, stubKey: pack.id });
             // This reply's stubs are the people stamped with its index (the identity the fill-in finds them by).
             const stamp = Number.isInteger(ctx.carrier?.index) ? ctx.carrier.index + 1 : 1;

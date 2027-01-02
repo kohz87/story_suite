@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Someone from the world pack who comes and goes within one reply now gets their full card, and one you removed comes back with it when the story brings them in again.
 - The story is now told the date with every reply. A new game with no plots yet was not, so people could name a wrong day.
 - Dice before a reply now go by your lasting note too: a strength that is always on counts without being named, so what it makes easy needs no roll.
 - An opening can now give you starting skills and items: add `skill:` and `item:` to its start line, or `skills` and `items` to a pack's greeting. They are there from the first reply, and You and the Bag show them before it.

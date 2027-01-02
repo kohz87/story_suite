@@ -4,6 +4,7 @@ This is the detailed record of every change, kept as it was written; the short l
 
 ## Unreleased (detail)
 
+- Pack people who pass through (owner's chat, 2 Jan: "nasai isn't showing from the pack"): `+ present` and `- present` in one reply left them out of the scene when `npc.arrive` ran, so they got a blank record; once the reader removed it, a later `+ npc` line made a plain card. Rule mark `packMeet`: `npc.arrive` names them exactly (`named`), and a `+ npc` line passes over the removal (`back`, npc-lines-parts/cast-first.js). `metInTheStory` also takes those whose feelings have moved (cast/world-parts/felt.js), where they are, so no first-meeting cue follows.
 - The Director note's header (date and place) goes out whenever the story has a date (owner's new chat, 2 Jan: "why march 12?": the note had no thread, pacing or initiative line, so no header, and a clerk made up a date). `tracker/note-parts/tail.js`; a clock with no known date still sends none on its own.
 - Before the first message the You tab shows the opening's skills and lasting note and the Bag its things ("From the opening", `ui/sheets/start-row.js`), read from the greeting's line as the purse and clothes are (`start-own.js`); nothing is stored.
 - The pre-roll reads `scene.you.always` (owner, 1 Jan: "yes, build it and put it live"): one line after the reader's skills in the classifier's prompt (`classifier-parts/prompt.js` `alwaysLine`), on top of the 950-token budget; a changed note asks again.

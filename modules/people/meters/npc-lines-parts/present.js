@@ -1,6 +1,6 @@
 // NPCPRESENT: a person the reply brings into the scene with `+ present` (no `+ npc`) gets an NPC State record in the reply's own step. After the reply's
 // lines (the host's afterCapture), the names its story `+ present` lines added, and a `+ hook` line's giver:, go to one `npc.arrive` step:
-//   a pack person (met, present here, or exactly named) gets their dossier from the pack, as a `+ npc` line would (./cast-first.js);
+//   a pack person (met, present here, or exactly named: also one who came and left again in this reply, rule mark `packMeet`) gets their dossier from the pack, as a `+ npc` line would (./cast-first.js);
 //   a new named person who is in the scene gets the `+ npc` stub with only their name, and the targeted fill-in (adapter/stub-fills.js, the reply's stamp)
 //   fills the rest from the story. Nothing is invented here.
 // Nobody is made twice: a same-reply `+ npc` line ran first and made the record, so its role and look stand. The rules of a `+ npc` stub hold: not the
@@ -78,7 +78,7 @@ export function createArrivals({ hooks = {}, linesMode, baseline, castFirst }) {
         const mounts = info.rules?.includes(MOUNT_MARK) ? view?.state?.domains?.scene?.mounts : null;
         const open = name => looksNamed(name) && !mountNamed(mounts, name) && !ofFaction(view, name) && !isToken(name) && !players.includes(labelKey(name)) && personNamed(isObject(npcs) ? npcs : {}, name) === null;
         const { present, givers } = arrivals(view, info.receipts);
-        const payload = { present: present.filter(open), givers: givers.filter(open), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}), ...(info.rules?.includes('packForms') ? { packForms: true } : {}), ...(info.rules?.includes('npcRoom') ? { npcRoom: true } : {}) };
+        const payload = { present: present.filter(open), givers: givers.filter(open), ...(info.rules?.includes('ageAnchor') ? { ageAnchor: true } : {}), ...(info.rules?.includes('packForms') ? { packForms: true } : {}), ...(info.rules?.includes('npcRoom') ? { npcRoom: true } : {}), ...(info.rules?.includes('packMeet') ? { packMeet: true } : {}) };
         return payload.present.length || payload.givers.length ? { commands: [{ type: ARRIVE_COMMAND, payload }] } : undefined;
     }
     function command(ctx, payload = {}) {
@@ -99,7 +99,7 @@ export function createArrivals({ hooks = {}, linesMode, baseline, castFirst }) {
         }
         for (const name of names(payload.present)) {
             if (skip(name)) continue;
-            const pack = typeof castFirst === 'function' ? castFirst(ctx, name, { aged: payload.ageAnchor === true, packForms: payload.packForms === true, npcRoom: payload.npcRoom === true }) : null;
+            const pack = typeof castFirst === 'function' ? castFirst(ctx, name, { named: payload.packMeet === true, aged: payload.ageAnchor === true, packForms: payload.packForms === true, npcRoom: payload.npcRoom === true }) : null;
             if (pack) { made.push(pack.name); continue; }
             if (manualOnly(ctx) || dismissed(ctx, name) || castFirst?.fits?.(ctx, name)) continue;
             const fresh = Object.values(ctx.read('people')?.npcs ?? {}).filter(record => record?.createdAt === stamp && !record.castFrom).length;

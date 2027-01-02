@@ -82,10 +82,12 @@ export function seekable(slice, cast, { present = new Set(), pinned = new Set(),
 
 /**
  * The unmet people of the packs' cast the story already has in the scene under their name or an alias (`present`: keys): they are met at
- * that moment, "met in the story", as `{ key, why: 'story', reason: '', place }` (no cue: the narrator has them already).
+ * that moment, "met in the story", as `{ key, why: 'story', reason: '', place }` (no cue: the narrator has them already). `known`: the keys of those who
+ * left again but whose feelings about the reader have moved (`feltKeys`): met too, where they are, so no first meeting is told later.
  */
-export function metInTheStory(slice, cast, { present = new Set(), party = {}, persona = '' } = {}) {
+export function metInTheStory(slice, cast, { present = new Set(), known = new Set(), party = {}, persona = '' } = {}) {
+    const inScene = person => keysOfPerson(person).some(key => present.has(key) || present.has(bare(key)));
     return peopleOf(slice)
-        .filter(person => !isMet(person) && !isPersona({ key: person.key, name: person.name, names: person.aliases }, persona) && isAlive(person) && cast.byKey.has(person.key) && !heldBack(slice, cast, cast.byKey.get(person.key)) && keysOfPerson(person).some(key => present.has(key) || present.has(bare(key))))
-        .map(person => ({ key: person.key, why: 'story', reason: '', place: party?.place ?? '' }));
+        .filter(person => !isMet(person) && !isPersona({ key: person.key, name: person.name, names: person.aliases }, persona) && isAlive(person) && cast.byKey.has(person.key) && !heldBack(slice, cast, cast.byKey.get(person.key)) && (known.has(person.key) || inScene(person)))
+        .map(person => ({ key: person.key, why: 'story', reason: '', place: (inScene(person) ? party?.place : person.where) ?? '' }));
 }
