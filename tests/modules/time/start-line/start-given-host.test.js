@@ -41,6 +41,7 @@ test('the skills and things of the line are there for the first prompt, and noth
     assert.deepEqual(codes(h), []);
     assert.deepEqual([skills(h), bag(h)], [SKILLS, BAG]);
     const sent = h.st.requests.at(-1).chat.map(message => message.content).join('\n');
+    assert.match(sent, /^\[Story Director · [^\]\n]*October 1, 599, 07:00 am · Hulkrow\]$/m, 'the date, with nothing else for the Director to tell');
     for (const word of ['Stillcut', 'Old dagger']) assert.ok(sent.includes(word), word);
     assert.ok(!sent.includes('~ start'), 'the line itself is hidden');
     await sound(h, 'first reply');

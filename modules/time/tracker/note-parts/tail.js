@@ -128,7 +128,9 @@ export function directorTail(view, { budget = TAIL_BUDGET } = {}) {
         others.length ? { label: 'Elsewhere', text: elsewhereLine(others), join: '\n' } : null,
     ].filter(Boolean);
     // A note with nothing else in it still says when and where it is.
-    if ((extra.length || pacing.length) && !parts.some(entry => entry.label === 'Header')) parts = [{ label: 'Header', text: noteHeader(selection, calendar), join: '\n' }, ...parts];
+    // So does every note once the story has a date (owner, 2 Jan: a new game's first reply was told none, and a clerk said "March twelfth" on October 1).
+    const dated = now !== null && director.time?.fromDefault !== true;
+    if ((dated || extra.length || pacing.length) && !parts.some(entry => entry.label === 'Header')) parts = [{ label: 'Header', text: noteHeader(selection, calendar), join: '\n' }, ...parts];
     // The static part says there are no weekdays (calendarRule): the tail's own line for it would say it twice.
     // The time-gap cue goes right after the Header, the pacing lines after it.
     const cue = gapLine(view, now);

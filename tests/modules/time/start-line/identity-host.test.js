@@ -15,6 +15,7 @@
 // And for the gift wording (6 Dec, owner-approved: "to: Sai" gives one thing to a person; clothes and the rest go in their bag or Inventory): the request and prompt
 // hashes of the new chats and of what a saved chat plays on (re-recorded by running identity.helpers.js; only those hashes changed; checked: with the old
 // two sentences put back and the earlier fixture, every hash matched).
+// And for the Director's header with the date on every reply (2 Jan): only the request and prompt hashes changed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
