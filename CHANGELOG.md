@@ -4,6 +4,7 @@ What changed in each release, in short. The full record of every change is in [t
 
 ## Unreleased
 
+- Arsveil-Type0 0.1.39: the Grey Ledger's people are known by their good grey coats again, whichever opening you start from.
 - Arsveil-Type0 0.1.38: at Bluewatch's Open Muster the Guild, the Watch and the Grey Ledger each want something from the newcomers, and the story knows it.
 - Arsveil-Type0 0.1.37: the Thinning is told as what it is to those who come, a chance at a new name and life, with runaways among the new hands at the Open Muster.
 - The story now knows who lives in a town close by, or one you name in your message, so it uses the world's own people there instead of making up someone new.

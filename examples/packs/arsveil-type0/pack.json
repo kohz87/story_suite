@@ -2,7 +2,7 @@
 	"id": "arsveil-type0",
 	"format": 4,
 	"kind": "world",
-	"version": "0.1.38",
+	"version": "0.1.39",
 	"name": "Arsveil-Type0",
 	"author": "Story Suite examples",
 	"description": "The sandbox version of Arsveil, for long play led by its people, with time skips: the same world, but its great troubles come from what you and the world do, not from set dates. Turn on World events (it is off until you do), and turn on Your Holding when you start building. A new story begins at the Adventurer Guild office in Bluewatch Village on 1 October CY 611, during the autumn hunting fair.",
@@ -14482,9 +14482,13 @@
 					"Grey Ledger",
 					"the Ledger",
 					"Ledger's",
-					"Shackles City"
+					"Shackles City",
+					"grey coats",
+					"grey cloaks",
+					"grey cloak",
+					"grey-cloaked"
 				],
-				"text": "The Grey Ledger: Shackles' black-market bank, keeping debt registers, brokering ransoms, arbitrating, and selling debts as others sell grain.\nWants: every debt on its books collected, and its registers and arbitration trusted enough that no one can do without them.\nMoves: lends through local fronts (at Bluewatch, the Reedmen), buys up other people's debts, presses suppliers, and sends collectors even into places that thought themselves safe.\nNotices {{user}}'s party when: they borrow, default, buy off a captive, burn or take a register, or openly cross it; then it leans on their suppliers and buys up a debt close to them."
+				"text": "The Grey Ledger: Shackles' black-market bank, keeping debt registers, brokering ransoms, arbitrating, and selling debts as others sell grain. Its agents go in quiet pairs, in good grey coats, with a ledger or slate.\nWants: every debt on its books collected, and its registers and arbitration trusted enough that no one can do without them.\nMoves: lends through local fronts (at Bluewatch, the Reedmen), buys up other people's debts, presses suppliers, and sends collectors even into places that thought themselves safe.\nNotices {{user}}'s party when: they borrow, default, buy off a captive, burn or take a register, or openly cross it; then it leans on their suppliers and buys up a debt close to them."
 			},
 			{
 				"title": "Bluewatch Watch",
@@ -14642,7 +14646,7 @@
 					"muster-registered",
 					"register at Bluewatch"
 				],
-				"text": "In autumn CY 611 the Bluewatch Guild desk called the first Open Muster: each Thinning it registers anyone, asks no status and writes none. Many new hands are runaways and bondfolk risking all to become someone: new names, hidden brands. Three powers work the crowd: the Guild wants hands for the cull; the Watch tolls the gate and keeps the peace; Grey Ledger agents, dressed as clerks and travelers, note faces and buy up runaways' debts. Status is not erased: a holder must prove the claim before a Guild court. Slave-catchers work the Glassdock landings.",
+				"text": "In autumn CY 611 the Bluewatch Guild desk called the first Open Muster: each Thinning it registers anyone, asks no status and writes none. Many new hands are runaways and bondfolk risking all to become someone: new names, hidden brands. Three powers work the crowd: the Guild wants hands for the cull; the Watch tolls the gate and keeps the peace; Grey Ledger agents in good grey coats note faces and buy up runaways' debts. Status is not erased: a holder must prove the claim before a Guild court. Slave-catchers work the Glassdock landings.",
 				"hidden": true,
 				"id": "open-muster",
 				"gate": "fired:bw-thinning-opens"
